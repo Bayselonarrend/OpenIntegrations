@@ -225,7 +225,7 @@ pipeline {
                     if (!skipRun) {
                         def downstream
                         try {
-                            downstream = load('ci/alpaca/bsl-build.groovy').run()
+                            downstream = load('ci/alpaca/bsl-build.groovy').startBuild()
                         } catch (err) {
                             buildOk = false
                             writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nСборка зеркал не стартовала, тесты OneScript не запускались.\n\n${err}\n"

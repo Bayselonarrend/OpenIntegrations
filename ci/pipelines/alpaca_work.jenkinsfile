@@ -475,7 +475,7 @@ pipeline {
                     alpacaSay('Начинаю сборку.')
                     def downstream
                     try {
-                        downstream = load('ci/alpaca/bsl-build.groovy').run()
+                        downstream = load('ci/alpaca/bsl-build.groovy').startBuild()
                     } catch (err) {
                         writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nBigFloppa не стартовал.\n\n${err}\n\nПараметр SKIP_DB_UPDATE появляется после первого прогона BigFloppa с этим Jenkinsfile на main. Новый цикл не запущен.\n"
                         alpacaPost()
