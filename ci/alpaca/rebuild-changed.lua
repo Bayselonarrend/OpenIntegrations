@@ -23,8 +23,59 @@ for _, row in ipairs(A.lines(text)) do
     end
 end
 table.sort(names)
-if #names == 0 then
-    print("No add-in release to rebuild")
+
+local checkOnly = arg[1] == "--check"
+
+local function finish_current(message)
+    print(message)
+    if checkOnly then os.exit(3) end
+    os.exit(0)
+end
+
+local function addin_names(fromRev, toRev)
+    local diffText, diffCode = A.capture({
+        "git", "diff", "--name-only", fromRev, toRev, "--", "src/addins",
+    })
+    if diffCode ~= 0 then return nil end
+    local found = {}
+    local list = {}
+    for _, row in ipairs(A.lines(diffText)) do
+        local name = row:gsub("\\", "/"):match("^src/addins/([^/]+)/")
+        if name and name ~= "commons" and not found[name] then
+            if A.isfile("src/addins/" .. name .. "/release.bat") then
+                found[name] = true
+                list[#list + 1] = name
+            end
+        end
+    end
+    return list
+end
+
+local function published_sha()
+    local ref = A.env("ALPACA_ADDINS")
+    if ref == "" then ref = "addins" end
+    local msg, msgCode = A.capture({ "git", "log", "-1", "--format=%s", "origin/" .. ref })
+    if msgCode ~= 0 then return nil end
+    return A.trim(msg):match("^addins: publish (%x+)$")
+end
+
+local function zip_is_current()
+    if #names == 0 then return true end
+    local sha = published_sha()
+    if not sha then return false end
+    local head, headCode = A.capture({ "git", "rev-parse", "HEAD" })
+    if headCode ~= 0 then return false end
+    if A.trim(head) == sha then return true end
+    local changed = addin_names(sha, "HEAD")
+    if not changed then return false end
+    return #changed == 0
+end
+
+if zip_is_current() then
+    finish_current("Add-in zip is current")
+end
+if checkOnly then
+    print("Add-in zip is stale")
     os.exit(0)
 end
 if not A.windows then A.die("Add-in release.bat runs on Windows") end

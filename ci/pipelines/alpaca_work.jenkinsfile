@@ -92,11 +92,19 @@ def alpacaWantsTests() {
 }
 
 def alpacaNoChanges() {
-    if (alpacaWantsTests()) {
-        env.ALPACA_TESTS = 'true'
+    if (alpacaPostedAnswer()) {
         return
     }
-    if (alpacaPostedAnswer()) {
+    def zip = lua(args: '--check', returnStatus: true, 'ci/alpaca/rebuild-changed.lua')
+    if (zip == 0) {
+        env.ALPACA_COMMITTED = 'true'
+        return
+    }
+    if (zip != 3) {
+        error "Add-in check failed: ${zip}"
+    }
+    if (alpacaWantsTests()) {
+        env.ALPACA_TESTS = 'true'
         return
     }
     def marker = fileExists('ci/alpaca/out/started.txt') ? '' : "<!-- alpaca-start -->\n\n"
@@ -414,14 +422,6 @@ pipeline {
             steps {
                 script {
                     alpacaSay('Продолжаю сборку уже сделанного коммита.')
-                    def rebuilt = lua(returnStatus: true, 'ci/alpaca/rebuild-changed.lua')
-                    if (rebuilt == 2) {
-                        alpacaRetrigger('build')
-                        return
-                    }
-                    if (rebuilt != 0) {
-                        error "Add-in rebuild failed: ${rebuilt}"
-                    }
                     env.ALPACA_COMMITTED = 'true'
                 }
             }
@@ -455,6 +455,19 @@ pipeline {
             when { expression { return env.ALPACA_COMMITTED == 'true' } }
             steps {
                 script {
+                    def rebuilt = lua(returnStatus: true, 'ci/alpaca/rebuild-changed.lua')
+                    if (rebuilt == 2) {
+                        env.ALPACA_COMMITTED = 'false'
+                        if (!fileExists('ci/alpaca/out/comment.md')) {
+                            writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nКомпонента не собралась. Новый цикл не запущен.\n"
+                        }
+                        alpacaPost()
+                        alpacaRetrigger('build')
+                        return
+                    }
+                    if (rebuilt != 0) {
+                        error "Add-in rebuild failed: ${rebuilt}"
+                    }
                     def published = 1
                     withCredentials([gitUsernamePassword(credentialsId: 'gitalpaca', gitToolName: 'Default')]) {
                         published = lua(args: env.ALPACA_ADDINS, returnStatus: true, 'src/addins/publish-addins.lua')
