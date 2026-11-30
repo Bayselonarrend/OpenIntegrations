@@ -5,7 +5,7 @@
   "gender": "male",
   "email": "ruslan.alpaca@openintegrations.dev",
   "credential": "gitruslan",
-  "model": "claude-sonnet-4.5",
+  "model": "grok-4.7",
   "role": "reviewer",
   "job": "Alpaca/Ruslan/AlpacaReview",
   "reactTo": ["bayselonarrend", "VitalyTheAlpaca", "PolinaTheAlpaca", "KseniaTheAlpaca"]
