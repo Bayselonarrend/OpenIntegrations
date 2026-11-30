@@ -225,6 +225,11 @@ def alpacaRetrigger(String reason) {
     currentBuild.description = "${reason}: started cycle ${next}"
 }
 
+def alpacaUseMainScripts() {
+    bat 'git update-index --no-skip-worktree -- ci/alpaca/bsl-build.groovy ci/alpaca/fill-dict.groovy'
+    bat 'git checkout -f origin/main -- ci/alpaca/bsl-build.groovy ci/alpaca/fill-dict.groovy'
+}
+
 def alpacaCursor(String mode) {
     def keepTree = (mode == 'edit' || mode == 'write-tests' || mode == 'translate-dict')
     if (!keepTree) {
@@ -379,6 +384,7 @@ pipeline {
                     if (pending != 0) {
                         error "git status failed: ${pending}"
                     }
+                    alpacaUseMainScripts()
                     def dict = load('ci/alpaca/fill-dict.groovy').fill { alpacaCursor('translate-dict') }
                     if (dict < 0) {
                         def marker = fileExists('ci/alpaca/out/started.txt') ? '' : "<!-- alpaca-start -->\n\n"
@@ -488,9 +494,14 @@ pipeline {
                     alpacaSay('Начинаю сборку.')
                     def downstream
                     try {
+                        alpacaUseMainScripts()
                         downstream = load('ci/alpaca/bsl-build.groovy').startBuild()
                     } catch (err) {
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nBigFloppa не стартовал.\n\n${err}\n\nПараметр SKIP_DB_UPDATE появляется после первого прогона BigFloppa с этим Jenkinsfile на main. Новый цикл не запущен.\n"
+                        def hint = ''
+                        if ("${err}".contains('SKIP_DB_UPDATE')) {
+                            hint = "\n\nПараметр SKIP_DB_UPDATE появляется после первого прогона BigFloppa с этим Jenkinsfile на main."
+                        }
+                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nBigFloppa не стартовал.\n\n${err}${hint}\n\nНовый цикл не запущен.\n"
                         alpacaPost()
                         currentBuild.description = 'BigFloppa did not start'
                         return

@@ -42,6 +42,11 @@ def alpacaLog(String jobName, int number, int count) {
     return readFile(out)
 }
 
+def alpacaUseMainScripts() {
+    bat 'git update-index --no-skip-worktree -- ci/alpaca/bsl-build.groovy ci/alpaca/fill-dict.groovy'
+    bat 'git checkout -f origin/main -- ci/alpaca/bsl-build.groovy ci/alpaca/fill-dict.groovy'
+}
+
 def alpacaCursor(String mode) {
     def keepTree = (mode == 'translate-dict')
     if (!keepTree) {
@@ -185,6 +190,7 @@ pipeline {
                     }
                     def pending = lua(returnStatus: true, 'ci/alpaca/git-dirty.lua')
                     if (pending == 0) {
+                        alpacaUseMainScripts()
                         def dict = load('ci/alpaca/fill-dict.groovy').fill { alpacaCursor('translate-dict') }
                         if (dict < 0) {
                             writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nПеревод новых слов словаря завершился с кодом ${-dict}. Коммит не сделан.\n"
@@ -225,6 +231,7 @@ pipeline {
                     if (!skipRun) {
                         def downstream
                         try {
+                            alpacaUseMainScripts()
                             downstream = load('ci/alpaca/bsl-build.groovy').startBuild()
                         } catch (err) {
                             buildOk = false
