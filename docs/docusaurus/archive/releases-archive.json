@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-29T19:09:35",
+ "generatedAt": "2026-12-01T00:55:26",
  "s3BaseUrl": "https://releases.openintegrations.dev",
  "githubDownloadBase": "https://github.com/Bayselonarrend/OpenIntegrations/releases/download",
  "githubReleaseBase": "https://github.com/Bayselonarrend/OpenIntegrations/releases/tag",
@@ -166,6 +166,12 @@
      "icon": "media/GRPC.png",
      "description_ru": "Превышение максимального размера исходящего сообщения gRPC возвращает ошибку о пределе, а не обрыв HTTP/2",
      "description_en": "Exceeding the maximum outgoing gRPC message size returns a limit error instead of an HTTP/2 abort"
+    },
+    {
+     "lib": "GRPC",
+     "icon": "media/GRPC.png",
+     "description_ru": "Настоящий обрыв HTTP/2 в `ВызватьМетод` больше не подменяется сообщением о превышении размера",
+     "description_en": "A real HTTP/2 failure in `ExecuteMethod` is no longer replaced with a message-size error"
     },
     {
      "lib": "GRPC",
