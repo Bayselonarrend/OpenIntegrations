@@ -3,7 +3,7 @@
 // OneScript tests read those mirrors, so a BSL edit is invisible until this build pushes.
 // Empty dictionary values stop the build first: fill-dict.groovy must run before it.
 
-def run() {
+def startBuild() {
     return build(
         job: 'BigFloppa',
         wait: true,

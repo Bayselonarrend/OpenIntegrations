@@ -128,6 +128,12 @@
             {
                 "lib": "GRPC",
                 "icon": "media/GRPC.png",
+                "description_ru": "Настоящий обрыв HTTP/2 в `ВызватьМетод` больше не подменяется сообщением о превышении размера",
+                "description_en": "A real HTTP/2 failure in `ExecuteMethod` is no longer replaced with a message-size error"
+            },
+            {
+                "lib": "GRPC",
+                "icon": "media/GRPC.png",
                 "description_ru": "Подключение и вызов метода ограничены таймаутом: ожидание готовности канала входит в таймаут вызова",
                 "description_en": "Connection and method calls are limited by a timeout: channel readiness is included in the call timeout"
             },
