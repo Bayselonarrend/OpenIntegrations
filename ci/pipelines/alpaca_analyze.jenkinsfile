@@ -25,8 +25,13 @@ def alpacaCommitFeelings() {
         return
     }
     def committed = 1
+    def notes = 1
     withCredentials([gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default')]) {
         committed = lua(returnStatus: true, 'ci/alpaca/commit-feelings.lua')
+        notes = lua(returnStatus: true, 'ci/alpaca/commit-notes.lua')
+    }
+    if (notes != 0 && notes != 2) {
+        echo "notes commit failed: ${notes}"
     }
     if (committed != 0 && committed != 2) {
         echo "feelings commit failed: ${committed}"
@@ -155,7 +160,7 @@ pipeline {
                     def analyzed = lua(args: 'ci/alpaca/out/task.md', returnStatus: true, 'ci/alpaca/run-cursor.lua')
                     if (analyzed != 0) {
                         lua('ci/alpaca/restore-tree.lua')
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nРазбор не записался, Cursor CLI завершился с кодом ${analyzed}.\n"
+                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nРазбор не записался, Cursor CLI завершился с кодом ${analyzed}.\n\n@NikitaTheAlpaca\n"
                         alpacaPost()
                         error "Cursor CLI failed: ${analyzed}"
                     }
@@ -168,7 +173,7 @@ pipeline {
                     }
                     if (!(verdict in ['talk', 'rework', 'accept'])) {
                         lua('ci/alpaca/restore-tree.lua')
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nРазбор не записал verdict.txt со строкой talk, rework или accept.\n"
+                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nРазбор не записал verdict.txt со строкой talk, rework или accept.\n\n@NikitaTheAlpaca\n"
                         alpacaPost()
                         error 'Analyze verdict is missing'
                     }

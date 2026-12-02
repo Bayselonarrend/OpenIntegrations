@@ -8,5 +8,5 @@
   "model": "grok-4.7",
   "role": "tester",
   "job": "Alpaca/Polina/AlpacaTest",
-  "reactTo": ["bayselonarrend", "VitalyTheAlpaca", "RuslanTheAlpaca", "KseniaTheAlpaca"]
+  "reactTo": ["bayselonarrend", "VitalyTheAlpaca", "RuslanTheAlpaca", "KseniaTheAlpaca", "NikitaTheAlpaca"]
 }

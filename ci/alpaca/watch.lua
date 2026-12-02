@@ -123,6 +123,10 @@ local function writer(agent)
     return A.ieq(agent.role, "author") or A.ieq(agent.role, "tester") or A.ieq(agent.role, "analyst")
 end
 
+local function pipelines(agent)
+    return A.ieq(agent.role, "pipelines")
+end
+
 local claimed = {}
 local stampCache = {}
 
@@ -194,6 +198,8 @@ local fresh = fresh_items()
 for _, agent in ipairs(A.agents()) do
     if writer(agent) and author_busy(running) then
         print("agent=" .. agent.id .. " waits, another job is running: " .. table.concat(running, ", "))
+    elseif pipelines(agent) and author_busy(running) then
+        print("agent=" .. agent.id .. " waits to push main, another job is running: " .. table.concat(running, ", "))
     elseif A.ieq(agent.role, "reviewer") and (reviewer_busy(agent, running) or writer_busy(running)) then
         print("agent=" .. agent.id .. " waits until the current writing, build or tests finish")
     else

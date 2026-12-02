@@ -8,7 +8,7 @@
   "model": "grok-4.7",
   "role": "author",
   "job": "Alpaca/Vitaly/AlpacaWork",
-  "reactTo": ["bayselonarrend", "RuslanTheAlpaca", "PolinaTheAlpaca", "KseniaTheAlpaca"],
+  "reactTo": ["bayselonarrend", "RuslanTheAlpaca", "PolinaTheAlpaca", "KseniaTheAlpaca", "NikitaTheAlpaca"],
   "reviewer": "RuslanTheAlpaca",
   "reviewers": ["RuslanTheAlpaca", "bayselonarrend"],
   "tester": "PolinaTheAlpaca"

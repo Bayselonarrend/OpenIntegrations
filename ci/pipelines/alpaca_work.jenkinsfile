@@ -25,8 +25,13 @@ def alpacaCommitFeelings() {
         return
     }
     def committed = 1
+    def notes = 1
     withCredentials([gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default')]) {
         committed = lua(returnStatus: true, 'ci/alpaca/commit-feelings.lua')
+        notes = lua(returnStatus: true, 'ci/alpaca/commit-notes.lua')
+    }
+    if (notes != 0 && notes != 2) {
+        echo "notes commit failed: ${notes}"
     }
     if (committed != 0 && committed != 2) {
         echo "feelings commit failed: ${committed}"
@@ -371,7 +376,7 @@ pipeline {
                     def edited = alpacaCursor('edit')
                     if (edited != 0) {
                         def marker = fileExists('ci/alpaca/out/started.txt') ? '' : "<!-- alpaca-start -->\n\n"
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n${marker}Cursor CLI завершился с кодом ${edited}. Новый цикл не запущен.\n"
+                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n${marker}Cursor CLI завершился с кодом ${edited}. Новый цикл не запущен.\n\n@NikitaTheAlpaca\n"
                         alpacaPost()
                         error "Cursor CLI failed: ${edited}"
                     }
@@ -388,7 +393,7 @@ pipeline {
                     def dict = load('ci/alpaca/fill-dict.groovy').fill { alpacaCursor('translate-dict') }
                     if (dict < 0) {
                         def marker = fileExists('ci/alpaca/out/started.txt') ? '' : "<!-- alpaca-start -->\n\n"
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n${marker}Перевод новых слов словаря завершился с кодом ${-dict}. Коммит не сделан. Новый цикл не запущен.\n"
+                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n${marker}Перевод новых слов словаря завершился с кодом ${-dict}. Коммит не сделан. Новый цикл не запущен.\n\n@NikitaTheAlpaca\n"
                         alpacaPost()
                         error "Dictionary translation failed: ${-dict}"
                     }
@@ -465,7 +470,7 @@ pipeline {
                     if (rebuilt == 2) {
                         env.ALPACA_COMMITTED = 'false'
                         if (!fileExists('ci/alpaca/out/comment.md')) {
-                            writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nКомпонента не собралась. Новый цикл не запущен.\n"
+                            writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nКомпонента не собралась. Новый цикл не запущен.\n\n@NikitaTheAlpaca\n"
                         }
                         alpacaPost()
                         alpacaRetrigger('build')
@@ -479,7 +484,7 @@ pipeline {
                         published = lua(args: env.ALPACA_ADDINS, returnStatus: true, 'src/addins/publish-addins.lua')
                     }
                     if (published != 0) {
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nПубликация компонент не прошла. Новый цикл не запущен.\n"
+                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nПубликация компонент не прошла. Новый цикл не запущен.\n\n@NikitaTheAlpaca\n"
                         alpacaPost()
                         error "publish-addins failed: ${published}"
                     }
@@ -501,7 +506,7 @@ pipeline {
                         if ("${err}".contains('SKIP_DB_UPDATE')) {
                             hint = "\n\nПараметр SKIP_DB_UPDATE появляется после первого прогона BigFloppa с этим Jenkinsfile на main."
                         }
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nBigFloppa не стартовал.\n\n${err}${hint}\n\nНовый цикл не запущен.\n"
+                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nBigFloppa не стартовал.\n\n${err}${hint}\n\nНовый цикл не запущен.\n\n@NikitaTheAlpaca\n"
                         alpacaPost()
                         currentBuild.description = 'BigFloppa did not start'
                         return
@@ -519,7 +524,7 @@ pipeline {
                         echo "Build explanation failed: ${err}"
                     }
                     if (!fileExists('ci/alpaca/out/comment.md')) {
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nСборка не прошла: ${env.DOWNSTREAM_RESULT}\n${env.DOWNSTREAM_URL}\n"
+                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nСборка не прошла: ${env.DOWNSTREAM_RESULT}\n${env.DOWNSTREAM_URL}\n\n@NikitaTheAlpaca\n"
                     }
                     alpacaRetrigger('build')
                 }
@@ -546,7 +551,7 @@ pipeline {
                         picked = 1
                     }
                     if (picked != 0 || !fileExists('ci/alpaca/out/test-job.txt')) {
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nНе удалось выбрать тестовое задание. Новый цикл не запущен.\n"
+                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nНе удалось выбрать тестовое задание. Новый цикл не запущен.\n\n@NikitaTheAlpaca\n"
                         alpacaPost()
                         currentBuild.description = 'no test job'
                         return
@@ -613,7 +618,7 @@ pipeline {
                         }
                     }
                     if (blocked) {
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nТестовое задание не запустилось. Новый цикл не запущен.\n\n" + readFile(summaryFile)
+                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nТестовое задание не запустилось. Новый цикл не запущен.\n\n" + readFile(summaryFile) + "\n@NikitaTheAlpaca\n"
                         alpacaPost()
                         currentBuild.description = 'tests did not start'
                         return
@@ -642,11 +647,11 @@ pipeline {
                         if (summary.length() > 12000) {
                             summary = summary.substring(summary.length() - 12000)
                         }
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nВыбранные тесты упали, разбор не завершился.\n\n${summary}\n"
+                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nВыбранные тесты упали, разбор не завершился.\n\n${summary}\n\n@NikitaTheAlpaca\n"
                     }
                     if (!fileExists('ci/alpaca/out/comment.md')) {
                         def fallback = anyFailed
-                            ? "Тесты завершились с ошибкой, связь с изменёнными методами не подтверждена. Новый цикл не запущен."
+                            ? "Тесты завершились с ошибкой, связь с изменёнными методами не подтверждена. Новый цикл не запущен.\n\n@NikitaTheAlpaca"
                             : "Выбранные тесты прошли. Новый цикл не запущен."
                         writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\n${fallback}\n"
                     } else if (!anyFailed && askedRetrigger) {

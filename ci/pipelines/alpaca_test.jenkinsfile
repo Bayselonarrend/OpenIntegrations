@@ -25,8 +25,13 @@ def alpacaCommitFeelings() {
         return
     }
     def committed = 1
+    def notes = 1
     withCredentials([gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default')]) {
         committed = lua(returnStatus: true, 'ci/alpaca/commit-feelings.lua')
+        notes = lua(returnStatus: true, 'ci/alpaca/commit-notes.lua')
+    }
+    if (notes != 0 && notes != 2) {
+        echo "notes commit failed: ${notes}"
     }
     if (committed != 0 && committed != 2) {
         echo "feelings commit failed: ${committed}"
@@ -184,7 +189,7 @@ pipeline {
                         tested = lua(args: 'ci/alpaca/out/task.md', returnStatus: true, 'ci/alpaca/run-cursor.lua')
                     }
                     if (tested != 0) {
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nПроверка не записалась, Cursor CLI завершился с кодом ${tested}.\n"
+                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nПроверка не записалась, Cursor CLI завершился с кодом ${tested}.\n\n@NikitaTheAlpaca\n"
                         alpacaPost()
                         error "Cursor CLI failed: ${tested}"
                     }
@@ -193,7 +198,7 @@ pipeline {
                         alpacaUseMainScripts()
                         def dict = load('ci/alpaca/fill-dict.groovy').fill { alpacaCursor('translate-dict') }
                         if (dict < 0) {
-                            writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nПеревод новых слов словаря завершился с кодом ${-dict}. Коммит не сделан.\n"
+                            writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nПеревод новых слов словаря завершился с кодом ${-dict}. Коммит не сделан.\n\n@NikitaTheAlpaca\n"
                             alpacaPost()
                             error "Dictionary translation failed: ${-dict}"
                         }
@@ -235,12 +240,12 @@ pipeline {
                             downstream = load('ci/alpaca/bsl-build.groovy').startBuild()
                         } catch (err) {
                             buildOk = false
-                            writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nСборка зеркал не стартовала, тесты OneScript не запускались.\n\n${err}\n"
+                            writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nСборка зеркал не стартовала, тесты OneScript не запускались.\n\n${err}\n\n@NikitaTheAlpaca\n"
                         }
                         if (buildOk && (downstream.result ?: 'UNKNOWN') != 'SUCCESS') {
                             buildOk = false
                             def log = alpacaLog('BigFloppa', downstream.number as int, 500)
-                            writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nСборка зеркал не прошла, тесты OneScript не запускались. Правка BSL в зеркало ещё не попала.\n\n${downstream.absoluteUrl}\n\n${log}\n"
+                            writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nСборка зеркал не прошла, тесты OneScript не запускались. Правка BSL в зеркало ещё не попала.\n\n${downstream.absoluteUrl}\n\n${log}\n\n@NikitaTheAlpaca\n"
                         }
                     }
                     if (!skipRun && buildOk) {
@@ -288,7 +293,7 @@ pipeline {
                             }
                         }
                         if (blocked) {
-                            writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nТестовое задание не запустилось.\n\n" + readFile(summaryFile)
+                            writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nТестовое задание не запустилось.\n\n" + readFile(summaryFile) + "\n@NikitaTheAlpaca\n"
                         } else {
                             def judged = alpacaCursor('judge-tests')
                             if (judged != 0 || !fileExists('ci/alpaca/out/comment.md')) {
@@ -296,7 +301,7 @@ pipeline {
                                 if (summary.length() > 12000) {
                                     summary = summary.substring(summary.length() - 12000)
                                 }
-                                writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nПрогон завершился, разбор не записался.\n\n${summary}\n"
+                                writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nПрогон завершился, разбор не записался.\n\n${summary}\n\n@NikitaTheAlpaca\n"
                             }
                         }
                     }

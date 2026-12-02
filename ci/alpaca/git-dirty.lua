@@ -8,7 +8,7 @@ for _, line in ipairs(A.lines(text)) do
         local arrow = path:match(" %-> (.+)$")
         if arrow then path = arrow end
         path = path:gsub("^\"", ""):gsub("\"$", "")
-        if not A.is_feelings(path) then os.exit(0) end
+        if not A.is_feelings(path) and not A.is_notes(path) then os.exit(0) end
     end
 end
 os.exit(2)

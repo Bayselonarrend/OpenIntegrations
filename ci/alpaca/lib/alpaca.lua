@@ -598,6 +598,19 @@ function A.is_feelings(path)
     return path:match("^ci/alpaca/agents/[^/]+/feelings%.txt$") ~= nil
 end
 
+function A.is_notes(path)
+    path = tostring(path or ""):gsub("\\", "/")
+    return path:match("^%.agents/notes/") ~= nil
+end
+
+function A.nikita_path(path)
+    path = tostring(path or ""):gsub("\\", "/")
+    if path:match("^ci/alpaca/out/") or path:match("^%.agents/mcp/cache/") then return false end
+    if path == "AGENTS.md" then return true end
+    if path:match("^%.agents/") or path:match("^ci/") or path:match("^service/") then return true end
+    return false
+end
+
 function A.feelings_snapshot()
     local bag = {}
     local root = "ci/alpaca/agents"
@@ -614,6 +627,54 @@ function A.feelings_restore(bag)
     if type(bag) ~= "table" then return end
     for path, text in pairs(bag) do
         A.write(path, text)
+    end
+end
+
+function A.listfiles(path)
+    if not A.isdir(path) then return {} end
+    local line
+    if A.windows then
+        line = "cmd /d /c dir /s /b /a-d " .. A.quote(path)
+    else
+        line = "find " .. A.quote(path) .. " -type f"
+    end
+    local p = io.popen(line, "r")
+    if not p then return {} end
+    local text = p:read("*a") or ""
+    p:close()
+    local names = {}
+    for _, row in ipairs(A.lines(text)) do
+        row = A.trim(row)
+        if row ~= "" then names[#names + 1] = row:gsub("\\", "/") end
+    end
+    return names
+end
+
+function A.notes_snapshot()
+    local bag = {}
+    for _, file in ipairs(A.listfiles(".agents/notes")) do
+        local at = file:find("/.agents/notes/", 1, true)
+        local rel
+        if at then
+            rel = file:sub(at + #".agents/notes/")
+        elseif file:sub(1, #".agents/notes/") == ".agents/notes/" then
+            rel = file:sub(#".agents/notes/" + 1)
+        end
+        if rel and rel ~= "" and not rel:find("..", 1, true) then
+            local text = A.read(file)
+            if text then bag[rel] = text end
+        end
+    end
+    return bag
+end
+
+function A.notes_restore(bag)
+    if type(bag) ~= "table" then return end
+    for rel, text in pairs(bag) do
+        rel = tostring(rel):gsub("\\", "/"):gsub("^/+", "")
+        if rel ~= "" and not rel:find("..", 1, true) and not rel:find(":", 1, true) then
+            A.write(".agents/notes/" .. rel, text)
+        end
     end
 end
 

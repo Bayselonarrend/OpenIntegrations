@@ -70,6 +70,12 @@ local agent = A.agent(A.env("ALPACA_AGENT"))
 local agentMcp = A.root .. "/agents/" .. agent.id .. "/mcp.json"
 if not A.isfile(agentMcp) then A.die("agent mcp.json not found: " .. agentMcp) end
 local connected = A.read(agentMcp)
+local marker = "${JENKINS_MCP_BASIC}"
+if connected:find(marker, 1, true) then
+    local basic = A.env("JENKINS_MCP_BASIC")
+    if basic == "" then A.die("JENKINS_MCP_BASIC is empty") end
+    connected = plain_replace(connected, marker, basic)
+end
 print("MCP config: " .. agent.id)
 
 A.mkdirs(".cursor")
