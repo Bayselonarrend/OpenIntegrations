@@ -20,6 +20,7 @@ if not A.isdir(root) then
     os.exit(2)
 end
 
+A.redact_changes()
 for _, name in ipairs(A.listdirs(root)) do
     local path = root .. "/" .. name .. "/feelings.txt"
     if A.isfile(path) then

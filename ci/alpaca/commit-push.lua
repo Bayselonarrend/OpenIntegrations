@@ -15,6 +15,7 @@ for _, log in ipairs(A.lines(tracked)) do
     if log ~= "" then A.run({ "git", "checkout", "-q", "--", log }) end
 end
 
+A.redact_changes()
 git_exit({ "git", "add", "-A" })
 if A.isdir("ci/alpaca/out") then A.run({ "git", "reset", "-q", "--", "ci/alpaca/out" }) end
 
@@ -52,7 +53,10 @@ if msg == "" then
     if title == "" then title = "Issue " .. issue end
     msg = title
 end
-A.write(msgFile, A.trim(msg) .. "\n")
+local redacted
+msg, redacted = A.redact(A.trim(msg))
+if redacted > 0 then print("Removed Jenkins MCP token from the commit message") end
+A.write(msgFile, msg .. "\n")
 
 local agent = A.agent(A.env("ALPACA_AGENT"))
 local code = A.with_identity(agent, function()

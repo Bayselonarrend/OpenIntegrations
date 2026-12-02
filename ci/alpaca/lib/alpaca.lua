@@ -176,6 +176,87 @@ function A.write(path, text)
     f:close()
 end
 
+function A.secret_needles()
+    local list, seen = {}, {}
+    local function add(value)
+        value = tostring(value or "")
+        if #value < 8 or seen[value] then return end
+        seen[value] = true
+        list[#list + 1] = value
+    end
+    local scrub = A.read(A.out .. "/jenkins-mcp.scrub")
+    if scrub then
+        for _, line in ipairs(A.lines(scrub)) do add(A.trim(line)) end
+    end
+    for _, path in ipairs({ ".cursor/mcp.json", A.out .. "/cursor-config/mcp.json" }) do
+        local text = A.read(path)
+        if text then add(text:match("Basic ([A-Za-z0-9+/=]+)")) end
+    end
+    table.sort(list, function(a, b) return #a > #b end)
+    return list
+end
+
+function A.redact(text)
+    if type(text) ~= "string" or text == "" then return text or "", 0 end
+    local needles = A.secret_needles()
+    if #needles == 0 then return text, 0 end
+    local count = 0
+    for _, needle in ipairs(needles) do
+        local from, out, found = 1, {}, false
+        while true do
+            local at = text:find(needle, from, true)
+            if not at then
+                out[#out + 1] = text:sub(from)
+                break
+            end
+            found = true
+            count = count + 1
+            out[#out + 1] = text:sub(from, at - 1)
+            out[#out + 1] = "[jenkins-mcp]"
+            from = at + #needle
+        end
+        if found then text = table.concat(out) end
+    end
+    return text, count
+end
+
+function A.redact_file(path)
+    local text = A.read(path)
+    if not text or text:find("\0", 1, true) then return 0 end
+    local nextText, count = A.redact(text)
+    if count > 0 then
+        A.write(path, nextText)
+        print("Removed Jenkins MCP token from " .. tostring(path):gsub("\\", "/"))
+    end
+    return count
+end
+
+function A.redact_changes()
+    local text, code = A.capture({ "git", "status", "--porcelain", "-z" })
+    if code ~= 0 or not text or text == "" then return 0 end
+    local count, i = 0, 1
+    while i <= #text do
+        local bound = text:find("\0", i, true)
+        if not bound then break end
+        local rec = text:sub(i, bound - 1)
+        i = bound + 1
+        if #rec >= 4 then
+            local path = rec:sub(4)
+            local kind = rec:sub(1, 1)
+            if kind == "R" or kind == "C" then
+                local nextBound = text:find("\0", i, true)
+                if nextBound then
+                    path = text:sub(i, nextBound - 1)
+                    i = nextBound + 1
+                end
+            end
+            path = path:gsub("\\", "/")
+            if path ~= "" and A.isfile(path) then count = count + A.redact_file(path) end
+        end
+    end
+    return count
+end
+
 function A.filesize(path)
     local f = io.open(path, "rb")
     if not f then return nil end

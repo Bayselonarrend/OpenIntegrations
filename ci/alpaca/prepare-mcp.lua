@@ -18,6 +18,33 @@ local function git_show(spec)
     return text
 end
 
+local function basic_token(user, token)
+    local chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+    local data = user .. ":" .. token
+    local out = {}
+    local i = 1
+    while i <= #data do
+        local b1 = data:byte(i)
+        local b2 = (i + 1 <= #data) and data:byte(i + 1) or nil
+        local b3 = (i + 2 <= #data) and data:byte(i + 2) or nil
+        local n = b1 * 65536 + (b2 or 0) * 256 + (b3 or 0)
+        local c1 = math.floor(n / 262144) % 64
+        local c2 = math.floor(n / 4096) % 64
+        local c3 = math.floor(n / 64) % 64
+        local c4 = n % 64
+        out[#out + 1] = chars:sub(c1 + 1, c1 + 1) .. chars:sub(c2 + 1, c2 + 1)
+        if not b2 then
+            out[#out + 1] = "=="
+        elseif not b3 then
+            out[#out + 1] = chars:sub(c3 + 1, c3 + 1) .. "="
+        else
+            out[#out + 1] = chars:sub(c3 + 1, c3 + 1) .. chars:sub(c4 + 1, c4 + 1)
+        end
+        i = i + 3
+    end
+    return table.concat(out)
+end
+
 local function plain_replace(text, key, replacement)
     local out, i = {}, 1
     while true do
@@ -73,7 +100,16 @@ local connected = A.read(agentMcp)
 local marker = "${JENKINS_MCP_BASIC}"
 if connected:find(marker, 1, true) then
     local basic = A.env("JENKINS_MCP_BASIC")
-    if basic == "" then A.die("JENKINS_MCP_BASIC is empty") end
+    if basic == "" then
+        local user = A.env("JENKINS_MCP_USER")
+        local token = A.env("JENKINS_MCP_TOKEN")
+        if user == "" or token == "" then A.die("Jenkins MCP credential is empty") end
+        basic = basic_token(user, token)
+    end
+    local remembered = { basic }
+    local password = A.env("JENKINS_MCP_TOKEN")
+    if #password >= 8 then remembered[#remembered + 1] = password end
+    A.write(A.out .. "/jenkins-mcp.scrub", table.concat(remembered, "\n") .. "\n")
     connected = plain_replace(connected, marker, basic)
 end
 print("MCP config: " .. agent.id)

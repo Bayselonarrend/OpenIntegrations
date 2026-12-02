@@ -11,6 +11,7 @@ if headCode ~= 0 or A.trim(head) ~= "main" then
     A.die("Refusing to push: HEAD is " .. A.trim(head))
 end
 
+A.redact_changes()
 git_exit({ "git", "add", "--", "ci" })
 if A.isdir("service") then git_exit({ "git", "add", "--", "service" }) end
 if A.isdir(".agents") then git_exit({ "git", "add", "--", ".agents" }) end
@@ -37,6 +38,9 @@ local msgFile = A.out .. "/commit-msg.txt"
 local msg = A.trim(A.read(msgFile) or "")
 if #msg > 4000 then msg = A.trim(A.clip(msg, 4000)) end
 if msg == "" then msg = "Правка пайплайна" end
+local redacted
+msg, redacted = A.redact(msg)
+if redacted > 0 then print("Removed Jenkins MCP token from the commit message") end
 A.write(msgFile, msg .. "\n")
 
 local agent = A.agent(A.env("ALPACA_AGENT"))

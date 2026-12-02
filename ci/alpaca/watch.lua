@@ -133,7 +133,7 @@ local stampCache = {}
 local function stamps_of(issueNumber, pullNumber)
     local key = tostring(issueNumber) .. ":" .. tostring(pullNumber)
     if stampCache[key] == nil then
-        stampCache[key] = T.stamps(issueNumber, pullNumber)
+        stampCache[key] = T.tail(issueNumber, pullNumber)
     end
     return stampCache[key]
 end

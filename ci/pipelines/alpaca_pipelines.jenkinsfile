@@ -73,12 +73,11 @@ def alpacaPost() {
 
 def alpacaPrepareMcp() {
     withCredentials([usernamePassword(credentialsId: 'jenkins-mcp', usernameVariable: 'JENKINS_MCP_USER', passwordVariable: 'JENKINS_MCP_TOKEN')]) {
-        def basic = "${env.JENKINS_MCP_USER}:${env.JENKINS_MCP_TOKEN}".bytes.encodeBase64().toString()
-        env.JENKINS_MCP_BASIC = basic
         try {
             lua('ci/alpaca/prepare-mcp.lua')
         } finally {
-            env.JENKINS_MCP_BASIC = ''
+            env.JENKINS_MCP_USER = ''
+            env.JENKINS_MCP_TOKEN = ''
         }
     }
 }
@@ -221,6 +220,9 @@ pipeline {
                 }
                 if (fileExists('ci/alpaca/out/cursor-config/mcp.json')) {
                     bat 'del /q "ci\\alpaca\\out\\cursor-config\\mcp.json"'
+                }
+                if (fileExists('ci/alpaca/out/jenkins-mcp.scrub')) {
+                    bat 'del /q "ci\\alpaca\\out\\jenkins-mcp.scrub"'
                 }
             }
         }

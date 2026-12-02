@@ -1,4 +1,7 @@
 -- GitHub comments, reviews and reactions used by Watch and the eye step.
+-- stamps() reads a whole thread for the job that is already running.
+-- tail() is the Watch read: newest page first, then older pages only until the
+-- newest alpaca mention is inside the window. Three pages is the cap.
 return function(A)
     local json = A.json
     local M = {}
@@ -165,6 +168,191 @@ query($owner:String!, $name:String!, $number:Int!, $cursor:String) {
                 for _, node in ipairs(thread.comments.nodes) do add(bag, node, "createdAt") end
             end
         end
+        return bag
+    end
+
+    local function gql_data(query, variables)
+        A.mkdirs(A.out)
+        local file = A.out .. "/gql-tail.json"
+        A.write(file, json.encode({ query = query, variables = variables }))
+        local text, code = A.capture({ "gh", "api", "graphql", "--input", file })
+        if code ~= 0 or A.trim(text) == "" then return nil end
+        local ok, obj = pcall(json.decode, text)
+        if not ok or type(obj) ~= "table" then return nil end
+        if type(obj.errors) == "table" and obj.errors ~= json.null and obj.errors[1] ~= nil then
+            return nil
+        end
+        return obj.data
+    end
+
+    local function is_start(body)
+        return type(body) == "string" and body:find("<!-- alpaca-start -->", 1, true) ~= nil
+    end
+
+    local commentTail = [[
+query($owner:String!, $name:String!, $number:Int!, $cursor:String) {
+  repository(owner:$owner, name:$name) {
+    issue(number:$number) {
+      comments(last:100, before:$cursor) {
+        pageInfo { hasPreviousPage startCursor }
+        nodes { id author { login } body createdAt reactionGroups { content users(first: 10) { nodes { login } } } }
+      }
+    }
+  }
+}
+]]
+
+    local prTail = [[
+query($owner:String!, $name:String!, $number:Int!, $cursor:String) {
+  repository(owner:$owner, name:$name) {
+    pullRequest(number:$number) {
+      comments(last:100, before:$cursor) {
+        pageInfo { hasPreviousPage startCursor }
+        nodes { id author { login } body createdAt reactionGroups { content users(first: 10) { nodes { login } } } }
+      }
+    }
+  }
+}
+]]
+
+    local reviewTail = [[
+query($owner:String!, $name:String!, $number:Int!, $cursor:String) {
+  repository(owner:$owner, name:$name) {
+    pullRequest(number:$number) {
+      reviews(last:40, before:$cursor) {
+        pageInfo { hasPreviousPage startCursor }
+        nodes { id author { login } body submittedAt reactionGroups { content users(first: 10) { nodes { login } } } }
+      }
+    }
+  }
+}
+]]
+
+    local threadTail = [[
+query($owner:String!, $name:String!, $number:Int!, $cursor:String) {
+  repository(owner:$owner, name:$name) {
+    pullRequest(number:$number) {
+      reviewThreads(last:30, before:$cursor) {
+        pageInfo { hasPreviousPage startCursor }
+        nodes {
+          comments(last:40) {
+            nodes { id author { login } body createdAt reactionGroups { content users(first: 10) { nodes { login } } } }
+          }
+        }
+      }
+    }
+  }
+}
+]]
+
+    function M.tail(issueNumber, pullNumber)
+        local owner, name = A.repo:match("^([^/]+)/([^/]+)$")
+        local bag = {}
+        local known = nil
+
+        local function note(body, at)
+            if is_start(body) or not A.mentions_agent(body) then return end
+            local key = A.timekey(at)
+            if key ~= "" and (not known or key > known) then known = key end
+        end
+
+        local function take(node, field)
+            add(bag, node, field)
+            if type(node) == "table" and node ~= json.null then
+                note(node.body, node[field])
+            end
+        end
+
+        local function covered(nodes, field)
+            if not known then return false end
+            local oldest = nil
+            local count = 0
+            if type(nodes) ~= "table" or nodes == json.null then return true end
+            for _, node in ipairs(nodes) do
+                if type(node) == "table" and node ~= json.null then
+                    local key = A.timekey(node[field] or "")
+                    if key ~= "" then
+                        count = count + 1
+                        if not oldest or key < oldest then oldest = key end
+                    end
+                end
+            end
+            if count == 0 then return true end
+            return oldest <= known
+        end
+
+        local function backward(query, number, pick, absorb, field)
+            local cursor = json.null
+            local pageNo = 0
+            while pageNo < 3 do
+                pageNo = pageNo + 1
+                local data = gql_data(query, {
+                    owner = owner,
+                    name = name,
+                    number = number,
+                    cursor = cursor,
+                })
+                if type(data) ~= "table" then return end
+                local page = pick(data)
+                if type(page) ~= "table" or page == json.null then return end
+                local nodes = page.nodes
+                if type(nodes) ~= "table" or nodes == json.null then nodes = {} end
+                local measured = absorb(nodes)
+                if type(measured) ~= "table" then measured = nodes end
+                local info = type(page.pageInfo) == "table" and page.pageInfo or {}
+                if info.hasPreviousPage ~= true then return end
+                if covered(measured, field) then return end
+                if type(info.startCursor) ~= "string" or info.startCursor == "" then return end
+                cursor = info.startCursor
+            end
+        end
+
+        backward(commentTail, issueNumber, function(data)
+            if type(data.repository) ~= "table" or type(data.repository.issue) ~= "table" then return nil end
+            return data.repository.issue.comments
+        end, function(nodes)
+            for _, node in ipairs(nodes) do take(node, "createdAt") end
+        end, "createdAt")
+
+        if not pullNumber or pullNumber <= 0 then return bag end
+
+        backward(prTail, pullNumber, function(data)
+            if type(data.repository) ~= "table" or type(data.repository.pullRequest) ~= "table" then
+                return nil
+            end
+            return data.repository.pullRequest.comments
+        end, function(nodes)
+            for _, node in ipairs(nodes) do take(node, "createdAt") end
+        end, "createdAt")
+
+        backward(reviewTail, pullNumber, function(data)
+            if type(data.repository) ~= "table" or type(data.repository.pullRequest) ~= "table" then
+                return nil
+            end
+            return data.repository.pullRequest.reviews
+        end, function(nodes)
+            for _, node in ipairs(nodes) do take(node, "submittedAt") end
+        end, "submittedAt")
+
+        backward(threadTail, pullNumber, function(data)
+            if type(data.repository) ~= "table" or type(data.repository.pullRequest) ~= "table" then
+                return nil
+            end
+            return data.repository.pullRequest.reviewThreads
+        end, function(nodes)
+            local flat = {}
+            for _, thread in ipairs(nodes) do
+                if type(thread) == "table" and type(thread.comments) == "table"
+                    and type(thread.comments.nodes) == "table" then
+                    for _, node in ipairs(thread.comments.nodes) do
+                        take(node, "createdAt")
+                        flat[#flat + 1] = node
+                    end
+                end
+            end
+            return flat
+        end, "createdAt")
+
         return bag
     end
 

@@ -24,6 +24,7 @@ if not A.isdir(".agents/notes") then
     os.exit(2)
 end
 
+A.redact_changes()
 local added = A.run({ "git", "add", "--", ".agents/notes" })
 if added ~= 0 then os.exit(added) end
 
