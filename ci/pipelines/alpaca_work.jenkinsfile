@@ -551,7 +551,8 @@ pipeline {
                         picked = 1
                     }
                     if (picked != 0 || !fileExists('ci/alpaca/out/test-job.txt')) {
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nНе удалось выбрать тестовое задание. Новый цикл не запущен.\n\n@NikitaTheAlpaca\n"
+                        def why = picked != 0 ? "Cursor CLI завершился с кодом ${picked}." : "Файл задания не записан."
+                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nНе удалось выбрать тестовое задание. ${why} Новый цикл не запущен.\n\n@NikitaTheAlpaca\n"
                         alpacaPost()
                         currentBuild.description = 'no test job'
                         return
