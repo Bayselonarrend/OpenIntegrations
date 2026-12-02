@@ -1,0 +1,12 @@
+{
+  "id": "nikita",
+  "login": "NikitaTheAlpaca",
+  "name": "Альпака Никита",
+  "gender": "male",
+  "email": "nikita.alpaca@openintegrations.dev",
+  "credential": "gitnikita",
+  "model": "grok-4.7",
+  "role": "pipelines",
+  "job": "Alpaca/Nikita/AlpacaPipelines",
+  "reactTo": ["bayselonarrend", "VitalyTheAlpaca", "PolinaTheAlpaca", "RuslanTheAlpaca", "KseniaTheAlpaca"]
+}

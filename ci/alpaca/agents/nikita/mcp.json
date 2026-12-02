@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "jenkins": {
+      "type": "http",
+      "url": "http://127.0.0.1:8080/mcp-server/mcp",
+      "headers": {
+        "Authorization": "Basic ${JENKINS_MCP_BASIC}"
+      }
+    },
+    "docker": {
+      "type": "stdio",
+      "command": "docker",
+      "args": ["mcp", "gateway", "run"]
+    },
+    "alpaca": {
+      "type": "stdio",
+      "command": "lua",
+      "args": ["${workspaceFolder}/ci/alpaca/mcp/server.lua"]
+    }
+  }
+}

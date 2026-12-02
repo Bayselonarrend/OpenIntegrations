@@ -1,0 +1,173 @@
+-- Stdio MCP for the Alpaca agents. One file in methods/ is one or more tools.
+-- stdout is protocol only. Logs go to stderr.
+-- A client may send one JSON object per line, or a Content-Length header.
+-- The reply uses the same framing as the request that is being answered.
+
+local dir = (arg[0] or ""):gsub("\\", "/"):match("^(.*)/[^/]+$") or "."
+local A = dofile(dir .. "/../lib/alpaca.lua")
+local json = A.json
+
+local alpaca = A.norm(A.root)
+local repo = A.norm(alpaca .. "/../..")
+if repo == "" then repo = "." end
+local ctx = {
+    agent = A.env("ALPACA_AGENT"),
+    notes = repo .. "/.agents/notes",
+    agents = alpaca .. "/agents",
+}
+
+local function stderr(text)
+    io.stderr:write(tostring(text) .. "\n")
+end
+
+local tools = {}
+local by_name = {}
+
+local function add_tool(tool)
+    if type(tool) ~= "table" or type(tool.name) ~= "string" or type(tool.call) ~= "function" then
+        error("bad tool in methods")
+    end
+    if by_name[tool.name] then error("duplicate tool " .. tool.name) end
+    tools[#tools + 1] = tool
+    by_name[tool.name] = tool
+end
+
+local methods_dir = dir .. "/methods"
+for _, name in ipairs(A.listfiles(methods_dir)) do
+    if name:match("%.lua$") then
+        local loaded = assert(loadfile(name))()
+        if type(loaded) ~= "table" then error("method file returned no tools: " .. name) end
+        if type(loaded.name) == "string" then
+            add_tool(loaded)
+        else
+            for i = 1, #loaded do add_tool(loaded[i]) end
+        end
+    end
+end
+stderr("alpaca mcp: " .. #tools .. " tools")
+
+local framed = false
+
+local function read_exact(n)
+    local parts = {}
+    local left = n
+    while left > 0 do
+        local part = io.stdin:read(left)
+        if not part or part == "" then return nil end
+        parts[#parts + 1] = part
+        left = left - #part
+    end
+    return table.concat(parts)
+end
+
+local function next_message()
+    local line = io.stdin:read("*l")
+    if not line then return nil end
+    if line:match("^%s*$") then return next_message() end
+    local len = line:match("^[Cc]ontent%-[Ll]ength:%s*(%d+)%s*$")
+    if len then
+        framed = true
+        while true do
+            local header = io.stdin:read("*l")
+            if not header or header == "" then break end
+        end
+        return read_exact(tonumber(len))
+    end
+    if line:sub(1, 1) == "{" then
+        framed = false
+        return line
+    end
+    stderr("alpaca mcp: ignored line")
+    return next_message()
+end
+
+local function send(message)
+    local text = json.encode(message)
+    if framed then
+        io.write("Content-Length: ", #text, "\r\n\r\n", text)
+    else
+        io.write(text, "\n")
+    end
+    io.flush()
+end
+
+local function reply(id, result)
+    send({ jsonrpc = "2.0", id = id, result = result })
+end
+
+local function fail(id, code, message)
+    send({ jsonrpc = "2.0", id = id, error = { code = code, message = message } })
+end
+
+local function tool_result(text, isError)
+    return {
+        content = json.array({ { type = "text", text = text } }),
+        isError = isError and true or false,
+    }
+end
+
+local function listed_tools()
+    local list = {}
+    for i, tool in ipairs(tools) do
+        list[i] = {
+            name = tool.name,
+            description = tool.description or "",
+            inputSchema = tool.inputSchema or { type = "object", properties = {} },
+        }
+    end
+    return json.array(list)
+end
+
+local function handle(message)
+    if type(message) ~= "table" then return end
+    local id = message.id
+    local method = message.method
+    local params = type(message.params) == "table" and message.params or {}
+    if id == nil then return end
+    if method == "initialize" then
+        reply(id, {
+            protocolVersion = params.protocolVersion or "2024-11-05",
+            capabilities = { tools = { listChanged = false } },
+            serverInfo = { name = "alpaca", version = "0.1.0" },
+        })
+    elseif method == "ping" then
+        reply(id, {})
+    elseif method == "tools/list" then
+        reply(id, { tools = listed_tools() })
+    elseif method == "tools/call" then
+        local tool = by_name[tostring(params.name or "")]
+        if not tool then
+            reply(id, tool_result("unknown tool " .. tostring(params.name), true))
+            return
+        end
+        local args = type(params.arguments) == "table" and params.arguments or {}
+        local ok, text, err = pcall(tool.call, args, ctx)
+        if not ok then
+            reply(id, tool_result(tostring(text), true))
+        elseif not text then
+            reply(id, tool_result(tostring(err or "error"), true))
+        else
+            reply(id, tool_result(text, false))
+        end
+    else
+        fail(id, -32601, "Method not found")
+    end
+end
+
+while true do
+    local body = next_message()
+    if not body then break end
+    local ok, message = pcall(json.decode, body)
+    if not ok then
+        stderr("alpaca mcp: bad json")
+        fail(nil, -32700, "Parse error")
+    else
+        local ran, err = pcall(handle, message)
+        if not ran then
+            stderr("alpaca mcp: " .. tostring(err))
+            if type(message) == "table" and message.id ~= nil then
+                fail(message.id, -32603, "Internal error")
+            end
+        end
+    end
+end
