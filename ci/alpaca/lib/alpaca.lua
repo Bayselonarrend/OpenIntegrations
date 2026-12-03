@@ -176,6 +176,87 @@ function A.write(path, text)
     f:close()
 end
 
+function A.secret_needles()
+    local list, seen = {}, {}
+    local function add(value)
+        value = tostring(value or "")
+        if #value < 8 or seen[value] then return end
+        seen[value] = true
+        list[#list + 1] = value
+    end
+    local scrub = A.read(A.out .. "/jenkins-mcp.scrub")
+    if scrub then
+        for _, line in ipairs(A.lines(scrub)) do add(A.trim(line)) end
+    end
+    for _, path in ipairs({ ".cursor/mcp.json", A.out .. "/cursor-config/mcp.json" }) do
+        local text = A.read(path)
+        if text then add(text:match("Basic ([A-Za-z0-9+/=]+)")) end
+    end
+    table.sort(list, function(a, b) return #a > #b end)
+    return list
+end
+
+function A.redact(text)
+    if type(text) ~= "string" or text == "" then return text or "", 0 end
+    local needles = A.secret_needles()
+    if #needles == 0 then return text, 0 end
+    local count = 0
+    for _, needle in ipairs(needles) do
+        local from, out, found = 1, {}, false
+        while true do
+            local at = text:find(needle, from, true)
+            if not at then
+                out[#out + 1] = text:sub(from)
+                break
+            end
+            found = true
+            count = count + 1
+            out[#out + 1] = text:sub(from, at - 1)
+            out[#out + 1] = "[jenkins-mcp]"
+            from = at + #needle
+        end
+        if found then text = table.concat(out) end
+    end
+    return text, count
+end
+
+function A.redact_file(path)
+    local text = A.read(path)
+    if not text or text:find("\0", 1, true) then return 0 end
+    local nextText, count = A.redact(text)
+    if count > 0 then
+        A.write(path, nextText)
+        print("Removed Jenkins MCP token from " .. tostring(path):gsub("\\", "/"))
+    end
+    return count
+end
+
+function A.redact_changes()
+    local text, code = A.capture({ "git", "status", "--porcelain", "-z" })
+    if code ~= 0 or not text or text == "" then return 0 end
+    local count, i = 0, 1
+    while i <= #text do
+        local bound = text:find("\0", i, true)
+        if not bound then break end
+        local rec = text:sub(i, bound - 1)
+        i = bound + 1
+        if #rec >= 4 then
+            local path = rec:sub(4)
+            local kind = rec:sub(1, 1)
+            if kind == "R" or kind == "C" then
+                local nextBound = text:find("\0", i, true)
+                if nextBound then
+                    path = text:sub(i, nextBound - 1)
+                    i = nextBound + 1
+                end
+            end
+            path = path:gsub("\\", "/")
+            if path ~= "" and A.isfile(path) then count = count + A.redact_file(path) end
+        end
+    end
+    return count
+end
+
 function A.filesize(path)
     local f = io.open(path, "rb")
     if not f then return nil end
@@ -591,6 +672,91 @@ function A.wakes(agent, stamp, latest, directive)
         return false
     end
     return A.mentioned(agent, stamp.body)
+end
+
+function A.is_feelings(path)
+    path = tostring(path or ""):gsub("\\", "/")
+    return path:match("^ci/alpaca/agents/[^/]+/feelings%.txt$") ~= nil
+end
+
+function A.is_notes(path)
+    path = tostring(path or ""):gsub("\\", "/")
+    return path:match("^%.agents/notes/") ~= nil
+end
+
+function A.nikita_path(path)
+    path = tostring(path or ""):gsub("\\", "/")
+    if path:match("^ci/alpaca/out/") or path:match("^%.agents/mcp/cache/") then return false end
+    if path == "AGENTS.md" then return true end
+    if path:match("^%.agents/") or path:match("^ci/") or path:match("^service/") then return true end
+    return false
+end
+
+function A.feelings_snapshot()
+    local bag = {}
+    local root = "ci/alpaca/agents"
+    if not A.isdir(root) then return bag end
+    for _, name in ipairs(A.listdirs(root)) do
+        local path = root .. "/" .. name .. "/feelings.txt"
+        local text = A.read(path)
+        if text then bag[path] = text end
+    end
+    return bag
+end
+
+function A.feelings_restore(bag)
+    if type(bag) ~= "table" then return end
+    for path, text in pairs(bag) do
+        A.write(path, text)
+    end
+end
+
+function A.listfiles(path)
+    if not A.isdir(path) then return {} end
+    local line
+    if A.windows then
+        line = "cmd /d /c dir /s /b /a-d " .. A.quote(path)
+    else
+        line = "find " .. A.quote(path) .. " -type f"
+    end
+    local p = io.popen(line, "r")
+    if not p then return {} end
+    local text = p:read("*a") or ""
+    p:close()
+    local names = {}
+    for _, row in ipairs(A.lines(text)) do
+        row = A.trim(row)
+        if row ~= "" then names[#names + 1] = row:gsub("\\", "/") end
+    end
+    return names
+end
+
+function A.notes_snapshot()
+    local bag = {}
+    for _, file in ipairs(A.listfiles(".agents/notes")) do
+        local at = file:find("/.agents/notes/", 1, true)
+        local rel
+        if at then
+            rel = file:sub(at + #".agents/notes/")
+        elseif file:sub(1, #".agents/notes/") == ".agents/notes/" then
+            rel = file:sub(#".agents/notes/" + 1)
+        end
+        if rel and rel ~= "" and not rel:find("..", 1, true) then
+            local text = A.read(file)
+            if text then bag[rel] = text end
+        end
+    end
+    return bag
+end
+
+function A.notes_restore(bag)
+    if type(bag) ~= "table" then return end
+    for rel, text in pairs(bag) do
+        rel = tostring(rel):gsub("\\", "/"):gsub("^/+", "")
+        if rel ~= "" and not rel:find("..", 1, true) and not rel:find(":", 1, true) then
+            A.write(".agents/notes/" .. rel, text)
+        end
+    end
 end
 
 function A.with_identity(agent, fn)

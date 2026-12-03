@@ -208,4 +208,8 @@ function json.encode(v)
     return encode_value(v)
 end
 
+function json.array(t)
+    return setmetatable(t or {}, array_mt)
+end
+
 return json

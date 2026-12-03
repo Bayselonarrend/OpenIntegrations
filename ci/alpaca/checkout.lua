@@ -11,6 +11,16 @@ local function git(args)
     if code ~= 0 then os.exit(code) end
 end
 
+local function clear_skip(path)
+    local listed, listCode = A.capture({ "git", "ls-files", "-v", "--", path })
+    if listCode ~= 0 then os.exit(listCode) end
+    for _, line in ipairs(A.lines(listed)) do
+        if line:sub(1, 2) == "S " then
+            git({ "git", "update-index", "--no-skip-worktree", "--", line:sub(3) })
+        end
+    end
+end
+
 git({ "git", "fetch", "origin", "main" })
 local remote, remoteCode = A.capture({ "git", "ls-remote", "--heads", "origin", branch })
 if remoteCode ~= 0 then os.exit(remoteCode) end
@@ -23,12 +33,21 @@ end
 git({ "git", "clean", "-fd", "-e", "ci/alpaca/out" })
 
 -- Pipeline scripts stay on main. The issue branch keeps the copy from the day it was cut.
-git({ "git", "checkout", "origin/main", "--", "ci/alpaca" })
+-- feelings.txt stays with the issue branch and is committed with it.
+clear_skip("ci/alpaca")
+git({ "git", "checkout", "-f", "origin/main", "--", "ci/alpaca" })
 git({ "git", "reset", "-q", "HEAD", "--", "ci/alpaca" })
 local listed, listCode = A.capture({ "git", "ls-files", "--", "ci/alpaca" })
 if listCode ~= 0 then os.exit(listCode) end
 for _, file in ipairs(A.lines(listed)) do
-    if file ~= "" then git({ "git", "update-index", "--skip-worktree", "--", file }) end
+    if file ~= "" then
+        if A.is_feelings(file) then
+            git({ "git", "update-index", "--no-skip-worktree", "--", file })
+            git({ "git", "checkout", "HEAD", "--", file })
+        else
+            git({ "git", "update-index", "--skip-worktree", "--", file })
+        end
+    end
 end
 
 local tooling = {
@@ -36,7 +55,10 @@ local tooling = {
     "src/addins/sync-addins.sh",
     "src/addins/publish-addins.lua",
 }
-git({ "git", "checkout", "origin/main", "--", tooling[1], tooling[2], tooling[3] })
+clear_skip("src/addins/sync-addins.bat")
+clear_skip("src/addins/sync-addins.sh")
+clear_skip("src/addins/publish-addins.lua")
+git({ "git", "checkout", "-f", "origin/main", "--", tooling[1], tooling[2], tooling[3] })
 git({ "git", "reset", "-q", "HEAD", "--", tooling[1], tooling[2], tooling[3] })
 for _, file in ipairs(tooling) do
     git({ "git", "update-index", "--skip-worktree", "--", file })

@@ -17,6 +17,9 @@ if not pr:match("^%d+$") then A.die("Bad PR number: " .. pr) end
 local text = A.read(A.out .. "/comment.md")
 if not text then A.die("comment.md is missing") end
 text = A.trim(text)
+local redacted
+text, redacted = A.redact(text)
+if redacted > 0 then print("Removed Jenkins MCP token from the GitHub review") end
 if not text:find("<!-- alpaca -->", 1, true) then
     text = "<!-- alpaca -->\r\n\r\n" .. text
 end

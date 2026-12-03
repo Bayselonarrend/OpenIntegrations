@@ -20,6 +20,24 @@ def alpacaClearSkip() {
     }
 }
 
+def alpacaCommitFeelings() {
+    if (!env.ALPACA_BRANCH || !env.ALPACA_CREDENTIAL || !env.ALPACA_AGENT) {
+        return
+    }
+    def committed = 1
+    def notes = 1
+    withCredentials([gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default')]) {
+        committed = lua(returnStatus: true, 'ci/alpaca/commit-feelings.lua')
+        notes = lua(returnStatus: true, 'ci/alpaca/commit-notes.lua')
+    }
+    if (notes != 0 && notes != 2) {
+        echo "notes commit failed: ${notes}"
+    }
+    if (committed != 0 && committed != 2) {
+        echo "feelings commit failed: ${committed}"
+    }
+}
+
 def alpacaGhStatus(String scriptPath, String args = '') {
     def status = 1
     for (int attempt = 1; attempt <= 4; attempt++) {
@@ -155,7 +173,7 @@ pipeline {
                     def reviewed = lua(args: 'ci/alpaca/out/task.md', returnStatus: true, 'ci/alpaca/run-cursor.lua')
                     lua('ci/alpaca/restore-tree.lua')
                     if (reviewed != 0) {
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nРевью не записалось, Cursor CLI завершился с кодом ${reviewed}.\n"
+                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nРевью не записалось, Cursor CLI завершился с кодом ${reviewed}.\n\n@NikitaTheAlpaca\n"
                         alpacaPost('pr')
                         error "Cursor CLI failed: ${reviewed}"
                     }
@@ -180,7 +198,7 @@ pipeline {
                         error "Could not read mentions: ${newer}"
                     }
                     if (!(verdict in ['approve', 'changes'])) {
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nРевью не записало verdict.txt со строкой approve или changes.\n"
+                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nРевью не записало verdict.txt со строкой approve или changes.\n\n@NikitaTheAlpaca\n"
                         alpacaPost('pr')
                         error 'Review verdict is missing'
                     }
@@ -205,6 +223,7 @@ pipeline {
     post {
         always {
             script {
+                alpacaCommitFeelings()
                 alpacaClearSkip()
             }
         }

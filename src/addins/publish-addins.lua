@@ -34,6 +34,9 @@ end
 local head, headCode = O.capture({ "git", "-C", root, "rev-parse", "--abbrev-ref", "HEAD" })
 if headCode ~= 0 then os.exit(headCode) end
 head = O.trim(head)
+local sha, shaCode = O.capture({ "git", "-C", root, "rev-parse", "HEAD" })
+if shaCode ~= 0 then os.exit(shaCode) end
+sha = O.trim(sha)
 if head:lower() == ref:lower() then
     io.stderr:write("Checkout a work branch first.\n")
     os.exit(1)
@@ -82,7 +85,7 @@ for _, lang in ipairs({ "ru", "en" }) do
     end
 end
 
-if git({ "commit", "-m", "addins: publish" }) ~= 0 then fail() end
+if git({ "commit", "-m", "addins: publish " .. sha }) ~= 0 then fail() end
 if git({ "push", "--force", "origin", "HEAD:refs/heads/" .. ref }) ~= 0 then fail() end
 if git({ "checkout", "-f", head }) ~= 0 then fail() end
 O.run({ "git", "-C", root, "branch", "-D", "addins-publish-tmp" })

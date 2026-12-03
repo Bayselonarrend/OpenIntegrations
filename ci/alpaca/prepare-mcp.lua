@@ -18,12 +18,31 @@ local function git_show(spec)
     return text
 end
 
-local function collect(value, out)
-    if type(value) == "string" then
-        out[#out + 1] = value
-    elseif type(value) == "table" and value ~= A.json.null then
-        for _, item in pairs(value) do collect(item, out) end
+local function basic_token(user, token)
+    local chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+    local data = user .. ":" .. token
+    local out = {}
+    local i = 1
+    while i <= #data do
+        local b1 = data:byte(i)
+        local b2 = (i + 1 <= #data) and data:byte(i + 1) or nil
+        local b3 = (i + 2 <= #data) and data:byte(i + 2) or nil
+        local n = b1 * 65536 + (b2 or 0) * 256 + (b3 or 0)
+        local c1 = math.floor(n / 262144) % 64
+        local c2 = math.floor(n / 4096) % 64
+        local c3 = math.floor(n / 64) % 64
+        local c4 = n % 64
+        out[#out + 1] = chars:sub(c1 + 1, c1 + 1) .. chars:sub(c2 + 1, c2 + 1)
+        if not b2 then
+            out[#out + 1] = "=="
+        elseif not b3 then
+            out[#out + 1] = chars:sub(c3 + 1, c3 + 1) .. "="
+        else
+            out[#out + 1] = chars:sub(c3 + 1, c3 + 1) .. chars:sub(c4 + 1, c4 + 1)
+        end
+        i = i + 3
     end
+    return table.concat(out)
 end
 
 local function plain_replace(text, key, replacement)
@@ -49,11 +68,6 @@ local function resolve(path, root)
     return A.norm(expanded)
 end
 
-local function leaf(item)
-    local text = plain_replace(item, "${workspaceFolder}", ""):gsub("\\", "/")
-    return text:match("([^/]+)$") or ""
-end
-
 local function url_name(url)
     return url:gsub("%?.*$", ""):gsub("#.*$", ""):match("([^/]+)$")
 end
@@ -65,14 +79,7 @@ if A.isfile(configPath) then
     config = A.decode(A.read(configPath), configPath)
 end
 local mcp = mcp_block(config)
-local serversText = nil
-if mcp then
-    local serversRel = tostring(node(node(mcp, "serversFile"), "value") or "")
-    if serversRel == "" then A.die("ai.mcp.serversFile is empty") end
-    local serversPath = resolve(serversRel, root)
-    if not A.isfile(serversPath) then A.die("mcpServers file not found: " .. serversPath) end
-    serversText = A.read(serversPath)
-else
+if not mcp then
     local mainConfig = git_show("origin/main:ci/config_global.json")
     if mainConfig then
         config = A.decode(mainConfig, "origin/main:ci/config_global.json")
@@ -82,26 +89,30 @@ else
         print("MCP settings are absent, skip")
         os.exit(0)
     end
-    local serversRel = tostring(node(node(mcp, "serversFile"), "value") or "")
-    if serversRel == "" then A.die("ai.mcp.serversFile is empty") end
-    local gitPath = serversRel:gsub("^%./", ""):gsub("\\", "/")
-    serversText = git_show("origin/main:" .. gitPath)
-    if not serversText then A.die("mcpServers file not found on origin/main: " .. gitPath) end
     print("MCP settings taken from origin/main")
 end
 
-local servers = A.decode(serversText, "mcpServers")
-local strings = {}
-collect(servers, strings)
-
-local connected = serversText
-if A.env("ALPACA_AGENT") ~= "" then
-    local agent = A.agent(A.env("ALPACA_AGENT"))
-    local agentMcp = A.root .. "/agents/" .. agent.id .. "/mcp.json"
-    if not A.isfile(agentMcp) then A.die("agent mcp.json not found: " .. agentMcp) end
-    connected = A.read(agentMcp)
-    print("MCP config: " .. agent.id)
+if A.env("ALPACA_AGENT") == "" then A.die("ALPACA_AGENT is empty") end
+local agent = A.agent(A.env("ALPACA_AGENT"))
+local agentMcp = A.root .. "/agents/" .. agent.id .. "/mcp.json"
+if not A.isfile(agentMcp) then A.die("agent mcp.json not found: " .. agentMcp) end
+local connected = A.read(agentMcp)
+local marker = "${JENKINS_MCP_BASIC}"
+if connected:find(marker, 1, true) then
+    local basic = A.env("JENKINS_MCP_BASIC")
+    if basic == "" then
+        local user = A.env("JENKINS_MCP_USER")
+        local token = A.env("JENKINS_MCP_TOKEN")
+        if user == "" or token == "" then A.die("Jenkins MCP credential is empty") end
+        basic = basic_token(user, token)
+    end
+    local remembered = { basic }
+    local password = A.env("JENKINS_MCP_TOKEN")
+    if #password >= 8 then remembered[#remembered + 1] = password end
+    A.write(A.out .. "/jenkins-mcp.scrub", table.concat(remembered, "\n") .. "\n")
+    connected = plain_replace(connected, marker, basic)
 end
+print("MCP config: " .. agent.id)
 
 A.mkdirs(".cursor")
 A.write(".cursor/mcp.json", connected)
@@ -109,21 +120,16 @@ A.mkdirs(A.out .. "/cursor-config")
 local rootUrl = root:gsub("\\", "/")
 A.write(A.out .. "/cursor-config/mcp.json", plain_replace(connected, "${workspaceFolder}", rootUrl))
 
+local cacheRel = tostring(node(node(mcp, "cachePath"), "value") or "")
+if cacheRel == "" then cacheRel = "./.agents/mcp/cache" end
+local cacheDir = resolve(cacheRel, root):gsub("/+$", "")
 local downloads = node(node(mcp, "downloads"), "value")
 if type(downloads) ~= "table" or downloads == A.json.null then downloads = {} end
 for _, url in ipairs(downloads) do
     if type(url) == "string" and url ~= "" then
         local name = url_name(url)
         if not name or name == "" then A.die("URL has no file name: " .. url) end
-        local match = nil
-        for _, item in ipairs(strings) do
-            if leaf(item) == name then
-                match = item
-                break
-            end
-        end
-        if not match then A.die("mcpServers has no path for " .. name) end
-        local dest = resolve(match, root)
+        local dest = cacheDir .. "/" .. name
         if A.isfile(dest) and (A.filesize(dest) or 0) > 0 then
             print("MCP file present: " .. dest)
         else

@@ -6,13 +6,16 @@ local function allowed(path)
     if path == "service/releases.json" then return true end
     if path == "service/dictionaries/en.json" then return true end
     if path == "service/dictionaries/knownWords.txt" then return true end
-    if path == "media/catalogs/names.json" then return true end
+    if path:match("^media/") then return true end
+    if path == "README.md" or path == "README_ENG.md" then return true end
+    if path == "CODE_OF_CONDUCT.md" or path == "CONTRIBUTING.md" or path == "LICENSE" then return true end
     if path:match("^docs/ru/md/Start/") then return true end
     if path:match("^docs/en/md/Start/") then return true end
     if path:match("^docs/ru/md/Instructions/[^/]+%.md$") then return true end
     if path:match("^docs/en/md/Instructions/[^/]+%.md$") then return true end
     if path:match("^ci/alpaca/out/") then return true end
     if path:match("^ci/alpaca/agents/[^/]+/feelings%.txt$") then return true end
+    if path:match("^%.agents/notes/") then return true end
     return false
 end
 
