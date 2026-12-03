@@ -71,4 +71,4 @@ Standard control sequences are allowed in passed parameters: `\n`, `\r`, `\v`, a
 
 To keep a sequence as literal text, escape it with a second `\` (for example, `\\n`).
 
-Calling the same methods from an AI agent is described in [MCP](./mcp-server).
+Calling the same methods from an AI agent is described in [MCP](./mcp-server). Exchange with a long-lived process over STDIO and HTTP is described in [Servers](./server).

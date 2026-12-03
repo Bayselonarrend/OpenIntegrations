@@ -9,7 +9,7 @@
 - **HTTP server.** `oint server http` accepts requests on a chosen port. The response is JSON or, when configured, Janx. POST, GET, and an expected `Authorization` header can be enabled for the request.
 - **MCP.** `oint mcp start` runs a [Model Context Protocol](https://modelcontextprotocol.io/) server over the standard streams. The agent receives the list of libraries and methods, reads parameters, and runs a call. Values from the configuration file replace variable names, so secrets stay out of the agent context.
 
-Calling methods from the command line is described in [CLI](/docs/Start/CLI-version/cli). The agent server is described in [MCP](/docs/Start/CLI-version/mcp-server).
+Calling methods from the command line is described in [CLI](/docs/Start/CLI-version/cli). The STDIO and HTTP server protocol is described in [Servers](/docs/Start/CLI-version/server). The agent server is described in [MCP](/docs/Start/CLI-version/mcp-server).
 
 ## Installation
 
@@ -70,4 +70,5 @@ What each file contains and how the variants differ is described in [About relea
 Each way of working is described on its own page:
 
 - [CLI](/docs/Start/CLI-version/cli) — calling methods from the command line, help, parameters, and the result output
+- [STDIO and HTTP servers](/docs/Start/CLI-version/server) — the protocol of `oint server stdio` and `oint server http` for a program that keeps the process open
 - [MCP](/docs/Start/CLI-version/mcp-server) — the server for an AI agent, the configuration file, and connecting it in Cursor, Kiro, and Cline
