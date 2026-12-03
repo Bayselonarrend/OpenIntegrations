@@ -40,12 +40,19 @@ Function StartServer(Val MessageSeparator = "", Val SeparateStart = False, Val S
 
 	OPI_TypeConversion.GetLine(StreamsEncoding);
 	OPI_TypeConversion.GetLine(MessageSeparator);
-	OPI_TypeConversion.GetLine(SeparateStart);
+	OPI_TypeConversion.GetBoolean(SeparateStart);
 		
 	If ValueIsFilled(StreamsEncoding) Then
 		Console.InputEncoding = StreamsEncoding;
 		Console.OutputEncoding = StreamsEncoding;
 	EndIf;
+
+	If MessageSeparator = "" Or MessageSeparator = Undefined Then
+		MessageSeparator = Chars.LF;
+	EndIf;
+
+	OutputStream = Console.OpenStandardOutput();
+	OutputWriting = New DataWriter(OutputStream, Console.OutputEncoding);
 
 	While True Do
 		
@@ -64,7 +71,7 @@ Function StartServer(Val MessageSeparator = "", Val SeparateStart = False, Val S
 			
 		Except
 			
-			Response = ErrorDescription();
+			Response = BriefErrorDescription(ErrorInfo());
 
 		EndTry;
 		
@@ -72,15 +79,14 @@ Function StartServer(Val MessageSeparator = "", Val SeparateStart = False, Val S
 			Continue;
 		EndIf;
 		
-		OPI_TypeConversion.GetLine(Response);		
-		
+		OPI_TypeConversion.GetLine(Response);
+
 		If SeparateStart Then
-			ResponseTemplate = "%2%1%2";
-		Else
-			ResponseTemplate = "%1%2";
+			Response = MessageSeparator + Response;
 		EndIf;
 
-		Console.Write(StrTemplate(ResponseTemplate, TrimAll(Response), MessageSeparator));
+		OutputWriting.WriteChars(Response + MessageSeparator);
+		OutputWriting.Flush();
 		
 	EndDo;
 	
@@ -110,10 +116,14 @@ Function ProcessRequest(Val DataString)
 	Method = StringParts[0];
 	StringParts.Delete(0);
 
-	MethodData = OPIObject.GetMethodData(Command, Method);
+	Try
+		MethodData = OPIObject.GetMethodData(Command, Method);
+	Except
+		MethodData = Undefined;
+	EndTry;
     
 	If MethodData = Undefined Then
-		Raise "Error in method or command name!"	
+		Raise "Error in method or command name!";
 	EndIf;
 	
 	ParameterDescriptionList = MethodData["params"];

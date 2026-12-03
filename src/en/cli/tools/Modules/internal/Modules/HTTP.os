@@ -55,21 +55,17 @@ Function StartServer(Val Port, Val Post = True, Val Get = False, Val Janx = Fals
 	PostAllowed = Post;
 	UseJanx = Janx;
 	
-	While True Do
+	Try
 		
-		Try
-			
-			WebServer = New WebServer(Port);
-			WebServer.AddRequestsHandler(ЭтотОбъект, "MainHandler");
-			WebServer.Start();
-			
-		Except
-			Message(ErrorDescription());
-		EndTry;
-
-		Sleep(5000);
-
-	EndDo;
+		WebServer = New WebServer(Port);
+		WebServer.AddRequestsHandler(ЭтотОбъект, "MainHandler");
+		WebServer.Start();
+		Raise "HTTP server stopped";
+		
+	Except
+		Message(ErrorDescription());
+		Exit(1);
+	EndTry;
 	
 EndFunction
 
@@ -106,11 +102,13 @@ Procedure MainHandler(Context, NextHandler) Export
         
     Except
         
-        Result = BriefErrorDescription(ErrorInfo());
+        StatusCode = Context.Response.StatusCode;
         
-        If Context.Response.StatusCode = 200 Then
-            Context.Response.StatusCode = 500;
+        If StatusCode < 400 Then
+            StatusCode = 500;
         EndIf;
+        
+        Result = Error(Context, StatusCode, BriefErrorDescription(ErrorInfo()));
         
     EndTry;
     
@@ -178,7 +176,15 @@ Function ProcessRequest(Context, Val HTTPMethod)
 		NormalizeResult(Result);
 
 	Except
-		Result = Error(Context, 400, BriefErrorDescription(ErrorInfo()));
+		
+		StatusCode = Context.Response.StatusCode;
+		
+		If StatusCode < 400 Then
+			StatusCode = 400;
+		EndIf;
+		
+		Result = Error(Context, StatusCode, BriefErrorDescription(ErrorInfo()));
+		
 	EndTry;
 	
 	Return Result;

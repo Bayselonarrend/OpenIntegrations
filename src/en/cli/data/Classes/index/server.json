@@ -31,7 +31,7 @@
      "title": "MessageSeparator",
      "name": "--sprt",
      "types": "String",
-     "description": "tring appended to the end of the server response",
+     "description": "String at the end of the response. An empty value sets a line break as the boundary",
      "default": "Empty value",
      "short": "-s"
     },

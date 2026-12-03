@@ -35,7 +35,7 @@
 // Starts a server for exchange via standard input/output streams
 // 
 // Parameters:
-// MessageSeparator - String - tring appended to the end of the server response - sprt
+// MessageSeparator - String - String at the end of the response. An empty value sets a line break as the boundary - sprt
 // SeparateStart - Boolean - Additionally inserts a separator at the beginning of the message - bsprt
 // StreamsEncoding - String - Use a specific encoding regardless of the shell - enc
 //
