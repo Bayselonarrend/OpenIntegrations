@@ -9,7 +9,7 @@
 - **HTTP-сервер.** Команда `oint server http` принимает запросы на выбранном порту. Ответ уходит как JSON или, по настройке, как Janx. Для запроса можно включить POST, GET и проверку заголовка `Authorization`.
 - **MCP.** Команда `oint mcp start` поднимает сервер [Model Context Protocol](https://modelcontextprotocol.io/) поверх стандартных потоков. Агент получает список библиотек и методов, читает параметры и выполняет вызов. Значения из файла конфигурации подставляются на место имён переменных, поэтому секреты не попадают в контекст агента.
 
-Про вызов из командной строки написано в подразделе [CLI](/docs/Start/CLI-version/cli). Про сервер для агента — в подразделе [MCP](/docs/Start/CLI-version/mcp-server).
+Про вызов из командной строки написано в подразделе [CLI](/docs/Start/CLI-version/cli). Протокол серверов STDIO и HTTP — в подразделе [Серверы](/docs/Start/CLI-version/server). Про сервер для агента — в подразделе [MCP](/docs/Start/CLI-version/mcp-server).
 
 ## Установка
 
@@ -70,4 +70,5 @@ opm install -f "./oint-cli-x.x.x_ru.ospx"
 Дальше каждый способ работы разобран отдельно:
 
 - [CLI](/docs/Start/CLI-version/cli) — вызов методов из командной строки, справка, параметры и вывод результата
+- [Серверы STDIO и HTTP](/docs/Start/CLI-version/server) — протокол `oint server stdio` и `oint server http` для программы, которая держит процесс открытым
 - [MCP](/docs/Start/CLI-version/mcp-server) — сервер для ИИ-агента, файл конфигурации и подключение в Cursor, Kiro и Cline
