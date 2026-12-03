@@ -164,8 +164,32 @@
     {
      "lib": "GRPC",
      "icon": "media/GRPC.png",
+     "description_ru": "Превышение максимального размера исходящего сообщения gRPC возвращает ошибку о пределе, а не обрыв HTTP/2",
+     "description_en": "Exceeding the maximum outgoing gRPC message size returns a limit error instead of an HTTP/2 abort"
+    },
+    {
+     "lib": "GRPC",
+     "icon": "media/GRPC.png",
+     "description_ru": "Настоящий обрыв HTTP/2 в `ВызватьМетод` больше не подменяется сообщением о превышении размера",
+     "description_en": "A real HTTP/2 failure in `ExecuteMethod` is no longer replaced with a message-size error"
+    },
+    {
+     "lib": "GRPC",
+     "icon": "media/GRPC.png",
      "description_ru": "Подключение и вызов метода ограничены таймаутом: ожидание готовности канала входит в таймаут вызова",
      "description_en": "Connection and method calls are limited by a timeout: channel readiness is included in the call timeout"
+    },
+    {
+     "lib": "GRPC",
+     "icon": "media/GRPC.png",
+     "description_ru": "`ПолучитьНастройкиTls` принимает клиентский ключ и цепочку сертификатов для mTLS: при каждом соединении они передаются двоичными данными",
+     "description_en": "`GetTlsSettings` accepts a client key and certificate chain for mTLS; both are sent as binary data on every connection"
+    },
+    {
+     "lib": "GRPC",
+     "icon": "media/GRPC.png",
+     "description_ru": "Ошибка подключения gRPC без TLS включает цепочку причин, поэтому в тексте таймаута видно истечение срока",
+     "description_en": "A non-TLS gRPC connection error includes the cause chain, so a timeout shows that the deadline elapsed"
     },
     {
      "lib": "SSH",

@@ -15978,7 +15978,7 @@
     }
    ],
    "example": "```bsl title=\"Пример использования для 1С:Предприятие/OneScript\"\n    Адрес = \"https://grpcb.in:9001\";\n\n    Proto1 = \"https://hut.openintegrations.dev/test_data/grpcbin_with_import.proto\"; // Строка, путь к файлу или URL\n    Proto2 = \"https://hut.openintegrations.dev/test_data/mt.proto\";     // Строка, путь к файлу или URL\n\n    Схемы = Новый Соответствие;\n    Схемы.Вставить(\"main.proto\"    , Proto1); // Основной\n    Схемы.Вставить(\"my_types.proto\", Proto2); // Для импорта в основной\n\n    Мета      = Новый Структура(\"somekey\", \"somevalue\");\n    Результат = OPI_GRPC.ПолучитьПараметрыСоединения(Адрес, Схемы, Мета);\n```",
-   "result": "```json title=\"Результат\"\n{\n \"address\": \"https://grpcb.in:9001\",\n \"metadata\": {\n  \"somekey\": \"***\"\n },\n \"proto\": {\n  \"main.proto\": \"https://hut.openintegrations.dev/test_data/grpcbin_with_import.proto\",\n  \"my_types.proto\": \"https://hut.openintegrations.dev/test_data/mt.proto\"\n }\n}\n```"
+   "result": "```json title=\"Результат\"\n{\n \"address\": \"https://127.0.0.1:9001\",\n \"metadata\": {\n  \"somekey\": \"***\"\n },\n \"connect_timeout_ms\": 10000,\n \"proto\": {\n  \"main.proto\": \"https://hut.openintegrations.dev/test_data/grpcbin_with_import.proto\",\n  \"my_types.proto\": \"https://hut.openintegrations.dev/test_data/mt.proto\"\n }\n}\n```"
   },
   {
    "library": "GRPC",
@@ -16004,10 +16004,24 @@
      "types": "Строка",
      "description": "Путь к корневому PEM файлу сертификата, если его нет в системном хранилище",
      "required": false
+    },
+    {
+     "name": "ПутьККлиентскомуКлючу",
+     "cli": "--clientkey",
+     "types": "Строка",
+     "description": "Путь к незашифрованному PEM файлу приватного ключа клиента для mTLS",
+     "required": false
+    },
+    {
+     "name": "ПутьККлиентскомуСертификату",
+     "cli": "--clientcert",
+     "types": "Строка",
+     "description": "Путь к PEM файлу цепочки сертификатов клиента: лист, затем промежуточные",
+     "required": false
     }
    ],
-   "example": "```bsl title=\"Пример использования для 1С:Предприятие/OneScript\"\n    Результат = OPI_GRPC.ПолучитьНастройкиTls(Истина);\n```",
-   "result": "```json title=\"Результат\"\n{\n \"use_tls\": true,\n \"accept_invalid_certs\": true\n}\n```"
+   "example": "```bsl title=\"Пример использования для 1С:Предприятие/OneScript\"\n    Результат = OPI_GRPC.ПолучитьНастройкиTls(Истина, \"ca.pem\", \"client.key\", \"client.crt\");\n```",
+   "result": "```json title=\"Результат\"\n{\n \"use_tls\": true,\n \"accept_invalid_certs\": true,\n \"ca_cert_path\": \"ca.pem\",\n \"client_key_path\": \"***\",\n \"client_cert_path\": \"***\"\n}\n```"
   },
   {
    "library": "GRPC",
@@ -16043,7 +16057,7 @@
     }
    ],
    "example": "```bsl title=\"Пример использования для 1С:Предприятие/OneScript\"\n    Результат = OPI_GRPC.ПолучитьНастройкиЛогирования(Истина, 100, ПолучитьИмяВременногоФайла());\n```",
-   "result": "```json title=\"Результат\"\n{\n \"mode\": \"both\",\n \"max_entries\": 100,\n \"file_path\": \"C:\\\\Users\\\\bayselonarrend\\\\AppData\\\\Local\\\\Temp\\\\3uh3jmuo.3do\"\n}\n```"
+   "result": "```json title=\"Результат\"\n{\n \"mode\": \"both\",\n \"max_entries\": 100,\n \"file_path\": \"C:\\\\Users\\\\bayselonarrend\\\\AppData\\\\Local\\\\Temp\\\\h0bmyrkm.ska\"\n}\n```"
   },
   {
    "library": "GRPC",
@@ -16079,7 +16093,7 @@
     }
    ],
    "example": "```bsl title=\"Пример использования для 1С:Предприятие/OneScript\"\n    ФайлЛога             = ПолучитьИмяВременногоФайла(\"txt\");\n    НастройкиЛогирования = OPI_GRPC.ПолучитьНастройкиЛогирования(Истина, 100, ФайлЛога);\n\n    Адрес = \"https://grpcb.in:9001\";\n\n    Proto1 = \"https://hut.openintegrations.dev/test_data/grpcbin_with_import.proto\";\n    Proto2 = \"https://hut.openintegrations.dev/test_data/mt.proto\";\n\n    Схемы = Новый Соответствие;\n    Схемы.Вставить(\"main.proto\"    , Proto1);\n    Схемы.Вставить(\"my_types.proto\", Proto2);\n\n    Параметры = OPI_GRPC.ПолучитьПараметрыСоединения(Адрес, Схемы);\n    Tls       = OPI_GRPC.ПолучитьНастройкиTls(Истина);\n\n    Соединение = OPI_GRPC.ОткрытьСоединение(Параметры, Tls, НастройкиЛогирования);\n\n    Если Не OPI_GRPC.ЭтоКоннектор(Соединение) Тогда\n        ВызватьИсключение OPI_Инструменты.JSONСтрокой(Соединение);\n    КонецЕсли;\n\n    Сервис = \"grpcbin.GRPCBin\";\n    Метод  = \"DummyUnary\";\n\n    Результат = OPI_GRPC.ВызватьМетод(Соединение, Сервис, Метод);\n\n    Результат = OPI_GRPC.ПолучитьЛог(Соединение);\n```",
-   "result": "```json title=\"Результат\"\n{\n \"logs\": [\n  \"[2026-09-01 20:11:07.401] Connecting to gRPC server https://grpcb.in:9001\",\n  \"[2026-09-01 20:11:07.572] Connected to gRPC server\",\n  \"[2026-09-01 20:11:07.639] Call grpcbin.GRPCBin/DummyUnary\"\n ],\n \"result\": true,\n \"returned\": 3,\n \"total\": 3\n}\n```"
+   "result": "```json title=\"Результат\"\n{\n \"logs\": [\n  \"[2026-11-30 10:41:09.353] Connecting to gRPC server https://127.0.0.1:9001\",\n  \"[2026-11-30 10:41:09.365] Connected to gRPC server\",\n  \"[2026-11-30 10:41:09.404] Call grpcbin.GRPCBin/DummyUnary\"\n ],\n \"result\": true,\n \"returned\": 3,\n \"total\": 3\n}\n```"
   },
   {
    "library": "GRPC",
@@ -16237,7 +16251,7 @@
     }
    ],
    "example": "```bsl title=\"Пример использования для 1С:Предприятие/OneScript\"\n    Адрес = \"https://grpcb.in:9001\";\n\n    Proto1 = \"https://hut.openintegrations.dev/test_data/grpcbin_with_import.proto\"; // Строка, путь к файлу или URL\n    Proto2 = \"https://hut.openintegrations.dev/test_data/mt.proto\";     // Строка, путь к файлу или URL\n\n    Схемы = Новый Соответствие;\n    Схемы.Вставить(\"main.proto\"    , Proto1); // Основной\n    Схемы.Вставить(\"my_types.proto\", Proto2); // Для импорта в основной\n\n    Параметры = OPI_GRPC.ПолучитьПараметрыСоединения(Адрес, Схемы);\n    Tls       = OPI_GRPC.ПолучитьНастройкиTls(Истина);\n\n    Сервис = \"grpcbin.GRPCBin\";\n    Метод  = \"DummyServerStream\";\n\n    Соединение = OPI_GRPC.ОткрытьСоединение(Параметры, Tls);\n\n    Если Не OPI_GRPC.ЭтоКоннектор(Соединение) Тогда\n        ВызватьИсключение Соединение[\"error\"];\n    КонецЕсли;\n\n    МассивСтрок = Новый Массив;\n    МассивСтрок.Добавить(\"one\");\n    МассивСтрок.Добавить(\"two\");\n    МассивСтрок.Добавить(\"three\");\n\n    Данные = Новый Соответствие;\n    Данные.Вставить(\"f_string\" , \"Test message\");\n    Данные.Вставить(\"f_int32\"  , 123);\n    Данные.Вставить(\"f_bool\"   , Истина);\n    Данные.Вставить(\"f_strings\", МассивСтрок);\n    Данные.Вставить(\"f_sub\"    , Новый Структура(\"f_string\", \"Nested value\"));\n\n    Результат = OPI_GRPC.ИнициализироватьСерверныйПоток(Соединение, Сервис, Метод, Данные); // <---\n\n    Если Не Результат[\"result\"] Тогда\n        ВызватьИсключение Результат[\"error\"];\n    Иначе\n        IDПотока = Результат[\"streamId\"];\n    КонецЕсли;\n\n    МассивСообщений = Новый Массив;\n\n    Пока Истина Цикл\n\n        ТекущееСообщение = OPI_GRPC.ПолучитьСообщение(Соединение, IDПотока);\n\n        Если Не ТекущееСообщение[\"result\"] Тогда\n\n            Ошибка = ТекущееСообщение[\"error\"];\n\n            Если Ошибка = \"Timeout\" Тогда\n                Продолжить;\n            ИначеЕсли Ошибка = \"Closed\" Тогда\n                Прервать;\n            Иначе\n                ВызватьИсключение Ошибка;\n            КонецЕсли;\n\n        Иначе\n\n            ДанныеСообщения = ТекущееСообщение[\"message\"];\n\n            Если ЗначениеЗаполнено(ДанныеСообщения) Тогда\n                МассивСообщений.Добавить(ДанныеСообщения);\n            КонецЕсли;\n\n        КонецЕсли;\n\n    КонецЦикла;\n```",
-   "result": "```json title=\"Результат\"\n{\n \"result\": true,\n \"streamId\": \"99f83998-b5cb-4db1-bdfb-8d1a319b5e76\"\n}\n```"
+   "result": "```json title=\"Результат\"\n{\n \"result\": true,\n \"streamId\": \"99fe06e1-6c11-4d4f-974d-0735b5678004\"\n}\n```"
   },
   {
    "library": "GRPC",
@@ -16323,7 +16337,7 @@
     }
    ],
    "example": "```bsl title=\"Пример использования для 1С:Предприятие/OneScript\"\n    Адрес = \"https://grpcb.in:9001\";\n\n    Proto1 = \"https://hut.openintegrations.dev/test_data/grpcbin_with_import.proto\"; // Строка, путь к файлу или URL\n    Proto2 = \"https://hut.openintegrations.dev/test_data/mt.proto\";     // Строка, путь к файлу или URL\n\n    Схемы = Новый Соответствие;\n    Схемы.Вставить(\"main.proto\"    , Proto1); // Основной\n    Схемы.Вставить(\"my_types.proto\", Proto2); // Для импорта в основной\n\n    Параметры = OPI_GRPC.ПолучитьПараметрыСоединения(Адрес, Схемы);\n    Tls       = OPI_GRPC.ПолучитьНастройкиTls(Истина);\n\n    Сервис = \"grpcbin.GRPCBin\";\n    Метод  = \"DummyBidirectionalStreamStream\";\n\n    Соединение = OPI_GRPC.ОткрытьСоединение(Параметры, Tls);\n\n    Если Не OPI_GRPC.ЭтоКоннектор(Соединение) Тогда\n        ВызватьИсключение Соединение[\"error\"];\n    КонецЕсли;\n\n    МассивСтрок = Новый Массив;\n    МассивСтрок.Добавить(\"one\");\n    МассивСтрок.Добавить(\"two\");\n    МассивСтрок.Добавить(\"three\");\n\n    Данные = Новый Соответствие;\n    Данные.Вставить(\"f_string\" , \"Test message\");\n    Данные.Вставить(\"f_bool\"   , Истина);\n    Данные.Вставить(\"f_strings\", МассивСтрок);\n    Данные.Вставить(\"f_sub\"    , Новый Структура(\"f_string\", \"Nested value\"));\n\n    Результат = OPI_GRPC.ИнициализироватьДвунаправленныйПоток(Соединение, Сервис, Метод); // <---\n\n    Если Не Результат[\"result\"] Тогда\n        ВызватьИсключение Результат[\"error\"];\n    Иначе\n        IDПотока = Результат[\"streamId\"];\n    КонецЕсли;\n\n    МассивРезультата = Новый Массив;\n    Счетчик          = 0;\n\n    Пока Счетчик < 10 Цикл\n\n        Данные.Вставить(\"f_int32\", Счетчик + 1);\n\n        ТекущаяОтправка = OPI_GRPC.ОтправитьСообщение(Соединение, IDПотока, Данные);\n\n        Если Не ТекущаяОтправка[\"result\"] Тогда\n\n            Ошибка = ТекущаяОтправка[\"error\"];\n\n            Если Ошибка = \"Timeout\" Тогда\n                Продолжить;\n            Иначе\n                 ВызватьИсключение СтрШаблон(\"Ошибка отправки: %1 (обработано сообщений %2)\", Ошибка, Счетчик);\n            КонецЕсли;\n\n        КонецЕсли;\n\n        ТекущееПолучение = OPI_GRPC.ПолучитьСообщение(Соединение, IDПотока);\n\n        Если Не ТекущееПолучение[\"result\"] Тогда\n            ВызватьИсключение СтрШаблон(\"Ошибка получения: %1 (обработано сообщений %2)\", Ошибка, Счетчик);\n        КонецЕсли;\n\n        МассивРезультата.Добавить(ТекущееПолучение[\"message\"]);\n        Счетчик = Счетчик + 1;\n\n    КонецЦикла;\n\n    OPI_GRPC.ЗакрытьПоток(Соединение, IDПотока);\n```",
-   "result": "```json title=\"Результат\"\n{\n \"result\": true,\n \"streamId\": \"bf730d58-1c35-415f-999e-a708d8c38aeb\"\n}\n```"
+   "result": "```json title=\"Результат\"\n{\n \"result\": true,\n \"streamId\": \"35bb4b9b-7e6a-46ae-b6ee-3a5e4d7d2139\"\n}\n```"
   },
   {
    "library": "GRPC",
