@@ -40,7 +40,7 @@ EndFunction
 
 Function GetBranch() Export
 
-    LastBuildBranch = "alpaca/129";
+    LastBuildBranch = "main";
     Return LastBuildBranch;
 
 EndFunction

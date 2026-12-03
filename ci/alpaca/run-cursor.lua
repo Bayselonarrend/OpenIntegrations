@@ -180,6 +180,8 @@ local function run_once(index)
 
     local offset, carry = 0, ""
     local saw, noisy, resultError, resultAt = false, false, false, nil
+    local toolsOpen, didWork = 0, false
+    local idleSince = os.time()
 
     local function note(line, complete)
         if line:find('"type"%s*:%s*"result"') then
@@ -187,7 +189,16 @@ local function run_once(index)
             if not resultAt then resultAt = os.time() end
             if line:find('"is_error"%s*:%s*true') then resultError = true end
         end
-        if complete and not shell_noise(line) and A.trim(line) ~= "" then noisy = true end
+        if not complete then return end
+        if not shell_noise(line) and A.trim(line) ~= "" then noisy = true end
+        if line:find('"type"%s*:%s*"tool_call"') and line:find('"subtype"%s*:%s*"started"') then
+            toolsOpen = toolsOpen + 1
+        end
+        if line:find('"type"%s*:%s*"tool_call"') and line:find('"subtype"%s*:%s*"completed"') then
+            if toolsOpen > 0 then toolsOpen = toolsOpen - 1 end
+            didWork = true
+        end
+        if line:find('"type"%s*:%s*"assistant"') then didWork = true end
     end
 
     local function read_log()
@@ -198,6 +209,7 @@ local function run_once(index)
         f:close()
         if not chunk or chunk == "" then return end
         offset = offset + #chunk
+        idleSince = os.time()
         carry = carry .. chunk
         while true do
             local nl = carry:find("\n", 1, true)
@@ -216,6 +228,12 @@ local function run_once(index)
         if saw and resultAt and (os.time() - resultAt) >= 20 then
             print("Cursor CLI finished the turn and did not exit. Stopping it.")
             A.kill(proc)
+            break
+        end
+        if not saw and toolsOpen == 0 and didWork and (os.time() - idleSince) >= 120 then
+            print("Cursor CLI sent nothing for 2 minutes after the turn. Stopping it.")
+            A.kill(proc)
+            saw = true
             break
         end
         A.sleep(1)
