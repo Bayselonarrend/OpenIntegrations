@@ -5,7 +5,10 @@
     <org.jenkinsci.plugins.pipeline.modeldefinition.actions.DeclarativeJobPropertyTrackerAction plugin="pipeline-model-definition">
       <jobProperties/>
       <triggers/>
-      <parameters/>
+      <parameters>
+        <string>BRANCH</string>
+        <string>ADDINS_BRANCH</string>
+      </parameters>
       <options/>
     </org.jenkinsci.plugins.pipeline.modeldefinition.actions.DeclarativeJobPropertyTrackerAction>
   </actions>
