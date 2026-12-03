@@ -1,7 +1,9 @@
 -- GitHub comments, reviews and reactions used by Watch and the eye step.
--- stamps() reads a whole thread for the job that is already running.
+-- The issue text and the pull request text are stamps too, with the same fields
+-- as a comment. stamps() reads a whole thread for the job that is already running.
 -- tail() is the Watch read: newest page first, then older pages only until the
--- newest alpaca mention is inside the window. Three pages is the cap.
+-- newest alpaca mention is inside the window. Three pages is the cap. The main
+-- text is always included, it is not part of that page walk.
 return function(A)
     local json = A.json
     local M = {}
@@ -85,6 +87,28 @@ return function(A)
         return all
     end
 
+    local issueBodyQuery = [[
+query($owner:String!, $name:String!, $number:Int!) {
+  repository(owner:$owner, name:$name) {
+    issue(number:$number) {
+      id author { login } body createdAt
+      reactionGroups { content users(first: 10) { nodes { login } } }
+    }
+  }
+}
+]]
+
+    local prBodyQuery = [[
+query($owner:String!, $name:String!, $number:Int!) {
+  repository(owner:$owner, name:$name) {
+    pullRequest(number:$number) {
+      id author { login } body createdAt
+      reactionGroups { content users(first: 10) { nodes { login } } }
+    }
+  }
+}
+]]
+
     local issueQuery = [[
 query($owner:String!, $name:String!, $number:Int!, $cursor:String) {
   repository(owner:$owner, name:$name) {
@@ -144,6 +168,10 @@ query($owner:String!, $name:String!, $number:Int!, $cursor:String) {
     function M.stamps(issueNumber, pullNumber)
         local owner, name = A.repo:match("^([^/]+)/([^/]+)$")
         local bag = {}
+        local issueData = gql(issueBodyQuery, { owner = owner, name = name, number = issueNumber })
+        if type(issueData.repository) == "table" and type(issueData.repository.issue) == "table" then
+            add(bag, issueData.repository.issue, "createdAt")
+        end
         local base = { owner = owner, name = name, number = issueNumber }
         local issueNodes = pages(issueQuery, base, function(data)
             return data.repository.issue.comments
@@ -151,6 +179,10 @@ query($owner:String!, $name:String!, $number:Int!, $cursor:String) {
         for _, node in ipairs(issueNodes) do add(bag, node, "createdAt") end
         if not pullNumber or pullNumber <= 0 then return bag end
         base = { owner = owner, name = name, number = pullNumber }
+        local prData = gql(prBodyQuery, base)
+        if type(prData.repository) == "table" and type(prData.repository.pullRequest) == "table" then
+            add(bag, prData.repository.pullRequest, "createdAt")
+        end
         local prNodes = pages(prQuery, base, function(data)
             return data.repository.pullRequest.comments
         end, "pull request")
@@ -307,6 +339,14 @@ query($owner:String!, $name:String!, $number:Int!, $cursor:String) {
             end
         end
 
+        local issueData = gql_data(issueBodyQuery, {
+            owner = owner, name = name, number = issueNumber,
+        })
+        if type(issueData) == "table" and type(issueData.repository) == "table"
+            and type(issueData.repository.issue) == "table" then
+            take(issueData.repository.issue, "createdAt")
+        end
+
         backward(commentTail, issueNumber, function(data)
             if type(data.repository) ~= "table" or type(data.repository.issue) ~= "table" then return nil end
             return data.repository.issue.comments
@@ -315,6 +355,14 @@ query($owner:String!, $name:String!, $number:Int!, $cursor:String) {
         end, "createdAt")
 
         if not pullNumber or pullNumber <= 0 then return bag end
+
+        local prData = gql_data(prBodyQuery, {
+            owner = owner, name = name, number = pullNumber,
+        })
+        if type(prData) == "table" and type(prData.repository) == "table"
+            and type(prData.repository.pullRequest) == "table" then
+            take(prData.repository.pullRequest, "createdAt")
+        end
 
         backward(prTail, pullNumber, function(data)
             if type(data.repository) ~= "table" or type(data.repository.pullRequest) ~= "table" then
