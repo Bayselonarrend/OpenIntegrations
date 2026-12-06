@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-03T15:05:28",
+ "generatedAt": "2026-12-06T22:16:48",
  "s3BaseUrl": "https://releases.openintegrations.dev",
  "githubDownloadBase": "https://github.com/Bayselonarrend/OpenIntegrations/releases/download",
  "githubReleaseBase": "https://github.com/Bayselonarrend/OpenIntegrations/releases/tag",
@@ -196,6 +196,12 @@
      "icon": "media/logo.png",
      "description_ru": "Полный отказ от режима подключения `Изолированно` при работе с внешними компонентами",
      "description_en": "Full deprecation of `Isolated` connection mode when working with AddIns"
+    },
+    {
+     "lib": "All",
+     "icon": "media/logo.png",
+     "description_ru": "В CLI команды `oint server stdio` и `oint server http` держат границу ответа и отдают ошибки HTTP структурой: пустой `--sprt` заканчивает ответ переводом строки, `--bsprt false` не ставит разделитель в начало, ответы 401 и 415 содержат `result` и `error`, а неоткрытый порт завершает процесс #129",
+     "description_en": "CLI commands `oint server stdio` and `oint server http` keep a response boundary and return HTTP errors as a structure: an empty `--sprt` ends the response with a line break, `--bsprt false` does not put a separator at the start, responses 401 and 415 contain `result` and `error`, and a port that failed to open ends the process #129"
     }
    ],
    "artifacts": [
