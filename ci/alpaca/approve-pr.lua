@@ -10,7 +10,8 @@ for _, row in ipairs(A.lines(verdict)) do
         break
     end
 end
-if A.trim(line or "") ~= "approve" then os.exit(2) end
+local verdictWord = A.trim(line or ""):lower()
+if verdictWord ~= "approve" and verdictWord ~= "accept" then os.exit(2) end
 
 local pr = A.trim(A.read(A.out .. "/pr.txt") or "")
 if not pr:match("^%d+$") then A.die("Bad PR number: " .. pr) end

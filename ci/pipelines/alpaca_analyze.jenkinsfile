@@ -212,8 +212,19 @@ pipeline {
                     } else if (newer != 2) {
                         error "Could not read mentions: ${newer}"
                     }
-                    alpacaPost()
                     if (verdict == 'accept') {
+                        def pr = 'pending'
+                        if (fileExists('ci/alpaca/out/pr.txt')) {
+                            pr = readFile('ci/alpaca/out/pr.txt').trim()
+                        }
+                        if (pr ==~ /[0-9]+/) {
+                            def approved = alpacaGhStatus('ci/alpaca/approve-pr.lua')
+                            if (approved != 0) {
+                                error "Approve failed: ${approved}"
+                            }
+                        } else {
+                            alpacaPost()
+                        }
                         def ready = alpacaGhStatus('ci/alpaca/mark-ready.lua')
                         if (ready != 0 && ready != 2) {
                             error "Could not update the draft: ${ready}"
@@ -221,6 +232,7 @@ pipeline {
                         currentBuild.description = ready == 0 ? 'accepted' : 'accepted, draft unchanged'
                         return
                     }
+                    alpacaPost()
                     currentBuild.description = verdict
                 }
             }

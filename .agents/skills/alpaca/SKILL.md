@@ -47,7 +47,7 @@ description: >-
 | падение сборки | только `ci/alpaca/out/comment.md` |
 | выбор тестов | только `ci/alpaca/out/test-job.txt` |
 | разбор тестов | `ci/alpaca/out/verdict.txt` (`retrigger` или `stop`) и `ci/alpaca/out/comment.md` |
-| разбор Ксении | `ci/alpaca/out/verdict.txt` (`talk`, `rework` или `accept`) и `ci/alpaca/out/comment.md`. При `accept` ещё заметки релиза, главная страница библиотеки, стартовые страницы и корневые документы README, CONTRIBUTING, кодекс и LICENSE, если изменение видно пользователю |
+| разбор Ксении | `ci/alpaca/out/verdict.txt` (`talk`, `rework` или `accept`) и `ci/alpaca/out/comment.md`. При `accept` ещё заметки релиза, главная страница библиотеки, стартовые страницы и корневые документы README, CONTRIBUTING, кодекс и LICENSE, если изменение видно пользователю. Текст `comment.md` задание публикует как одобряющее ревью |
 
 Если в запуске снова пришлось сделать одно и то же действие руками, допиши одну строку в `ci/alpaca/agents/<id>/feelings.txt`: что повторяется и какой метод MCP это закрыл бы. Прежние строки не удаляй. Секреты и адреса Jenkins туда не пиши. Нет нового повтора — файл не трогай. Такой метод — новый файл в `ci/alpaca/mcp/methods/`.
 
