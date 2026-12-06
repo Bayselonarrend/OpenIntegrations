@@ -1,10 +1,10 @@
 ﻿{
  "entity": {
-  "uuid": "b65eba79-c131-42d9-b26f-110e52f93ebc",
-  "cdek_number": "1109932325",
-  "order_uuid": "87d77ac3-6414-4407-bfb3-ae7a15c02b51",
-  "intake_date": "2026-07-20",
-  "intake_number": "13312573",
+  "uuid": "b1e41998-60cd-4e39-8e74-ed057cc47a90",
+  "cdek_number": "1110321392",
+  "order_uuid": "95c03c06-922d-4811-bcca-e1e0b3e2b971",
+  "intake_date": "2026-12-08",
+  "intake_number": "13314389",
   "intake_time_from": "10:00",
   "intake_time_to": "17:00",
   "name": "Consolidated cargo",
@@ -46,32 +46,32 @@
    "country": "Россия",
    "region": "Москва",
    "region_code": 81,
-   "longitude": 37.831928,
-   "latitude": 55.644399,
-   "address": "Россия, Москва, Москва, ул. Энергетиков, 22 корп. 2",
-   "postal_code": "140091"
+   "longitude": 37.501681,
+   "latitude": 55.641193,
+   "address": "Россия, Москва, Москва, ул. Островитянова, 11",
+   "postal_code": "117437"
   },
   "need_call": false,
   "statuses": [
    {
     "code": "READY_FOR_APPOINTMENT",
     "name": "Готова к назначению",
-    "date_time": "2026-07-19T17:09:06+00:00"
+    "date_time": "2026-12-06T21:19:42+0000"
    },
    {
     "code": "CREATED",
     "name": "Создан",
-    "date_time": "2026-07-19T17:09:06+00:00"
+    "date_time": "2026-12-06T21:19:42+0000"
    },
    {
     "code": "ACCEPTED",
     "name": "Принят",
-    "date_time": "2026-07-19T17:09:06+00:00"
+    "date_time": "2026-12-06T21:19:42+0000"
    }
   ],
   "packages": [
    {
-    "package_id": "76770baf-3c5e-44f8-98f8-804e917a0bb1",
+    "package_id": "2d0652e5-506e-4463-a2a5-eec493a5cb58",
     "weight": 1000,
     "length": 10,
     "width": "***",
@@ -81,9 +81,9 @@
  },
  "requests": [
   {
-   "request_uuid": "b0a6b6ac-3135-48f6-9a9b-15fb61de7729",
+   "request_uuid": "ac70c1c0-1a67-465e-88d7-36ad01d8357b",
    "type": "CREATE",
-   "date_time": "2026-07-19T17:09:02+00:00",
+   "date_time": "2026-12-06T21:19:41+0000",
    "state": "SUCCESSFUL"
   }
  ]

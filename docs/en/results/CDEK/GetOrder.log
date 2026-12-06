@@ -1,167 +1,85 @@
 ﻿{
  "entity": {
-  "uuid": "3265a3b0-1a31-4871-bec7-1d2c2ee626d7",
+  "uuid": "43ebe0f7-4d14-45e8-aee1-a6593806831c",
   "type": 1,
-  "is_return": false,
-  "is_reverse": false,
-  "cdek_number": "1109932323",
-  "number": "40c7bc3a-8c46-4b2f-98d5-0934baf01c9a",
+  "number": "f7ed62bf-f7a4-4cf6-be66-eb40f789ff9a",
   "tariff_code": 139,
   "comment": "New order",
-  "items_cost_currency": "RUB",
-  "recipient_currency": "RUB",
   "delivery_recipient_cost": {
-   "value": 50,
-   "vat_sum": 0
+   "value": 50
   },
   "delivery_recipient_cost_adv": [
    {
     "threshold": 200,
-    "sum": 3000,
-    "vat_sum": 0
+    "sum": 3000
    }
   ],
   "sender": {
-   "company": "Тестирование Интеграции ИМ",
-   "name": "Petrov Petr",
-   "contragent_type": "LEGAL_ENTITY",
-   "phones": [
-    {
-     "number": "79529287654"
-    }
-   ],
-   "passport_requirements_satisfied": "***"
-  },
-  "seller": {
-   "name": "Тестирование Интеграции ИМ"
+   "name": "Petrov Petr"
   },
   "recipient": {
-   "company": "Ivaniv Ivan",
    "name": "Ivaniv Ivan",
    "phones": [
     {
-     "number": "79134637228"
+     "number": "+79134637228"
     }
-   ],
-   "passport_requirements_satisfied": "***"
+   ]
   },
   "from_location": {
    "code": 44,
-   "city_uuid": "7e8f36ba-d937-4ce4-8d53-e44177db6469",
-   "city": "Москва",
-   "fias_guid": "0c5b2444-70a0-4932-980c-b4dc0d3f02b5",
-   "country_code": "RU",
-   "country": "Россия",
-   "region": "Москва",
-   "region_code": 81,
-   "sub_region": "Москва",
-   "longitude": 37.61556,
-   "latitude": 55.75222,
+   "city": "Moscow",
    "address": "Ave. Leningradsky, 4"
   },
   "to_location": {
    "code": 270,
-   "city_uuid": "4e938d63-e189-454d-bb5c-54bfb2f1e4e2",
-   "city": "Новосибирск",
-   "country_code": "RU",
-   "country": "Россия",
-   "region": "Новосибирская область",
-   "region_code": 23,
-   "sub_region": "городской округ Новосибирск",
-   "longitude": 82.906928,
-   "latitude": 55.028739,
+   "city": "Novosibirsk",
    "address": "st. Bluchera, 32"
   },
   "services": [
    {
-    "code": "INSURANCE",
-    "parameter": "600.00",
-    "sum": 4.5,
-    "total_sum": 5.4,
-    "discount_percent": 0,
-    "discount_sum": 0,
-    "vat_rate": 20,
-    "vat_sum": 0.9
-   },
-   {
     "code": "SECURE_PACKAGE_A2",
-    "parameter": "10",
-    "sum": 500,
-    "total_sum": 600,
-    "discount_percent": 0,
-    "discount_sum": 0,
-    "vat_rate": 20,
-    "vat_sum": 100
+    "parameter": "10"
    }
   ],
   "packages": [
    {
     "number": "bar-001",
-    "barcode": "000004762982",
     "weight": 4000,
     "length": 10,
     "width": "***",
-    "weight_volume": 200,
-    "weight_calc": 4000,
     "height": 10,
-    "comment": "приложена опись",
+    "comment": "Packaging",
     "items": [
      {
       "name": "Product",
       "ware_key": "***",
       "payment": {
-       "value": 3000,
-       "vat_sum": 0
+       "value": 3000
       },
       "weight": 700,
-      "weight_gross": 700,
       "amount": 2,
-      "delivery_amount": 0,
       "url": "www.item.ru",
-      "return_item_detail": {},
-      "excise": false,
       "cost": 300
      }
-    ],
-    "package_id": "9889bc6f-40a7-4baf-8da1-bf492e31f042"
+    ]
    }
   ],
   "statuses": [
    {
-    "code": "CREATED",
-    "name": "Создан",
-    "date_time": "2026-07-19T17:06:43+00:00",
-    "city": "Офис СДЭК",
-    "deleted": false
-   },
-   {
     "code": "ACCEPTED",
     "name": "Принят",
-    "date_time": "2026-07-19T17:06:42+00:00",
+    "date_time": "2026-12-06T21:15:55+0000",
     "city": "Офис СДЭК",
     "deleted": false
    }
-  ],
-  "is_client_return": "***",
-  "delivery_mode": "1",
-  "has_reverse_order": false,
-  "delivery_detail": {
-   "delivery_sum": 1315,
-   "total_sum": 2183.4,
-   "payment_info": [],
-   "delivery_vat_rate": 20,
-   "delivery_vat_sum": 263,
-   "delivery_discount_percent": 0,
-   "delivery_discount_sum": 0
-  },
-  "calls": {}
+  ]
  },
  "requests": [
   {
-   "request_uuid": "22c1f723-f643-463d-895a-908915fa8899",
+   "request_uuid": "6487f172-9208-44cd-b534-af0d333deeae",
    "type": "CREATE",
-   "date_time": "2026-07-19T17:06:43+00:00",
-   "state": "SUCCESSFUL"
+   "date_time": "2026-12-06T21:15:55+0000",
+   "state": "ACCEPTED"
   }
  ],
  "related_entities": []

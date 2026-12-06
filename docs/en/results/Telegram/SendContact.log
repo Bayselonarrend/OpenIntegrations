@@ -1,7 +1,7 @@
 ﻿{
  "ok": true,
  "result": {
-  "message_id": 24726,
+  "message_id": 24762,
   "from": {
    "id": 6129457865,
    "is_bot": true,
@@ -15,7 +15,7 @@
    "username": "bayselonarrend",
    "type": "private"
   },
-  "date": 1795612427,
+  "date": 1796592086,
   "contact": {
    "phone_number": "***",
    "first_name": "Петр",

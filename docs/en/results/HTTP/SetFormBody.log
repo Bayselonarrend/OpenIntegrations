@@ -15,8 +15,8 @@
   "Content-Type": "application/x-www-form-urlencoded; charset=utf-8",
   "Host": "bin.openintegrations.dev",
   "Max-Forwards": "10",
-  "User-Agent": "1Script v$2.0.1.0",
-  "X-Arr-Log-Id": "e0783862-0490-4b0b-9dac-86d0b3b88e4f",
+  "User-Agent": "1Script v$2.1.0.0",
+  "X-Arr-Log-Id": "30312eb0-056b-41cd-a8cb-fead149630ca",
   "X-Arr-Ssl": "2048|256|C=BE, O=GlobalSign nv-sa, CN=GlobalSign GCC R6 AlphaSSL CA 2025|CN=*.openintegrations.dev",
   "X-Forwarded-Host": "bin.openintegrations.dev",
   "X-Original-Url": "***"

@@ -12,8 +12,8 @@
   "Content-Type": "application/octet-stream",
   "Host": "bin.openintegrations.dev",
   "Max-Forwards": "10",
-  "User-Agent": "1Script v$2.0.1.0",
-  "X-Arr-Log-Id": "1601e4bb-2b60-4ec1-8853-c285687a067d",
+  "User-Agent": "1Script v$2.1.0.0",
+  "X-Arr-Log-Id": "968f1e44-7da7-4a88-b737-ddb974ed17c8",
   "X-Arr-Ssl": "2048|256|C=BE, O=GlobalSign nv-sa, CN=GlobalSign GCC R6 AlphaSSL CA 2025|CN=*.openintegrations.dev",
   "X-Forwarded-Host": "bin.openintegrations.dev",
   "X-Original-Url": "***"

@@ -8,8 +8,8 @@
   "Content-Length": "0",
   "Host": "bin.openintegrations.dev",
   "Max-Forwards": "10",
-  "User-Agent": "1Script v$2.0.1.0",
-  "X-Arr-Log-Id": "bedfd69b-541c-417c-b8ec-54ee78574836",
+  "User-Agent": "1Script v$2.1.0.0",
+  "X-Arr-Log-Id": "dbb8ef8d-1ac3-4860-b8bf-f8d7fa19d5d7",
   "X-Arr-Ssl": "2048|256|C=BE, O=GlobalSign nv-sa, CN=GlobalSign GCC R6 AlphaSSL CA 2025|CN=*.openintegrations.dev",
   "X-Forwarded-Host": "bin.openintegrations.dev",
   "X-Original-Url": "***"

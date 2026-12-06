@@ -1,7 +1,7 @@
 ﻿{
  "ok": true,
  "result": {
-  "message_id": 24725,
+  "message_id": 24761,
   "from": {
    "id": 6129457865,
    "is_bot": true,
@@ -15,7 +15,7 @@
    "username": "bayselonarrend",
    "type": "private"
   },
-  "date": 1795612419,
+  "date": 1796592077,
   "location": {
    "latitude": 48.873739,
    "longitude": 48.873733

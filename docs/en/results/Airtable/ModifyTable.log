@@ -1,69 +1,69 @@
 ﻿{
- "id": "tblRWUcLPEIK8qDNM",
+ "id": "tblcTGpoPrVeVm9CQ",
  "name": "Test table 2 (change.)",
  "description": "New table (change.)",
- "primaryFieldId": "fldJZvy497n9T5SZF",
+ "primaryFieldId": "fldyRyjgw9HsnI84D",
  "fields": [
   {
-   "id": "fldJZvy497n9T5SZF",
-   "name": "Number",
    "type": "number",
    "options": {
     "precision": 0
-   }
+   },
+   "id": "fldyRyjgw9HsnI84D",
+   "name": "Number"
   },
   {
-   "id": "fldGfzxMnob3Xxwvf",
-   "name": "String",
-   "type": "richText"
+   "type": "richText",
+   "id": "fld6lwyKHZmrwREum",
+   "name": "String"
   },
   {
-   "id": "fldmE0rdqTuwYar9z",
-   "name": "Attachment",
    "type": "multipleAttachments",
    "options": {
     "isReversed": false
-   }
+   },
+   "id": "fldpKaQiMgmpeXiFe",
+   "name": "Attachment"
   },
   {
-   "id": "fldYqKzuPeeM1hAHU",
-   "name": "Checkbox",
    "type": "checkbox",
    "options": {
     "icon": "check",
     "color": "yellowBright"
-   }
+   },
+   "id": "fldP2nmZ6xdquF82X",
+   "name": "Checkbox"
   },
   {
-   "id": "fld6e72REZNqaFpP1",
-   "name": "Date",
    "type": "date",
    "options": {
     "dateFormat": {
      "name": "iso",
      "format": "YYYY-MM-DD"
     }
-   }
+   },
+   "id": "fldzLv8VzURUJo1cw",
+   "name": "Date"
   },
   {
-   "id": "fldsf5SBRv0Tggz6s",
-   "name": "Phone",
-   "type": "phoneNumber"
+   "type": "phoneNumber",
+   "id": "fldtUJ47SNZeBw0WP",
+   "name": "Phone"
   },
   {
-   "id": "fldD4fvpWQrFEWF2T",
-   "name": "Email",
-   "type": "email"
+   "type": "email",
+   "id": "fld2fsOw5WwJYw8eD",
+   "name": "Email"
   },
   {
-   "id": "fldRxPa7T27uJco1y",
-   "name": "Link",
-   "type": "url"
+   "type": "url",
+   "id": "fldRCVHbIe2fBNuRg",
+   "name": "Link"
   }
  ],
  "views": [
   {
-   "id": "viw4YLB61DFEBBWxl",
+   "id": "viwEepujLd8uJ6XRk",
    "name": "Grid view",
    "type": "grid"
   }
