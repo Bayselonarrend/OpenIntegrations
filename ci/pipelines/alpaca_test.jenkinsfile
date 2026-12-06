@@ -194,6 +194,7 @@ pipeline {
                         error "Cursor CLI failed: ${tested}"
                     }
                     def pending = lua(returnStatus: true, 'ci/alpaca/git-dirty.lua')
+                    def pushedBranch = false
                     if (pending == 0) {
                         alpacaUseMainScripts()
                         def dict = load('ci/alpaca/fill-dict.groovy').fill { alpacaCursor('translate-dict') }
@@ -217,6 +218,9 @@ pipeline {
                         ]) {
                             committed = lua(returnStatus: true, 'ci/alpaca/commit-push.lua')
                         }
+                        if (committed == 0) {
+                            pushedBranch = true
+                        }
                         if (committed != 0 && committed != 2) {
                             error "git commit failed: ${committed}"
                         }
@@ -232,8 +236,24 @@ pipeline {
                             .findAll { it && !it.startsWith('#') }
                     }
                     def skipRun = jobs.isEmpty() || (jobs.size() == 1 && jobs[0].equalsIgnoreCase('none'))
+                    def onOrigin = 0
+                    if (!skipRun && !pushedBranch) {
+                        withCredentials([gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default')]) {
+                            onOrigin = lua(returnStatus: true, 'ci/alpaca/remote-branch.lua')
+                        }
+                        if (onOrigin != 0 && onOrigin != 2) {
+                            error "Could not read origin branch: ${onOrigin}"
+                        }
+                    }
+                    def testBranch = env.ALPACA_BRANCH
+                    def testAddins = env.ALPACA_ADDINS
+                    if (!skipRun && onOrigin == 2) {
+                        testBranch = 'main'
+                        testAddins = 'addins'
+                        echo "Branch ${env.ALPACA_BRANCH} is absent on origin. Tests run on main, mirror build is skipped."
+                    }
                     def buildOk = true
-                    if (!skipRun) {
+                    if (!skipRun && onOrigin == 0) {
                         def downstream
                         try {
                             alpacaUseMainScripts()
@@ -273,8 +293,8 @@ pipeline {
                             }
                             try {
                                 def testRun = build job: jobName, wait: true, propagate: false, parameters: [
-                                    [$class: 'StringParameterValue', name: 'BRANCH', value: env.ALPACA_BRANCH],
-                                    [$class: 'StringParameterValue', name: 'ADDINS_BRANCH', value: env.ALPACA_ADDINS]
+                                    [$class: 'StringParameterValue', name: 'BRANCH', value: testBranch],
+                                    [$class: 'StringParameterValue', name: 'ADDINS_BRANCH', value: testAddins]
                                 ]
                                 def result = testRun.result ?: 'UNKNOWN'
                                 def chunk = "${jobName} ${result} ${testRun.absoluteUrl}\n"
