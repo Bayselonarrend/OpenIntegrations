@@ -2,7 +2,7 @@
  "rows": 4,
  "counters": [
   {
-   "id": 114486542,
+   "id": 114915448,
    "status": "Active",
    "owner_login": "bayselonarrend",
    "code_status": "CS_ERR_UNKNOWN",
@@ -46,7 +46,7 @@
     "ytm": false,
     "ssr": true
    },
-   "create_time": "2026-11-21T20:34:25+03:00",
+   "create_time": "2026-12-06T23:45:25+03:00",
    "time_zone_name": "Europe/Moscow",
    "time_zone_offset": 180,
    "partner_id": 0,
@@ -54,8 +54,7 @@
    "site2": {
     "site": "openintegrations.dev",
     "domain": "openintegrations.dev"
-   },
-   "gdpr_agreement_accepted": 1
+   }
   },
   {
    "id": 109903822,
@@ -110,8 +109,7 @@
    "site2": {
     "site": "openintegrations.dev",
     "domain": "openintegrations.dev"
-   },
-   "gdpr_agreement_accepted": 1
+   }
   },
   {
    "id": 97292922,
@@ -167,8 +165,7 @@
    "site2": {
     "site": "openintegrations.dev",
     "domain": "openintegrations.dev"
-   },
-   "gdpr_agreement_accepted": 0
+   }
   },
   {
    "id": 98234044,
@@ -224,8 +221,7 @@
    "site2": {
     "site": "openyellow.org",
     "domain": "openyellow.org"
-   },
-   "gdpr_agreement_accepted": 0
+   }
   }
  ]
 }

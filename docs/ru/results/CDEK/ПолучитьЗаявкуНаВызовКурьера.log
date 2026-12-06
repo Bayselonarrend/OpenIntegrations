@@ -1,10 +1,10 @@
 ﻿{
  "entity": {
-  "uuid": "58e193db-6c96-4f7d-bdc0-f332614608c1",
-  "cdek_number": "1110260201",
-  "order_uuid": "692a5d15-f12c-4e62-a672-f5252fa2d9af",
-  "intake_date": "2026-11-22",
-  "intake_number": "13314088",
+  "uuid": "66f38598-686c-4a9b-8e78-1c7f1f1f1e08",
+  "cdek_number": "1110321320",
+  "order_uuid": "32d34e30-dbf1-4eb2-8f49-858012b0b32a",
+  "intake_date": "2026-12-07",
+  "intake_number": "13314388",
   "intake_time_from": "10:00",
   "intake_time_to": "17:00",
   "name": "Консолидированный груз",
@@ -56,22 +56,22 @@
    {
     "code": "READY_FOR_APPOINTMENT",
     "name": "Готова к назначению",
-    "date_time": "2026-11-21T17:38:08+0000"
+    "date_time": "2026-12-06T20:50:17+0000"
    },
    {
     "code": "CREATED",
     "name": "Создан",
-    "date_time": "2026-11-21T17:38:08+0000"
+    "date_time": "2026-12-06T20:50:17+0000"
    },
    {
     "code": "ACCEPTED",
     "name": "Принят",
-    "date_time": "2026-11-21T17:38:08+0000"
+    "date_time": "2026-12-06T20:50:17+0000"
    }
   ],
   "packages": [
    {
-    "package_id": "943503ba-995a-419a-ab56-1b17504ef71f",
+    "package_id": "49d98ac9-29df-467c-a767-b0a5206849e4",
     "weight": 1000,
     "length": 10,
     "width": "***",
@@ -81,9 +81,9 @@
  },
  "requests": [
   {
-   "request_uuid": "75d5f0bc-d914-4274-984f-de1dc07f0ac5",
+   "request_uuid": "52c0acf1-5c78-4935-8f01-26a4e4fb7cd7",
    "type": "CREATE",
-   "date_time": "2026-11-21T17:38:07+0000",
+   "date_time": "2026-12-06T20:50:16+0000",
    "state": "SUCCESSFUL"
   }
  ]
