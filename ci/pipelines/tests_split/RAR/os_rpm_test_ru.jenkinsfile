@@ -156,7 +156,23 @@ pipeline {
 					sh "git config --global core.ignorecase true"
 					sh "git add ."
 					sh 'git commit -m "Test data update (Jenkins)"'
-					sh "git push origin HEAD:${env.TARGET_BRANCH ?: 'main'}"
+					def dataBranch = env.TARGET_BRANCH ?: 'main'
+					boolean dataPushed = false
+					for (int dataAttempt = 1; dataAttempt <= 5 && !dataPushed; dataAttempt++) {
+						sh "git fetch origin ${dataBranch}"
+						def rebaseCode = sh(returnStatus: true, script: "git rebase --onto FETCH_HEAD HEAD~1")
+						if (rebaseCode != 0) {
+							sh(returnStatus: true, script: "git rebase --abort")
+							error("git rebase failed")
+						}
+						def pushCode = sh(returnStatus: true, script: "git push origin HEAD:${dataBranch}")
+						if (pushCode == 0) {
+							dataPushed = true
+						}
+					}
+					if (!dataPushed) {
+						error("git push was rejected")
+					}
 				}
 			}
 		}
