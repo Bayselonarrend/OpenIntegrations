@@ -1,8 +1,8 @@
 ﻿{
  "result": [
   {
-   "ID": "8888",
-   "TASK_ID": "12168",
+   "ID": "9048",
+   "TASK_ID": "12368",
    "PARENT_ID": 0,
    "CREATED_BY": "1",
    "TITLE": "BX_CHECKLIST_1",
@@ -15,9 +15,9 @@
    "ATTACHMENTS": []
   },
   {
-   "ID": "8890",
-   "TASK_ID": "12168",
-   "PARENT_ID": "8888",
+   "ID": "9050",
+   "TASK_ID": "12368",
+   "PARENT_ID": "9048",
    "CREATED_BY": "1",
    "TITLE": "New elements text",
    "SORT_INDEX": "1",
@@ -30,13 +30,13 @@
   }
  ],
  "time": {
-  "start": 1784481004,
-  "finish": 1784481004.74922,
-  "duration": 0.749222993850708,
+  "start": 1796591990,
+  "finish": 1796591990.5864,
+  "duration": 0.586395978927612,
   "processing": 0,
-  "date_start": "2026-07-19T17:10:04+00:00",
-  "date_finish": "2026-07-19T17:10:04+00:00",
-  "operating_reset_at": 1784481604,
+  "date_start": "2026-12-07T00:19:50+03:00",
+  "date_finish": "2026-12-07T00:19:50+03:00",
+  "operating_reset_at": 1796592540,
   "operating": 0
  }
 }

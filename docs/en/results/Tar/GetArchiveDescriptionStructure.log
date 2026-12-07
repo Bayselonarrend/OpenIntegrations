@@ -1,0 +1,28 @@
+﻿{
+ "entries": [
+  {
+   "name": "<file name in archive>",
+   "directory": "<False for file>",
+   "from_path": "<True - take content from disk>",
+   "path": "<full path to file on disk>"
+  },
+  {
+   "name": "<file name in archive>",
+   "directory": "<False for file>",
+   "from_path": "<False - take content from data>",
+   "data": "<binary data of the file>"
+  },
+  {
+   "name": "<directory name in archive>",
+   "directory": "<True for directory>",
+   "entries": [
+    {
+     "name": "<file name inside directory>",
+     "directory": "<False for file>",
+     "from_path": "<False - take content from data>",
+     "data": "<binary data of the file>"
+    }
+   ]
+  }
+ ]
+}

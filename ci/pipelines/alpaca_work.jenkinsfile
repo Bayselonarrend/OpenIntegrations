@@ -47,6 +47,29 @@ def alpacaLog(String jobName, int number, int count) {
     return readFile(out)
 }
 
+def alpacaBrief(String summary) {
+    def picked = []
+    for (line in summary.replace('\uFEFF', '').split(/\r?\n/)) {
+        def row = line.trim()
+        if (!row) {
+            continue
+        }
+        if (row.startsWith('OPITest/') || row == '---' || row.contains('ERROR in test ') || row.contains('Timeout has been exceeded') || row.contains('Setting overall build result') || row.startsWith('Finished:') || row.contains('did not start') || row.startsWith('invalid:')) {
+            picked << line
+        }
+        if (picked.size() >= 80) {
+            break
+        }
+    }
+    if (!picked.isEmpty()) {
+        return picked.join('\n')
+    }
+    if (summary.length() > 2000) {
+        return summary.substring(summary.length() - 2000)
+    }
+    return summary
+}
+
 def alpacaGhStatus(String scriptPath, String args = '') {
     def status = 1
     for (int attempt = 1; attempt <= 4; attempt++) {
@@ -608,11 +631,15 @@ pipeline {
                             def chunk = link
                             if (result != 'SUCCESS') {
                                 anyFailed = true
+<<<<<<< HEAD
                                 chunk += alpacaLog(jobName, testRun.number as int, 40) + "\n"
+=======
+                                chunk += alpacaLog(jobName, testRun.number as int, 200) + "\n"
+>>>>>>> origin/main
                             }
                             def current = readFile(summaryFile) + chunk
                             if (current.length() > 150000) {
-                                current = current.substring(0, 150000) + "\n...\n"
+                                current = "...\n" + current.substring(current.length() - 150000)
                             }
                             writeFile file: summaryFile, text: current
                         } catch (err) {
@@ -648,7 +675,12 @@ pipeline {
                         verdict = 'stop'
                     } else if (rawVerdict != 'retrigger' && rawVerdict != 'stop') {
                         verdict = 'retrigger'
+<<<<<<< HEAD
                         writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nВыбранные тесты упали, разбор не завершился.\n\n${links}\n@NikitaTheAlpaca\n"
+=======
+                        def summary = alpacaBrief(readFile(summaryFile))
+                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nВыбранные тесты упали, разбор не завершился. Cursor CLI завершился с кодом ${judged}.\n\n${summary}\n\n@NikitaTheAlpaca\n"
+>>>>>>> origin/main
                     }
                     if (!fileExists('ci/alpaca/out/comment.md')) {
                         def fallback = anyFailed

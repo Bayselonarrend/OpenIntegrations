@@ -1,7 +1,7 @@
 ﻿{
  "ok": true,
  "result": {
-  "message_id": 24718,
+  "message_id": 24754,
   "from": {
    "id": 6129457865,
    "is_bot": true,
@@ -15,7 +15,7 @@
    "username": "bayselonarrend",
    "type": "private"
   },
-  "date": 1795612161,
+  "date": 1796591967,
   "video": {
    "duration": 5,
    "width": "***",
@@ -23,21 +23,21 @@
    "file_name": "video",
    "mime_type": "video/mp4",
    "thumbnail": {
-    "file_id": "AAMCAgADGQMAAmCOawbeAQZBRN9Welr9ut5ZVaoGrsIAApqlAALr3ThILjqqnEeT_d8BAAdtAAM9BA",
-    "file_unique_id": "AQADmqUAAuvdOEhy",
+    "file_id": "AAMCAgADGQMAAmCyaxXRXzkzlexYoErX_6K_Ctn-XZcAAsnBAAKm3ahIp894WbKzWwYBAAdtAAM9BA",
+    "file_unique_id": "AQADycEAAqbdqEhy",
     "file_size": 19807,
     "width": "***",
     "height": 240
    },
    "thumb": {
-    "file_id": "AAMCAgADGQMAAmCOawbeAQZBRN9Welr9ut5ZVaoGrsIAApqlAALr3ThILjqqnEeT_d8BAAdtAAM9BA",
-    "file_unique_id": "AQADmqUAAuvdOEhy",
+    "file_id": "AAMCAgADGQMAAmCyaxXRXzkzlexYoErX_6K_Ctn-XZcAAsnBAAKm3ahIp894WbKzWwYBAAdtAAM9BA",
+    "file_unique_id": "AQADycEAAqbdqEhy",
     "file_size": 19807,
     "width": "***",
     "height": 240
    },
-   "file_id": "BAACAgIAAxkDAAJgjmsG3gEGQUTfVnpa_breWVWqBq7CAAKapQAC6904SC46qpxHk_3fPQQ",
-   "file_unique_id": "AgADmqUAAuvdOEg",
+   "file_id": "BAACAgIAAxkDAAJgsmsV0V85M5XsWKBK1_-ivwrZ_l2XAALJwQACpt2oSKfPeFmys1sGPQQ",
+   "file_unique_id": "AgADycEAAqbdqEg",
    "file_size": 1137878
   },
   "caption": "Строковое значение"

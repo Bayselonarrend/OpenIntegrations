@@ -161,9 +161,16 @@ local function launch_env(versioned)
     return env
 end
 
-local function shell_noise(line)
+local function startup_noise(line)
     return line:find("is not recognized", 1, true) ~= nil
         or line:find("operable program or batch file", 1, true) ~= nil
+        or line:find("permission_denied", 1, true) ~= nil
+        or line:find("HTTP 403", 1, true) ~= nil
+end
+
+local function denied_line(line)
+    return line:find("permission_denied", 1, true) ~= nil
+        or line:find("HTTP 403", 1, true) ~= nil
 end
 
 local function run_once(index)
@@ -179,7 +186,7 @@ local function run_once(index)
     if not proc then A.die("Cursor CLI did not start") end
 
     local offset, carry = 0, ""
-    local saw, noisy, resultError, resultAt = false, false, false, nil
+    local saw, noisy, resultError, denied, resultAt = false, false, false, false, nil
     local toolsOpen, didWork = 0, false
     local idleSince = os.time()
 
@@ -190,7 +197,11 @@ local function run_once(index)
             if line:find('"is_error"%s*:%s*true') then resultError = true end
         end
         if not complete then return end
-        if not shell_noise(line) and A.trim(line) ~= "" then noisy = true end
+        if startup_noise(line) then
+            if denied_line(line) then denied = true end
+            return
+        end
+        if A.trim(line) ~= "" then noisy = true end
         if line:find('"type"%s*:%s*"tool_call"') and line:find('"subtype"%s*:%s*"started"') then
             toolsOpen = toolsOpen + 1
         end
@@ -251,7 +262,7 @@ local function run_once(index)
         print(tail)
         note(tail, true)
     end
-    return saw, noisy, resultError, code
+    return saw, noisy, resultError, denied, code
 end
 
 local function finish_turn(saw, resultError)
@@ -261,21 +272,33 @@ local function finish_turn(saw, resultError)
 end
 
 local index = bins[1] and 1 or 0
-local saw, noisy, resultError, code = run_once(index)
+local saw, noisy, resultError, denied, code = run_once(index)
 if finish_turn(saw, resultError) then return end
 code = code or 1
-local retry = (not noisy) and (code == 1073741845 or code == 1)
-if retry then
+
+local function retryable()
+    return (not noisy) and (not saw) and (code == 1073741845 or code == 1)
+end
+
+local retries = 0
+local retryLimit = denied and 3 or 1
+while retryable() and retries < retryLimit do
+    retries = retries + 1
     local nextIndex = index
-    if code == 1073741845 and bins[2] then
+    if denied then
+        print("Cursor CLI retry after permission_denied: " .. tostring(retries))
+        A.sleep(20)
+    elseif code == 1073741845 and bins[2] then
         nextIndex = 2
         print("Cursor CLI retry: previous version " .. bins[2].name)
     else
         print("Cursor CLI retry: same command")
     end
-    saw, noisy, resultError, code = run_once(nextIndex)
+    saw, noisy, resultError, denied, code = run_once(nextIndex)
     if finish_turn(saw, resultError) then return end
     code = code or 1
+    index = nextIndex
+    if denied then retryLimit = 3 end
 end
 print("Cursor CLI exit: " .. tostring(code))
 os.exit(code)

@@ -121,8 +121,8 @@
    "TO_UPDATE": [],
    "TO_UPDATE_ACCESS": null
   },
-  "4658": {
-   "ID": "4658",
+  "4662": {
+   "ID": "4662",
    "TITLE": "Новая стадия",
    "SORT": "1100",
    "COLOR": "0026FF",
@@ -133,8 +133,8 @@
    "TO_UPDATE": [],
    "TO_UPDATE_ACCESS": null
   },
-  "4660": {
-   "ID": "4660",
+  "4664": {
+   "ID": "4664",
    "TITLE": "Новая стадия 2",
    "SORT": "1200",
    "COLOR": "0026FF",
@@ -759,13 +759,13 @@
   }
  },
  "time": {
-  "start": 1795282790,
-  "finish": 1795282791.00002,
-  "duration": 1.00001502037048,
-  "processing": 1,
-  "date_start": "2026-11-21T20:39:50+03:00",
-  "date_finish": "2026-11-21T20:39:51+03:00",
-  "operating_reset_at": 1795283340,
+  "start": 1796590365,
+  "finish": 1796590365.88971,
+  "duration": 0.889705896377564,
+  "processing": 0,
+  "date_start": "2026-12-06T23:52:45+03:00",
+  "date_finish": "2026-12-06T23:52:45+03:00",
+  "operating_reset_at": 1796590920,
   "operating": 0
  }
 }

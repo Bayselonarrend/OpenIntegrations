@@ -3,18 +3,18 @@
   {
    "bigint_field": 20000000000,
    "bit_field": 1,
-   "date_field": "2026-11-21",
-   "datetime_field": "2026-11-21T20:35:53",
-   "dto_field": "2026-11-21T10:35:53+00:00",
+   "date_field": "2026-12-06",
+   "datetime_field": "2026-12-06T23:47:13",
+   "dto_field": "2026-12-06T13:47:13+00:00",
    "float24_field": 10.1234569549561,
    "float53_field": 10.1234567891235,
    "int_field": 200000,
    "numeric_field": 5.333,
    "nvarchar_field": "Some text",
    "smallint_field": 2000,
-   "time_field": "20:35:53",
+   "time_field": "23:47:13",
    "tinyint_field": 5,
-   "uid_field": "d7e63204-ba84-4e7c-adc1-da6b997e6e0e",
+   "uid_field": "67d3ef99-593a-4591-bc5e-db87309c7f6c",
    "varbinary_field": "<Двоичные данные>",
    "xml_field": "<root><element><name>Пример</name><value>123</value></element><element><name>Тест</name><value>456</value></element></root>"
   }

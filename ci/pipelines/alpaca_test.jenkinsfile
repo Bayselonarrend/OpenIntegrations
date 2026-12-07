@@ -47,6 +47,29 @@ def alpacaLog(String jobName, int number, int count) {
     return readFile(out)
 }
 
+def alpacaBrief(String summary) {
+    def picked = []
+    for (line in summary.replace('\uFEFF', '').split(/\r?\n/)) {
+        def row = line.trim()
+        if (!row) {
+            continue
+        }
+        if (row.startsWith('OPITest/') || row == '---' || row.contains('ERROR in test ') || row.contains('Timeout has been exceeded') || row.contains('Setting overall build result') || row.startsWith('Finished:') || row.contains('did not start') || row.startsWith('invalid:')) {
+            picked << line
+        }
+        if (picked.size() >= 80) {
+            break
+        }
+    }
+    if (!picked.isEmpty()) {
+        return picked.join('\n')
+    }
+    if (summary.length() > 2000) {
+        return summary.substring(summary.length() - 2000)
+    }
+    return summary
+}
+
 def alpacaUseMainScripts() {
     bat 'git update-index --no-skip-worktree -- ci/alpaca/bsl-build.groovy ci/alpaca/fill-dict.groovy'
     bat 'git checkout -f origin/main -- ci/alpaca/bsl-build.groovy ci/alpaca/fill-dict.groovy'
@@ -194,6 +217,7 @@ pipeline {
                         error "Cursor CLI failed: ${tested}"
                     }
                     def pending = lua(returnStatus: true, 'ci/alpaca/git-dirty.lua')
+                    def pushedBranch = false
                     if (pending == 0) {
                         alpacaUseMainScripts()
                         def dict = load('ci/alpaca/fill-dict.groovy').fill { alpacaCursor('translate-dict') }
@@ -217,6 +241,9 @@ pipeline {
                         ]) {
                             committed = lua(returnStatus: true, 'ci/alpaca/commit-push.lua')
                         }
+                        if (committed == 0) {
+                            pushedBranch = true
+                        }
                         if (committed != 0 && committed != 2) {
                             error "git commit failed: ${committed}"
                         }
@@ -232,8 +259,24 @@ pipeline {
                             .findAll { it && !it.startsWith('#') }
                     }
                     def skipRun = jobs.isEmpty() || (jobs.size() == 1 && jobs[0].equalsIgnoreCase('none'))
+                    def onOrigin = 0
+                    if (!skipRun && !pushedBranch) {
+                        withCredentials([gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default')]) {
+                            onOrigin = lua(returnStatus: true, 'ci/alpaca/remote-branch.lua')
+                        }
+                        if (onOrigin != 0 && onOrigin != 2) {
+                            error "Could not read origin branch: ${onOrigin}"
+                        }
+                    }
+                    def testBranch = env.ALPACA_BRANCH
+                    def testAddins = env.ALPACA_ADDINS
+                    if (!skipRun && onOrigin == 2) {
+                        testBranch = 'main'
+                        testAddins = 'addins'
+                        echo "Branch ${env.ALPACA_BRANCH} is absent on origin. Tests run on main, mirror build is skipped."
+                    }
                     def buildOk = true
-                    if (!skipRun) {
+                    if (!skipRun && onOrigin == 0) {
                         def downstream
                         try {
                             alpacaUseMainScripts()
@@ -275,19 +318,23 @@ pipeline {
                             }
                             try {
                                 def testRun = build job: jobName, wait: true, propagate: false, parameters: [
-                                    [$class: 'StringParameterValue', name: 'BRANCH', value: env.ALPACA_BRANCH],
-                                    [$class: 'StringParameterValue', name: 'ADDINS_BRANCH', value: env.ALPACA_ADDINS]
+                                    [$class: 'StringParameterValue', name: 'BRANCH', value: testBranch],
+                                    [$class: 'StringParameterValue', name: 'ADDINS_BRANCH', value: testAddins]
                                 ]
                                 def result = testRun.result ?: 'UNKNOWN'
                                 def link = "${jobName} ${result} ${testRun.absoluteUrl}\n"
                                 links += link
                                 def chunk = link
                                 if (result != 'SUCCESS') {
+<<<<<<< HEAD
                                     chunk += alpacaLog(jobName, testRun.number as int, 40) + "\n"
+=======
+                                    chunk += alpacaLog(jobName, testRun.number as int, 200) + "\n"
+>>>>>>> origin/main
                                 }
                                 def current = readFile(summaryFile) + chunk
                                 if (current.length() > 150000) {
-                                    current = current.substring(0, 150000) + "\n...\n"
+                                    current = "...\n" + current.substring(current.length() - 150000)
                                 }
                                 writeFile file: summaryFile, text: current
                             } catch (err) {
@@ -302,7 +349,12 @@ pipeline {
                         } else {
                             def judged = alpacaCursor('judge-tests')
                             if (judged != 0 || !fileExists('ci/alpaca/out/comment.md')) {
+<<<<<<< HEAD
                                 writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nПрогон завершился, разбор не записался.\n\n${links}\n@NikitaTheAlpaca\n"
+=======
+                                def summary = alpacaBrief(readFile(summaryFile))
+                                writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nПрогон завершился, разбор не записался. Cursor CLI завершился с кодом ${judged}.\n\n${summary}\n\n@NikitaTheAlpaca\n"
+>>>>>>> origin/main
                             }
                         }
                     }

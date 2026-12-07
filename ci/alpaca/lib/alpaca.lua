@@ -99,6 +99,7 @@ function A.limit(text, maxLines)
     return table.concat(cut, "\n") .. "\n..."
 end
 
+<<<<<<< HEAD
 function A.brief(text)
     local rows = A.lines(text or "")
     if #rows <= 100 then return text end
@@ -118,6 +119,16 @@ function A.brief(text)
     end
     print("Shortened a long GitHub comment")
     return table.concat(kept, "\n")
+=======
+function A.tail(text, maxLines)
+    text = text or ""
+    local rows = A.lines(text)
+    if #rows <= maxLines then return text end
+    local cut = {}
+    local start = #rows - maxLines + 1
+    for i = start, #rows do cut[#cut + 1] = rows[i] end
+    return "...\n" .. table.concat(cut, "\n")
+>>>>>>> origin/main
 end
 
 function A.clip(s, maxBytes)
