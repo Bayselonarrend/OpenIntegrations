@@ -1,8 +1,8 @@
 ﻿{
  "logs": [
-  "[2026-12-07 00:16:20.658] Connecting to gRPC server https://127.0.0.1:9001",
-  "[2026-12-07 00:16:20.674] Connected to gRPC server",
-  "[2026-12-07 00:16:20.710] Call grpcbin.GRPCBin/DummyUnary"
+  "[2026-12-07 09:36:41.663] Connecting to gRPC server https://127.0.0.1:9001",
+  "[2026-12-07 09:36:41.678] Connected to gRPC server",
+  "[2026-12-07 09:36:41.714] Call grpcbin.GRPCBin/DummyUnary"
  ],
  "result": true,
  "returned": 3,

@@ -1,8 +1,8 @@
 ﻿{
  "result": {
   "FILES": {
-   "upload65882": {
-    "id": 65882,
+   "upload65946": {
+    "id": 65946,
     "chatId": "***",
     "date": {},
     "type": "file",
@@ -15,20 +15,20 @@
     "authorId": 1,
     "authorName": "Антон Титовец",
     "urlPreview": "",
-    "urlShow": "https://b24-ar17wx.bitrix24.by/bitrix/services/main/ajax.php?action=disk.api.file.download&SITE_ID=s1&humanRE=1&fileId=65882&exact=N&fileName=Imortant%20doc.docx",
-    "urlDownload": "https://b24-ar17wx.bitrix24.by/bitrix/services/main/ajax.php?action=disk.api.file.download&SITE_ID=s1&humanRE=1&fileId=65882&exact=N&fileName=Imortant%20doc.docx",
+    "urlShow": "https://b24-ar17wx.bitrix24.by/bitrix/services/main/ajax.php?action=disk.api.file.download&SITE_ID=s1&humanRE=1&fileId=65946&exact=N&fileName=Imortant%20doc.docx",
+    "urlDownload": "https://b24-ar17wx.bitrix24.by/bitrix/services/main/ajax.php?action=disk.api.file.download&SITE_ID=s1&humanRE=1&fileId=65946&exact=N&fileName=Imortant%20doc.docx",
     "viewerAttrs": {
      "viewer": "",
      "viewerType": "cloud-document",
-     "src": "https://b24-ar17wx.bitrix24.by/bitrix/services/main/ajax.php?action=disk.api.file.download&SITE_ID=s1&humanRE=1&fileId=65882&exact=N&fileName=Imortant%20doc.docx",
+     "src": "https://b24-ar17wx.bitrix24.by/bitrix/services/main/ajax.php?action=disk.api.file.download&SITE_ID=s1&humanRE=1&fileId=65946&exact=N&fileName=Imortant%20doc.docx",
      "viewerTypeClass": "BX.Disk.Viewer.UnifiedLinkItem",
      "viewerSeparateItem": true,
      "viewerExtension": "disk.viewer.unified-link-item",
-     "objectId": "65882",
+     "objectId": "65946",
      "imChatId": "***",
      "title": "Imortant doc.docx",
-     "unifiedLink": "https://b24-ar17wx.bitrix24.by/doc/oVXmaoMLjs7F7YnTtDOI",
-     "actions": "[{\"type\":\"download\"},{\"type\":\"copyToMe\",\"text\":\"Сохранить на Диск\",\"action\":\"BXIM.disk.saveToDiskAction\",\"params\":{\"fileId\":\"65882\"},\"extension\":\"disk.viewer.actions\",\"buttonIconClass\":\"ui-btn-icon-cloud\"}]"
+     "unifiedLink": "https://b24-ar17wx.bitrix24.by/doc/b2or6RTCw1mZq3o7hkrE",
+     "actions": "[{\"type\":\"download\"},{\"type\":\"copyToMe\",\"text\":\"Сохранить на Диск\",\"action\":\"BXIM.disk.saveToDiskAction\",\"params\":{\"fileId\":\"65946\"},\"extension\":\"disk.viewer.actions\",\"buttonIconClass\":\"ui-btn-icon-cloud\"}]"
     },
     "mediaUrl": {
      "preview": {
@@ -42,11 +42,11 @@
    }
   },
   "DISK_ID": [
-   "65882"
+   "65946"
   ],
   "FILE_MODELS": {
-   "upload65882": {
-    "id": 65882,
+   "upload65946": {
+    "id": 65946,
     "name": "Imortant doc.docx",
     "createTime": {},
     "updateTime": {},
@@ -54,34 +54,34 @@
     "code": null,
     "xmlId": null,
     "storageId": 6,
-    "realObjectId": 65882,
-    "parentId": 65878,
+    "realObjectId": 65946,
+    "parentId": 65942,
     "deletedType": 0,
     "createdBy": "1",
     "updatedBy": "1",
     "deletedBy": "0",
-    "uniqueCode": "oVXmaoMLjs7F7YnTtDOI",
+    "uniqueCode": "b2or6RTCw1mZq3o7hkrE",
     "typeFile": 4,
     "globalContentVersion": 2,
-    "fileId": 45938,
+    "fileId": 45988,
     "size": 24071,
-    "etag": "1383fc7920ee166a503efabd9c02a32c",
+    "etag": "ffd66dc79b05dacb79b22fde1379b323",
     "links": {
-     "download": "/bitrix/services/main/ajax.php?action=disk.file.download&SITE_ID=s1&fileId=65882&_uls=61b53f7edcffa6cab27f9e8e099e5e1d35f8dc3d766a441c299f7c198fd46062",
-     "showInGrid": "/bitrix/tools/disk/focus.php?objectId=65882&action=showObjectInGrid&ncc=1"
+     "download": "/bitrix/services/main/ajax.php?action=disk.file.download&SITE_ID=s1&fileId=65946&_uls=c1fb0f8dfdaeb0188b8602f8df2b55d6cd380dae2d754eed60098013542ffde7",
+     "showInGrid": "/bitrix/tools/disk/focus.php?objectId=65946&action=showObjectInGrid&ncc=1"
     }
    }
   },
-  "MESSAGE_ID": 116092
+  "MESSAGE_ID": 116340
  },
  "time": {
-  "start": 1796592228,
-  "finish": 1796592228.5211,
-  "duration": 0.521100997924805,
+  "start": 1796625921,
+  "finish": 1796625921.33473,
+  "duration": 0.334733963012695,
   "processing": 0,
-  "date_start": "2026-12-07T00:23:48+03:00",
-  "date_finish": "2026-12-07T00:23:48+03:00",
-  "operating_reset_at": 1796592780,
+  "date_start": "2026-12-07T09:45:21+03:00",
+  "date_finish": "2026-12-07T09:45:21+03:00",
+  "operating_reset_at": 1796626500,
   "operating": 0
  }
 }

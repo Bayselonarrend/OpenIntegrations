@@ -1,15 +1,15 @@
 ﻿{
  "result": {
-  "attachmentId": 18846
+  "attachmentId": 18878
  },
  "time": {
-  "start": 1796592008,
-  "finish": 1796592008.63542,
-  "duration": 0.635425090789795,
+  "start": 1796625688,
+  "finish": 1796625688.99674,
+  "duration": 0.996741056442261,
   "processing": 0,
-  "date_start": "2026-12-07T00:20:08+03:00",
-  "date_finish": "2026-12-07T00:20:08+03:00",
-  "operating_reset_at": 1796592600,
+  "date_start": "2026-12-07T09:41:28+03:00",
+  "date_finish": "2026-12-07T09:41:28+03:00",
+  "operating_reset_at": 1796626260,
   "operating": 0
  }
 }
