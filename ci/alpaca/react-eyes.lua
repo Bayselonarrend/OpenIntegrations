@@ -10,7 +10,7 @@ if prText:match("^%d+$") then pr = tonumber(prText) end
 
 local stamps = T.stamps(tonumber(issue), pr)
 local latest = A.latest_start(agent, stamps)
-local directive = A.latest_directive(stamps)
+local directive = A.latest_directive(stamps, agent)
 local seen = {}
 local count = 0
 for _, stamp in ipairs(stamps) do

@@ -691,11 +691,13 @@ function A.mentions_agent(body)
     return false
 end
 
-function A.latest_directive(stamps)
+function A.latest_directive(stamps, agent)
     local best = nil
     for _, stamp in ipairs(stamps) do
         if stamp.kind ~= "start" and A.mentions_agent(stamp.body) then
-            if not best or A.timekey(stamp.at) > A.timekey(best.at) then best = stamp end
+            if not (agent and A.ieq(stamp.login, agent.login)) then
+                if not best or A.timekey(stamp.at) > A.timekey(best.at) then best = stamp end
+            end
         end
     end
     return best

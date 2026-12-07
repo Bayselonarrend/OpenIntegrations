@@ -79,7 +79,7 @@ end
 
 local function wake_any(agent, stamps, fallback)
     local latest = A.latest_start(agent, stamps) or fallback
-    local directive = A.latest_directive(stamps)
+    local directive = A.latest_directive(stamps, agent)
     for _, stamp in ipairs(stamps) do
         if A.wakes(agent, stamp, latest, directive) then return true end
     end
