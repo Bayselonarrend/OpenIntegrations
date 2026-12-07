@@ -86,9 +86,10 @@ pub fn configure_client<T>(channel: T, options: &ConnectionOptions) -> tonic::cl
     if let Some(limit) = options.max_decoding_message_size {
         client = client.max_decoding_message_size(limit);
     }
-    if let Some(limit) = options.max_encoding_message_size {
-        client = client.max_encoding_message_size(limit);
-    }
+    // Лимит отправки в tonic не передаётся. В 0.13 превышение
+    // max_encoding_message_size теряет OutOfRange и обрывает HTTP/2
+    // текстом "h2 protocol error". Длину отклоняет check_encoding_limit
+    // до того, как сообщение попадает в кодек.
     client
 }
 
