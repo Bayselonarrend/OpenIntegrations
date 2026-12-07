@@ -1,16 +1,16 @@
 ﻿{
  "connections": [
   {
-   "address": "127.0.0.1:59831",
+   "address": "127.0.0.1:61279",
    "canRead": true,
    "canWrite": true,
-   "connectionId": "a8920fe6-5ad9-40fb-a5cd-a2db5758feb8"
+   "connectionId": "d535931e-f3d1-46e5-bf5c-5dcaf485275f"
   },
   {
-   "address": "127.0.0.1:59832",
+   "address": "127.0.0.1:61280",
    "canRead": true,
    "canWrite": true,
-   "connectionId": "cec4993c-908c-48f5-a904-9a605dccc86a"
+   "connectionId": "b741bc8f-6039-4613-b39e-e63689f8500e"
   }
  ],
  "result": true

@@ -2269,7 +2269,7 @@
    }
   },
   {
-   "ID": "3110",
+   "ID": "3118",
    "NAME": "New calendar name",
    "GAPI_CALENDAR_ID": "***",
    "DESCRIPTION": "This calendar has been changed",
@@ -2278,13 +2278,13 @@
    "EXPORT": {
     "ALLOW": true,
     "PATH": "https://b24-ar17wx.bitrix24.by/company/personal/user/1/calendar/",
-    "LINK": "&type=user&owner=1&ncc=1&user=1&sec_id=3110&sign=62330fb5beac7894b96c6845cb4b01a2&bx_hit_hash=I0lsp80jwsCpSzUcPXSuNwJpA8geV2dU"
+    "LINK": "&type=user&owner=1&ncc=1&user=1&sec_id=3118&sign=08ffe0384bc068e112f85e2818052725&bx_hit_hash=I0lsp80jwsCpSzUcPXSuNwJpA8geV2dU"
    },
    "CAL_TYPE": "user",
    "OWNER_ID": "1",
    "CREATED_BY": "1",
-   "DATE_CREATE": "2026-12-07 14:13:00",
-   "TIMESTAMP_X": "2026-12-07 14:14:00",
+   "DATE_CREATE": "2026-12-07 18:43:00",
+   "TIMESTAMP_X": "2026-12-07 18:43:00",
    "CAL_DAV_CON": null,
    "SYNC_TOKEN": "***",
    "PAGE_TOKEN": "***",
@@ -2305,7 +2305,7 @@
    }
   },
   {
-   "ID": "3112",
+   "ID": "3120",
    "NAME": "New calendar name",
    "GAPI_CALENDAR_ID": "***",
    "DESCRIPTION": "This calendar has been changed",
@@ -2314,13 +2314,13 @@
    "EXPORT": {
     "ALLOW": true,
     "PATH": "https://b24-ar17wx.bitrix24.by/company/personal/user/1/calendar/",
-    "LINK": "&type=user&owner=1&ncc=1&user=1&sec_id=3112&sign=94938a8ef6380d417222a92da5cd5281&bx_hit_hash=I0lsp80jwsCpSzUcPXSuNwJpA8geV2dU"
+    "LINK": "&type=user&owner=1&ncc=1&user=1&sec_id=3120&sign=29455db7915396efd03e2116f12db13a&bx_hit_hash=I0lsp80jwsCpSzUcPXSuNwJpA8geV2dU"
    },
    "CAL_TYPE": "user",
    "OWNER_ID": "1",
    "CREATED_BY": "1",
-   "DATE_CREATE": "2026-12-07 14:14:00",
-   "TIMESTAMP_X": "2026-12-07 14:15:00",
+   "DATE_CREATE": "2026-12-07 18:43:00",
+   "TIMESTAMP_X": "2026-12-07 18:43:00",
    "CAL_DAV_CON": null,
    "SYNC_TOKEN": "***",
    "PAGE_TOKEN": "***",
@@ -2342,13 +2342,13 @@
   }
  ],
  "time": {
-  "start": 1796642123,
-  "finish": 1796642123.46416,
-  "duration": 0.464154958724976,
+  "start": 1796658156,
+  "finish": 1796658156.45654,
+  "duration": 0.45653510093689,
   "processing": 0,
-  "date_start": "2026-12-07T14:15:23+03:00",
-  "date_finish": "2026-12-07T14:15:23+03:00",
-  "operating_reset_at": 1796642700,
+  "date_start": "2026-12-07T18:42:36+03:00",
+  "date_finish": "2026-12-07T18:42:36+03:00",
+  "operating_reset_at": 1796658720,
   "operating": 0
  }
 }

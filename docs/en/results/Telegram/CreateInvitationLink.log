@@ -2,14 +2,14 @@
  "ok": true,
  "result": {
   "invite_link": "***",
-  "name": "Link 12/7/2026 1:36:58 PM",
+  "name": "Link 12/7/2026 6:32:44 PM",
   "creator": {
    "id": 6129457865,
    "is_bot": true,
    "first_name": "Бот Виталий",
    "username": "sicheebot"
   },
-  "expire_date": 1796733418,
+  "expire_date": 1796751164,
   "member_limit": 200,
   "creates_join_request": false,
   "is_primary": false,

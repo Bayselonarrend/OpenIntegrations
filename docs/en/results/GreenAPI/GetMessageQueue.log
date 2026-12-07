@@ -1,6 +1,6 @@
 ﻿[
  {
-  "messageID": "3EB05DDB6DE86A40BD6FE4",
+  "messageID": "3EB0CDB7977DBACD2F51B9",
   "type": "sendMessage",
   "body": {
    "chatId": "***",
@@ -12,12 +12,12 @@
   }
  },
  {
-  "messageID": "3EB05D665EFFAB3D110F72",
+  "messageID": "3EB05684B55172913AA474",
   "type": "sendMessage",
   "body": {
    "chatId": "***",
    "message": "New message",
-   "quotedMessageId": "3EB05DDB6DE86A40BD6FE4",
+   "quotedMessageId": "3EB0CDB7977DBACD2F51B9",
    "archive": false,
    "linkPreview": true,
    "typingTime": null,
@@ -25,7 +25,7 @@
   }
  },
  {
-  "messageID": "3EB08EFB895618C32EC26E",
+  "messageID": "3EB0F3F50CCCF7F0549289",
   "type": "sendFileByUrl",
   "body": {
    "fileName": "photo.jpg",
@@ -33,26 +33,26 @@
    "caption": "File description",
    "archive": false,
    "typingType": "recording",
-   "urlFile": "https://do-mediaout-7105.fra1.digitaloceanspaces.com/7105187566/142bfe5b-e64c-47de-9fe1-b052f3095042.jpg",
+   "urlFile": "https://do-mediaout-7105.fra1.digitaloceanspaces.com/7105187566/396e91c3-9712-4a5c-8918-1b895434d9b4.jpg",
    "typingTime": null
   }
  },
  {
-  "messageID": "3EB08ACD319EBB4FFFEEB4",
+  "messageID": "3EB0A4C4DD5F35ACE21A6A",
   "type": "sendFileByUrl",
   "body": {
    "fileName": "vid.mp4",
    "chatId": "***",
-   "quotedMessageId": "3EB08EFB895618C32EC26E",
+   "quotedMessageId": "3EB0F3F50CCCF7F0549289",
    "caption": "File description",
    "archive": false,
    "typingType": "recording",
-   "urlFile": "https://do-mediaout-7105.fra1.digitaloceanspaces.com/7105187566/2a322bf9-31f6-4a1a-bd33-4feb22d8aa88.mp4",
+   "urlFile": "https://do-mediaout-7105.fra1.digitaloceanspaces.com/7105187566/f767e1cc-6e4a-4cb2-b51f-c3d0d26017d9.mp4",
    "typingTime": null
   }
  },
  {
-  "messageID": "3EB0EB8729099A963D44B8",
+  "messageID": "3EB0B70DC8D03995045A39",
   "type": "sendFileByUrl",
   "body": {
    "chatId": "***",
@@ -64,20 +64,20 @@
   }
  },
  {
-  "messageID": "3EB099196E9202B2CAA1ED",
+  "messageID": "3EB05FBC3653AE53D45939",
   "type": "sendFileByUrl",
   "body": {
    "chatId": "***",
    "urlFile": "https://releases.openintegrations.dev/test_data/video.mp4",
    "fileName": "vid.mp4",
    "caption": "File description",
-   "quotedMessageId": "3EB0EB8729099A963D44B8",
+   "quotedMessageId": "3EB0B70DC8D03995045A39",
    "typingTime": null,
    "typingType": "composing"
   }
  },
  {
-  "messageID": "3EB05B52D6C6F21413F13C",
+  "messageID": "3EB0EE3D52C11BD2D7AA68",
   "type": "sendPoll",
   "body": {
    "chatId": "***",
@@ -99,7 +99,7 @@
   }
  },
  {
-  "messageID": "3EB0E9BC29B81C7005F558",
+  "messageID": "3EB059A525171B05B6D22A",
   "type": "sendPoll",
   "body": {
    "chatId": "***",
@@ -116,13 +116,13 @@
     }
    ],
    "multipleAnswers": true,
-   "quotedMessageId": "3EB05B52D6C6F21413F13C",
+   "quotedMessageId": "3EB0EE3D52C11BD2D7AA68",
    "archive": false,
    "typingTime": null
   }
  },
  {
-  "messageID": "3EB01182B6522BDFA7221E",
+  "messageID": "3EB0F522114FB234A6F892",
   "type": "sendLocation",
   "body": {
    "chatId": "***",
@@ -135,11 +135,11 @@
   }
  },
  {
-  "messageID": "3EB010662EF3A71CEBB9A2",
+  "messageID": "3EB0615F8DD63259D96485",
   "type": "sendLocation",
   "body": {
    "chatId": "***",
-   "quotedMessageId": "3EB01182B6522BDFA7221E",
+   "quotedMessageId": "3EB0F522114FB234A6F892",
    "latitude": 53.908522,
    "longitude": 27.574821,
    "archive": false,
@@ -147,7 +147,7 @@
   }
  },
  {
-  "messageID": "3EB08FE1D929B6273CE2E5",
+  "messageID": "3EB0F895F38C1DCA35EA96",
   "type": "sendContact",
   "body": {
    "chatId": "***",
@@ -163,7 +163,7 @@
   }
  },
  {
-  "messageID": "3EB0BBE8AFEEFA85E9BD76",
+  "messageID": "3EB0CDCAB60FDC870CF67E",
   "type": "sendContact",
   "body": {
    "chatId": "***",
@@ -171,31 +171,31 @@
     "phoneContact": "***",
     "company": "Bicycle"
    },
-   "quotedMessageId": "3EB08FE1D929B6273CE2E5",
+   "quotedMessageId": "3EB0F895F38C1DCA35EA96",
    "archive": false,
    "typingTime": null
   }
  },
  {
   "messagesIDs": [
-   "3EB0AA88205D1E8D366AEC"
+   "3EB01135D028E1C445EE97"
   ],
   "type": "ForwardMessages",
   "body": {
    "chatId": "***",
    "chatIdFrom": "***",
    "messages": [
-    "3EB05DDB6DE86A40BD6FE4"
+    "3EB0CDB7977DBACD2F51B9"
    ],
    "typingTime": null
   }
  },
  {
-  "messageID": "3EB0754FC25B17A4914718",
+  "messageID": "3EB03B018C4DB5E6AE029F",
   "type": "editMessage",
   "body": {
    "chatId": "***",
-   "idMessage": "3EB05DDB6DE86A40BD6FE4",
+   "idMessage": "3EB0CDB7977DBACD2F51B9",
    "message": "New message text",
    "linkPreview": true,
    "typingTime": null

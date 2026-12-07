@@ -28,10 +28,10 @@
    "smallint_field": 5,
    "smallserial_field": 6,
    "text_field": "Some text",
-   "time_field": "09:39:33",
-   "ts_field": "2026-12-07T09:39:33",
-   "tswtz_field": "2026-12-07T04:39:33+00:00",
-   "uuid_field": "0a2eeab6-530e-44b5-8ef4-eb37345b582d",
+   "time_field": "18:46:45",
+   "ts_field": "2026-12-07T18:46:45",
+   "tswtz_field": "2026-12-07T13:46:45+00:00",
+   "uuid_field": "819c4339-0c35-4bc5-b5ca-066798c7ca4b",
    "varchar_field": "Some varchar"
   }
  ],

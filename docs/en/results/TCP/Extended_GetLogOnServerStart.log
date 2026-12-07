@@ -1,10 +1,10 @@
 ﻿{
  "logs": [
-  "[2026-12-07 13:56:17.577] Binding to port 9876...",
-  "[2026-12-07 13:56:17.578] Successfully bound to port 9876",
-  "[2026-12-07 13:56:17.578] Listener task started",
-  "[2026-12-07 13:56:17.615] New connection accepted: d0d24a98-42f2-4fa5-a535-65b319cb01bf from 127.0.0.1:59881",
-  "[2026-12-07 13:56:17.616] Message received from d0d24a98-42f2-4fa5-a535-65b319cb01bf: 27 bytes, active: true"
+  "[2026-12-07 18:47:38.203] Binding to port 9876...",
+  "[2026-12-07 18:47:38.204] Successfully bound to port 9876",
+  "[2026-12-07 18:47:38.204] Listener task started",
+  "[2026-12-07 18:47:38.258] New connection accepted: a6090f70-7e3e-4442-8664-2385c08ed760 from 127.0.0.1:62002",
+  "[2026-12-07 18:47:38.259] Message received from a6090f70-7e3e-4442-8664-2385c08ed760: 27 bytes, active: true"
  ],
  "result": true,
  "returned": 5,
