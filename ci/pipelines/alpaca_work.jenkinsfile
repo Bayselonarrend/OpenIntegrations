@@ -517,7 +517,7 @@ pipeline {
                         env.ALPACA_BUILD_OK = 'true'
                         return
                     }
-                    writeFile file: 'ci/alpaca/out/build-log.txt', text: alpacaLog('BigFloppa', downstream.number as int, 500)
+                    writeFile file: 'ci/alpaca/out/build-log.txt', text: alpacaLog('BigFloppa', downstream.number as int, 40)
                     try {
                         alpacaCursor('explain-build')
                     } catch (err) {
@@ -585,14 +585,16 @@ pipeline {
                     alpacaSay('Начинаю прогон тестов, RU и EN.')
                     def summaryFile = 'ci/alpaca/out/tests-summary.md'
                     writeFile file: summaryFile, text: ''
+                    def links = ''
+                    def blockNote = ''
                     def anyFailed = false
                     def blocked = false
                     for (int i = 0; i < jobs.size(); i++) {
                         def jobName = jobs[i].replace('\uFEFF', '').trim()
                         if (!(jobName ==~ /^OPITest\/Opi(FullTest|SplitTests)\/[A-Za-z0-9_.\/]+$/)) {
                             blocked = true
-                            def invalid = readFile(summaryFile) + "invalid: ${jobName}\n"
-                            writeFile file: summaryFile, text: invalid
+                            blockNote = "invalid: ${jobName}\n"
+                            writeFile file: summaryFile, text: readFile(summaryFile) + blockNote
                             break
                         }
                         try {
@@ -601,10 +603,12 @@ pipeline {
                                 [$class: 'StringParameterValue', name: 'ADDINS_BRANCH', value: env.ALPACA_ADDINS]
                             ]
                             def result = testRun.result ?: 'UNKNOWN'
-                            def chunk = "${jobName} ${result} ${testRun.absoluteUrl}\n"
+                            def link = "${jobName} ${result} ${testRun.absoluteUrl}\n"
+                            links += link
+                            def chunk = link
                             if (result != 'SUCCESS') {
                                 anyFailed = true
-                                chunk += alpacaLog(jobName, testRun.number as int, 2500) + "\n"
+                                chunk += alpacaLog(jobName, testRun.number as int, 40) + "\n"
                             }
                             def current = readFile(summaryFile) + chunk
                             if (current.length() > 150000) {
@@ -613,13 +617,13 @@ pipeline {
                             writeFile file: summaryFile, text: current
                         } catch (err) {
                             blocked = true
-                            def current = readFile(summaryFile) + "${jobName} did not start: ${err}\n"
-                            writeFile file: summaryFile, text: current
+                            blockNote = "${jobName} did not start: ${err}\n"
+                            writeFile file: summaryFile, text: readFile(summaryFile) + blockNote
                             break
                         }
                     }
                     if (blocked) {
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nТестовое задание не запустилось. Новый цикл не запущен.\n\n" + readFile(summaryFile) + "\n@NikitaTheAlpaca\n"
+                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nТестовое задание не запустилось. Новый цикл не запущен.\n\n${links}${blockNote}\n@NikitaTheAlpaca\n"
                         alpacaPost()
                         currentBuild.description = 'tests did not start'
                         return
@@ -644,11 +648,7 @@ pipeline {
                         verdict = 'stop'
                     } else if (rawVerdict != 'retrigger' && rawVerdict != 'stop') {
                         verdict = 'retrigger'
-                        def summary = readFile(summaryFile)
-                        if (summary.length() > 12000) {
-                            summary = summary.substring(summary.length() - 12000)
-                        }
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nВыбранные тесты упали, разбор не завершился.\n\n${summary}\n\n@NikitaTheAlpaca\n"
+                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nВыбранные тесты упали, разбор не завершился.\n\n${links}\n@NikitaTheAlpaca\n"
                     }
                     if (!fileExists('ci/alpaca/out/comment.md')) {
                         def fallback = anyFailed

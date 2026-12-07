@@ -99,6 +99,27 @@ function A.limit(text, maxLines)
     return table.concat(cut, "\n") .. "\n..."
 end
 
+function A.brief(text)
+    local rows = A.lines(text or "")
+    if #rows <= 100 then return text end
+    local kept = {}
+    for i = 1, 40 do kept[#kept + 1] = rows[i] end
+    kept[#kept + 1] = ""
+    kept[#kept + 1] = "Длинный лог в комментарий не входит. Полный лог смотрят в Jenkins."
+    local mentions = {}
+    for i = 41, #rows do
+        if rows[i]:find("@", 1, true) then
+            mentions[#mentions + 1] = rows[i]
+        end
+    end
+    if #mentions > 0 then
+        kept[#kept + 1] = ""
+        for i = 1, #mentions do kept[#kept + 1] = mentions[i] end
+    end
+    print("Shortened a long GitHub comment")
+    return table.concat(kept, "\n")
+end
+
 function A.clip(s, maxBytes)
     if #s <= maxBytes then return s end
     local i = maxBytes
