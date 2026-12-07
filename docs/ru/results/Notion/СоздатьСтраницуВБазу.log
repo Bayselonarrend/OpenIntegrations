@@ -1,8 +1,8 @@
 ﻿{
  "object": "page",
- "id": "42e82aa7-fc4e-81e5-8b85-dd84e1d6ce7c",
- "created_time": "2026-12-06T20:45:00.000Z",
- "last_edited_time": "2026-12-06T20:45:00.000Z",
+ "id": "42f82aa7-fc4e-8131-b38d-e6239c9c6c50",
+ "created_time": "2026-12-07T09:50:00.000Z",
+ "last_edited_time": "2026-12-07T09:50:00.000Z",
  "created_by": {
   "object": "user",
   "id": "8b07422e-eeea-40d1-8d5e-c784211825b0"
@@ -15,14 +15,14 @@
  "icon": null,
  "parent": {
   "type": "database_id",
-  "database_id": "42e82aa7-fc4e-814a-94bb-ea3a3f6195a3"
+  "database_id": "42f82aa7-fc4e-816d-a621-f040ff8a6685"
  },
  "in_trash": false,
  "is_archived": false,
  "is_locked": false,
  "properties": {
   "Описание": {
-   "id": "BBr%5C",
+   "id": "%3BemZ",
    "type": "rich_text",
    "rich_text": [
     {
@@ -44,45 +44,32 @@
     }
    ]
   },
-  "Картинка": {
-   "id": "BwJc",
-   "type": "files",
-   "files": [
-    {
-     "name": "Лого",
-     "type": "external",
-     "external": {
-      "url": "https://releases.openintegrations.dev/test_data/picture.jpg"
-     }
-    }
-   ]
+  "Дата создания": {
+   "id": "GKil",
+   "type": "date",
+   "date": {
+    "start": "2026-12-07T12:50:00.000+00:00",
+    "end": null,
+    "time_zone": null
+   }
   },
-  "Активен": {
-   "id": "GcCa",
-   "type": "checkbox",
-   "checkbox": true
-  },
-  "Телефон": {
-   "id": "WIM%3A",
-   "type": "phone_number",
-   "phone_number": "***"
+  "Номер": {
+   "id": "Plsm",
+   "type": "number",
+   "number": 1
   },
   "Пользователь": {
-   "id": "Y%3EKr",
+   "id": "UqLI",
    "type": "people",
    "people": []
   },
-  "Статус": {
-   "id": "%60TPF",
-   "type": "select",
-   "select": {
-    "id": "c6a3b6e1-a3f1-45ee-aad5-9db14fbf600b",
-    "name": "Новый",
-    "color": "green"
-   }
+  "Активен": {
+   "id": "%5EGE%3B",
+   "type": "checkbox",
+   "checkbox": true
   },
   "Почта": {
-   "id": "j%60Ne",
+   "id": "lVps",
    "type": "rich_text",
    "rich_text": [
     {
@@ -104,19 +91,32 @@
     }
    ]
   },
-  "Дата создания": {
-   "id": "mt%5C%60",
-   "type": "date",
-   "date": {
-    "start": "2026-12-06T11:45:00.000+00:00",
-    "end": null,
-    "time_zone": null
+  "Телефон": {
+   "id": "obJJ",
+   "type": "phone_number",
+   "phone_number": "***"
+  },
+  "Статус": {
+   "id": "v%3C%40i",
+   "type": "select",
+   "select": {
+    "id": "d5c240ec-daad-4cf0-a740-ed7c6281bd4a",
+    "name": "Новый",
+    "color": "green"
    }
   },
-  "Номер": {
-   "id": "tWzK",
-   "type": "number",
-   "number": 1
+  "Картинка": {
+   "id": "%7CcF%3F",
+   "type": "files",
+   "files": [
+    {
+     "name": "Лого",
+     "type": "external",
+     "external": {
+      "url": "https://releases.openintegrations.dev/test_data/picture.jpg"
+     }
+    }
+   ]
   },
   "Имя": {
    "id": "title",
@@ -142,8 +142,8 @@
    ]
   }
  },
- "url": "https://app.notion.com/p/42e82aa7fc4e81e58b85dd84e1d6ce7c",
+ "url": "https://app.notion.com/p/42f82aa7fc4e8131b38de6239c9c6c50",
  "public_url": null,
  "archived": false,
- "request_id": "bb0765ed-89a8-474e-8717-c61c27f8196d"
+ "request_id": "0c13223a-14e8-4b05-94b4-13da8b9b2186"
 }
