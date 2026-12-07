@@ -2,12 +2,12 @@
  "result": {
   "1": [
    {
-    "ID": "5952",
+    "ID": "5968",
     "NAME": "[Под вопросом]",
-    "DATE_FROM": "08.12.2026 18:10:00",
-    "DATE_TO": "08.12.2026 19:10:00",
-    "DATE_FROM_TS_UTC": "1796731800",
-    "DATE_TO_TS_UTC": "1799338200",
+    "DATE_FROM": "08.12.2026 22:39:00",
+    "DATE_TO": "08.12.2026 23:39:00",
+    "DATE_FROM_TS_UTC": "1796747940",
+    "DATE_TO_TS_UTC": "1799354340",
     "~USER_OFFSET_FROM": 0,
     "~USER_OFFSET_TO": 0,
     "DT_SKIP_TIME": "N",
@@ -18,12 +18,12 @@
     "EVENT_TYPE": null
    },
    {
-    "ID": "5956",
+    "ID": "5972",
     "NAME": "[Под вопросом]",
-    "DATE_FROM": "08.12.2026 18:10:00",
-    "DATE_TO": "08.12.2026 19:10:00",
-    "DATE_FROM_TS_UTC": "1796731800",
-    "DATE_TO_TS_UTC": "1799338200",
+    "DATE_FROM": "08.12.2026 22:39:00",
+    "DATE_TO": "08.12.2026 23:39:00",
+    "DATE_FROM_TS_UTC": "1796747940",
+    "DATE_TO_TS_UTC": "1799354340",
     "~USER_OFFSET_FROM": 0,
     "~USER_OFFSET_TO": 0,
     "DT_SKIP_TIME": "N",
@@ -36,13 +36,13 @@
   ]
  },
  "time": {
-  "start": 1796656276,
-  "finish": 1796656276.7911,
-  "duration": 0.791098117828369,
+  "start": 1796672381,
+  "finish": 1796672381.51924,
+  "duration": 0.519237041473389,
   "processing": 0,
-  "date_start": "2026-12-07T18:11:16+03:00",
-  "date_finish": "2026-12-07T18:11:16+03:00",
-  "operating_reset_at": 1796656860,
+  "date_start": "2026-12-07T22:39:41+03:00",
+  "date_finish": "2026-12-07T22:39:41+03:00",
+  "operating_reset_at": 1796672940,
   "operating": 0
  }
 }
