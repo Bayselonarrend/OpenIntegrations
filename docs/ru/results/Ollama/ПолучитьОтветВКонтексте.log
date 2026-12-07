@@ -1,16 +1,16 @@
 ﻿{
  "model": "tinyllama",
- "created_at": "2026-12-07T09:52:04.5899557Z",
+ "created_at": "2026-12-07T15:17:31.2878749Z",
  "message": {
   "role": "assistant",
-  "content": "The first version of 1C:Enterprise was released in 1997. However, since then, various updates and revisions have been made to the software over time, each with their own set of new functionalities, improvements, and bug fixes. This indicates that the software is constantly being updated to meet the needs of its users and adapt to changing business environments."
+  "content": "The first version of 1C:Enterprise was released in 2006. It has since been continuously improved and upgraded, with new features added regularly. The latest version is currently in beta stage and will be officially launched early next year. The exact release date is not yet available, but it is anticipated to come out in January/February 2022, as per the company's website."
  },
  "done": true,
  "done_reason": "stop",
- "total_duration": 2243385600,
- "load_duration": 109703900,
- "prompt_eval_count": 236,
- "prompt_eval_duration": 330043000,
- "eval_count": 78,
- "eval_duration": 1788883000
+ "total_duration": 1625649400,
+ "load_duration": 72250400,
+ "prompt_eval_count": 215,
+ "prompt_eval_duration": 356717000,
+ "eval_count": 91,
+ "eval_duration": 1191366000
 }

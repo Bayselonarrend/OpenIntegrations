@@ -1,6 +1,6 @@
 ﻿{
  "result": {
-  "ID": "65968",
+  "ID": "66040",
   "NAME": "Картинка1.jpg",
   "CODE": null,
   "STORAGE_ID": "3",
@@ -8,25 +8,25 @@
   "PARENT_ID": "3",
   "DELETED_TYPE": "0",
   "GLOBAL_CONTENT_VERSION": "1",
-  "FILE_ID": "46006",
+  "FILE_ID": "46062",
   "SIZE": "805189",
-  "CREATE_TIME": "2026-12-07T13:05:28+03:00",
-  "UPDATE_TIME": "2026-12-07T13:05:28+03:00",
+  "CREATE_TIME": "2026-12-07T17:54:40+03:00",
+  "UPDATE_TIME": "2026-12-07T17:54:40+03:00",
   "DELETE_TIME": null,
   "CREATED_BY": "1",
   "UPDATED_BY": "1",
   "DELETED_BY": "0",
-  "DOWNLOAD_URL": "https://b24-ar17wx.bitrix24.by/rest/download.json?auth=488f166b006e9f06006b12e400000001000007a38a24039b30c5a204b2be28c4ae08b6&token=disk%7CaWQ9NjU5NjgmXz1mc0xLblMwQWFCcTNQSTY1dlJxVkpOdnlUVXZOS0Y5cA%3D%3D%7CImRvd25sb2FkfGRpc2t8YVdROU5qVTVOamdtWHoxbWMweExibE13UVdGQ2NUTlFTVFkxZGxKeFZrcE9kbmxVVlhaT1MwWTVjQT09fDQ4OGYxNjZiMDA2ZTlmMDYwMDZiMTJlNDAwMDAwMDAxMDAwMDA3YTM4YTI0MDM5YjMwYzVhMjA0YjJiZTI4YzRhZTA4YjYi.Fy4mRS9w7BviDQT0U4%2BD1JY5jttAwHr0fJQfF9zslx0%3D",
+  "DOWNLOAD_URL": "https://b24-ar17wx.bitrix24.by/rest/download.json?auth=68d3166b006e9f06006b12e4000000010000071ce1af6cb9e5aefc1c989268931cc208&token=disk%7CaWQ9NjYwNDAmXz1nM1hreDZyUEFZMnB4Nk1Zb2hiMmxWWnRRd2tla0VZWQ%3D%3D%7CImRvd25sb2FkfGRpc2t8YVdROU5qWXdOREFtWHoxbk0xaHJlRFp5VUVGWk1uQjROazFaYjJoaU1teFdXblJSZDJ0bGEwVlpXUT09fDY4ZDMxNjZiMDA2ZTlmMDYwMDZiMTJlNDAwMDAwMDAxMDAwMDA3MWNlMWFmNmNiOWU1YWVmYzFjOTg5MjY4OTMxY2MyMDgi.VTDv4RLd7XBvrg5GMJAqcSKJWAZvQ3nOofjx4DVCar0%3D",
   "DETAIL_URL": "https://b24-ar17wx.bitrix24.by/docs/file/Картинка1.jpg"
  },
  "time": {
-  "start": 1796637934,
-  "finish": 1796637934.15135,
-  "duration": 0.151349067687988,
+  "start": 1796655332,
+  "finish": 1796655332.38834,
+  "duration": 0.388339042663574,
   "processing": 0,
-  "date_start": "2026-12-07T13:05:34+03:00",
-  "date_finish": "2026-12-07T13:05:34+03:00",
-  "operating_reset_at": 1796638500,
+  "date_start": "2026-12-07T17:55:32+03:00",
+  "date_finish": "2026-12-07T17:55:32+03:00",
+  "operating_reset_at": 1796655900,
   "operating": 0
  }
 }

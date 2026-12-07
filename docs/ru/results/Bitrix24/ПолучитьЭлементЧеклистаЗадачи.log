@@ -1,8 +1,8 @@
 ﻿{
  "result": {
-  "ID": "9074",
-  "TASK_ID": "12398",
-  "PARENT_ID": "9072",
+  "ID": "9090",
+  "TASK_ID": "12418",
+  "PARENT_ID": "9088",
   "CREATED_BY": "1",
   "TITLE": "Новый текст пункта чек-листа",
   "SORT_INDEX": "1",
@@ -14,13 +14,13 @@
   "ATTACHMENTS": []
  },
  "time": {
-  "start": 1796637765,
-  "finish": 1796637765.26046,
-  "duration": 0.260463953018188,
+  "start": 1796655109,
+  "finish": 1796655109.76259,
+  "duration": 0.762588977813721,
   "processing": 0,
-  "date_start": "2026-12-07T13:02:45+03:00",
-  "date_finish": "2026-12-07T13:02:45+03:00",
-  "operating_reset_at": 1796638320,
+  "date_start": "2026-12-07T17:51:49+03:00",
+  "date_finish": "2026-12-07T17:51:49+03:00",
+  "operating_reset_at": 1796655660,
   "operating": 0
  }
 }
