@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-07T20:08:32",
+ "generatedAt": "2026-12-07T22:00:13",
  "s3BaseUrl": "https://releases.openintegrations.dev",
  "githubDownloadBase": "https://github.com/Bayselonarrend/OpenIntegrations/releases/download",
  "githubReleaseBase": "https://github.com/Bayselonarrend/OpenIntegrations/releases/tag",
@@ -118,6 +118,12 @@
      "icon": "media/VK.png",
      "description_ru": "Исправлен обрыв `ПолучитьСписокЗаказов`, если следующая страница `market.getGroupOrders` приходит без `response`",
      "description_en": "Fixed `GetOrderList` aborting when the next `market.getGroupOrders` page has no `response`"
+    },
+    {
+     "lib": "VK",
+     "icon": "media/VK.png",
+     "description_ru": "`ПолучитьСтатистику` запрашивает статистику сообщества без `app_id`: вместе с `group_id` метод `stats.get` отвечал внутренней ошибкой сервера. Конец периода в будущем обрезается текущим моментом",
+     "description_en": "`GetStatistics` requests community statistics without `app_id`: together with `group_id`, `stats.get` returned an internal server error. A period end in the future is cut to the current time"
     },
     {
      "lib": "FTP",

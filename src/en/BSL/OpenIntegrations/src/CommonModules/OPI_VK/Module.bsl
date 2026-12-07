@@ -755,12 +755,24 @@ Function GetStatistics(Val StartDate, Val EndDate, Val Parameters = "") Export
 
     Parameters_ = GetStandardParameters(Parameters);
 
-    StartDate = OPI_Tools.UNIXTime(StartDate);
-    EndDate   = OPI_Tools.UNIXTime(EndDate);
+    // In stats.get there is one statistics object: for a community it is group_id.
+    // app_id in the same request switches the method to an application, and VK responds with error 10.
+    Parameters_.Delete("app_id");
+    Parameters_.Delete("from_group");
+    Parameters_.Delete("owner_id");
+
+    StartDate    = OPI_Tools.UNIXTime(StartDate);
+    EndDate      = OPI_Tools.UNIXTime(EndDate);
+    CurrentLabel = OPI_Tools.UNIXTime(OPI_Tools.GetCurrentDate());
+
+    // stats.get does not accept a period end in the future and responds with error 10.
+    If Number(EndDate) > Number(CurrentLabel) And Number(StartDate) < Number(CurrentLabel) Then
+        EndDate = CurrentLabel;
+    EndIf;
 
     Parameters_.Insert("timestamp_from", StartDate);
     Parameters_.Insert("timestamp_to"  , EndDate);
-    Parameters_.Insert("stats_groups"  , "visitors, reach, activity");
+    Parameters_.Insert("stats_groups"  , "visitors,reach,activity");
 
     Response = OPI_HTTPRequests.Get("api.vk.com/method/stats.get", Parameters_);
 
