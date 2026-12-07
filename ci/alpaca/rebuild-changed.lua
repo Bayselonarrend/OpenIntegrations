@@ -92,10 +92,12 @@ local function tail(path, maxBytes)
     return text:gsub("\r\n", "\n"):gsub("\r", "\n")
 end
 
+A.mkdirs(A.out)
 for _, name in ipairs(names) do
     print("Rebuilding " .. name)
     io.stdout:flush()
-    local log = A.out .. "/release-" .. name .. ".log"
+    local log = A.abspath(A.out .. "/release-" .. name .. ".log")
+    if A.windows then log = log:gsub("/", "\\") end
     local built = A.exec("pushd " .. A.quote("src\\addins\\" .. name) .. " && call release.bat > " .. A.quote(log) .. " 2>&1")
     if built ~= 0 then
         local excerpt = A.trim(tail(log, 8000))

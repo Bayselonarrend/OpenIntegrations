@@ -1,4 +1,4 @@
-		stage('Testing') {
+		stage('Testing %2') {
 			parallel {
 %1
 			}

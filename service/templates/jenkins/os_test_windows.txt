@@ -106,6 +106,16 @@ pipeline {
             		}
          		}
       	}
+		stage('Stand') {
+			steps {
+				script {
+					def stand = lua(returnStatus: true, 'ci/lua/ensure-stand.lua')
+					if (stand != 0) {
+						error("Stand is not accepting connections: ${stand}")
+					}
+				}
+			}
+		}
 		stage('Create ReportPortal launch'){
 				steps{
 					bat encoding: 'UTF-8', script:'chcp 65001 & oscript ./ci/os/internal/Classes/ReportPortalMethods.os start "OneScript"'

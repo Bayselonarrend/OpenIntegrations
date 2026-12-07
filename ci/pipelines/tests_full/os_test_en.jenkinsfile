@@ -152,6 +152,16 @@ pipeline {
             		}
          		}
       	}
+		stage('Stand') {
+			steps {
+				script {
+					def stand = lua(returnStatus: true, 'ci/lua/ensure-stand.lua')
+					if (stand != 0) {
+						error("Stand is not accepting connections: ${stand}")
+					}
+				}
+			}
+		}
 		stage('Create ReportPortal launch'){
 				steps{
 					bat encoding: 'UTF-8', script:'chcp 65001 & oscript ./ci/os/internal/Classes/ReportPortalMethods.os start "OneScript"'
@@ -171,7 +181,7 @@ pipeline {
 				}
 			}
 		}
-		stage('Testing') {
+		stage('Testing 1') {
 			parallel {
 		stage('Testing-Telegram') {
             when {
@@ -328,6 +338,10 @@ pipeline {
 				}
 			}
 		}
+			}
+		}
+		stage('Testing 2') {
+			parallel {
 		stage('Testing-Notion') {
             when {
                 expression { return params['Notion'] }
@@ -462,6 +476,10 @@ pipeline {
 				}
 			}
 		}
+			}
+		}
+		stage('Testing 3') {
+			parallel {
 		stage('Testing-YandexMetrika') {
             when {
                 expression { return params['YandexMetrika'] }
@@ -576,6 +594,10 @@ pipeline {
 				}
 			}
 		}
+			}
+		}
+		stage('Testing 4') {
+			parallel {
 		stage('Testing-MSSQL') {
             when {
                 expression { return params['MSSQL'] }
@@ -701,6 +723,10 @@ pipeline {
 				}
 			}
 		}
+			}
+		}
+		stage('Testing 5') {
+			parallel {
 		stage('Testing-OpenAI') {
             when {
                 expression { return params['OpenAI'] }
@@ -817,6 +843,10 @@ pipeline {
 				}
 			}
 		}
+			}
+		}
+		stage('Testing 6') {
+			parallel {
 		stage('Testing-MessagePack') {
             when {
                 expression { return params['MessagePack'] }
