@@ -705,7 +705,7 @@ pipeline {
                         writeFile file: 'ci/alpaca/out/comment.md', text: existing + "\n\nВыбранные задания завершились успешно. Новый цикл не запущен.\n"
                     }
                     currentBuild.description = anyFailed ? 'tests failed' : 'tests passed'
-                    lua(args: 'quiet', 'ci/alpaca/strip-mentions.lua')
+                    lua(args: 'quiet VitalyTheAlpaca PolinaTheAlpaca RuslanTheAlpaca KseniaTheAlpaca', 'ci/alpaca/strip-mentions.lua')
                     alpacaPost()
                     alpacaAskPolina(anyFailed ? 'fail' : 'pass')
                 }
