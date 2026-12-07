@@ -78,6 +78,12 @@
                 "description_en": "Fixed `GetOrderList` aborting when the next `market.getGroupOrders` page has no `response`"
             },
             {
+                "lib": "VK",
+                "icon": "media/VK.png",
+                "description_ru": "`ПолучитьСтатистику` запрашивает статистику сообщества без `app_id`: вместе с `group_id` метод `stats.get` отвечал внутренней ошибкой сервера. Конец периода в будущем обрезается текущим моментом",
+                "description_en": "`GetStatistics` requests community statistics without `app_id`: together with `group_id`, `stats.get` returned an internal server error. A period end in the future is cut to the current time"
+            },
+            {
                 "lib": "FTP",
                 "icon": "media/FTP.png",
                 "description_ru": "Улучшена стабильность FTP: передача данных в пассивном режиме ограничена таймаутом соединения",
