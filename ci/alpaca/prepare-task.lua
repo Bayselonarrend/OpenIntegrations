@@ -184,7 +184,7 @@ if mode == "judge-tests" then
     local summary = A.read(A.out .. "/tests-summary.md")
     sb[#sb + 1] = ""
     sb[#sb + 1] = "## Test results"
-    sb[#sb + 1] = A.limit(summary or "summary unavailable", 800)
+    sb[#sb + 1] = A.tail(summary or "summary unavailable", 800)
 end
 
 A.write(A.out .. "/task.md", table.concat(sb, "\n") .. "\n")

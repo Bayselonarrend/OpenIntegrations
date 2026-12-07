@@ -99,6 +99,16 @@ function A.limit(text, maxLines)
     return table.concat(cut, "\n") .. "\n..."
 end
 
+function A.tail(text, maxLines)
+    text = text or ""
+    local rows = A.lines(text)
+    if #rows <= maxLines then return text end
+    local cut = {}
+    local start = #rows - maxLines + 1
+    for i = start, #rows do cut[#cut + 1] = rows[i] end
+    return "...\n" .. table.concat(cut, "\n")
+end
+
 function A.clip(s, maxBytes)
     if #s <= maxBytes then return s end
     local i = maxBytes

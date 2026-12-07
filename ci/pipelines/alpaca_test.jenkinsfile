@@ -47,6 +47,29 @@ def alpacaLog(String jobName, int number, int count) {
     return readFile(out)
 }
 
+def alpacaBrief(String summary) {
+    def picked = []
+    for (line in summary.replace('\uFEFF', '').split(/\r?\n/)) {
+        def row = line.trim()
+        if (!row) {
+            continue
+        }
+        if (row.startsWith('OPITest/') || row == '---' || row.contains('ERROR in test ') || row.contains('Timeout has been exceeded') || row.contains('Setting overall build result') || row.startsWith('Finished:') || row.contains('did not start') || row.startsWith('invalid:')) {
+            picked << line
+        }
+        if (picked.size() >= 80) {
+            break
+        }
+    }
+    if (!picked.isEmpty()) {
+        return picked.join('\n')
+    }
+    if (summary.length() > 2000) {
+        return summary.substring(summary.length() - 2000)
+    }
+    return summary
+}
+
 def alpacaUseMainScripts() {
     bat 'git update-index --no-skip-worktree -- ci/alpaca/bsl-build.groovy ci/alpaca/fill-dict.groovy'
     bat 'git checkout -f origin/main -- ci/alpaca/bsl-build.groovy ci/alpaca/fill-dict.groovy'
@@ -299,11 +322,11 @@ pipeline {
                                 def result = testRun.result ?: 'UNKNOWN'
                                 def chunk = "${jobName} ${result} ${testRun.absoluteUrl}\n"
                                 if (result != 'SUCCESS') {
-                                    chunk += alpacaLog(jobName, testRun.number as int, 2500) + "\n"
+                                    chunk += alpacaLog(jobName, testRun.number as int, 200) + "\n"
                                 }
                                 def current = readFile(summaryFile) + chunk
                                 if (current.length() > 150000) {
-                                    current = current.substring(0, 150000) + "\n...\n"
+                                    current = "...\n" + current.substring(current.length() - 150000)
                                 }
                                 writeFile file: summaryFile, text: current
                             } catch (err) {
@@ -317,11 +340,8 @@ pipeline {
                         } else {
                             def judged = alpacaCursor('judge-tests')
                             if (judged != 0 || !fileExists('ci/alpaca/out/comment.md')) {
-                                def summary = readFile(summaryFile)
-                                if (summary.length() > 12000) {
-                                    summary = summary.substring(summary.length() - 12000)
-                                }
-                                writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nПрогон завершился, разбор не записался.\n\n${summary}\n\n@NikitaTheAlpaca\n"
+                                def summary = alpacaBrief(readFile(summaryFile))
+                                writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nПрогон завершился, разбор не записался. Cursor CLI завершился с кодом ${judged}.\n\n${summary}\n\n@NikitaTheAlpaca\n"
                             }
                         }
                     }

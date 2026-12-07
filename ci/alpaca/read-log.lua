@@ -11,24 +11,87 @@ local function jenkins_home()
     return A.jenkins_home()
 end
 
-local function last_lines(text)
+local function noise_line(row)
+    return row:find("CRLF will be replaced by LF", 1, true) ~= nil
+        or row:find("LF will be replaced by CRLF", 1, true) ~= nil
+end
+
+local function highlight_line(row)
+    return row:find("ERROR in test ", 1, true) ~= nil
+        or row:find("Timeout has been exceeded", 1, true) ~= nil
+        or row:find("Setting overall build result to ", 1, true) ~= nil
+        or row:find("Finished: ", 1, true) ~= nil
+        or row:find("ERROR: script returned exit code", 1, true) ~= nil
+end
+
+local function remember(into, seen, row)
+    if noise_line(row) or not highlight_line(row) or seen[row] then return end
+    seen[row] = true
+    into[#into + 1] = row
+    if #into > 40 then table.remove(into, 1) end
+end
+
+local function collect_marks(text)
+    local into, seen = {}, {}
+    for _, row in ipairs(A.lines(text or "")) do remember(into, seen, row) end
+    return into
+end
+
+local function excerpt(text, marks)
     local rows = A.lines(text or "")
-    if #rows <= lines then return table.concat(rows, "\n") end
-    local cut = {}
-    for i = #rows - lines + 1, #rows do cut[#cut + 1] = rows[i] end
+    local kept = {}
+    for i = 1, #rows do
+        if not noise_line(rows[i]) then kept[#kept + 1] = rows[i] end
+    end
+    local cut = kept
+    if #kept > lines then
+        cut = {}
+        for i = #kept - lines + 1, #kept do cut[#cut + 1] = kept[i] end
+    end
+    local present = {}
+    for _, row in ipairs(cut) do present[row] = true end
+    local extra = {}
+    for _, row in ipairs(marks or {}) do
+        if not present[row] then extra[#extra + 1] = row end
+    end
+    if #extra > 0 then
+        cut[#cut + 1] = "---"
+        for _, row in ipairs(extra) do cut[#cut + 1] = row end
+    end
     return table.concat(cut, "\n")
 end
 
-local function tail_file(path)
+local function scan_file(path)
     local f = io.open(path, "rb")
     if not f then return nil end
     local size = f:seek("end") or 0
+    f:seek("set", 0)
+    local marks, seen, carry = {}, {}, ""
+    local function on_line(row)
+        remember(marks, seen, row)
+    end
+    while true do
+        local chunk = f:read(262144)
+        if not chunk or chunk == "" then break end
+        carry = carry .. chunk
+        local start = 1
+        while true do
+            local nl = carry:find("\n", start, true)
+            if not nl then
+                carry = carry:sub(start)
+                break
+            end
+            on_line(carry:sub(start, nl - 1):gsub("\r$", ""))
+            start = nl + 1
+        end
+    end
+    if carry ~= "" then on_line(carry) end
     local take = size
     if take > 2097152 then take = 2097152 end
     f:seek("set", size - take)
-    local text = f:read("*a") or ""
+    local tail = f:read("*a") or ""
     f:close()
-    return last_lines(text)
+    return excerpt(tail, marks)
 end
 
 local text = nil
@@ -43,7 +106,7 @@ if home then
     parts[#parts + 1] = number
     parts[#parts + 1] = "log"
     local logPath = home:gsub("[/\\]+$", "") .. "/" .. table.concat(parts, "/")
-    if A.isfile(logPath) then text = tail_file(logPath) end
+    if A.isfile(logPath) then text = scan_file(logPath) end
 end
 
 if not text or text == "" then
@@ -55,7 +118,7 @@ if not text or text == "" then
             "curl", "-fsS", "--max-time", "60", base .. "/" .. rel .. "/" .. number .. "/consoleText",
         })
         if code == 0 and A.trim(body) ~= "" then
-            text = last_lines(body)
+            text = excerpt(body, collect_marks(body))
             break
         end
     end
