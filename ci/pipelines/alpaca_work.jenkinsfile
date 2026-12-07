@@ -631,11 +631,7 @@ pipeline {
                             def chunk = link
                             if (result != 'SUCCESS') {
                                 anyFailed = true
-<<<<<<< HEAD
-                                chunk += alpacaLog(jobName, testRun.number as int, 40) + "\n"
-=======
                                 chunk += alpacaLog(jobName, testRun.number as int, 200) + "\n"
->>>>>>> origin/main
                             }
                             def current = readFile(summaryFile) + chunk
                             if (current.length() > 150000) {
@@ -675,12 +671,8 @@ pipeline {
                         verdict = 'stop'
                     } else if (rawVerdict != 'retrigger' && rawVerdict != 'stop') {
                         verdict = 'retrigger'
-<<<<<<< HEAD
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nВыбранные тесты упали, разбор не завершился.\n\n${links}\n@NikitaTheAlpaca\n"
-=======
                         def summary = alpacaBrief(readFile(summaryFile))
                         writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nВыбранные тесты упали, разбор не завершился. Cursor CLI завершился с кодом ${judged}.\n\n${summary}\n\n@NikitaTheAlpaca\n"
->>>>>>> origin/main
                     }
                     if (!fileExists('ci/alpaca/out/comment.md')) {
                         def fallback = anyFailed

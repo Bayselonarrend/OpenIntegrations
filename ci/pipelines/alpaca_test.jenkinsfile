@@ -326,11 +326,7 @@ pipeline {
                                 links += link
                                 def chunk = link
                                 if (result != 'SUCCESS') {
-<<<<<<< HEAD
-                                    chunk += alpacaLog(jobName, testRun.number as int, 40) + "\n"
-=======
                                     chunk += alpacaLog(jobName, testRun.number as int, 200) + "\n"
->>>>>>> origin/main
                                 }
                                 def current = readFile(summaryFile) + chunk
                                 if (current.length() > 150000) {
@@ -349,12 +345,8 @@ pipeline {
                         } else {
                             def judged = alpacaCursor('judge-tests')
                             if (judged != 0 || !fileExists('ci/alpaca/out/comment.md')) {
-<<<<<<< HEAD
-                                writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nПрогон завершился, разбор не записался.\n\n${links}\n@NikitaTheAlpaca\n"
-=======
                                 def summary = alpacaBrief(readFile(summaryFile))
                                 writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nПрогон завершился, разбор не записался. Cursor CLI завершился с кодом ${judged}.\n\n${summary}\n\n@NikitaTheAlpaca\n"
->>>>>>> origin/main
                             }
                         }
                     }
