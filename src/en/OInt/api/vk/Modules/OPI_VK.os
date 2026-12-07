@@ -761,11 +761,20 @@ Function GetStatistics(Val StartDate, Val EndDate, Val Parameters = "") Export
 
     StartDate    = OPI_Tools.UNIXTime(StartDate);
     EndDate      = OPI_Tools.UNIXTime(EndDate);
-    CurrentLabel = OPI_Tools.UNIXTime(OPI_Tools.GetCurrentDate());
+    CurrentDate  = OPI_Tools.GetCurrentDate();
+    CurrentLabel = OPI_Tools.UNIXTime(CurrentDate);
 
-    // stats.get does not accept a period end in the future and responds with error 10.
+    // stats.get does not accept an unclosed day and responds with error 10.
+    // The end of such a period — the last second of the previous day.
     If Number(EndDate) > Number(CurrentLabel) And Number(StartDate) < Number(CurrentLabel) Then
-        EndDate = CurrentLabel;
+
+        EndOfPreviousDay = BegOfDay(CurrentDate) - 1;
+        EndDate          = ClosedDayLabel(EndOfPreviousDay);
+
+        If Number(StartDate) > Number(EndDate) Then
+            StartDate = ClosedDayLabel(BegOfDay(EndOfPreviousDay));
+        EndIf;
+
     EndIf;
 
     Parameters_.Insert("timestamp_from", StartDate);
@@ -1683,6 +1692,20 @@ EndFunction
 #EndRegion
 
 #Region Private
+
+Function ClosedDayLabel(Val Date)
+
+    Locally     = OPI_Tools.GetCurrentDate();
+    Universally = OPI_Tools.GetCurrentUniversalDate();
+    Offset      = Round((Locally - Universally) / 60, 0) * 60;
+    Correction  = 2 * 60 * 60 - Offset;
+
+    // stats.get checks the label against universal time. UNIXTime is greater than it
+    // by the session offset minus two hours: one hour of the platform date difference and one hour of the database
+    // 1970-01-01 01:00. The correction sets the day boundary to this label.
+    Return OPI_Tools.UNIXTime(Date + Correction);
+
+EndFunction
 
 Function GetStandardParameters(Val Parameters = "")
 
