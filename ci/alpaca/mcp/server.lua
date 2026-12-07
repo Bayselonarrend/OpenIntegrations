@@ -106,14 +106,26 @@ local function tool_result(text, isError)
     }
 end
 
+local function agent_allowed(tool)
+    if type(tool.agents) ~= "table" then return true end
+    local id = ctx.agent
+    if id == "" then return true end
+    for i = 1, #tool.agents do
+        if tool.agents[i] == id then return true end
+    end
+    return false
+end
+
 local function listed_tools()
     local list = {}
-    for i, tool in ipairs(tools) do
-        list[i] = {
-            name = tool.name,
-            description = tool.description or "",
-            inputSchema = tool.inputSchema or { type = "object", properties = {} },
-        }
+    for _, tool in ipairs(tools) do
+        if agent_allowed(tool) then
+            list[#list + 1] = {
+                name = tool.name,
+                description = tool.description or "",
+                inputSchema = tool.inputSchema or { type = "object", properties = {} },
+            }
+        end
     end
     return json.array(list)
 end
@@ -136,7 +148,7 @@ local function handle(message)
         reply(id, { tools = listed_tools() })
     elseif method == "tools/call" then
         local tool = by_name[tostring(params.name or "")]
-        if not tool then
+        if not tool or not agent_allowed(tool) then
             reply(id, tool_result("unknown tool " .. tostring(params.name), true))
             return
         end

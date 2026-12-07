@@ -490,7 +490,9 @@ local function cmd_quote(s)
 end
 
 local function spawn_windows(opts)
+    local tag = opts.tag
     local runner = A.out .. "/run-agent.cmd"
+    if tag and tag ~= "" then runner = A.out .. "/run-" .. tag .. ".cmd" end
     local bits = { "call" }
     for _, arg in ipairs(opts.argv) do bits[#bits + 1] = cmd_quote(arg) end
     local lines = { "@echo off" }
@@ -500,12 +502,16 @@ local function spawn_windows(opts)
     for _, pair in ipairs(opts.env or {}) do
         lines[#lines + 1] = 'set "' .. pair[1] .. '=' .. pair[2] .. '"'
     end
+    if opts.cwd and opts.cwd ~= "" then
+        lines[#lines + 1] = "cd /d " .. cmd_quote(opts.cwd) .. " || exit /b 1"
+    end
     lines[#lines + 1] = table.concat(bits, " ") .. " < NUL > " .. cmd_quote(opts.log) .. " 2>&1"
     lines[#lines + 1] = "set ALPACA_CODE=%ERRORLEVEL%"
     lines[#lines + 1] = "> " .. cmd_quote(opts.exitfile) .. " echo %ALPACA_CODE%"
     lines[#lines + 1] = "exit /b %ALPACA_CODE%"
     A.write(runner, table.concat(lines, "\r\n") .. "\r\n")
     local vbs = A.out .. "/spawn.vbs"
+    if tag and tag ~= "" then vbs = A.out .. "/spawn-" .. tag .. ".vbs" end
     local pidfile = A.abspath(opts.exitfile) .. ".pid"
     os.remove(pidfile)
     A.write(vbs, table.concat({
@@ -539,7 +545,9 @@ local function spawn_windows(opts)
 end
 
 local function spawn_unix(opts)
+    local tag = opts.tag
     local script = A.out .. "/run-agent.sh"
+    if tag and tag ~= "" then script = A.out .. "/run-" .. tag .. ".sh" end
     local pidfile = opts.exitfile .. ".pid"
     os.remove(pidfile)
     local lines = { "#!/bin/sh", "printf '%s\\n' \"$$\" > " .. A.quote(pidfile) }
@@ -549,6 +557,9 @@ local function spawn_unix(opts)
     end
     for _, pair in ipairs(opts.env or {}) do
         lines[#lines + 1] = "export " .. pair[1] .. "=" .. A.quote(pair[2])
+    end
+    if opts.cwd and opts.cwd ~= "" then
+        lines[#lines + 1] = "cd " .. A.quote(opts.cwd) .. " || exit 1"
     end
     lines[#lines + 1] = A.argv(opts.argv) .. " < /dev/null > " .. A.quote(opts.log) .. " 2>&1"
     lines[#lines + 1] = "status=$?"

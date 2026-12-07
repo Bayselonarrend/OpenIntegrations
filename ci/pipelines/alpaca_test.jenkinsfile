@@ -47,6 +47,20 @@ def alpacaLog(String jobName, int number, int count) {
     return readFile(out)
 }
 
+def alpacaDecryptSecrets() {
+    withCredentials([string(credentialsId: 'gpgkey', variable: 'GPGKEY')]) {
+        def code
+        if (isUnix()) {
+            code = sh(returnStatus: true, script: 'gpg --quiet --batch --yes --decrypt --passphrase="$GPGKEY" --output ./data.sqlite ./data.sqlite.gpg')
+        } else {
+            code = bat(returnStatus: true, encoding: 'UTF-8', script: 'gpg --quiet --batch --yes --decrypt --passphrase="%GPGKEY%" --output ./data.sqlite ./data.sqlite.gpg')
+        }
+        if (code != 0) {
+            error "Could not decrypt data.sqlite: ${code}"
+        }
+    }
+}
+
 def alpacaBrief(String summary) {
     def picked = []
     for (line in summary.replace('\uFEFF', '').split(/\r?\n/)) {
@@ -177,6 +191,7 @@ pipeline {
                             lua('ci/alpaca/checkout.lua')
                         }
                         lua('ci/alpaca/prepare-mcp.lua')
+                        alpacaDecryptSecrets()
                     }
                 }
             }

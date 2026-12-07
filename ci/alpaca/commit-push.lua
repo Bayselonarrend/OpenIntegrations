@@ -15,6 +15,8 @@ for _, log in ipairs(A.lines(tracked)) do
     if log ~= "" then A.run({ "git", "checkout", "-q", "--", log }) end
 end
 
+A.run({ "git", "checkout", "-q", "--", "src/ru/OInt", "src/en" })
+A.run({ "git", "clean", "-fd", "--", "src/ru/OInt", "src/en" })
 A.redact_changes()
 git_exit({ "git", "add", "-A" })
 if A.isdir("ci/alpaca/out") then A.run({ "git", "reset", "-q", "--", "ci/alpaca/out" }) end
