@@ -14,7 +14,7 @@
      }
     },
     "description": "Product description",
-    "id": 14099032,
+    "id": 14100218,
     "owner_id": -218861756,
     "price": {
      "amount": "100",
@@ -58,8 +58,8 @@
     "photos": [
      {
       "album_id": -53,
-      "date": 1796657619,
-      "id": 1941,
+      "date": 1796673990,
+      "id": 1959,
       "owner_id": -218861756,
       "access_key": "***",
       "sizes": [
@@ -143,8 +143,8 @@
      },
      {
       "album_id": -53,
-      "date": 1796657623,
-      "id": 1942,
+      "date": 1796673994,
+      "id": 1960,
       "owner_id": -218861756,
       "access_key": "***",
       "sizes": [
@@ -228,8 +228,8 @@
      },
      {
       "album_id": -53,
-      "date": 1796657626,
-      "id": 1943,
+      "date": 1796673997,
+      "id": 1961,
       "owner_id": -218861756,
       "access_key": "***",
       "sizes": [
@@ -237,67 +237,67 @@
         "height": 40,
         "type": "s",
         "width": "***",
-        "url": "https://sun9-68.userapi.com/s/v1/ig2/aEsPMAkxTgHKKrVKoamMNy7lMJRy-qdyD57YAno3msXW68m9NI9ls1ZYo_up6IAFKWigAhVUcehfO4ZOzeXNzinY.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=72x0"
+        "url": "https://sun9-68.userapi.com/s/v1/ig2/ikmNbAvVSEGEn2Yky8sfbWnyztELq4_5EIgpPz0BXZfZ5_k7Jh8si_OwRaUhGtlRKJVV-IWd7QZmu_Hh15F0Wj_i.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=72x0"
        },
        {
         "height": 90,
         "type": "m",
         "width": "***",
-        "url": "https://sun9-68.userapi.com/s/v1/ig2/aEsPMAkxTgHKKrVKoamMNy7lMJRy-qdyD57YAno3msXW68m9NI9ls1ZYo_up6IAFKWigAhVUcehfO4ZOzeXNzinY.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=160x0"
+        "url": "https://sun9-68.userapi.com/s/v1/ig2/ikmNbAvVSEGEn2Yky8sfbWnyztELq4_5EIgpPz0BXZfZ5_k7Jh8si_OwRaUhGtlRKJVV-IWd7QZmu_Hh15F0Wj_i.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=160x0"
        },
        {
         "height": 360,
         "type": "x",
         "width": "***",
-        "url": "https://sun9-68.userapi.com/s/v1/ig2/aEsPMAkxTgHKKrVKoamMNy7lMJRy-qdyD57YAno3msXW68m9NI9ls1ZYo_up6IAFKWigAhVUcehfO4ZOzeXNzinY.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=640x0"
+        "url": "https://sun9-68.userapi.com/s/v1/ig2/ikmNbAvVSEGEn2Yky8sfbWnyztELq4_5EIgpPz0BXZfZ5_k7Jh8si_OwRaUhGtlRKJVV-IWd7QZmu_Hh15F0Wj_i.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=640x0"
        },
        {
         "height": 607,
         "type": "y",
         "width": "***",
-        "url": "https://sun9-68.userapi.com/s/v1/ig2/aEsPMAkxTgHKKrVKoamMNy7lMJRy-qdyD57YAno3msXW68m9NI9ls1ZYo_up6IAFKWigAhVUcehfO4ZOzeXNzinY.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=1080x0"
+        "url": "https://sun9-68.userapi.com/s/v1/ig2/ikmNbAvVSEGEn2Yky8sfbWnyztELq4_5EIgpPz0BXZfZ5_k7Jh8si_OwRaUhGtlRKJVV-IWd7QZmu_Hh15F0Wj_i.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=1080x0"
        },
        {
         "height": 720,
         "type": "z",
         "width": "***",
-        "url": "https://sun9-68.userapi.com/s/v1/ig2/aEsPMAkxTgHKKrVKoamMNy7lMJRy-qdyD57YAno3msXW68m9NI9ls1ZYo_up6IAFKWigAhVUcehfO4ZOzeXNzinY.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=1280x0"
+        "url": "https://sun9-68.userapi.com/s/v1/ig2/ikmNbAvVSEGEn2Yky8sfbWnyztELq4_5EIgpPz0BXZfZ5_k7Jh8si_OwRaUhGtlRKJVV-IWd7QZmu_Hh15F0Wj_i.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=1280x0"
        },
        {
         "height": 1080,
         "type": "w",
         "width": "***",
-        "url": "https://sun9-68.userapi.com/s/v1/ig2/aEsPMAkxTgHKKrVKoamMNy7lMJRy-qdyD57YAno3msXW68m9NI9ls1ZYo_up6IAFKWigAhVUcehfO4ZOzeXNzinY.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=1920x0"
+        "url": "https://sun9-68.userapi.com/s/v1/ig2/ikmNbAvVSEGEn2Yky8sfbWnyztELq4_5EIgpPz0BXZfZ5_k7Jh8si_OwRaUhGtlRKJVV-IWd7QZmu_Hh15F0Wj_i.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=1920x0"
        },
        {
         "height": 61,
         "type": "o",
         "width": "***",
-        "url": "https://sun9-68.userapi.com/s/v1/ig2/aEsPMAkxTgHKKrVKoamMNy7lMJRy-qdyD57YAno3msXW68m9NI9ls1ZYo_up6IAFKWigAhVUcehfO4ZOzeXNzinY.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=108x0"
+        "url": "https://sun9-68.userapi.com/s/v1/ig2/ikmNbAvVSEGEn2Yky8sfbWnyztELq4_5EIgpPz0BXZfZ5_k7Jh8si_OwRaUhGtlRKJVV-IWd7QZmu_Hh15F0Wj_i.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=108x0"
        },
        {
         "height": 135,
         "type": "p",
         "width": "***",
-        "url": "https://sun9-68.userapi.com/s/v1/ig2/aEsPMAkxTgHKKrVKoamMNy7lMJRy-qdyD57YAno3msXW68m9NI9ls1ZYo_up6IAFKWigAhVUcehfO4ZOzeXNzinY.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=240x0"
+        "url": "https://sun9-68.userapi.com/s/v1/ig2/ikmNbAvVSEGEn2Yky8sfbWnyztELq4_5EIgpPz0BXZfZ5_k7Jh8si_OwRaUhGtlRKJVV-IWd7QZmu_Hh15F0Wj_i.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=240x0"
        },
        {
         "height": 202,
         "type": "q",
         "width": "***",
-        "url": "https://sun9-68.userapi.com/s/v1/ig2/aEsPMAkxTgHKKrVKoamMNy7lMJRy-qdyD57YAno3msXW68m9NI9ls1ZYo_up6IAFKWigAhVUcehfO4ZOzeXNzinY.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=360x0"
+        "url": "https://sun9-68.userapi.com/s/v1/ig2/ikmNbAvVSEGEn2Yky8sfbWnyztELq4_5EIgpPz0BXZfZ5_k7Jh8si_OwRaUhGtlRKJVV-IWd7QZmu_Hh15F0Wj_i.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=360x0"
        },
        {
         "height": 304,
         "type": "r",
         "width": "***",
-        "url": "https://sun9-68.userapi.com/s/v1/ig2/aEsPMAkxTgHKKrVKoamMNy7lMJRy-qdyD57YAno3msXW68m9NI9ls1ZYo_up6IAFKWigAhVUcehfO4ZOzeXNzinY.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=540x0"
+        "url": "https://sun9-68.userapi.com/s/v1/ig2/ikmNbAvVSEGEn2Yky8sfbWnyztELq4_5EIgpPz0BXZfZ5_k7Jh8si_OwRaUhGtlRKJVV-IWd7QZmu_Hh15F0Wj_i.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=540x0"
        },
        {
         "height": 1080,
         "type": "base",
         "width": "***",
-        "url": "https://sun9-68.userapi.com/s/v1/ig2/aEsPMAkxTgHKKrVKoamMNy7lMJRy-qdyD57YAno3msXW68m9NI9ls1ZYo_up6IAFKWigAhVUcehfO4ZOzeXNzinY.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu"
+        "url": "https://sun9-68.userapi.com/s/v1/ig2/ikmNbAvVSEGEn2Yky8sfbWnyztELq4_5EIgpPz0BXZfZ5_k7Jh8si_OwRaUhGtlRKJVV-IWd7QZmu_Hh15F0Wj_i.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu"
        }
       ],
       "text": "",
@@ -307,7 +307,7 @@
       "orig_photo": {
        "height": 1080,
        "type": "base",
-       "url": "https://sun9-68.userapi.com/s/v1/ig2/aEsPMAkxTgHKKrVKoamMNy7lMJRy-qdyD57YAno3msXW68m9NI9ls1ZYo_up6IAFKWigAhVUcehfO4ZOzeXNzinY.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu",
+       "url": "https://sun9-68.userapi.com/s/v1/ig2/ikmNbAvVSEGEn2Yky8sfbWnyztELq4_5EIgpPz0BXZfZ5_k7Jh8si_OwRaUhGtlRKJVV-IWd7QZmu_Hh15F0Wj_i.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu",
        "width": "***"
       }
      }
@@ -330,9 +330,9 @@
       "type": "text",
       "variants": [
        {
-        "variant_id": 11454,
+        "variant_id": 11460,
         "name": "New variant name",
-        "item_id": 14099032,
+        "item_id": 14100218,
         "is_selected": true
        }
       ]
@@ -355,16 +355,16 @@
      "is_available": true
     },
     "labels": [],
-    "date": 1796657626,
+    "date": 1796673997,
     "item_type": 0,
     "is_owner": true,
     "is_adult": false,
     "thumb_photo": "https://sun9-84.userapi.com/impg/otl1czQzAl3AkYXjhOpdB3ITA1pXVNZdcgo6Rw/McLsRsj4Tyk.jpg?size=0x400&quality=95&background=ffffff&crop=0.188,0,0.624,1&sign=3ebab26161f9bf6dfc5b423ca93544d5&c_uniq_tag=_cNYK9kLak9iSlzxh8n76a5ZZDfc1N1uN0xNbGlc7Zs&type=market_thumb",
     "is_main_variant": true,
-    "available_variant_item_id": 14099032,
+    "available_variant_item_id": 14100218,
     "property_values": [
      {
-      "variant_id": 11454,
+      "variant_id": 11460,
       "variant_name": "New variant name",
       "property_name": "Color (change.)"
      }
@@ -377,7 +377,7 @@
      "reviews_count_text": "Нет отзывов"
     },
     "has_group_access": true,
-    "market_url": "https://vk.com/market/product/test-product-with-prop-218861756-14099032"
+    "market_url": "https://vk.com/market/product/test-product-with-prop-218861756-14100218"
    },
    {
     "availability": 0,
@@ -391,7 +391,7 @@
      }
     },
     "description": "Product description",
-    "id": 14099035,
+    "id": 14100220,
     "owner_id": -218861756,
     "price": {
      "amount": "100",
@@ -435,8 +435,8 @@
     "photos": [
      {
       "album_id": -53,
-      "date": 1796657630,
-      "id": 1944,
+      "date": 1796674001,
+      "id": 1962,
       "owner_id": -218861756,
       "access_key": "***",
       "sizes": [
@@ -520,8 +520,8 @@
      },
      {
       "album_id": -53,
-      "date": 1796657634,
-      "id": 1945,
+      "date": 1796674004,
+      "id": 1963,
       "owner_id": -218861756,
       "access_key": "***",
       "sizes": [
@@ -605,8 +605,8 @@
      },
      {
       "album_id": -53,
-      "date": 1796657636,
-      "id": 1946,
+      "date": 1796674007,
+      "id": 1964,
       "owner_id": -218861756,
       "access_key": "***",
       "sizes": [
@@ -614,67 +614,67 @@
         "height": 40,
         "type": "s",
         "width": "***",
-        "url": "https://sun9-68.userapi.com/s/v1/ig2/HaRWyQgElVYf6S85Mftx7dvUIPoodAg5Ruj6V9Hj7Zj0DWtzktneMhUK__IW9YmRYVZk_pbfwQwwVFju_M7eCRr0.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=72x0"
+        "url": "https://sun9-68.userapi.com/s/v1/ig2/KvybsKwMkB00IB9BczjAd_R6C2VX7VOG_6KO3vU-FrFiwO92OnVcTyZwAcN3so_P1b_QqlhFMZiqCzwRsnyyxOSu.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=72x0"
        },
        {
         "height": 90,
         "type": "m",
         "width": "***",
-        "url": "https://sun9-68.userapi.com/s/v1/ig2/HaRWyQgElVYf6S85Mftx7dvUIPoodAg5Ruj6V9Hj7Zj0DWtzktneMhUK__IW9YmRYVZk_pbfwQwwVFju_M7eCRr0.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=160x0"
+        "url": "https://sun9-68.userapi.com/s/v1/ig2/KvybsKwMkB00IB9BczjAd_R6C2VX7VOG_6KO3vU-FrFiwO92OnVcTyZwAcN3so_P1b_QqlhFMZiqCzwRsnyyxOSu.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=160x0"
        },
        {
         "height": 360,
         "type": "x",
         "width": "***",
-        "url": "https://sun9-68.userapi.com/s/v1/ig2/HaRWyQgElVYf6S85Mftx7dvUIPoodAg5Ruj6V9Hj7Zj0DWtzktneMhUK__IW9YmRYVZk_pbfwQwwVFju_M7eCRr0.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=640x0"
+        "url": "https://sun9-68.userapi.com/s/v1/ig2/KvybsKwMkB00IB9BczjAd_R6C2VX7VOG_6KO3vU-FrFiwO92OnVcTyZwAcN3so_P1b_QqlhFMZiqCzwRsnyyxOSu.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=640x0"
        },
        {
         "height": 607,
         "type": "y",
         "width": "***",
-        "url": "https://sun9-68.userapi.com/s/v1/ig2/HaRWyQgElVYf6S85Mftx7dvUIPoodAg5Ruj6V9Hj7Zj0DWtzktneMhUK__IW9YmRYVZk_pbfwQwwVFju_M7eCRr0.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=1080x0"
+        "url": "https://sun9-68.userapi.com/s/v1/ig2/KvybsKwMkB00IB9BczjAd_R6C2VX7VOG_6KO3vU-FrFiwO92OnVcTyZwAcN3so_P1b_QqlhFMZiqCzwRsnyyxOSu.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=1080x0"
        },
        {
         "height": 720,
         "type": "z",
         "width": "***",
-        "url": "https://sun9-68.userapi.com/s/v1/ig2/HaRWyQgElVYf6S85Mftx7dvUIPoodAg5Ruj6V9Hj7Zj0DWtzktneMhUK__IW9YmRYVZk_pbfwQwwVFju_M7eCRr0.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=1280x0"
+        "url": "https://sun9-68.userapi.com/s/v1/ig2/KvybsKwMkB00IB9BczjAd_R6C2VX7VOG_6KO3vU-FrFiwO92OnVcTyZwAcN3so_P1b_QqlhFMZiqCzwRsnyyxOSu.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=1280x0"
        },
        {
         "height": 1080,
         "type": "w",
         "width": "***",
-        "url": "https://sun9-68.userapi.com/s/v1/ig2/HaRWyQgElVYf6S85Mftx7dvUIPoodAg5Ruj6V9Hj7Zj0DWtzktneMhUK__IW9YmRYVZk_pbfwQwwVFju_M7eCRr0.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=1920x0"
+        "url": "https://sun9-68.userapi.com/s/v1/ig2/KvybsKwMkB00IB9BczjAd_R6C2VX7VOG_6KO3vU-FrFiwO92OnVcTyZwAcN3so_P1b_QqlhFMZiqCzwRsnyyxOSu.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=1920x0"
        },
        {
         "height": 61,
         "type": "o",
         "width": "***",
-        "url": "https://sun9-68.userapi.com/s/v1/ig2/HaRWyQgElVYf6S85Mftx7dvUIPoodAg5Ruj6V9Hj7Zj0DWtzktneMhUK__IW9YmRYVZk_pbfwQwwVFju_M7eCRr0.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=108x0"
+        "url": "https://sun9-68.userapi.com/s/v1/ig2/KvybsKwMkB00IB9BczjAd_R6C2VX7VOG_6KO3vU-FrFiwO92OnVcTyZwAcN3so_P1b_QqlhFMZiqCzwRsnyyxOSu.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=108x0"
        },
        {
         "height": 135,
         "type": "p",
         "width": "***",
-        "url": "https://sun9-68.userapi.com/s/v1/ig2/HaRWyQgElVYf6S85Mftx7dvUIPoodAg5Ruj6V9Hj7Zj0DWtzktneMhUK__IW9YmRYVZk_pbfwQwwVFju_M7eCRr0.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=240x0"
+        "url": "https://sun9-68.userapi.com/s/v1/ig2/KvybsKwMkB00IB9BczjAd_R6C2VX7VOG_6KO3vU-FrFiwO92OnVcTyZwAcN3so_P1b_QqlhFMZiqCzwRsnyyxOSu.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=240x0"
        },
        {
         "height": 202,
         "type": "q",
         "width": "***",
-        "url": "https://sun9-68.userapi.com/s/v1/ig2/HaRWyQgElVYf6S85Mftx7dvUIPoodAg5Ruj6V9Hj7Zj0DWtzktneMhUK__IW9YmRYVZk_pbfwQwwVFju_M7eCRr0.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=360x0"
+        "url": "https://sun9-68.userapi.com/s/v1/ig2/KvybsKwMkB00IB9BczjAd_R6C2VX7VOG_6KO3vU-FrFiwO92OnVcTyZwAcN3so_P1b_QqlhFMZiqCzwRsnyyxOSu.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=360x0"
        },
        {
         "height": 304,
         "type": "r",
         "width": "***",
-        "url": "https://sun9-68.userapi.com/s/v1/ig2/HaRWyQgElVYf6S85Mftx7dvUIPoodAg5Ruj6V9Hj7Zj0DWtzktneMhUK__IW9YmRYVZk_pbfwQwwVFju_M7eCRr0.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=540x0"
+        "url": "https://sun9-68.userapi.com/s/v1/ig2/KvybsKwMkB00IB9BczjAd_R6C2VX7VOG_6KO3vU-FrFiwO92OnVcTyZwAcN3so_P1b_QqlhFMZiqCzwRsnyyxOSu.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu&cs=540x0"
        },
        {
         "height": 1080,
         "type": "base",
         "width": "***",
-        "url": "https://sun9-68.userapi.com/s/v1/ig2/HaRWyQgElVYf6S85Mftx7dvUIPoodAg5Ruj6V9Hj7Zj0DWtzktneMhUK__IW9YmRYVZk_pbfwQwwVFju_M7eCRr0.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu"
+        "url": "https://sun9-68.userapi.com/s/v1/ig2/KvybsKwMkB00IB9BczjAd_R6C2VX7VOG_6KO3vU-FrFiwO92OnVcTyZwAcN3so_P1b_QqlhFMZiqCzwRsnyyxOSu.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu"
        }
       ],
       "text": "",
@@ -684,7 +684,7 @@
       "orig_photo": {
        "height": 1080,
        "type": "base",
-       "url": "https://sun9-68.userapi.com/s/v1/ig2/HaRWyQgElVYf6S85Mftx7dvUIPoodAg5Ruj6V9Hj7Zj0DWtzktneMhUK__IW9YmRYVZk_pbfwQwwVFju_M7eCRr0.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu",
+       "url": "https://sun9-68.userapi.com/s/v1/ig2/KvybsKwMkB00IB9BczjAd_R6C2VX7VOG_6KO3vU-FrFiwO92OnVcTyZwAcN3so_P1b_QqlhFMZiqCzwRsnyyxOSu.jpg?quality=95&as=32x18,48x27,72x40,108x61,160x90,240x135,360x202,480x270,540x304,640x360,720x405,1080x607,1280x720,1440x810,1920x1080&from=bu",
        "width": "***"
       }
      }
@@ -707,9 +707,9 @@
       "type": "text",
       "variants": [
        {
-        "variant_id": 11455,
+        "variant_id": 11461,
         "name": "Blue",
-        "item_id": 14099035,
+        "item_id": 14100220,
         "is_selected": true
        }
       ]
@@ -732,16 +732,16 @@
      "is_available": true
     },
     "labels": [],
-    "date": 1796657637,
+    "date": 1796674007,
     "item_type": 0,
     "is_owner": true,
     "is_adult": false,
     "thumb_photo": "https://sun9-84.userapi.com/impg/otl1czQzAl3AkYXjhOpdB3ITA1pXVNZdcgo6Rw/McLsRsj4Tyk.jpg?size=0x400&quality=95&background=ffffff&crop=0.188,0,0.624,1&sign=3ebab26161f9bf6dfc5b423ca93544d5&c_uniq_tag=_cNYK9kLak9iSlzxh8n76a5ZZDfc1N1uN0xNbGlc7Zs&type=market_thumb",
     "is_main_variant": true,
-    "available_variant_item_id": 14099035,
+    "available_variant_item_id": 14100220,
     "property_values": [
      {
-      "variant_id": 11455,
+      "variant_id": 11461,
       "variant_name": "Blue",
       "property_name": "Color (change.)"
      }
@@ -754,7 +754,7 @@
      "reviews_count_text": "Нет отзывов"
     },
     "has_group_access": true,
-    "market_url": "https://vk.com/market/product/test-product-another-218861756-14099035"
+    "market_url": "https://vk.com/market/product/test-product-another-218861756-14100220"
    }
   ]
  }

@@ -1,8 +1,8 @@
 ﻿{
  "logs": [
-  "[2026-12-07 18:54:53.497] Connecting to SSH server",
-  "[2026-12-07 18:54:53.523] Connected to SSH server",
-  "[2026-12-07 18:54:53.524] Execute command: whoami"
+  "[2026-12-07 23:24:50.069] Connecting to SSH server",
+  "[2026-12-07 23:24:50.096] Connected to SSH server",
+  "[2026-12-07 23:24:50.097] Execute command: whoami"
  ],
  "result": true,
  "returned": 3,

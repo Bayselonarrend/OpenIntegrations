@@ -1,11 +1,11 @@
 ﻿{
  "kind": "calendar#event",
- "etag": "\"3593314725540030\"",
- "id": "tnqfmdc5o5ebpl4oev6m41nm34",
+ "etag": "\"3593347491926558\"",
+ "id": "l0q2rds4dcrgt55v1fatv4l5gg",
  "status": "cancelled",
- "htmlLink": "https://www.google.com/calendar/event?eid=dG5xZm1kYzVvNWVicGw0b2V2Nm00MW5tMzQgNzRmZWM4MjcwODE4ZWVhNWQzMmVjMjQ4MjE2MjliOTQ1NzkwMTY2YTlkYjM0YjA0NGE0ZDU4ZjI3ZDM3YjliN0Bn",
- "created": "2026-12-07T15:29:20.000Z",
- "updated": "2026-12-07T15:29:22.770Z",
+ "htmlLink": "https://www.google.com/calendar/event?eid=bDBxMnJkczRkY3JndDU1djFmYXR2NGw1Z2cgMWQzY2UyZTk0MGI5YWU3ZWIyNmExZTE4NGQ3MjcyMjVkZDQzMjU4Njg3YTEyZjg0M2U2ZDc2ZWM1ZDE2MmVhMUBn",
+ "created": "2026-12-07T20:02:24.000Z",
+ "updated": "2026-12-07T20:02:25.963Z",
  "summary": "New event",
  "description": "New event description",
  "location": "InOffice",
@@ -16,14 +16,14 @@
   "email": "bayselonarrend@gmail.com"
  },
  "start": {
-  "dateTime": "2026-12-07T21:29:20+03:00",
+  "dateTime": "2026-12-08T02:02:24+03:00",
   "timeZone": "Europe/Moscow"
  },
  "end": {
-  "dateTime": "2026-12-07T22:29:20+03:00",
+  "dateTime": "2026-12-08T03:02:24+03:00",
   "timeZone": "Europe/Moscow"
  },
- "iCalUID": "tnqfmdc5o5ebpl4oev6m41nm34@google.com",
+ "iCalUID": "l0q2rds4dcrgt55v1fatv4l5gg@google.com",
  "sequence": 0,
  "reminders": {
   "useDefault": true

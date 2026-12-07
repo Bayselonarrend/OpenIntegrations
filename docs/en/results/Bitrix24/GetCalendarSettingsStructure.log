@@ -31,13 +31,13 @@
   "path_to_type_location": ""
  },
  "time": {
-  "start": 1796658179,
-  "finish": 1796658179.07098,
-  "duration": 0.0709810256958008,
+  "start": 1796674502,
+  "finish": 1796674502.32163,
+  "duration": 0.321631908416748,
   "processing": 0,
-  "date_start": "2026-12-07T18:42:59+03:00",
-  "date_finish": "2026-12-07T18:42:59+03:00",
-  "operating_reset_at": 1796658720,
+  "date_start": "2026-12-07T23:15:02+03:00",
+  "date_finish": "2026-12-07T23:15:02+03:00",
+  "operating_reset_at": 1796675100,
   "operating": 0
  }
 }
