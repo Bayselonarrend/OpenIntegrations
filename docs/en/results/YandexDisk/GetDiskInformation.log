@@ -1,6 +1,6 @@
 ﻿{
  "total_space": 220117073920,
- "used_space": 29116562963,
+ "used_space": 29120791009,
  "trash_size": 16558619310,
  "max_file_size": 53687091200,
  "paid_max_file_size": 53687091200,
@@ -23,7 +23,7 @@
   "calendar": "disk:/Материалы встреч"
  },
  "is_paid": true,
- "revision": 1796623617048003,
+ "revision": 1796637637795723,
  "user": {
   "uid": "1573541518",
   "login": "bayselonarrend",
@@ -49,6 +49,6 @@
   "paid": 53687091200,
   "pro": 107374182400
  },
- "disk_size": 29116562963,
+ "disk_size": 29120791009,
  "is_pro": false
 }

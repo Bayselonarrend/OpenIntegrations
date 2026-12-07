@@ -33,13 +33,13 @@
   "timezoneDefaultName": ""
  },
  "time": {
-  "start": 1796626053,
-  "finish": 1796626053.09712,
-  "duration": 0.0971219539642334,
+  "start": 1796642222,
+  "finish": 1796642222.23362,
+  "duration": 0.233614921569824,
   "processing": 0,
-  "date_start": "2026-12-07T09:47:33+03:00",
-  "date_finish": "2026-12-07T09:47:33+03:00",
-  "operating_reset_at": 1796626620,
+  "date_start": "2026-12-07T14:17:02+03:00",
+  "date_finish": "2026-12-07T14:17:02+03:00",
+  "operating_reset_at": 1796642820,
   "operating": 0
  }
 }

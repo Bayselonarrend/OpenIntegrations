@@ -1,6 +1,6 @@
 ﻿{
  "result": {
-  "ID": "65932",
+  "ID": "66004",
   "NAME": "New file name.jpg",
   "CODE": null,
   "STORAGE_ID": "3",
@@ -8,25 +8,25 @@
   "PARENT_ID": "3",
   "DELETED_TYPE": "0",
   "GLOBAL_CONTENT_VERSION": "1",
-  "FILE_ID": "45978",
+  "FILE_ID": "46034",
   "SIZE": "805189",
-  "CREATE_TIME": "2026-12-07T09:41:58+03:00",
-  "UPDATE_TIME": "2026-12-07T09:42:27+03:00",
+  "CREATE_TIME": "2026-12-07T13:44:37+03:00",
+  "UPDATE_TIME": "2026-12-07T13:45:54+03:00",
   "DELETE_TIME": null,
   "CREATED_BY": "1",
   "UPDATED_BY": 1,
   "DELETED_BY": "0",
-  "DOWNLOAD_URL": "https://b24-ar17wx.bitrix24.by/rest/download.json?auth=ac61166b006e9f06006b12e400000001000007756a31aacadc9abd34da3eea55adb9b8&token=disk%7CaWQ9NjU5MzImXz1uMDljOFhoc0R3NG01TGZLZm1NVlpmY0FBM29lT1p2Tg%3D%3D%7CImRvd25sb2FkfGRpc2t8YVdROU5qVTVNekltWHoxdU1EbGpPRmhvYzBSM05HMDFUR1pMWm0xTlZscG1ZMEZCTTI5bFQxcDJUZz09fGFjNjExNjZiMDA2ZTlmMDYwMDZiMTJlNDAwMDAwMDAxMDAwMDA3NzU2YTMxYWFjYWRjOWFiZDM0ZGEzZWVhNTVhZGI5Yjgi.F%2FAmQHeHvGoeKS2RmUF50ZmmF9uUZ%2F7mthI64Lwmlso%3D",
+  "DOWNLOAD_URL": "https://b24-ar17wx.bitrix24.by/rest/download.json?auth=d598166b006e9f06006b12e400000001000007c06e919604d5f6d099ed8fb470ea1683&token=disk%7CaWQ9NjYwMDQmXz1aWFNuRFd4WHRjNlQ5OTdWc3Q3WWFsdkQzYm5FSG1MUw%3D%3D%7CImRvd25sb2FkfGRpc2t8YVdROU5qWXdNRFFtWHoxYVdGTnVSRmQ0V0hSak5sUTVPVGRXYzNRM1dXRnNka1F6WW01RlNHMU1Vdz09fGQ1OTgxNjZiMDA2ZTlmMDYwMDZiMTJlNDAwMDAwMDAxMDAwMDA3YzA2ZTkxOTYwNGQ1ZjZkMDk5ZWQ4ZmI0NzBlYTE2ODMi.UQi8BcJsQb8jgP0pFjAOk2DO59ASSpNJEbiazkUUehw%3D",
   "DETAIL_URL": "https://b24-ar17wx.bitrix24.by/docs/file/New file name.jpg"
  },
  "time": {
-  "start": 1796625747,
-  "finish": 1796625747.71412,
-  "duration": 0.714119911193848,
+  "start": 1796640354,
+  "finish": 1796640354.2036,
+  "duration": 0.203604936599731,
   "processing": 0,
-  "date_start": "2026-12-07T09:42:27+03:00",
-  "date_finish": "2026-12-07T09:42:27+03:00",
-  "operating_reset_at": 1796626320,
+  "date_start": "2026-12-07T13:45:54+03:00",
+  "date_finish": "2026-12-07T13:45:54+03:00",
+  "operating_reset_at": 1796640900,
   "operating": 0
  }
 }

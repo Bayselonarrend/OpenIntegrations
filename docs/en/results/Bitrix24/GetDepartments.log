@@ -1,10 +1,10 @@
 ﻿{
  "result": [
   {
-   "ID": "4418",
+   "ID": "4426",
    "NAME": "Subordinate department",
    "SORT": 500,
-   "PARENT": "4416",
+   "PARENT": "4424",
    "UF_HEAD": "1"
   },
   {
@@ -17,13 +17,13 @@
  ],
  "total": 2,
  "time": {
-  "start": 1796625953,
-  "finish": 1796625953.39212,
-  "duration": 0.392121076583862,
+  "start": 1796641674,
+  "finish": 1796641674.77631,
+  "duration": 0.776308059692383,
   "processing": 0,
-  "date_start": "2026-12-07T09:45:53+03:00",
-  "date_finish": "2026-12-07T09:45:53+03:00",
-  "operating_reset_at": 1796626500,
+  "date_start": "2026-12-07T14:07:54+03:00",
+  "date_finish": "2026-12-07T14:07:54+03:00",
+  "operating_reset_at": 1796642220,
   "operating": 0
  }
 }

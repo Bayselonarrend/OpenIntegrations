@@ -4106,13 +4106,13 @@
  "next": 50,
  "total": 365,
  "time": {
-  "start": 1796625664,
-  "finish": 1796625664.68321,
-  "duration": 0.683212041854858,
+  "start": 1796639973,
+  "finish": 1796639973.89547,
+  "duration": 0.895473003387451,
   "processing": 0,
-  "date_start": "2026-12-07T09:41:04+03:00",
-  "date_finish": "2026-12-07T09:41:04+03:00",
-  "operating_reset_at": 1796626260,
+  "date_start": "2026-12-07T13:39:33+03:00",
+  "date_finish": "2026-12-07T13:39:33+03:00",
+  "operating_reset_at": 1796640540,
   "operating": 0
  }
 }
