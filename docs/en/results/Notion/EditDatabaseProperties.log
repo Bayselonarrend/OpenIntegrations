@@ -1,9 +1,9 @@
 ﻿{
  "object": "database",
- "id": "42e82aa7-fc4e-815a-b2b0-c6049100db0c",
+ "id": "42f82aa7-fc4e-811e-9dd5-c4f9d51068a2",
  "cover": null,
  "icon": null,
- "created_time": "2026-12-06T21:15:00.000Z",
+ "created_time": "2026-12-07T06:35:00.000Z",
  "created_by": {
   "object": "user",
   "id": "8b07422e-eeea-40d1-8d5e-c784211825b0"
@@ -12,7 +12,7 @@
   "object": "user",
   "id": "8b07422e-eeea-40d1-8d5e-c784211825b0"
  },
- "last_edited_time": "2026-12-06T21:15:00.000Z",
+ "last_edited_time": "2026-12-07T06:35:00.000Z",
  "title": [
   {
    "type": "text",
@@ -54,50 +54,22 @@
  "is_inline": false,
  "database_type": null,
  "properties": {
+  "Description": {
+   "id": "DSCY",
+   "name": "Description",
+   "description": null,
+   "type": "rich_text",
+   "rich_text": {}
+  },
   "Phone": {
-   "id": "HQi%60",
+   "id": "E%7D%3B%60",
    "name": "Phone",
    "description": null,
    "type": "phone_number",
    "phone_number": {}
   },
-  "Status": {
-   "id": "IqIK",
-   "name": "Status",
-   "description": null,
-   "type": "select",
-   "select": {
-    "options": [
-     {
-      "id": "4aa9da9c-de5c-432c-9c2c-e62b0def4af2",
-      "name": "New",
-      "color": "green",
-      "description": null
-     },
-     {
-      "id": "bd42eaff-94a2-4ae0-b9b5-f371b970fb17",
-      "name": "InProgress",
-      "color": "yellow",
-      "description": null
-     },
-     {
-      "id": "5efc9186-a367-40a9-bef9-910f49e0796f",
-      "name": "Remote",
-      "color": "red",
-      "description": null
-     }
-    ]
-   }
-  },
-  "Email": {
-   "id": "UdxG",
-   "name": "Email",
-   "description": null,
-   "type": "rich_text",
-   "rich_text": {}
-  },
   "Number": {
-   "id": "Xou%3E",
+   "id": "H%40%3Bx",
    "name": "Number",
    "description": null,
    "type": "number",
@@ -105,36 +77,64 @@
     "format": "number"
    }
   },
-  "CreationDate": {
-   "id": "nGBP",
-   "name": "CreationDate",
+  "Email": {
+   "id": "%5DITy",
+   "name": "Email",
    "description": null,
-   "type": "date",
-   "date": {}
+   "type": "rich_text",
+   "rich_text": {}
   },
   "Active": {
-   "id": "non%3C",
+   "id": "%5EMAh",
    "name": "Active",
    "description": null,
    "type": "checkbox",
    "checkbox": {}
   },
+  "CreationDate": {
+   "id": "tZ_~",
+   "name": "CreationDate",
+   "description": null,
+   "type": "date",
+   "date": {}
+  },
+  "Status": {
+   "id": "vI%7CU",
+   "name": "Status",
+   "description": null,
+   "type": "select",
+   "select": {
+    "options": [
+     {
+      "id": "691eb9bd-f7fc-486e-841e-4173e081902b",
+      "name": "New",
+      "color": "green",
+      "description": null
+     },
+     {
+      "id": "431a25d2-286c-4d42-8d5d-d0af97841959",
+      "name": "InProgress",
+      "color": "yellow",
+      "description": null
+     },
+     {
+      "id": "86c3fbc2-ec67-4b75-adc9-a825d440f710",
+      "name": "Remote",
+      "color": "red",
+      "description": null
+     }
+    ]
+   }
+  },
   "Image": {
-   "id": "rcgw",
+   "id": "x%3FTz",
    "name": "Image",
    "description": null,
    "type": "files",
    "files": {}
   },
-  "Description": {
-   "id": "tXgq",
-   "name": "Description",
-   "description": null,
-   "type": "rich_text",
-   "rich_text": {}
-  },
   "User": {
-   "id": "%7BtDj",
+   "id": "%7Chuc",
    "name": "User",
    "description": null,
    "type": "people",
@@ -152,9 +152,9 @@
   "type": "page_id",
   "page_id": "5dd94c34-fab0-4bff-986b-7511c0779f77"
  },
- "url": "https://app.notion.com/p/42e82aa7fc4e815ab2b0c6049100db0c",
+ "url": "https://app.notion.com/p/42f82aa7fc4e811e9dd5c4f9d51068a2",
  "public_url": null,
  "in_trash": false,
  "archived": false,
- "request_id": "c2089eac-c783-4929-a219-a1a6b4374f2c"
+ "request_id": "5684d718-a252-475c-b389-668404a77537"
 }

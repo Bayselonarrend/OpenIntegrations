@@ -24,17 +24,17 @@
   ],
   "rows": 2,
   "statistics": {
-   "elapsed": 0.001404138,
+   "elapsed": 0.001242658,
    "rows_read": 2,
    "bytes_read": 44
   }
  },
  "headers": {
-  "Date": "Sun, 06 Dec 2026 21:15:16 GMT",
+  "Date": "Mon, 07 Dec 2026 06:35:29 GMT",
   "Connection": "Keep-Alive",
   "X-ClickHouse-Server-Display-Name": "clickhouse",
   "Transfer-Encoding": "chunked",
-  "X-ClickHouse-Query-Id": "0674a23f-6929-4bf1-a60f-946eff9f2b8b",
+  "X-ClickHouse-Query-Id": "be148a6b-8755-4848-9279-59b12d8263bd",
   "X-ClickHouse-Format": "JSON",
   "X-ClickHouse-Timezone": "Europe/Moscow",
   "Keep-Alive": "timeout=3",
