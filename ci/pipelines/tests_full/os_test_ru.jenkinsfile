@@ -155,7 +155,18 @@ pipeline {
 		stage('Stand') {
 			steps {
 				script {
-					def stand = lua(returnStatus: true, 'ci/lua/ensure-stand.lua')
+					def stand = bat(returnStatus: true, script: '''@echo off
+git fetch origin main --depth=1
+if errorlevel 1 exit /b 1
+mkdir "%TEMP%\\opi-stand\\ci\\lua" 2>nul
+mkdir "%TEMP%\\opi-stand\\ci\\lib" 2>nul
+git --no-pager show origin/main:ci/lua/ensure-stand.lua > "%TEMP%\\opi-stand\\ci\\lua\\ensure-stand.lua"
+if errorlevel 1 exit /b 1
+git --no-pager show origin/main:ci/lib/os.lua > "%TEMP%\\opi-stand\\ci\\lib\\os.lua"
+if errorlevel 1 exit /b 1
+pushd "%TEMP%\\opi-stand" || exit /b 1
+lua ci\\lua\\ensure-stand.lua
+					''')
 					if (stand != 0) {
 						error("Stand is not accepting connections: ${stand}")
 					}
