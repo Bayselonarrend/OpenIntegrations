@@ -80,8 +80,8 @@
             {
                 "lib": "VK",
                 "icon": "media/VK.png",
-                "description_ru": "`ПолучитьСтатистику` запрашивает статистику сообщества без `app_id`: вместе с `group_id` метод `stats.get` отвечал внутренней ошибкой сервера. Конец периода в будущем обрезается текущим моментом",
-                "description_en": "`GetStatistics` requests community statistics without `app_id`: together with `group_id`, `stats.get` returned an internal server error. A period end in the future is cut to the current time"
+                "description_ru": "`ПолучитьСтатистику` запрашивает статистику приложения: в `stats.get` передаётся `app_id` без `group_id`. Запрос с `group_id` отвечает внутренней ошибкой сервера, вместе оба идентификатора тоже",
+                "description_en": "`GetStatistics` requests application statistics: `stats.get` is called with `app_id` and without `group_id`. A request with `group_id` returns an internal server error, and so does sending both identifiers"
             },
             {
                 "lib": "FTP",
