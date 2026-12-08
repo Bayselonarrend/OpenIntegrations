@@ -1,13 +1,13 @@
 ﻿{
  "connections": [
   {
-   "address": "127.0.0.1:62150",
-   "connectionId": "70e4276c-104c-477d-a1f7-dd0835c62383",
+   "address": "127.0.0.1:63087",
+   "connectionId": "78d6cda8-669a-4009-88bf-019d8cf5a0a4",
    "isActive": true
   },
   {
-   "address": "127.0.0.1:62151",
-   "connectionId": "e1da9325-1286-4db1-b1d8-703dfda88c17",
+   "address": "127.0.0.1:63088",
+   "connectionId": "17ba1869-b31e-4079-92a1-a0078303d964",
    "isActive": true
   }
  ],

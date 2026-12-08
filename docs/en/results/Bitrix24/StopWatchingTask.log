@@ -1,7 +1,7 @@
 ﻿{
  "result": {
   "task": {
-   "id": "12498",
+   "id": "12528",
    "parentId": null,
    "title": "Another task title",
    "description": "Another task description",
@@ -14,19 +14,19 @@
    "sprintId": null,
    "backlogId": null,
    "createdBy": "1",
-   "createdDate": "2026-12-08T17:39:35+03:00",
+   "createdDate": "2026-12-09T02:14:45+03:00",
    "responsibleId": "2960",
    "changedBy": "1",
-   "changedDate": "2026-12-08T17:40:05+03:00",
+   "changedDate": "2026-12-09T02:15:18+03:00",
    "statusChangedBy": "1",
    "closedBy": "1",
    "closedDate": null,
-   "activityDate": "2026-12-08T17:40:05+03:00",
-   "dateStart": "2026-12-08T17:40:01+03:00",
-   "deadline": "2026-12-09T17:39:00+03:00",
-   "startDatePlan": "2026-12-08T17:39:35+03:00",
-   "endDatePlan": "2026-12-09T00:00:00+03:00",
-   "guid": "{68801389-2128-4372-922c-48a196e5c06c}",
+   "activityDate": "2026-12-09T02:15:18+03:00",
+   "dateStart": "2026-12-09T02:15:14+03:00",
+   "deadline": "2026-12-10T02:14:00+03:00",
+   "startDatePlan": "2026-12-09T02:14:45+03:00",
+   "endDatePlan": "2026-12-10T00:00:00+03:00",
+   "guid": "{08289184-d024-44f9-ade8-87104b0baaf0}",
    "xmlId": null,
    "commentsCount": null,
    "serviceCommentsCount": null,
@@ -55,7 +55,7 @@
    "chatId": "***",
    "descriptionInBbcode": "Y",
    "status": "3",
-   "statusChangedDate": "2026-12-08T17:40:01+03:00",
+   "statusChangedDate": "2026-12-09T02:15:14+03:00",
    "durationPlan": null,
    "durationType": "days",
    "favorite": "N",
@@ -136,13 +136,13 @@
   }
  },
  "time": {
-  "start": 1796740805,
-  "finish": 1796740805.39899,
-  "duration": 0.398993015289307,
+  "start": 1796771718,
+  "finish": 1796771718.35243,
+  "duration": 0.352430105209351,
   "processing": 0,
-  "date_start": "2026-12-08T17:40:05+03:00",
-  "date_finish": "2026-12-08T17:40:05+03:00",
-  "operating_reset_at": 1796741400,
-  "operating": 0.197848081588745
+  "date_start": "2026-12-09T02:15:18+03:00",
+  "date_finish": "2026-12-09T02:15:18+03:00",
+  "operating_reset_at": 1796772300,
+  "operating": 0.155624151229858
  }
 }

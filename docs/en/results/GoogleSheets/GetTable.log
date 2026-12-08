@@ -1,5 +1,5 @@
 ﻿{
- "spreadsheetId": "1LetMd0-DVFZ1s8NdLATDzcWN3tSyqU-zpgGLuXlBpaU",
+ "spreadsheetId": "1Xe4gBiTApMMDMIyqPl7BNc9eh23DAVFLZILw5SAUwpo",
  "properties": {
   "title": "Test table (changed.)",
   "locale": "ru_RU",
@@ -134,7 +134,7 @@
  "sheets": [
   {
    "properties": {
-    "sheetId": 94084951,
+    "sheetId": 231212501,
     "title": "Sheet2",
     "index": 0,
     "sheetType": "GRID",
@@ -146,7 +146,7 @@
   },
   {
    "properties": {
-    "sheetId": 22085749,
+    "sheetId": 439183666,
     "title": "TestSheet",
     "index": 1,
     "sheetType": "GRID",
@@ -157,5 +157,5 @@
    }
   }
  ],
- "spreadsheetUrl": "https://docs.google.com/spreadsheets/d/1LetMd0-DVFZ1s8NdLATDzcWN3tSyqU-zpgGLuXlBpaU/edit"
+ "spreadsheetUrl": "https://docs.google.com/spreadsheets/d/1Xe4gBiTApMMDMIyqPl7BNc9eh23DAVFLZILw5SAUwpo/edit"
 }

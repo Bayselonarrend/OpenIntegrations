@@ -121,8 +121,8 @@
    "TO_UPDATE": [],
    "TO_UPDATE_ACCESS": null
   },
-  "4718": {
-   "ID": "4718",
+  "4730": {
+   "ID": "4730",
    "TITLE": "New stage",
    "SORT": "1100",
    "COLOR": "0026FF",
@@ -133,8 +133,8 @@
    "TO_UPDATE": [],
    "TO_UPDATE_ACCESS": null
   },
-  "4720": {
-   "ID": "4720",
+  "4732": {
+   "ID": "4732",
    "TITLE": "New stage 2",
    "SORT": "1200",
    "COLOR": "0026FF",
@@ -759,13 +759,13 @@
   }
  },
  "time": {
-  "start": 1796740905,
-  "finish": 1796740905.40201,
-  "duration": 0.402014017105103,
+  "start": 1796771816,
+  "finish": 1796771816.05753,
+  "duration": 0.0575289726257324,
   "processing": 0,
-  "date_start": "2026-12-08T17:41:45+03:00",
-  "date_finish": "2026-12-08T17:41:45+03:00",
-  "operating_reset_at": 1796741460,
+  "date_start": "2026-12-09T02:16:56+03:00",
+  "date_finish": "2026-12-09T02:16:56+03:00",
+  "operating_reset_at": 1796772360,
   "operating": 0
  }
 }

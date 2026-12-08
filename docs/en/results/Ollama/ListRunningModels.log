@@ -15,7 +15,7 @@
     "parameter_size": "1.1B",
     "quantization_level": "Q4_0"
    },
-   "expires_at": "2026-12-08T17:58:16.7272495+03:00",
+   "expires_at": "2026-12-09T02:32:56.8457417+03:00",
    "size_vram": 0,
    "context_length": 2048
   },
@@ -34,7 +34,7 @@
     "parameter_size": "475.29M",
     "quantization_level": "F16"
    },
-   "expires_at": "2026-12-08T17:58:04.1170625+03:00",
+   "expires_at": "2026-12-09T02:32:45.3835344+03:00",
    "size_vram": 0,
    "context_length": 512
   }
