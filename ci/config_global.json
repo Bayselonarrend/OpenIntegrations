@@ -17,7 +17,7 @@
   "value": {
    "1cVersion": {
     "description": "1C:Enterprise platform version",
-    "value": "8.3.26.1656"
+    "value": "8.3.27.2490"
    },
    "engineWindows": {
     "description": "OneScript engine for CLI packs (Windows)",
@@ -33,11 +33,11 @@
    },
    "onecConfig": {
     "description": "1C:Enterprise configurator exe path",
-    "value": "C:/Program Files/1cv8/8.3.26.1656/bin/1cv8.exe"
+    "value": "C:/Program Files/1cv8/8.3.27.2490/bin/1cv8.exe"
    },
    "onecClient": {
     "description": "1C:Enterprise client exe path",
-    "value": "C:/Program Files/1cv8/8.3.26.1656/bin/1cv8c.exe"
+    "value": "C:/Program Files/1cv8/8.3.27.2490/bin/1cv8c.exe"
    },
    "vrunnerPath": {
     "description": "vanessa-runner (vrunner) executable path",
@@ -45,7 +45,7 @@
    },
    "ibsrvPath": {
     "description": "1C autonomous server (ibsrv) executable path",
-    "value": "C:/Program Files/1cv8/8.3.26.1656/bin/ibsrv.exe"
+    "value": "C:/Program Files/1cv8/8.3.27.2490/bin/ibsrv.exe"
    },
    "ibsrvPort": {
     "description": "1C autonomous server HTTP port",
