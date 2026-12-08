@@ -1,8 +1,8 @@
 ﻿{
  "logs": [
-  "[2026-12-08 09:59:22.083] Connecting to RCON server 127.0.0.1:25575",
-  "[2026-12-08 09:59:22.088] Connected to RCON server",
-  "[2026-12-08 09:59:22.089] Execute command: list"
+  "[2026-12-08 17:50:11.140] Connecting to RCON server 127.0.0.1:25575",
+  "[2026-12-08 17:50:11.145] Connected to RCON server",
+  "[2026-12-08 17:50:11.146] Execute command: list"
  ],
  "result": true,
  "returned": 3,

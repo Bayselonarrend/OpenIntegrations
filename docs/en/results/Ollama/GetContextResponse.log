@@ -1,16 +1,16 @@
 ﻿{
  "model": "tinyllama",
- "created_at": "2026-12-08T07:00:52.3858572Z",
+ "created_at": "2026-12-08T14:52:32.4000234Z",
  "message": {
   "role": "assistant",
-  "content": "The first version of 1C:Enterprise (released in 2004) is no longer supported. The latest version, 8, was released in 2019 and is still actively developed and updated by 1C company."
+  "content": "The latest version of 1C:Enterprise, as well as all previous versions, are currently in active development. The current version is 17.0, which was released on August 28, 2020. It offers significant updates and improvements over the previous versions."
  },
  "done": true,
  "done_reason": "stop",
- "total_duration": 922017600,
- "load_duration": 69455700,
- "prompt_eval_count": 177,
- "prompt_eval_duration": 171693000,
- "eval_count": 55,
- "eval_duration": 676465000
+ "total_duration": 951148000,
+ "load_duration": 52053400,
+ "prompt_eval_count": 186,
+ "prompt_eval_duration": 233391000,
+ "eval_count": 61,
+ "eval_duration": 660214000
 }

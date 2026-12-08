@@ -2,7 +2,7 @@
  "result": true,
  "data": [
   {
-   "_id": "6b17aad9258ad798191e914a",
+   "_id": "6b181931258ad798191e951a",
    "arrayField": [
     "A",
     "<<MinKey>>"
@@ -25,16 +25,16 @@
    "regexpField": "/[a-z]+@[a-z]+\\.[a-z]+/i",
    "stringField": "Text",
    "symbolField": "Y",
-   "tsField": "Timestamp(1796723977, 0)"
+   "tsField": "Timestamp(1796752225, 0)"
   },
   {
-   "_id": "6b17aad9258ad798191e9149",
+   "_id": "6b181931258ad798191e9519",
    "arrayField": [
     "Value1",
     "Value2"
    ],
    "boolField": true,
-   "dateField": "2026-12-08T09:59:37Z",
+   "dateField": "2026-12-08T17:50:25Z",
    "docField": {
     "number": 10,
     "text": "Text"

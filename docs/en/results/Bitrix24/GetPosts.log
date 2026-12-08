@@ -1,7 +1,7 @@
 ﻿{
  "result": [
   {
-   "ID": "4818",
+   "ID": "4826",
    "BLOG_ID": "1",
    "PUBLISH_STATUS": "P",
    "TITLE": "New post title",
@@ -11,7 +11,7 @@
    "CODE": null,
    "MICRO": "N",
    "DETAIL_TEXT": "New post text",
-   "DATE_PUBLISH": "2026-12-08T09:50:18+03:00",
+   "DATE_PUBLISH": "2026-12-08T17:39:05+03:00",
    "CATEGORY_ID": null,
    "HAS_SOCNET_ALL": "N",
    "HAS_TAGS": "N",
@@ -62,7 +62,7 @@
      "BASE_TYPE": "file"
     },
     "VALUE": false,
-    "ENTITY_VALUE_ID": 4818,
+    "ENTITY_VALUE_ID": 4826,
     "VALUE_EXISTS": true,
     "VALUE_RAW": null,
     "CUSTOM_DATA": []
@@ -93,7 +93,7 @@
      "BASE_TYPE": "int"
     },
     "VALUE": null,
-    "ENTITY_VALUE_ID": 4818,
+    "ENTITY_VALUE_ID": 4826,
     "VALUE_EXISTS": true,
     "VALUE_RAW": null,
     "CUSTOM_DATA": []
@@ -138,7 +138,7 @@
      "BASE_TYPE": "int"
     },
     "VALUE": null,
-    "ENTITY_VALUE_ID": 4818,
+    "ENTITY_VALUE_ID": 4826,
     "VALUE_EXISTS": true,
     "VALUE_RAW": null,
     "CUSTOM_DATA": []
@@ -177,13 +177,13 @@
      ]
     },
     "VALUE": [
-     19012,
-     19014,
-     19016
+     19044,
+     19046,
+     19048
     ],
-    "ENTITY_VALUE_ID": 4818,
+    "ENTITY_VALUE_ID": 4826,
     "VALUE_EXISTS": true,
-    "VALUE_RAW": "a:3:{i:0;i:19012;i:1;i:19014;i:2;i:19016;}",
+    "VALUE_RAW": "a:3:{i:0;i:19044;i:1;i:19046;i:2;i:19048;}",
     "CUSTOM_DATA": {
      "PHOTO_TEMPLATE": ""
     }
@@ -230,7 +230,7 @@
      ]
     },
     "VALUE": null,
-    "ENTITY_VALUE_ID": 4818,
+    "ENTITY_VALUE_ID": 4826,
     "VALUE_EXISTS": true,
     "VALUE_RAW": null,
     "CUSTOM_DATA": []
@@ -275,7 +275,7 @@
      "BASE_TYPE": "int"
     },
     "VALUE": null,
-    "ENTITY_VALUE_ID": 4818,
+    "ENTITY_VALUE_ID": 4826,
     "VALUE_EXISTS": true,
     "VALUE_RAW": null,
     "CUSTOM_DATA": []
@@ -322,7 +322,7 @@
      "BASE_TYPE": "datetime"
     },
     "VALUE": "",
-    "ENTITY_VALUE_ID": 4818,
+    "ENTITY_VALUE_ID": 4826,
     "VALUE_EXISTS": true,
     "VALUE_RAW": null,
     "CUSTOM_DATA": []
@@ -361,27 +361,27 @@
      "BASE_TYPE": "int"
     },
     "VALUE": null,
-    "ENTITY_VALUE_ID": 4818,
+    "ENTITY_VALUE_ID": 4826,
     "VALUE_EXISTS": true,
     "VALUE_RAW": null,
     "CUSTOM_DATA": []
    },
    "FILES": [
-    19012,
-    19014,
-    19016
+    19044,
+    19046,
+    19048
    ]
   }
  ],
  "total": 1,
  "time": {
-  "start": 1796712625,
-  "finish": 1796712625.65222,
-  "duration": 0.65221905708313,
+  "start": 1796740764,
+  "finish": 1796740764.25906,
+  "duration": 0.259059906005859,
   "processing": 0,
-  "date_start": "2026-12-08T09:50:25+03:00",
-  "date_finish": "2026-12-08T09:50:25+03:00",
-  "operating_reset_at": 1796713200,
+  "date_start": "2026-12-08T17:39:24+03:00",
+  "date_finish": "2026-12-08T17:39:24+03:00",
+  "operating_reset_at": 1796741340,
   "operating": 0
  }
 }

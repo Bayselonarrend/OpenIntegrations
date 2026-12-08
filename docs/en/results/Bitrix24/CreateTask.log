@@ -1,7 +1,7 @@
 ﻿{
  "result": {
   "task": {
-   "id": "12478",
+   "id": "12498",
    "parentId": null,
    "title": "New task",
    "description": "New task description",
@@ -14,19 +14,19 @@
    "sprintId": null,
    "backlogId": null,
    "createdBy": "1",
-   "createdDate": "2026-12-08T09:50:33+03:00",
+   "createdDate": "2026-12-08T17:39:35+03:00",
    "responsibleId": "1",
    "changedBy": "1",
-   "changedDate": "2026-12-08T09:50:33+03:00",
+   "changedDate": "2026-12-08T17:39:35+03:00",
    "statusChangedBy": null,
    "closedBy": null,
    "closedDate": null,
-   "activityDate": "2026-12-08T09:50:34+03:00",
+   "activityDate": "2026-12-08T17:39:35+03:00",
    "dateStart": null,
-   "deadline": "2026-12-09T09:50:00+03:00",
+   "deadline": "2026-12-09T17:39:00+03:00",
    "startDatePlan": null,
    "endDatePlan": null,
-   "guid": "{4cab378b-a950-4046-8818-67a9e0b0f323}",
+   "guid": "{68801389-2128-4372-922c-48a196e5c06c}",
    "xmlId": null,
    "commentsCount": null,
    "serviceCommentsCount": null,
@@ -55,7 +55,7 @@
    "chatId": "***",
    "descriptionInBbcode": "Y",
    "status": "2",
-   "statusChangedDate": "2026-12-08T09:50:33+03:00",
+   "statusChangedDate": "2026-12-08T17:39:35+03:00",
    "durationPlan": null,
    "durationType": "days",
    "favorite": "N",
@@ -136,13 +136,13 @@
   }
  },
  "time": {
-  "start": 1796712633,
-  "finish": 1796712634.22322,
-  "duration": 1.22322511672974,
-  "processing": 1,
-  "date_start": "2026-12-08T09:50:33+03:00",
-  "date_finish": "2026-12-08T09:50:34+03:00",
-  "operating_reset_at": 1796713200,
-  "operating": 0.240997076034546
+  "start": 1796740775,
+  "finish": 1796740775.33987,
+  "duration": 0.339865922927856,
+  "processing": 0,
+  "date_start": "2026-12-08T17:39:35+03:00",
+  "date_finish": "2026-12-08T17:39:35+03:00",
+  "operating_reset_at": 1796741340,
+  "operating": 0.255995035171509
  }
 }

@@ -1,9 +1,9 @@
 ﻿{
  "logs": [
-  "[2026-12-08 09:59:29.059] Connecting to MSSQL...",
-  "[2026-12-08 09:59:29.068] Connected to MSSQL",
-  "[2026-12-08 09:59:29.071] Execute query (params=0, force_result=false): SELECT 1 AS n",
-  "[2026-12-08 09:59:29.072] Query returned 1 row(s)"
+  "[2026-12-08 17:50:28.252] Connecting to MSSQL...",
+  "[2026-12-08 17:50:28.261] Connected to MSSQL",
+  "[2026-12-08 17:50:28.262] Execute query (params=0, force_result=false): SELECT 1 AS n",
+  "[2026-12-08 17:50:28.264] Query returned 1 row(s)"
  ],
  "result": true,
  "returned": 4,
