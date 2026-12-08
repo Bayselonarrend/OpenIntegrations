@@ -1,9 +1,9 @@
 ﻿{
  "object": "database",
- "id": "42e82aa7-fc4e-814a-94bb-ea3a3f6195a3",
+ "id": "43082aa7-fc4e-81da-a1f1-c999aafcbc12",
  "cover": null,
  "icon": null,
- "created_time": "2026-12-06T20:45:00.000Z",
+ "created_time": "2026-12-08T14:05:00.000Z",
  "created_by": {
   "object": "user",
   "id": "8b07422e-eeea-40d1-8d5e-c784211825b0"
@@ -12,7 +12,7 @@
   "object": "user",
   "id": "8b07422e-eeea-40d1-8d5e-c784211825b0"
  },
- "last_edited_time": "2026-12-06T20:45:00.000Z",
+ "last_edited_time": "2026-12-08T14:05:00.000Z",
  "title": [
   {
    "type": "text",
@@ -54,62 +54,43 @@
  "is_inline": false,
  "database_type": null,
  "properties": {
-  "Описание": {
-   "id": "BBr%5C",
-   "name": "Описание",
+  "Номер": {
+   "id": "%3C%5D%5C~",
+   "name": "Номер",
+   "description": null,
+   "type": "number",
+   "number": {
+    "format": "number"
+   }
+  },
+  "Почта": {
+   "id": "%3CjyM",
+   "name": "Почта",
    "description": null,
    "type": "rich_text",
    "rich_text": {}
   },
-  "Картинка": {
-   "id": "BwJc",
-   "name": "Картинка",
-   "description": null,
-   "type": "files",
-   "files": {}
-  },
-  "Активен": {
-   "id": "GcCa",
-   "name": "Активен",
-   "description": null,
-   "type": "checkbox",
-   "checkbox": {}
-  },
-  "Телефон": {
-   "id": "WIM%3A",
-   "name": "Телефон",
-   "description": null,
-   "type": "phone_number",
-   "phone_number": {}
-  },
-  "Пользователь": {
-   "id": "Y%3EKr",
-   "name": "Пользователь",
-   "description": null,
-   "type": "people",
-   "people": {}
-  },
   "Статус": {
-   "id": "%60TPF",
+   "id": "%3EPm%3E",
    "name": "Статус",
    "description": null,
    "type": "select",
    "select": {
     "options": [
      {
-      "id": "c6a3b6e1-a3f1-45ee-aad5-9db14fbf600b",
+      "id": "043f84fc-dcfd-4c5a-90cc-a3057c41033b",
       "name": "Новый",
       "color": "green",
       "description": null
      },
      {
-      "id": "7e251e40-7a83-45a0-bcbd-3be5c9f81d98",
+      "id": "ed4bdb9d-ea14-4085-a913-1609cc9f1e8d",
       "name": "В работе",
       "color": "yellow",
       "description": null
      },
      {
-      "id": "4505fc4f-246d-44e1-9186-63348efa0798",
+      "id": "a157c503-86d1-47d3-8bef-0efabd059daa",
       "name": "Удаленный",
       "color": "red",
       "description": null
@@ -117,28 +98,47 @@
     ]
    }
   },
-  "Почта": {
-   "id": "j%60Ne",
-   "name": "Почта",
-   "description": null,
-   "type": "rich_text",
-   "rich_text": {}
-  },
   "Дата создания": {
-   "id": "mt%5C%60",
+   "id": "N%7B%3BK",
    "name": "Дата создания",
    "description": null,
    "type": "date",
    "date": {}
   },
-  "Номер": {
-   "id": "tWzK",
-   "name": "Номер",
+  "Телефон": {
+   "id": "cHNz",
+   "name": "Телефон",
    "description": null,
-   "type": "number",
-   "number": {
-    "format": "number"
-   }
+   "type": "phone_number",
+   "phone_number": {}
+  },
+  "Активен": {
+   "id": "nvGi",
+   "name": "Активен",
+   "description": null,
+   "type": "checkbox",
+   "checkbox": {}
+  },
+  "Картинка": {
+   "id": "t~PU",
+   "name": "Картинка",
+   "description": null,
+   "type": "files",
+   "files": {}
+  },
+  "Описание": {
+   "id": "ubuA",
+   "name": "Описание",
+   "description": null,
+   "type": "rich_text",
+   "rich_text": {}
+  },
+  "Пользователь": {
+   "id": "v%5Cix",
+   "name": "Пользователь",
+   "description": null,
+   "type": "people",
+   "people": {}
   },
   "Имя": {
    "id": "title",
@@ -152,9 +152,9 @@
   "type": "page_id",
   "page_id": "5dd94c34-fab0-4bff-986b-7511c0779f77"
  },
- "url": "https://app.notion.com/p/42e82aa7fc4e814a94bbea3a3f6195a3",
+ "url": "https://app.notion.com/p/43082aa7fc4e81daa1f1c999aafcbc12",
  "public_url": null,
  "in_trash": false,
  "archived": false,
- "request_id": "04fb2c91-58c0-4724-ae71-c63e118cba33"
+ "request_id": "7bb41408-69b7-4746-95bb-8a0242465239"
 }

@@ -189,7 +189,7 @@
    "display_text": "Титовец Антон, +375447830891"
   },
   "payment": {
-   "status": "Не оплачено",
+   "status": "Не оплачено",
    "payment_status": "not_paid",
    "editable": true
   },
@@ -199,8 +199,38 @@
    "group_id": 218861756,
    "contact_id": -218861756
   },
+  "refund_info": {
+   "is_full_refund": false,
+   "is_all_items_refunded": false,
+   "is_delivery_refunded": false,
+   "is_refund_available": false,
+   "refund_available_type": "none",
+   "refund_unavailable_reason": "no_sbp_integration",
+   "refund_date": 0,
+   "items_count": 0,
+   "refund_explanation": ""
+  },
   "can_edit_delivery_price": true,
-  "order_composition_editable": false,
-  "status_editable": true
+  "order_composition_editable": true,
+  "status_editable": true,
+  "track_number_editable": true,
+  "available_order_statuses": [
+   {
+    "id": 0,
+    "label": "Создан"
+   },
+   {
+    "id": 3,
+    "label": "В пути"
+   },
+   {
+    "id": 4,
+    "label": "Получен"
+   },
+   {
+    "id": 5,
+    "label": "Отменён"
+   }
+  ]
  }
 ]

@@ -4,13 +4,13 @@
    "id": 0,
    "nextBatch": [
     {
-     "_id": "6b15ca3db3ad9677ed89ffe6",
+     "_id": "6b18118d258ad798191e93ac",
      "arrayField": [
       "Значение1",
       "Значение2"
      ],
      "boolField": true,
-     "dateField": "2026-12-06T23:49:01Z",
+     "dateField": "2026-12-08T17:17:49Z",
      "docField": {
       "number": 10,
       "text": "Текст"

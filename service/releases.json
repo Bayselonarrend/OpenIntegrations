@@ -78,6 +78,12 @@
                 "description_en": "Fixed `GetOrderList` aborting when the next `market.getGroupOrders` page has no `response`"
             },
             {
+                "lib": "VK",
+                "icon": "media/VK.png",
+                "description_ru": "`ПолучитьСтатистику` запрашивает статистику приложения: в `stats.get` передаётся `app_id` без `group_id`. Запрос с `group_id` отвечает внутренней ошибкой сервера, вместе оба идентификатора тоже #132",
+                "description_en": "`GetStatistics` requests application statistics: `stats.get` is called with `app_id` and without `group_id`. A request with `group_id` returns an internal server error, and so does sending both identifiers #132"
+            },
+            {
                 "lib": "FTP",
                 "icon": "media/FTP.png",
                 "description_ru": "Улучшена стабильность FTP: передача данных в пассивном режиме ограничена таймаутом соединения",

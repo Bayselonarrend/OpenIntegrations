@@ -739,7 +739,7 @@ EndFunction
 #Region Statistics
 
 // Get statistics
-// Gets the overall community statistics for a period
+// Gets the overall application statistics for a period
 //
 // Parameters:
 // StartDate  - Date                - Start date of the period                        - datefrom
@@ -755,12 +755,19 @@ Function GetStatistics(Val StartDate, Val EndDate, Val Parameters = "") Export
 
     Parameters_ = GetStandardParameters(Parameters);
 
+    // stats.get accepts one object. With group_id, and together with app_id,
+    // VK responds with error 10 for any period. Application statistics with only app_id
+    // returns visitors and reach, including the current day.
+    Parameters_.Delete("group_id");
+    Parameters_.Delete("from_group");
+    Parameters_.Delete("owner_id");
+
     StartDate = OPI_Tools.UNIXTime(StartDate);
     EndDate   = OPI_Tools.UNIXTime(EndDate);
 
     Parameters_.Insert("timestamp_from", StartDate);
     Parameters_.Insert("timestamp_to"  , EndDate);
-    Parameters_.Insert("stats_groups"  , "visitors, reach, activity");
+    Parameters_.Insert("stats_groups"  , "visitors,reach,activity");
 
     Response = OPI_HTTPRequests.Get("api.vk.com/method/stats.get", Parameters_);
 

@@ -336,6 +336,20 @@ mod tests {
     }
 
     #[test]
+    fn encoding_limit_error_contains_limit() {
+        let error = super::check_encoding_limit(20, Some(1)).expect_err("20 bytes over limit 1");
+        assert!(error.to_ascii_lowercase().contains("limit"), "{error}");
+        assert!(error.contains("20"), "{error}");
+        assert!(error.contains("1"), "{error}");
+    }
+
+    #[test]
+    fn encoding_limit_allows_message_within_limit() {
+        super::check_encoding_limit(1, Some(1)).expect("exact limit is allowed");
+        super::check_encoding_limit(20, None).expect("missing limit is unlimited");
+    }
+
+    #[test]
     fn tokio_elapsed_inside_io_error_is_visible() {
         let runtime = tokio::runtime::Builder::new_current_thread()
             .enable_time()

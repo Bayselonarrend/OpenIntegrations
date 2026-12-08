@@ -13,19 +13,19 @@
    "userRole": "ADMINISTRATOR",
    "photoLoaded": true,
    "metadata": {
-    "last_login": 1796589868796,
+    "last_login": 1796739657801,
     "attachmentContentType": "image/jpeg"
    },
    "assignedProjects": {
-    "superadmin_personal": {
-     "projectId": 1,
-     "projectRole": "PROJECT_MANAGER",
-     "entryType": "PERSONAL"
-    },
     "test": {
      "projectId": 4,
      "projectRole": "PROJECT_MANAGER",
      "entryType": "INTERNAL"
+    },
+    "superadmin_personal": {
+     "projectId": 1,
+     "projectRole": "PROJECT_MANAGER",
+     "entryType": "PERSONAL"
     }
    }
   },
@@ -44,23 +44,23 @@
     "last_login": 1774095282438
    },
    "assignedProjects": {
-    "test": {
-     "projectId": 4,
-     "projectRole": "MEMBER",
-     "entryType": "INTERNAL"
-    },
     "default_personal": {
      "projectId": 8,
      "projectRole": "PROJECT_MANAGER",
      "entryType": "PERSONAL"
+    },
+    "test": {
+     "projectId": 4,
+     "projectRole": "MEMBER",
+     "entryType": "INTERNAL"
     }
    }
   },
   {
-   "uuid": "4f902fdc-cac0-4124-b5ab-fb6ed6d2a9e1",
+   "uuid": "da38e57d-ec17-4579-a267-544cdbfcb4ce",
    "active": true,
    "loaded": true,
-   "id": 237,
+   "id": 250,
    "userId": "test",
    "email": "test@example.com",
    "fullName": "Test User",
@@ -68,7 +68,7 @@
    "userRole": "USER",
    "photoLoaded": true,
    "metadata": {
-    "last_login": 1796590157294
+    "last_login": 1796739720459
    },
    "assignedProjects": {
     "test": {
@@ -77,7 +77,7 @@
      "entryType": "INTERNAL"
     },
     "test_personal": {
-     "projectId": 471,
+     "projectId": 497,
      "projectRole": "PROJECT_MANAGER",
      "entryType": "PERSONAL"
     }

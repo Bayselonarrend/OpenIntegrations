@@ -1,7 +1,7 @@
 ﻿{
  "ok": true,
  "result": {
-  "message_id": 24729,
+  "message_id": 24963,
   "from": {
    "id": 6129457865,
    "is_bot": true,
@@ -15,8 +15,8 @@
    "username": "bayselonarrend",
    "type": "private"
   },
-  "date": 1796590061,
-  "edit_date": 1796590079,
+  "date": 1796738332,
+  "edit_date": 1796738348,
   "text": "Строковое значение",
   "reply_markup": {
    "inline_keyboard": [

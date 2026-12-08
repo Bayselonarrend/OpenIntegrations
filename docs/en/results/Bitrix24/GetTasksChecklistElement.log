@@ -1,8 +1,8 @@
 ﻿{
  "result": {
-  "ID": "9066",
-  "TASK_ID": "12388",
-  "PARENT_ID": "9064",
+  "ID": "9154",
+  "TASK_ID": "12498",
+  "PARENT_ID": "9152",
   "CREATED_BY": "1",
   "TITLE": "New elements text",
   "SORT_INDEX": "1",
@@ -14,13 +14,13 @@
   "ATTACHMENTS": []
  },
  "time": {
-  "start": 1796625675,
-  "finish": 1796625675.88147,
-  "duration": 0.881465911865234,
+  "start": 1796740817,
+  "finish": 1796740817.66694,
+  "duration": 0.66694188117981,
   "processing": 0,
-  "date_start": "2026-12-07T09:41:15+03:00",
-  "date_finish": "2026-12-07T09:41:15+03:00",
-  "operating_reset_at": 1796626260,
+  "date_start": "2026-12-08T17:40:17+03:00",
+  "date_finish": "2026-12-08T17:40:17+03:00",
+  "operating_reset_at": 1796741400,
   "operating": 0
  }
 }

@@ -1,10 +1,9 @@
 ﻿{
  "entity": {
-  "uuid": "66f38598-686c-4a9b-8e78-1c7f1f1f1e08",
-  "cdek_number": "1110321320",
-  "order_uuid": "32d34e30-dbf1-4eb2-8f49-858012b0b32a",
-  "intake_date": "2026-12-07",
-  "intake_number": "13314388",
+  "uuid": "15ea8481-82df-48d6-9e8c-00f444cf5403",
+  "cdek_number": "1110332634",
+  "order_uuid": "0423f1b4-61f1-486d-99fc-d4d6380657e3",
+  "intake_date": "2026-12-09",
   "intake_time_from": "10:00",
   "intake_time_to": "17:00",
   "name": "Консолидированный груз",
@@ -15,11 +14,10 @@
   "comment": "Комментарий курьеру",
   "sender": {
    "company": "Компания",
-   "name": "Компания",
-   "contragent_type": "LEGAL_ENTITY",
+   "name": "Иванов Иван",
    "phones": [
     {
-     "number": "79589441654"
+     "number": "+79589441654"
     }
    ],
    "passport_requirements_satisfied": "***"
@@ -38,40 +36,17 @@
    "latitude": 55.75222,
    "address": "ул. Блюхера, 32"
   },
-  "to_location": {
-   "code": 44,
-   "city_uuid": "7e8f36ba-d937-4ce4-8d53-e44177db6469",
-   "city": "Москва",
-   "country_code": "RU",
-   "country": "Россия",
-   "region": "Москва",
-   "region_code": 81,
-   "longitude": 37.501681,
-   "latitude": 55.641193,
-   "address": "Россия, Москва, Москва, ул. Островитянова, 11",
-   "postal_code": "117437"
-  },
   "need_call": false,
   "statuses": [
    {
-    "code": "READY_FOR_APPOINTMENT",
-    "name": "Готова к назначению",
-    "date_time": "2026-12-06T20:50:17+0000"
-   },
-   {
-    "code": "CREATED",
-    "name": "Создан",
-    "date_time": "2026-12-06T20:50:17+0000"
-   },
-   {
     "code": "ACCEPTED",
     "name": "Принят",
-    "date_time": "2026-12-06T20:50:17+0000"
+    "date_time": "2026-12-08T14:09:13+0000"
    }
   ],
   "packages": [
    {
-    "package_id": "49d98ac9-29df-467c-a767-b0a5206849e4",
+    "package_id": "74197a9b-27da-4da5-b8f4-d26575508c83",
     "weight": 1000,
     "length": 10,
     "width": "***",
@@ -81,10 +56,10 @@
  },
  "requests": [
   {
-   "request_uuid": "52c0acf1-5c78-4935-8f01-26a4e4fb7cd7",
+   "request_uuid": "d9d58a8a-24fe-4fdc-9149-e93672c065d9",
    "type": "CREATE",
-   "date_time": "2026-12-06T20:50:16+0000",
-   "state": "SUCCESSFUL"
+   "date_time": "2026-12-08T14:09:12+0000",
+   "state": "ACCEPTED"
   }
  ]
 }

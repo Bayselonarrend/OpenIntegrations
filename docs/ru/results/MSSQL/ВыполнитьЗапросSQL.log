@@ -2,13 +2,13 @@
  "data": [
   {
    "Age": 20,
-   "BirthDate": "2026-12-06",
-   "CreatedAt": "2026-12-06T23:44:38",
+   "BirthDate": "2026-12-08",
+   "CreatedAt": "2026-12-08T17:17:12",
    "Data": "<Двоичные данные>",
    "FirstName": "Vitaly",
    "IsEmployed": 1,
    "LastName": "Alpaca",
-   "RowGuid": "82fda0ee-048b-444a-8cca-d69902cd766f",
+   "RowGuid": "da24f4de-c5da-4039-84e4-c4e71147845b",
    "Salary": 10.3
   }
  ],

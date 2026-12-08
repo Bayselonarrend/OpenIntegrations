@@ -875,7 +875,7 @@
    "nocli": false,
    "name": "GetStatistics",
    "id": "GETSTATISTICS",
-   "description": "Gets the overall community statistics for a period",
+   "description": "Gets the overall application statistics for a period",
    "params": [
     {
      "title": "StartDate",
