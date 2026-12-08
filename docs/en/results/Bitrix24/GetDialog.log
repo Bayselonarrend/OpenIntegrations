@@ -12,7 +12,7 @@
   "type": "private",
   "counter": 4,
   "user_counter": 0,
-  "message_count": 1106,
+  "message_count": 1109,
   "unread_id": 3810,
   "restrictions": {
    "avatar": true,
@@ -25,7 +25,7 @@
    "send": true,
    "user_list": true
   },
-  "last_message_id": 117018,
+  "last_message_id": 117428,
   "last_id": 16,
   "marked_id": 0,
   "disk_folder_id": 0,
@@ -65,20 +65,20 @@
   ],
   "manager_list": [],
   "last_message_views": {
-   "message_id": 117018,
+   "message_id": 117428,
    "first_viewers": [],
    "count_of_viewers": 0
   },
   "dialog_id": "10"
  },
  "time": {
-  "start": 1796674361,
-  "finish": 1796674361.21414,
-  "duration": 0.214142084121704,
+  "start": 1796712799,
+  "finish": 1796712799.09964,
+  "duration": 0.0996389389038086,
   "processing": 0,
-  "date_start": "2026-12-07T23:12:41+03:00",
-  "date_finish": "2026-12-07T23:12:41+03:00",
-  "operating_reset_at": 1796674920,
+  "date_start": "2026-12-08T09:53:19+03:00",
+  "date_finish": "2026-12-08T09:53:19+03:00",
+  "operating_reset_at": 1796713380,
   "operating": 0
  }
 }

@@ -1,6 +1,6 @@
 ﻿{
  "response": {
-  "id": 314146261,
+  "id": 314149573,
   "owner_id": -218861756,
   "size": 0,
   "title": "AlbumFromAutoTest",
@@ -8,10 +8,10 @@
   "feed_has_pinned": 0,
   "can_upload": 1,
   "comments_disabled": 0,
-  "created": 1796673761,
+  "created": 1796712369,
   "description": "NewAlbumFromAutoTest",
   "thumb_id": 0,
-  "updated": 1796673761,
+  "updated": 1796712369,
   "upload_by_admins_only": 1
  }
 }

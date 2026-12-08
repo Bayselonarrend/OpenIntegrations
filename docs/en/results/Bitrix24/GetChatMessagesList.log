@@ -315,13 +315,13 @@
   "files": []
  },
  "time": {
-  "start": 1796674356,
-  "finish": 1796674356.33468,
-  "duration": 0.334675073623657,
+  "start": 1796712795,
+  "finish": 1796712795.58152,
+  "duration": 0.581517934799194,
   "processing": 0,
-  "date_start": "2026-12-07T23:12:36+03:00",
-  "date_finish": "2026-12-07T23:12:36+03:00",
-  "operating_reset_at": 1796674920,
+  "date_start": "2026-12-08T09:53:15+03:00",
+  "date_finish": "2026-12-08T09:53:15+03:00",
+  "operating_reset_at": 1796713380,
   "operating": 0
  }
 }

@@ -1,9 +1,9 @@
 ﻿{
  "logs": [
-  "[2026-12-07 23:15:25.720] Connecting to SQLite (in_memory=false)",
-  "[2026-12-07 23:15:25.722] Connected to SQLite",
-  "[2026-12-07 23:15:25.723] Execute query (params=0, force_result=false): SELECT 1 AS n",
-  "[2026-12-07 23:15:25.723] Query returned 1 row(s)"
+  "[2026-12-08 09:55:41.154] Connecting to SQLite (in_memory=false)",
+  "[2026-12-08 09:55:41.156] Connected to SQLite",
+  "[2026-12-08 09:55:41.157] Execute query (params=0, force_result=false): SELECT 1 AS n",
+  "[2026-12-08 09:55:41.158] Query returned 1 row(s)"
  ],
  "result": true,
  "returned": 4,

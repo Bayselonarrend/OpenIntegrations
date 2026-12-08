@@ -9,13 +9,13 @@
   "ROOT_OBJECT_ID": "3"
  },
  "time": {
-  "start": 1796674198,
-  "finish": 1796674198.6464,
-  "duration": 0.646397113800049,
+  "start": 1796712684,
+  "finish": 1796712684.83463,
+  "duration": 0.834634065628052,
   "processing": 0,
-  "date_start": "2026-12-07T23:09:58+03:00",
-  "date_finish": "2026-12-07T23:09:58+03:00",
-  "operating_reset_at": 1796674740,
+  "date_start": "2026-12-08T09:51:24+03:00",
+  "date_finish": "2026-12-08T09:51:24+03:00",
+  "operating_reset_at": 1796713260,
   "operating": 0
  }
 }

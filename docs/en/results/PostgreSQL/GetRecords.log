@@ -7,7 +7,7 @@
    "bytea_field": "<Binary data>",
    "char_field": "A",
    "charn_field": "AAA",
-   "date_field": "2026-12-07",
+   "date_field": "2026-12-08",
    "dp_field": 1.0002,
    "int_field": 100,
    "ip_field": "127.0.0.1",
@@ -28,10 +28,10 @@
    "smallint_field": 5,
    "smallserial_field": 6,
    "text_field": "Some text",
-   "time_field": "23:16:17",
-   "ts_field": "2026-12-07T23:16:17",
-   "tswtz_field": "2026-12-07T18:16:17+00:00",
-   "uuid_field": "fdd223c1-2e23-4464-ba18-2821a57d645e",
+   "time_field": "09:56:32",
+   "ts_field": "2026-12-08T09:56:32",
+   "tswtz_field": "2026-12-08T04:56:32+00:00",
+   "uuid_field": "33879f9a-14f1-4cf6-9905-db410547e465",
    "varchar_field": "Some varchar"
   }
  ],
