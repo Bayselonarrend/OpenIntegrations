@@ -351,6 +351,7 @@ lua ci\\lua\\ensure-stand.lua
 		}
 			}
 		}
+
 		stage('Testing 2') {
 			parallel {
 		stage('Testing-Notion') {
@@ -489,6 +490,7 @@ lua ci\\lua\\ensure-stand.lua
 		}
 			}
 		}
+
 		stage('Testing 3') {
 			parallel {
 		stage('Testing-YandexMetrika') {
@@ -607,6 +609,7 @@ lua ci\\lua\\ensure-stand.lua
 		}
 			}
 		}
+
 		stage('Testing 4') {
 			parallel {
 		stage('Testing-MSSQL') {
@@ -736,6 +739,7 @@ lua ci\\lua\\ensure-stand.lua
 		}
 			}
 		}
+
 		stage('Testing 5') {
 			parallel {
 		stage('Testing-OpenAI') {
@@ -856,6 +860,7 @@ lua ci\\lua\\ensure-stand.lua
 		}
 			}
 		}
+
 		stage('Testing 6') {
 			parallel {
 		stage('Testing-MessagePack') {
