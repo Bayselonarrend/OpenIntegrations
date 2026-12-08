@@ -1,8 +1,8 @@
 ﻿{
  "result": [
   {
-   "ID": "9128",
-   "TASK_ID": "12468",
+   "ID": "9144",
+   "TASK_ID": "12488",
    "PARENT_ID": 0,
    "CREATED_BY": "1",
    "TITLE": "BX_CHECKLIST_1",
@@ -15,9 +15,9 @@
    "ATTACHMENTS": []
   },
   {
-   "ID": "9130",
-   "TASK_ID": "12468",
-   "PARENT_ID": "9128",
+   "ID": "9146",
+   "TASK_ID": "12488",
+   "PARENT_ID": "9144",
    "CREATED_BY": "1",
    "TITLE": "Новый текст пункта чек-листа",
    "SORT_INDEX": "1",
@@ -30,13 +30,13 @@
   }
  ],
  "time": {
-  "start": 1796710748,
-  "finish": 1796710748.25971,
-  "duration": 0.259711980819702,
+  "start": 1796738839,
+  "finish": 1796738839.49816,
+  "duration": 0.498157024383545,
   "processing": 0,
-  "date_start": "2026-12-08T09:19:08+03:00",
-  "date_finish": "2026-12-08T09:19:08+03:00",
-  "operating_reset_at": 1796711340,
+  "date_start": "2026-12-08T17:07:19+03:00",
+  "date_finish": "2026-12-08T17:07:19+03:00",
+  "operating_reset_at": 1796739420,
   "operating": 0
  }
 }

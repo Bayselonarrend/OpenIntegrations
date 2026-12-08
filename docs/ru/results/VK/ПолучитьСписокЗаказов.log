@@ -189,7 +189,7 @@
    "display_text": "Титовец Антон, +375447830891"
   },
   "payment": {
-   "status": "Не оплачено",
+   "status": "Не оплачено",
    "payment_status": "not_paid",
    "editable": true
   },
