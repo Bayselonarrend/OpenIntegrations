@@ -1,20 +1,20 @@
 ﻿{
- "id": "tblpKVtML2L7rLe3c",
+ "id": "tbllqTYuMIrnNK4yv",
  "name": "Тестовая таблица 2 (изм.)",
  "description": "Новая таблица (изм.)",
- "primaryFieldId": "fldbfJAjPY85QOIkE",
+ "primaryFieldId": "fldWTa7N83YZ2kdjJ",
  "fields": [
   {
    "type": "number",
    "options": {
     "precision": 0
    },
-   "id": "fldbfJAjPY85QOIkE",
+   "id": "fldWTa7N83YZ2kdjJ",
    "name": "Номер"
   },
   {
    "type": "richText",
-   "id": "fldJxlLZaNfI1HEIx",
+   "id": "fldeDn9536nNjOpU0",
    "name": "Строковое"
   },
   {
@@ -22,7 +22,7 @@
    "options": {
     "isReversed": false
    },
-   "id": "fldvJi1BEaWCgSvLz",
+   "id": "fldnrTYbPyLdLWnud",
    "name": "Вложение"
   },
   {
@@ -31,7 +31,7 @@
     "icon": "check",
     "color": "yellowBright"
    },
-   "id": "fldnQnTiQkgWqAJbK",
+   "id": "fldzCNa1ucvzGygHc",
    "name": "Флажок"
   },
   {
@@ -42,28 +42,28 @@
      "format": "YYYY-MM-DD"
     }
    },
-   "id": "fldqyvJyht4mUHM70",
+   "id": "fldGBsfcOBTQfgeMN",
    "name": "Дата"
   },
   {
    "type": "phoneNumber",
-   "id": "fldQTKxtNpAfZoXTw",
+   "id": "fldhi3RmbeHZ1XBGx",
    "name": "Телефон"
   },
   {
    "type": "email",
-   "id": "fldgEdKhyVPnDbYTu",
+   "id": "fld9F1RGYJxvcFdBX",
    "name": "Почта"
   },
   {
    "type": "url",
-   "id": "fldlIEZHDH4H9qSQm",
+   "id": "fldCap0GrLo9WAShr",
    "name": "Ссылка"
   }
  ],
  "views": [
   {
-   "id": "viw1xJ0NzKug5u4c0",
+   "id": "viwrebueXV7i18ZiL",
    "name": "Grid view",
    "type": "grid"
   }

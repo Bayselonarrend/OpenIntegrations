@@ -1,10 +1,10 @@
 ﻿{
  "logs": [
-  "[2026-12-07 22:46:21.296] Starting WebSocket server on port 9894 with config: WebSocketServerConfig { max_connections: 100, routes: [\"/\"] }",
-  "[2026-12-07 22:46:21.297] Adding WebSocket route: /",
-  "[2026-12-07 22:46:21.297] WebSocket server listening on 0.0.0.0:9894",
-  "[2026-12-07 22:46:21.300] Connection added: c0107597-0910-4614-9415-ea14753998ca",
-  "[2026-12-07 22:46:21.300] WebSocket connected: c0107597-0910-4614-9415-ea14753998ca"
+  "[2026-12-08 09:31:25.098] Starting WebSocket server on port 9894 with config: WebSocketServerConfig { max_connections: 100, routes: [\"/\"] }",
+  "[2026-12-08 09:31:25.099] Adding WebSocket route: /",
+  "[2026-12-08 09:31:25.099] WebSocket server listening on 0.0.0.0:9894",
+  "[2026-12-08 09:31:25.101] Connection added: ccf54f57-9ca5-43af-bb86-fb7bfcb22d0e",
+  "[2026-12-08 09:31:25.101] WebSocket connected: ccf54f57-9ca5-43af-bb86-fb7bfcb22d0e"
  ],
  "result": true,
  "returned": 5,

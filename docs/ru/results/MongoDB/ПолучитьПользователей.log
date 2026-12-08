@@ -702,13 +702,13 @@
     "credentials": {
      "SCRAM-SHA-1": {
       "iterationCount": 10000,
-      "salt": "UPm8GXaWGXtTfkgxpGMFzw==",
+      "salt": "ngFtW31d1wyeNcpDNjvBdA==",
       "serverKey": "***",
       "storedKey": "***"
      },
      "SCRAM-SHA-256": {
       "iterationCount": 15000,
-      "salt": "cg9o9N+7PV60XJ98iHRlt3j4Pyp+7Nb17FT9Yw==",
+      "salt": "rtib5jo3JRMnE8tnxgj8rXtysjPr06a+Fj90/Q==",
       "serverKey": "***",
       "storedKey": "***"
      }
