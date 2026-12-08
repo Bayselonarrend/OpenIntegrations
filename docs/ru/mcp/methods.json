@@ -35497,7 +35497,7 @@
    "module": "OPI_VK",
    "method": "ПолучитьСтатистику",
    "title": "Получить статистику",
-   "description": "Получает общую статистику сообщества за период",
+   "description": "Получает общую статистику приложения за период",
    "section": "Статистика",
    "path": "/docs/VK/Statistics/Get-statistics",
    "url": "https://openintegrations.dev/docs/VK/Statistics/Get-statistics",
@@ -35526,7 +35526,7 @@
     }
    ],
    "example": "```bsl title=\"Пример использования для 1С:Предприятие/OneScript\"\n    Параметры = ПолучитьПараметрыВК();\n\n    ТекущаяДата   = OPI_Инструменты.ПолучитьТекущуюДату();\n    ДатаНачала    = НачалоДня(ТекущаяДата);\n    ДатаОкончания = КонецДня(ДатаНачала);\n\n    Результат = OPI_VK.ПолучитьСтатистику(ДатаНачала, ДатаОкончания, Параметры);\n```",
-   "result": "```json title=\"Результат\"\n{\n \"response\": [\n  {\n   \"activity\": {\n    \"comments\": 1\n   },\n   \"period_from\": 1788220800,\n   \"period_to\": 1788307199,\n   \"reach\": {\n    \"cities\": [],\n    \"countries\": [],\n    \"mobile_reach\": 0,\n    \"reach\": 0,\n    \"reach_subscribers\": 0\n   },\n   \"visitors\": {\n    \"cities\": [],\n    \"countries\": [\n     {\n      \"code\": \"VN\",\n      \"count\": 1,\n      \"name\": \"Вьетнам\",\n      \"value\": 55\n     }\n    ],\n    \"mobile_views\": 0,\n    \"views\": 1,\n    \"visitors\": 1\n   }\n  },\n  {\n   \"period_from\": 1788134400,\n   \"period_to\": 1788220799,\n   \"reach\": {\n    \"cities\": [],\n    \"countries\": [],\n    \"mobile_reach\": 0,\n    \"reach\": 0,\n    \"reach_subscribers\": 0\n   },\n   \"visitors\": {\n    \"cities\": [],\n    \"countries\": [],\n    \"mobile_views\": 0,\n    \"views\": 0,\n    \"visitors\": 0\n   }\n  }\n ]\n}\n```"
+   "result": "```json title=\"Результат\"\n{\n \"response\": [\n  {\n   \"period_from\": 1796688000,\n   \"period_to\": 1796774399,\n   \"reach\": {\n    \"cities\": [],\n    \"countries\": [],\n    \"mobile_reach\": 0,\n    \"reach\": 0,\n    \"reach_subscribers\": 0\n   },\n   \"visitors\": {\n    \"cities\": [],\n    \"countries\": [],\n    \"mobile_views\": 0,\n    \"views\": 0,\n    \"visitors\": 0\n   }\n  },\n  {\n   \"period_from\": 1796601600,\n   \"period_to\": 1796687999,\n   \"reach\": {\n    \"cities\": [],\n    \"countries\": [],\n    \"mobile_reach\": 0,\n    \"reach\": 0,\n    \"reach_subscribers\": 0\n   },\n   \"visitors\": {\n    \"cities\": [],\n    \"countries\": [],\n    \"mobile_views\": 0,\n    \"views\": 0,\n    \"visitors\": 0\n   }\n  }\n ]\n}\n```"
   },
   {
    "library": "VK",

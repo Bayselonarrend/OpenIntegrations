@@ -35497,7 +35497,7 @@
    "module": "OPI_VK",
    "method": "GetStatistics",
    "title": "Get statistics",
-   "description": "Gets the overall community statistics for a period",
+   "description": "Gets the overall application statistics for a period",
    "section": "Statistics",
    "path": "/docs/VK/Statistics/Get-statistics",
    "url": "https://en.openintegrations.dev/docs/VK/Statistics/Get-statistics",

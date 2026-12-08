@@ -739,7 +739,7 @@ EndFunction
 #Region Statistics
 
 // Get statistics
-// Gets the overall community statistics for a period
+// Gets the overall application statistics for a period
 //
 // Parameters:
 // StartDate  - Date                - Start date of the period                        - datefrom
@@ -755,29 +755,15 @@ Function GetStatistics(Val StartDate, Val EndDate, Val Parameters = "") Export
 
     Parameters_ = GetStandardParameters(Parameters);
 
-    // In stats.get there is one statistics object: for a community it is group_id.
-    // app_id in the same request switches the method to an application, and VK responds with error 10.
-    Parameters_.Delete("app_id");
+    // stats.get accepts one object. With group_id, and together with app_id,
+    // VK responds with error 10 for any period. Application statistics with only app_id
+    // returns visitors and reach, including the current day.
+    Parameters_.Delete("group_id");
     Parameters_.Delete("from_group");
     Parameters_.Delete("owner_id");
 
-    StartDate    = OPI_Tools.UNIXTime(StartDate);
-    EndDate      = OPI_Tools.UNIXTime(EndDate);
-    CurrentDate  = OPI_Tools.GetCurrentDate();
-    CurrentLabel = OPI_Tools.UNIXTime(CurrentDate);
-
-    // stats.get does not accept an unclosed day and responds with error 10.
-    // The end of such a period — the last second of the previous day.
-    If Number(EndDate) > Number(CurrentLabel) And Number(StartDate) < Number(CurrentLabel) Then
-
-        EndOfPreviousDay = BegOfDay(CurrentDate) - 1;
-        EndDate          = ClosedDayLabel(EndOfPreviousDay);
-
-        If Number(StartDate) > Number(EndDate) Then
-            StartDate = ClosedDayLabel(BegOfDay(EndOfPreviousDay));
-        EndIf;
-
-    EndIf;
+    StartDate = OPI_Tools.UNIXTime(StartDate);
+    EndDate   = OPI_Tools.UNIXTime(EndDate);
 
     Parameters_.Insert("timestamp_from", StartDate);
     Parameters_.Insert("timestamp_to"  , EndDate);
@@ -1694,20 +1680,6 @@ EndFunction
 #EndRegion
 
 #Region Private
-
-Function ClosedDayLabel(Val Date)
-
-    Locally     = OPI_Tools.GetCurrentDate();
-    Universally = OPI_Tools.GetCurrentUniversalDate();
-    Offset      = Round((Locally - Universally) / 60, 0) * 60;
-    Correction  = 2 * 60 * 60 - Offset;
-
-    // stats.get checks the label against universal time. UNIXTime is greater than it
-    // by the session offset minus two hours: one hour of the platform date difference and one hour of the database
-    // 1970-01-01 01:00. The correction sets the day boundary to this label.
-    Return OPI_Tools.UNIXTime(Date + Correction);
-
-EndFunction
 
 Function GetStandardParameters(Val Parameters = "")
 
