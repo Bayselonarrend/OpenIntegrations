@@ -1,7 +1,7 @@
 ﻿{
  "result": {
   "task": {
-   "id": "12508",
+   "id": "12518",
    "parentId": null,
    "title": "Другой заголовок задачи",
    "description": "Другое описание задачи",
@@ -14,19 +14,19 @@
    "sprintId": null,
    "backlogId": null,
    "createdBy": "1",
-   "createdDate": "2026-12-08T23:21:02+03:00",
+   "createdDate": "2026-12-09T01:43:01+03:00",
    "responsibleId": "2960",
    "changedBy": "1",
-   "changedDate": "2026-12-08T23:21:20+03:00",
+   "changedDate": "2026-12-09T01:43:20+03:00",
    "statusChangedBy": "1",
    "closedBy": null,
    "closedDate": null,
-   "activityDate": "2026-12-08T23:21:20+03:00",
+   "activityDate": "2026-12-09T01:43:20+03:00",
    "dateStart": null,
-   "deadline": "2026-12-09T23:21:00+03:00",
-   "startDatePlan": "2026-12-08T23:21:02+03:00",
-   "endDatePlan": "2026-12-09T00:00:00+03:00",
-   "guid": "{996f42ee-de14-4d03-9079-74a241a1174a}",
+   "deadline": "2026-12-10T01:42:00+03:00",
+   "startDatePlan": "2026-12-09T01:43:01+03:00",
+   "endDatePlan": "2026-12-10T00:00:00+03:00",
+   "guid": "{a9c1ffcb-aa3d-4f17-81c6-513389edbf4f}",
    "xmlId": null,
    "commentsCount": null,
    "serviceCommentsCount": null,
@@ -55,7 +55,7 @@
    "chatId": "***",
    "descriptionInBbcode": "Y",
    "status": "2",
-   "statusChangedDate": "2026-12-08T23:21:20+03:00",
+   "statusChangedDate": "2026-12-09T01:43:20+03:00",
    "durationPlan": null,
    "durationType": "days",
    "favorite": "N",
@@ -136,13 +136,13 @@
   }
  },
  "time": {
-  "start": 1796761280,
-  "finish": 1796761280.79209,
-  "duration": 0.792085886001587,
+  "start": 1796769800,
+  "finish": 1796769800.4315,
+  "duration": 0.431495904922485,
   "processing": 0,
-  "date_start": "2026-12-08T23:21:20+03:00",
-  "date_finish": "2026-12-08T23:21:20+03:00",
-  "operating_reset_at": 1796761860,
-  "operating": 0.380864143371582
+  "date_start": "2026-12-09T01:43:20+03:00",
+  "date_finish": "2026-12-09T01:43:20+03:00",
+  "operating_reset_at": 1796770380,
+  "operating": 0.195061922073364
  }
 }

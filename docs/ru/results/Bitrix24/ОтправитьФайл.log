@@ -1,8 +1,8 @@
 ﻿{
  "result": {
   "FILES": {
-   "upload66370": {
-    "id": 66370,
+   "upload66406": {
+    "id": 66406,
     "chatId": "***",
     "date": {},
     "type": "file",
@@ -15,20 +15,20 @@
     "authorId": 1,
     "authorName": "Антон Титовец",
     "urlPreview": "",
-    "urlShow": "https://b24-ar17wx.bitrix24.by/bitrix/services/main/ajax.php?action=disk.api.file.download&SITE_ID=s1&humanRE=1&fileId=66370&exact=N&fileName=%D0%92%D0%B0%D0%B6%D0%BD%D1%8B%D0%B9%20%D0%B4%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82.docx",
-    "urlDownload": "https://b24-ar17wx.bitrix24.by/bitrix/services/main/ajax.php?action=disk.api.file.download&SITE_ID=s1&humanRE=1&fileId=66370&exact=N&fileName=%D0%92%D0%B0%D0%B6%D0%BD%D1%8B%D0%B9%20%D0%B4%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82.docx",
+    "urlShow": "https://b24-ar17wx.bitrix24.by/bitrix/services/main/ajax.php?action=disk.api.file.download&SITE_ID=s1&humanRE=1&fileId=66406&exact=N&fileName=%D0%92%D0%B0%D0%B6%D0%BD%D1%8B%D0%B9%20%D0%B4%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82.docx",
+    "urlDownload": "https://b24-ar17wx.bitrix24.by/bitrix/services/main/ajax.php?action=disk.api.file.download&SITE_ID=s1&humanRE=1&fileId=66406&exact=N&fileName=%D0%92%D0%B0%D0%B6%D0%BD%D1%8B%D0%B9%20%D0%B4%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82.docx",
     "viewerAttrs": {
      "viewer": "",
      "viewerType": "cloud-document",
-     "src": "https://b24-ar17wx.bitrix24.by/bitrix/services/main/ajax.php?action=disk.api.file.download&SITE_ID=s1&humanRE=1&fileId=66370&exact=N&fileName=%D0%92%D0%B0%D0%B6%D0%BD%D1%8B%D0%B9%20%D0%B4%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82.docx",
+     "src": "https://b24-ar17wx.bitrix24.by/bitrix/services/main/ajax.php?action=disk.api.file.download&SITE_ID=s1&humanRE=1&fileId=66406&exact=N&fileName=%D0%92%D0%B0%D0%B6%D0%BD%D1%8B%D0%B9%20%D0%B4%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82.docx",
      "viewerTypeClass": "BX.Disk.Viewer.UnifiedLinkItem",
      "viewerSeparateItem": true,
      "viewerExtension": "disk.viewer.unified-link-item",
-     "objectId": "66370",
+     "objectId": "66406",
      "imChatId": "***",
      "title": "Важный документ.docx",
-     "unifiedLink": "https://b24-ar17wx.bitrix24.by/doc/3hgd3Bo6USSGZl1EdYv2",
-     "actions": "[{\"type\":\"download\"},{\"type\":\"copyToMe\",\"text\":\"Сохранить на Диск\",\"action\":\"BXIM.disk.saveToDiskAction\",\"params\":{\"fileId\":\"66370\"},\"extension\":\"disk.viewer.actions\",\"buttonIconClass\":\"ui-btn-icon-cloud\"}]"
+     "unifiedLink": "https://b24-ar17wx.bitrix24.by/doc/5m9AzXtIMBJNR5oPhPi3",
+     "actions": "[{\"type\":\"download\"},{\"type\":\"copyToMe\",\"text\":\"Сохранить на Диск\",\"action\":\"BXIM.disk.saveToDiskAction\",\"params\":{\"fileId\":\"66406\"},\"extension\":\"disk.viewer.actions\",\"buttonIconClass\":\"ui-btn-icon-cloud\"}]"
     },
     "mediaUrl": {
      "preview": {
@@ -42,11 +42,11 @@
    }
   },
   "DISK_ID": [
-   "66370"
+   "66406"
   ],
   "FILE_MODELS": {
-   "upload66370": {
-    "id": 66370,
+   "upload66406": {
+    "id": 66406,
     "name": "Важный документ.docx",
     "createTime": {},
     "updateTime": {},
@@ -54,34 +54,34 @@
     "code": null,
     "xmlId": null,
     "storageId": 6,
-    "realObjectId": 66370,
-    "parentId": 66366,
+    "realObjectId": 66406,
+    "parentId": 66402,
     "deletedType": 0,
     "createdBy": "1",
     "updatedBy": "1",
     "deletedBy": "0",
-    "uniqueCode": "3hgd3Bo6USSGZl1EdYv2",
+    "uniqueCode": "5m9AzXtIMBJNR5oPhPi3",
     "typeFile": 4,
     "globalContentVersion": 2,
-    "fileId": 46328,
+    "fileId": 46360,
     "size": 24071,
-    "etag": "539e9c8a4930431eae5d130c28662abe",
+    "etag": "2f3675245730e16c644cf9ca9883ff5e",
     "links": {
-     "download": "/bitrix/services/main/ajax.php?action=disk.file.download&SITE_ID=s1&fileId=66370&_uls=c71c4d92355fe4102e102d2156c1f43ed4b5a85eab1da60e31b86a249658da35",
-     "showInGrid": "/bitrix/tools/disk/focus.php?objectId=66370&action=showObjectInGrid&ncc=1"
+     "download": "/bitrix/services/main/ajax.php?action=disk.file.download&SITE_ID=s1&fileId=66406&_uls=7011fe7eb213c7633024764322f93326236144e1083132ed772b9402e3b4f661",
+     "showInGrid": "/bitrix/tools/disk/focus.php?objectId=66406&action=showObjectInGrid&ncc=1"
     }
    }
   },
-  "MESSAGE_ID": 118002
+  "MESSAGE_ID": 118144
  },
  "time": {
-  "start": 1796761652,
-  "finish": 1796761652.7956,
-  "duration": 0.79560399055481,
+  "start": 1796770046,
+  "finish": 1796770046.69501,
+  "duration": 0.695013999938965,
   "processing": 0,
-  "date_start": "2026-12-08T23:27:32+03:00",
-  "date_finish": "2026-12-08T23:27:32+03:00",
-  "operating_reset_at": 1796762220,
+  "date_start": "2026-12-09T01:47:26+03:00",
+  "date_finish": "2026-12-09T01:47:26+03:00",
+  "operating_reset_at": 1796770620,
   "operating": 0
  }
 }

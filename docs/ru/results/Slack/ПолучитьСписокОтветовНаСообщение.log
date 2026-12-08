@@ -4,10 +4,10 @@
   {
    "user": "U06UG1CAYH2",
    "type": "message",
-   "ts": "1796761210.771629",
+   "ts": "1796769740.086019",
    "edited": {
     "user": "U06UG1CAYH2",
-    "ts": "1796761214.000000"
+    "ts": "1796769745.000000"
    },
    "bot_id": "B06TZ0MJV5M",
    "app_id": "A06TYNH45RV",
@@ -30,7 +30,7 @@
    "blocks": [
     {
      "type": "rich_text",
-     "block_id": "R=T",
+     "block_id": "CUkP",
      "elements": [
       {
        "type": "rich_text_section",

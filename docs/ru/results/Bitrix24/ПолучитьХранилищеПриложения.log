@@ -1,7 +1,7 @@
 ﻿{
  "result": {
   "ID": "18",
-  "NAME": "New storage name",
+  "NAME": "Новое имя хранилища",
   "CODE": null,
   "MODULE_ID": "disk",
   "ENTITY_TYPE": "restapp",
@@ -9,13 +9,13 @@
   "ROOT_OBJECT_ID": "464"
  },
  "time": {
-  "start": 1796761361,
-  "finish": 1796761361.51887,
-  "duration": 0.518873929977417,
+  "start": 1796769860,
+  "finish": 1796769860.73759,
+  "duration": 0.73759388923645,
   "processing": 0,
-  "date_start": "2026-12-08T23:22:41+03:00",
-  "date_finish": "2026-12-08T23:22:41+03:00",
-  "operating_reset_at": 1796761920,
+  "date_start": "2026-12-09T01:44:20+03:00",
+  "date_finish": "2026-12-09T01:44:20+03:00",
+  "operating_reset_at": 1796770440,
   "operating": 0
  }
 }
