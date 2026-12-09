@@ -1,7 +1,7 @@
 ﻿{
  "ok": true,
  "result": {
-  "message_id": 25026,
+  "message_id": 25062,
   "from": {
    "id": 6129457865,
    "is_bot": true,
@@ -15,12 +15,12 @@
    "username": "bayselonarrend",
    "type": "private"
   },
-  "date": 1796769502,
+  "date": 1796853686,
   "document": {
    "file_name": "document.docx",
    "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-   "file_id": "BQACAgIAAxkDAAJhwmsYht56r5kCDyQO4gWsiWyaKdmTAAKboAAC6jjISLUL0c2P8-GZPQQ",
-   "file_unique_id": "AgADm6AAAuo4yEg",
+   "file_id": "BQACAgIAAxkDAAJh5msZz7YTqqvw47FnSqeEvoVCyS4SAAJ_rQAC7rLISFVF7Mq26PurPQQ",
+   "file_unique_id": "AgADf60AAu6yyEg",
    "file_size": 24069
   },
   "caption": "Строковое значение"

@@ -1,7 +1,7 @@
 ﻿{
- "created": 1758627694,
+ "created": 1796854843,
  "object": "chat.completion",
- "id": "565f89a4-8652-41c2-9f28-6df39facd41e",
+ "id": "14584069-116a-4ad7-b6c7-4e50cf069c85",
  "model": "smolvlm-256m-instruct",
  "choices": [
   {
@@ -9,13 +9,13 @@
    "finish_reason": "stop",
    "message": {
     "role": "assistant",
-    "content": "2005"
+    "content": "2020"
    }
   }
  ],
  "usage": {
-  "prompt_tokens": 53,
-  "completion_tokens": 5,
-  "total_tokens": 58
+  "prompt_tokens": "***",
+  "completion_tokens": "***",
+  "total_tokens": "***"
  }
 }

@@ -9,7 +9,7 @@
    {
     "empty": false,
     "name": "config",
-    "sizeOnDisk": 61440
+    "sizeOnDisk": 86016
    },
    {
     "empty": false,
@@ -23,7 +23,7 @@
    }
   ],
   "ok": 1,
-  "totalSize": 385024,
+  "totalSize": 409600,
   "totalSizeMb": 0
  },
  "result": true

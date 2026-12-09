@@ -1,8 +1,8 @@
 ﻿{
  "entity": {
-  "uuid": "31ffc4cc-f6dd-4d84-9532-1c6065e05038",
+  "uuid": "7c717c91-40ac-4f05-bdec-e8c697d17efc",
   "type": 1,
-  "number": "4117100d-ddf1-4dd7-a58f-635b584cfad4",
+  "number": "49a8ac38-2a1d-410d-b35d-d85597c11bb8",
   "tariff_code": 139,
   "comment": "Новый заказ",
   "delivery_recipient_cost": {
@@ -68,7 +68,7 @@
    {
     "code": "ACCEPTED",
     "name": "Принят",
-    "date_time": "2026-12-08T22:42:26+0000",
+    "date_time": "2026-12-09T22:05:14+0000",
     "city": "Офис СДЭК",
     "deleted": false
    }
@@ -76,9 +76,9 @@
  },
  "requests": [
   {
-   "request_uuid": "e22212b7-d078-4d2f-add6-6e3ee7ec858d",
+   "request_uuid": "870df286-f940-40d0-8ce0-cd9d16f6b6ef",
    "type": "CREATE",
-   "date_time": "2026-12-08T22:42:26+0000",
+   "date_time": "2026-12-09T22:05:14+0000",
    "state": "ACCEPTED"
   }
  ],
