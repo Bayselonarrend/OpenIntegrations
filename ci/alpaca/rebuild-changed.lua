@@ -80,6 +80,20 @@ if checkOnly then
 end
 if not A.windows then A.die("Add-in release.bat runs on Windows") end
 
+-- Strawberry Perl is not long-path aware. A Jenkins workspace makes the
+-- vendored OpenSSL tree in ssh longer than MAX_PATH, and Configure reports
+-- those sources as missing. release.bat, cargo and Docker all use this root.
+local function short_root()
+    local link = "C:\\j\\alpaca-addins"
+    A.mkdirs("C:\\j")
+    A.exec("rmdir " .. A.quote(link) .. " >nul 2>&1")
+    local code = A.exec("mklink /J " .. A.quote(link) .. " " .. A.quote(A.cwd()))
+    if code ~= 0 then A.die("short path for release.bat was not created") end
+    return link
+end
+
+local build_root = short_root()
+
 local function tail(path, maxBytes)
     local f = io.open(path, "rb")
     if not f then return "" end
@@ -98,7 +112,7 @@ for _, name in ipairs(names) do
     io.stdout:flush()
     local log = A.abspath(A.out .. "/release-" .. name .. ".log")
     if A.windows then log = log:gsub("/", "\\") end
-    local built = A.exec("pushd " .. A.quote("src\\addins\\" .. name) .. " && call release.bat > " .. A.quote(log) .. " 2>&1")
+    local built = A.exec("pushd " .. A.quote(build_root .. "\\src\\addins\\" .. name) .. " && call release.bat > " .. A.quote(log) .. " 2>&1")
     if built ~= 0 then
         local excerpt = A.trim(tail(log, 8000))
         if excerpt == "" then excerpt = "release.bat завершился с кодом " .. tostring(built) end

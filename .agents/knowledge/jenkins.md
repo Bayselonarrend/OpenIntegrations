@@ -32,7 +32,7 @@ Lua-скрипт из Jenkinsfile запускает функция `lua(scriptP
 | `OpiBuild/OpiOpmPush` | `opm_push.jenkinsfile` | `opm push` пакетов `oint` и `oint-cli` в stable |
 | `OpiBuild/OpiSonar` | `sonar.jenkinsfile` | SonarQube |
 | `OpiBuild/OpiSourceForge` | `sourceforge.jenkinsfile` | выгрузка на SourceForge |
-| `OpiBuild/RebuildAddins` | `rebuild_addins.jenkinsfile` | Пересобирает отмеченные нативные компоненты через `release.bat` и публикует zip в `ADDINS_BRANCH`. Флажок на каждую компоненту, по умолчанию все включены. `BRANCH` — ветка кода. Агент `windows` |
+| `OpiBuild/RebuildAddins` | `rebuild_addins.jenkinsfile` | Пересобирает отмеченные нативные компоненты через `release.bat` и публикует zip в `ADDINS_BRANCH`. Флажок на каждую компоненту, по умолчанию все включены. `BRANCH` — ветка кода. Агент `windows`. Сборка идёт из junction `C:\j\RebuildAddins`: Strawberry Perl не видит пути длиннее 260 символов, и vendored OpenSSL в `ssh` иначе падает на Configure |
 
 ### Документация — папка `OpiDocs`
 
