@@ -86,5 +86,155 @@ Method at API documentation: [ShowMessagesQueue](https://green-api.com/docs/api/
 
 
 ```json title="Result"
-[]
+[
+ {
+  "messageID": "3EB05C5DC6900BB3406F2B",
+  "type": "sendMessage",
+  "body": {
+   "chatId": "***",
+   "message": "New message",
+   "archive": false,
+   "linkPreview": true,
+   "typingTime": null,
+   "typePreview": "small"
+  }
+ },
+ {
+  "messageID": "3EB02B28FA00D8D912C1DE",
+  "type": "sendMessage",
+  "body": {
+   "chatId": "***",
+   "message": "New message",
+   "quotedMessageId": "3EB05C5DC6900BB3406F2B",
+   "archive": false,
+   "linkPreview": true,
+   "typingTime": null,
+   "typePreview": "small"
+  }
+ },
+ {
+  "messageID": "3EB094F082FD141E515B75",
+  "type": "sendFileByUrl",
+  "body": {
+   "chatId": "***",
+   "urlFile": "https://do-mediaout-7107.fra1.digitaloceanspaces.com/7105187566/b5177de7-2337-44ba-ba47-4091fefdffad.jpg",
+   "fileName": "photo.jpg",
+   "caption": "File description",
+   "typingType": "recording",
+   "typingTime": null
+  }
+ },
+ {
+  "messageID": "3EB0E158601549189E1D24",
+  "type": "sendFileByUrl",
+  "body": {
+   "chatId": "***",
+   "urlFile": "https://do-mediaout-7107.fra1.digitaloceanspaces.com/7105187566/b39b6b58-fa5c-421b-9b16-f2f15ccacbda.mp4",
+   "fileName": "vid.mp4",
+   "caption": "File description",
+   "quotedMessageId": "3EB094F082FD141E515B75",
+   "typingType": "recording",
+   "typingTime": null
+  }
+ },
+ {
+  "messageID": "3EB0B39F880920392F9210",
+  "type": "sendFileByUrl",
+  "body": {
+   "chatId": "***",
+   "urlFile": "https://releases.openintegrations.dev/test_data/picture.jpg",
+   "fileName": "photo.jpg",
+   "caption": "File description",
+   "typingTime": null,
+   "typingType": "composing"
+  }
+ },
+ {
+  "messageID": "3EB0897F47D17494F41093",
+  "type": "sendFileByUrl",
+  "body": {
+   "chatId": "***",
+   "urlFile": "https://releases.openintegrations.dev/test_data/video.mp4",
+   "fileName": "vid.mp4",
+   "caption": "File description",
+   "quotedMessageId": "3EB0B39F880920392F9210",
+   "typingTime": null,
+   "typingType": "composing"
+  }
+ },
+ {
+  "messageID": "3EB0AB451464B7421D32F9",
+  "type": "sendPoll",
+  "body": {
+   "chatId": "***",
+   "message": "What's your favorite color??",
+   "options": [
+    {
+     "optionName": "Red"
+    },
+    {
+     "optionName": "Yellow"
+    },
+    {
+     "optionName": "Green"
+    }
+   ],
+   "multipleAnswers": false,
+   "archive": false,
+   "typingTime": null
+  }
+ },
+ {
+  "messageID": "3EB0A79B203F64BC250521",
+  "type": "sendPoll",
+  "body": {
+   "chatId": "***",
+   "message": "What's your favorite color??",
+   "options": [
+    {
+     "optionName": "Red"
+    },
+    {
+     "optionName": "Yellow"
+    },
+    {
+     "optionName": "Green"
+    }
+   ],
+   "multipleAnswers": true,
+   "quotedMessageId": "3EB0AB451464B7421D32F9",
+   "archive": false,
+   "typingTime": null
+  }
+ },
+ {
+  "messageID": "3EB0FF433A423D739D5681",
+  "type": "sendLocation",
+  "body": {
+   "chatId": "***",
+   "latitude": 53.908522,
+   "longitude": 27.574821,
+   "address": "Victory Square, Minsk",
+   "nameLocation": "Victory sq.",
+   "archive": false,
+   "typingTime": null
+  }
+ },
+ {
+  "messageID": "3EB04CC35B31197FF585C9",
+  "type": "sendLocation",
+  "body": {
+   "chatId": "***",
+   "quotedMessageId": "3EB0FF433A423D739D5681",
+   "latitude": 53.908522,
+   "longitude": 27.574821,
+   "archive": false,
+   "typingTime": null
+  }
+ },
+ {
+  "messageID": "3EB00E3CA27561BDC8F5BC",
+  "type": "sendContact",
+  "body": {
+...
 ```

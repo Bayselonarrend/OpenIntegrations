@@ -2,9 +2,9 @@
  "status": 200,
  "response": {
   "InitiateMultipartUploadResult": {
-   "Bucket": "f1b515ec",
+   "Bucket": "4ad9c7a5",
    "Key": "***",
-   "UploadId": "MGI2Y2U2YTAtMDYxZC00NzkwLTk3YmEtOTM0NDY2MWFjZGYwLjJmMTgyNTEwLTMxZDctNGY0ZC1iOTNlLTcyODI1NTQ0OWZkZngxNzk2NjI1NjYzMTA3MTc4MTg0"
+   "UploadId": "MGI2Y2U2YTAtMDYxZC00NzkwLTk3YmEtOTM0NDY2MWFjZGYwLjBlZmU2Y2EwLTI5YTMtNDMyNS1hNDM4LWYwYWZlZjgzNDE4OHgxNzk2ODY2NjM2NTI1Nzg0MDMy"
   }
  },
  "headers": {
@@ -13,13 +13,13 @@
   "Server": "Microsoft-IIS/10.0",
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
   "X-Amz-Id-2": "dd9025bab4ad464b049177c95eb6ebf374d3b3fd1af9251148b658df7ac2e3e8",
-  "X-Amz-Request-Id": "18EEE5858BD5BBF0",
+  "X-Amz-Request-Id": "18EFC0AF8ADB684E",
   "X-Content-Type-Options": "nosniff",
-  "X-Ratelimit-Limit": "6556",
-  "X-Ratelimit-Remaining": "6556",
+  "X-Ratelimit-Limit": "6057",
+  "X-Ratelimit-Remaining": "6057",
   "X-XSS-Protection": "1; mode=block",
   "X-Powered-By": "ARR/3.0",
-  "Date": "Mon, 07 Dec 2026 06:41:02 GMT",
+  "Date": "Thu, 10 Dec 2026 01:37:16 GMT",
   "Content-Type": "application/xml",
   "Content-Length": "346"
  }

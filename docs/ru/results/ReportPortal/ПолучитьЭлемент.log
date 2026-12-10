@@ -1,6 +1,6 @@
 ﻿{
- "id": 526530,
- "uuid": "501b1bd3-9ecf-469f-a502-70820e4a7655",
+ "id": 583092,
+ "uuid": "c27c85ee-761f-4315-952e-c79f1fa2ce7d",
  "name": "Test",
  "description": "Test launch",
  "parameters": [],
@@ -15,15 +15,15 @@
  "pathNames": {
   "launchPathName": {
    "name": "Test",
-   "number": 465
+   "number": 505
   }
  },
  "hasChildren": false,
  "hasStats": true,
- "launchId": 772,
+ "launchId": 834,
  "uniqueId": "auto:293897e9b3e0f4d39b111586ac4a3985",
  "testCaseHash": 1545806777,
  "patternTemplates": [],
- "path": "526530",
+ "path": "583092",
  "hasNestedSteps": false
 }

@@ -1,22 +1,22 @@
 ﻿{
- "path": "disk:/25152eea-884f-4ed5-af16-d5c50bedf4c0",
+ "path": "disk:/b2257bb7-b4fe-4804-8d2b-9d3d44e22ac7",
  "type": "dir",
- "name": "25152eea-884f-4ed5-af16-d5c50bedf4c0",
- "created": "2026-12-07T06:37:06+00:00",
- "modified": "2026-12-07T06:37:06+00:00",
+ "name": "b2257bb7-b4fe-4804-8d2b-9d3d44e22ac7",
+ "created": "2026-12-10T01:22:37+00:00",
+ "modified": "2026-12-10T01:22:37+00:00",
  "_embedded": {
-  "path": "disk:/25152eea-884f-4ed5-af16-d5c50bedf4c0",
+  "path": "disk:/b2257bb7-b4fe-4804-8d2b-9d3d44e22ac7",
   "limit": 20,
   "offset": 0,
   "sort": "",
   "total": 0,
   "items": []
  },
- "resource_id": "1573541518:0c03758a1d59aa16e27d6694164f1b8ca872bf38acf97779e2ec8a5be6d495db",
- "revision": 1796625426073432,
+ "resource_id": "1573541518:bd426f1ffe246539d2a315536f9dea8b1e4ddac47a1463a76716ddcfba17e286",
+ "revision": 1796865757881190,
  "comment_ids": {
-  "public_resource": "1573541518:0c03758a1d59aa16e27d6694164f1b8ca872bf38acf97779e2ec8a5be6d495db",
-  "private_resource": "1573541518:0c03758a1d59aa16e27d6694164f1b8ca872bf38acf97779e2ec8a5be6d495db"
+  "public_resource": "1573541518:bd426f1ffe246539d2a315536f9dea8b1e4ddac47a1463a76716ddcfba17e286",
+  "private_resource": "1573541518:bd426f1ffe246539d2a315536f9dea8b1e4ddac47a1463a76716ddcfba17e286"
  },
  "exif": {}
 }

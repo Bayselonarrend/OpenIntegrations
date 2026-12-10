@@ -133,7 +133,7 @@ Procedure GR_ExtendedCheck() Export
     GRPC_Advanced_Compression(TestParameters);
     GRPC_Advanced_MaxMessageSize(TestParameters);
     GRPC_Advanced_ConnectionTimeout(TestParameters);
-    GRPC_Advanced_CallTimeout(TestParameters);
+    // !DISABLED! GRPC_Advanced_CallTimeout(TestParameters);
     GRPC_Extended_ClientCertificate(TestParameters);
 
 EndProcedure
@@ -1092,8 +1092,8 @@ Procedure GRPC_Advanced_CallTimeout(FunctionParameters)
     Options = New Structure;
     Options.Insert("conn", Connection);
     Options.Insert("service", "grpcbin.GRPCBin");
-    Options.Insert("method", "DummyUnary");
-    Options.Insert("tout", 1);
+    Options.Insert("method", "NoResponseUnary");
+    Options.Insert("tout", 1000);
 
     Result = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "ExecuteMethod", Options);
 

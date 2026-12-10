@@ -28,6 +28,7 @@ pipeline {
 		string(name: 'ADDINS_BRANCH', defaultValue: 'addins', description: 'Branch of published add-in binaries. Default addins is the set built from main.')
 		booleanParam(name: 'UPLOAD_ARTIFACTS', defaultValue: true, description: 'Upload release artifacts to GitHub and YD')
 		booleanParam(name: 'SKIP_DB_UPDATE', defaultValue: false, description: 'Skip OpiBuild/OpiBaseUpdate. Alpaca passes true.')
+		booleanParam(name: 'REBUILD_ADDINS', defaultValue: false, description: 'Rebuild and publish native components via OpiBuild/RebuildAddins before the rest of the build. Passes BRANCH and ADDINS_BRANCH. Off by default.')
 	}
 
     stages {
@@ -48,6 +49,16 @@ pipeline {
                     }
                     echo "Checked out ${branch}"
                 }
+            }
+        }
+
+        stage('Rebuild add-ins') {
+            when {
+                expression { return params.REBUILD_ADDINS.toString() == 'true' }
+            }
+            steps {
+                build job: 'OpiBuild/RebuildAddins', wait: true,
+                    parameters: [branchParameter(), addinsParameter()]
             }
         }
 

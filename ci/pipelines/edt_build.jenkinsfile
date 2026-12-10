@@ -28,6 +28,7 @@ pipeline {
                     withCredentials([gitUsernamePassword(credentialsId: 'gitmain', gitToolName: 'Default')]) {
                         bat "git fetch origin ${branch}"
                         bat "git checkout -f -B ${branch} origin/${branch}"
+                        bat 'git fetch origin main --depth=1 && git show origin/main:ci/config_global.json > ci\\config_global.json'
                     }
                     echo "Checked out ${branch}"
                 }

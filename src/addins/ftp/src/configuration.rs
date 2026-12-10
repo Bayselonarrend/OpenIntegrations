@@ -1,7 +1,7 @@
 use common_janx::{FromJanx, JanxValue};
 use serde::{Deserialize, Serialize};
 
-#[derive(Deserialize,Serialize,Clone)]
+#[derive(Deserialize, Serialize, Clone)]
 pub struct FtpSettings {
     pub domain: String,
     pub port: u16,
@@ -10,7 +10,7 @@ pub struct FtpSettings {
     pub write_timeout: u64,
     pub login: Option<String>,
     pub password: Option<String>,
-    pub advanced_resolve: bool
+    pub advanced_resolve: bool,
 }
 
 impl FromJanx for FtpSettings {

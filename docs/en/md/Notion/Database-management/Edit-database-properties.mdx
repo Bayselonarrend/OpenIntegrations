@@ -100,10 +100,10 @@ import Admonition from '@theme/Admonition';
 ```json title="Result"
 {
  "object": "database",
- "id": "3a282aa7-fc4e-814d-a05a-e2ff2b9f48fc",
+ "id": "43282aa7-fc4e-8114-ac06-cd97ece7f63f",
  "cover": null,
  "icon": null,
- "created_time": "2026-07-19T17:06:00Z",
+ "created_time": "2026-12-10T01:27:00.000Z",
  "created_by": {
   "object": "user",
   "id": "8b07422e-eeea-40d1-8d5e-c784211825b0"
@@ -112,7 +112,7 @@ import Admonition from '@theme/Admonition';
   "object": "user",
   "id": "8b07422e-eeea-40d1-8d5e-c784211825b0"
  },
- "last_edited_time": "2026-07-19T17:06:00Z",
+ "last_edited_time": "2026-12-10T01:27:00.000Z",
  "title": [
   {
    "type": "text",
@@ -152,44 +152,66 @@ import Admonition from '@theme/Admonition';
   }
  ],
  "is_inline": false,
+ "database_type": null,
  "properties": {
-  "CreationDate": {
-   "id": "%3EDQ%5C",
-   "name": "CreationDate",
-   "description": null,
-   "type": "date",
-   "date": {}
-  },
-  "Description": {
-   "id": "LYZe",
-   "name": "Description",
-   "description": null,
-   "type": "rich_text",
-   "rich_text": {}
-  },
-  "Active": {
-   "id": "N%5EfF",
-   "name": "Active",
-   "description": null,
-   "type": "checkbox",
-   "checkbox": {}
-  },
   "User": {
-   "id": "ZRkY",
+   "id": "%3B%3DU%5E",
    "name": "User",
    "description": null,
    "type": "people",
    "people": {}
   },
+  "Status": {
+   "id": "%3F%5BUe",
+   "name": "Status",
+   "description": null,
+   "type": "select",
+   "select": {
+    "options": [
+     {
+      "id": "230dbd79-0052-49f6-91dd-5790e8b34fbd",
+      "name": "New",
+      "color": "green",
+      "description": null
+     },
+     {
+      "id": "f2c24c2d-4881-49e4-afba-ddd3a1745e52",
+      "name": "InProgress",
+      "color": "yellow",
+      "description": null
+     },
+     {
+      "id": "ff53db6c-f662-4489-9f90-9684376072d6",
+      "name": "Remote",
+      "color": "red",
+      "description": null
+     }
+    ]
+   }
+  },
+  "Description": {
+   "id": "%3FpFO",
+   "name": "Description",
+   "description": null,
+   "type": "rich_text",
+   "rich_text": {}
+  },
+  "Email": {
+   "id": "FLMd",
+   "name": "Email",
+   "description": null,
+   "type": "rich_text",
+   "rich_text": {}
+  },
   "Phone": {
-   "id": "aZI%7D",
+   "id": "QB%40a",
    "name": "Phone",
    "description": null,
    "type": "phone_number",
    "phone_number": {}
   },
   "Number": {
-   "id": "ih%7Dc",
+   "id": "R%7BVI",
    "name": "Number",
    "description": null,
    "type": "number",
@@ -197,47 +219,26 @@ import Admonition from '@theme/Admonition';
     "format": "number"
    }
   },
+  "CreationDate": {
+   "id": "UIi%5D",
+   "name": "CreationDate",
+   "description": null,
+   "type": "date",
+   "date": {}
+  },
+  "Active": {
+   "id": "peKx",
+   "name": "Active",
+   "description": null,
+   "type": "checkbox",
+   "checkbox": {}
+  },
   "Image": {
-   "id": "r%60%3BN",
+   "id": "%7D%3Ffh",
    "name": "Image",
    "description": null,
    "type": "files",
    "files": {}
-  },
-  "Email": {
-   "id": "tU%60X",
-   "name": "Email",
-   "description": null,
-   "type": "rich_text",
-   "rich_text": {}
-  },
-  "Status": {
-   "id": "~%3FnD",
-   "name": "Status",
-   "description": null,
-   "type": "select",
-   "select": {
-    "options": [
-     {
-      "id": "f11467f6-1ebf-4f1d-9bde-f20ada8fb1d8",
-      "name": "New",
-      "color": "green",
-      "description": null
-     },
-     {
-      "id": "9d7e4465-080d-4bdf-b253-9bd7f9e7abb5",
-      "name": "InProgress",
-      "color": "yellow",
-      "description": null
-     },
-     {
-      "id": "51967d66-4af0-4d31-9d8a-037dd0b7b667",
-      "name": "Remote",
-      "color": "red",
-      "description": null
-     }
-    ]
-   }
   },
   "Name": {
    "id": "title",
@@ -247,6 +248,5 @@ import Admonition from '@theme/Admonition';
    "title": {}
   }
  },
- "parent": {
 ...
 ```

@@ -1,7 +1,7 @@
 ﻿{
  "ok": true,
  "result": {
-  "message_id": 33278,
+  "message_id": 33725,
   "sender_chat": {
    "id": -1001893407333,
    "title": "Тестовый канал",
@@ -14,8 +14,8 @@
    "username": "testsichee",
    "type": "channel"
   },
-  "date": 1796625497,
-  "edit_date": 1796625511,
+  "date": 1796865767,
+  "edit_date": 1796865775,
   "text": "New message text"
  }
 }

@@ -7,7 +7,9 @@
 
     TFN = OPI_TestDataRetrieval.GetFileFromInternet(Image, "png");
 
-    ImageUpload = OPI_VK.UploadPhotoToServer(TFN, Parameters)["response"][0];
+    ImageResponse = OPI_VK.UploadPhotoToServer(TFN, Parameters);
+
+    ImageUpload = ImageResponse["response"][0];
     VideoUpload = OPI_VK.UploadVideoToServer(Video, "NewVideo", , , Parameters);
 
     ImageOwner = OPI_Tools.NumberToString(ImageUpload["owner_id"]);

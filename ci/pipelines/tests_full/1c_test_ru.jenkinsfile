@@ -377,6 +377,7 @@ pipeline {
 		}
 			}
 		}
+
 		stage('Testing 2') {
 			parallel {
 		stage('Testing-Notion') {
@@ -485,6 +486,7 @@ pipeline {
 		}
 			}
 		}
+
 		stage('Testing 3') {
 			parallel {
 		stage('Testing-YandexMetrika') {
@@ -593,6 +595,7 @@ pipeline {
 		}
 			}
 		}
+
 		stage('Testing 4') {
 			parallel {
 		stage('Testing-MSSQL') {
@@ -701,6 +704,7 @@ pipeline {
 		}
 			}
 		}
+
 		stage('Testing 5') {
 			parallel {
 		stage('Testing-OpenAI') {
@@ -809,6 +813,7 @@ pipeline {
 		}
 			}
 		}
+
 		stage('Testing 6') {
 			parallel {
 		stage('Testing-MessagePack') {

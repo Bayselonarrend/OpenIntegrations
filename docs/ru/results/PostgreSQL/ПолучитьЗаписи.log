@@ -7,7 +7,7 @@
    "bytea_field": "<Двоичные данные>",
    "char_field": "A",
    "charn_field": "AAA",
-   "date_field": "2026-12-06",
+   "date_field": "2026-12-10",
    "dp_field": 1.0002,
    "int_field": 100,
    "ip_field": "127.0.0.1",
@@ -28,10 +28,10 @@
    "smallint_field": 5,
    "smallserial_field": 6,
    "text_field": "Some text",
-   "time_field": "23:48:36",
-   "ts_field": "2026-12-06T23:48:36",
-   "tswtz_field": "2026-12-06T18:48:36+00:00",
-   "uuid_field": "136eabf2-850c-4067-bd7b-612fcda674de",
+   "time_field": "04:06:27",
+   "ts_field": "2026-12-10T04:06:27",
+   "tswtz_field": "2026-12-09T23:06:27+00:00",
+   "uuid_field": "b564c8e4-fa99-4a49-b218-d836e3a9c1e7",
    "varchar_field": "Some varchar"
   }
  ],

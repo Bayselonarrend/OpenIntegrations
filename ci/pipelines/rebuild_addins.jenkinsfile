@@ -1,0 +1,187 @@
+def lua(Map opts = [:], String scriptPath) {
+    def args = (opts.args ?: '').toString().trim()
+    def returnStatus = opts.returnStatus == true
+    def command = args ? "lua \"${scriptPath}\" ${args}" : "lua \"${scriptPath}\""
+    if (isUnix()) {
+        return sh(script: command, returnStatus: returnStatus)
+    }
+    return bat(script: command, returnStatus: returnStatus)
+}
+
+def addinNames() {
+    return [
+        'crypto',
+        'ftp',
+        'grpc',
+        'http_server',
+        'ldap',
+        'lua',
+        'mongodb',
+        'mssql',
+        'mysql',
+        'postgres',
+        'rar',
+        'rcon',
+        'sevenz',
+        'sqlite',
+        'ssh',
+        'tar',
+        'tcp_client',
+        'tcp_server',
+        'ws_client',
+        'ws_server',
+        'zeromq'
+    ]
+}
+
+def codeBranch() {
+    def branch = (params.BRANCH ?: 'main').toString().trim()
+    if (!branch) {
+        branch = 'main'
+    }
+    if (branch.contains('..') || branch.startsWith('-') || !(branch ==~ '[A-Za-z0-9._/-]+')) {
+        error "Invalid BRANCH: ${branch}"
+    }
+    return branch
+}
+
+def addinsBranch() {
+    def ref = (params.ADDINS_BRANCH ?: 'addins').toString().trim()
+    if (!ref) {
+        ref = 'addins'
+    }
+    def low = ref.toLowerCase()
+    if (low == 'addins') {
+        return 'addins'
+    }
+    if (low ==~ /addins-alpaca-[0-9]+/) {
+        return low
+    }
+    error "Invalid ADDINS_BRANCH: ${ref}"
+}
+
+def selectedAddins() {
+    def selected = []
+    for (name in addinNames()) {
+        def value = params[name]
+        if (value == true || value?.toString() == 'true') {
+            selected << name
+        }
+    }
+    return selected
+}
+
+// Job name: OpiBuild/RebuildAddins
+// Pipeline from SCM, branch */main.
+// Script path: ci/pipelines/rebuild_addins.jenkinsfile
+// Agent label: windows. Publish uses credential gitalpaca.
+
+pipeline {
+    agent {
+        label 'windows'
+    }
+    options {
+        disableConcurrentBuilds()
+        timeout(time: 12, unit: 'HOURS')
+        timestamps()
+    }
+    parameters {
+        string(name: 'BRANCH', defaultValue: 'main', description: 'Git branch to checkout. The job loads this Jenkinsfile from main, then checks out BRANCH.')
+        string(name: 'ADDINS_BRANCH', defaultValue: 'addins', description: 'Branch of published add-in binaries. Default addins is the set built from main.')
+        booleanParam(name: 'crypto', defaultValue: true, description: 'Rebuild crypto')
+        booleanParam(name: 'ftp', defaultValue: true, description: 'Rebuild ftp')
+        booleanParam(name: 'grpc', defaultValue: true, description: 'Rebuild grpc')
+        booleanParam(name: 'http_server', defaultValue: true, description: 'Rebuild http_server')
+        booleanParam(name: 'ldap', defaultValue: true, description: 'Rebuild ldap')
+        booleanParam(name: 'lua', defaultValue: true, description: 'Rebuild lua')
+        booleanParam(name: 'mongodb', defaultValue: true, description: 'Rebuild mongodb')
+        booleanParam(name: 'mssql', defaultValue: true, description: 'Rebuild mssql')
+        booleanParam(name: 'mysql', defaultValue: true, description: 'Rebuild mysql')
+        booleanParam(name: 'postgres', defaultValue: true, description: 'Rebuild postgres')
+        booleanParam(name: 'rar', defaultValue: true, description: 'Rebuild rar')
+        booleanParam(name: 'rcon', defaultValue: true, description: 'Rebuild rcon')
+        booleanParam(name: 'sevenz', defaultValue: true, description: 'Rebuild sevenz')
+        booleanParam(name: 'sqlite', defaultValue: true, description: 'Rebuild sqlite')
+        booleanParam(name: 'ssh', defaultValue: true, description: 'Rebuild ssh')
+        booleanParam(name: 'tar', defaultValue: true, description: 'Rebuild tar')
+        booleanParam(name: 'tcp_client', defaultValue: true, description: 'Rebuild tcp_client')
+        booleanParam(name: 'tcp_server', defaultValue: true, description: 'Rebuild tcp_server')
+        booleanParam(name: 'ws_client', defaultValue: true, description: 'Rebuild ws_client')
+        booleanParam(name: 'ws_server', defaultValue: true, description: 'Rebuild ws_server')
+        booleanParam(name: 'zeromq', defaultValue: true, description: 'Rebuild zeromq')
+    }
+    stages {
+        stage('Checkout branch') {
+            steps {
+                script {
+                    def branch = codeBranch()
+                    def ref = addinsBranch()
+                    if (branch.equalsIgnoreCase(ref)) {
+                        error "BRANCH must not be the add-ins branch"
+                    }
+                    def selected = selectedAddins()
+                    if (selected.isEmpty()) {
+                        error 'No components selected'
+                    }
+                    env.TARGET_BRANCH = branch
+                    env.ADDINS_REF = ref
+                    env.SELECTED_ADDINS = selected.join(',')
+                    withCredentials([gitUsernamePassword(credentialsId: 'gitmain', gitToolName: 'Default')]) {
+                        bat "git fetch origin ${branch}"
+                        bat "git checkout -f -B ${branch} origin/${branch}"
+                    }
+                    echo "Checked out ${branch}. Add-ins branch ${ref}. Components: ${env.SELECTED_ADDINS}"
+                }
+            }
+        }
+
+        stage('Sync add-ins') {
+            steps {
+                bat "git fetch origin main --depth=1 && git show origin/main:src/addins/sync-addins.bat > \"%TEMP%\\opi-sync-addins.bat\" && call \"%TEMP%\\opi-sync-addins.bat\" ${env.ADDINS_REF}"
+            }
+        }
+
+        stage('Build selected') {
+            steps {
+                script {
+                    // Strawberry Perl is not long-path aware. Vendored OpenSSL
+                    // sources under ssh exceed MAX_PATH in the Jenkins workspace,
+                    // and Configure then reports those files as missing.
+                    // The junction keeps release.bat, cargo and Docker on one short root.
+                    bat '''
+@echo off
+if not exist C:\\j mkdir C:\\j
+if exist C:\\j\\RebuildAddins rmdir C:\\j\\RebuildAddins
+mklink /J C:\\j\\RebuildAddins "%WORKSPACE%" || exit /b 1
+'''
+                    for (name in selectedAddins()) {
+                        echo "Rebuilding ${name}"
+                        def code = bat(script: "pushd C:\\j\\RebuildAddins\\src\\addins\\${name} && call release.bat", returnStatus: true)
+                        if (code != 0) {
+                            // copy sometimes returns "Access is denied" while a new DLL
+                            // is still unreadable. One pause and a second pass.
+                            echo "Retrying ${name}"
+                            sleep 10
+                            code = bat(script: "pushd C:\\j\\RebuildAddins\\src\\addins\\${name} && call release.bat", returnStatus: true)
+                        }
+                        if (code != 0) {
+                            error "release.bat failed for ${name}: ${code}"
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('Publish') {
+            steps {
+                script {
+                    withCredentials([gitUsernamePassword(credentialsId: 'gitalpaca', gitToolName: 'Default')]) {
+                        bat "git config user.email nikita.alpaca@openintegrations.dev"
+                        bat 'git config user.name "Альпака Никита"'
+                        lua(args: env.ADDINS_REF, 'src/addins/publish-addins.lua')
+                    }
+                }
+            }
+        }
+    }
+}

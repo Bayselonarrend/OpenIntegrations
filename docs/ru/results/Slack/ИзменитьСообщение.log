@@ -1,14 +1,14 @@
 ﻿{
  "ok": true,
  "channel": "C06UFNUTKUL",
- "ts": "1796589916.078829",
+ "ts": "1796864229.024919",
  "text": "Тестовое сообщение 2",
  "message": {
   "user": "U06UG1CAYH2",
   "type": "message",
   "edited": {
    "user": "U06UG1CAYH2",
-   "ts": "1796589924.000000"
+   "ts": "1796864232.000000"
   },
   "bot_id": "B06TZ0MJV5M",
   "app_id": "A06TYNH45RV",
@@ -31,7 +31,7 @@
   "blocks": [
    {
     "type": "rich_text",
-    "block_id": "CYzC",
+    "block_id": "Brc",
     "elements": [
      {
       "type": "rich_text_section",

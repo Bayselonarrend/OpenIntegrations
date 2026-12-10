@@ -143,17 +143,17 @@
 
 	CommonTools.СообщитьПроцесс(СтрШаблон("1С batch updating for %2 (%1)...", Язык, ИмяРасширения));
 	
-	ТекущаяКоманда = СтрШаблон("""%1"" DESIGNER /IBConnectionString ""%2"" /LoadConfigFromFiles ""%3"" -Extension %4", Путь1С, СтрокаПодключения, КаталогСборки, ИмяРасширения);
+	ТекущаяКоманда = СтрШаблон("""%1"" DESIGNER /DisableStartupDialogs /DisableStartupMessages /IBConnectionString ""%2"" /LoadConfigFromFiles ""%3"" -Extension %4", Путь1С, СтрокаПодключения, КаталогСборки, ИмяРасширения);
 	CommonTools.СообщитьПроцесс(ТекущаяКоманда);
 	CommonTools.ЗапуститьВнешнееПриложение(ТекущаяКоманда, , , 5);
 	OPI_Инструменты.Пауза(3);
 	
-	ТекущаяКоманда = СтрШаблон("""%1"" DESIGNER /IBConnectionString ""%2"" /UpdateDBCfg -Extension %3 -SessionTerminate force", Путь1С, СтрокаПодключения, ИмяРасширения);
+	ТекущаяКоманда = СтрШаблон("""%1"" DESIGNER /DisableStartupDialogs /DisableStartupMessages /IBConnectionString ""%2"" /UpdateDBCfg -Extension %3 -SessionTerminate force", Путь1С, СтрокаПодключения, ИмяРасширения);
 	CommonTools.СообщитьПроцесс(ТекущаяКоманда);
 	CommonTools.ЗапуститьВнешнееПриложение(ТекущаяКоманда, , , 5);
 	OPI_Инструменты.Пауза(3);
 	
-	ТекущаяКоманда = СтрШаблон("""%1"" DESIGNER /IBConnectionString ""%2"" /UpdateDBCfg -SessionTerminate force", Путь1С, СтрокаПодключения);
+	ТекущаяКоманда = СтрШаблон("""%1"" DESIGNER /DisableStartupDialogs /DisableStartupMessages /IBConnectionString ""%2"" /UpdateDBCfg -SessionTerminate force", Путь1С, СтрокаПодключения);
 	CommonTools.СообщитьПроцесс(ТекущаяКоманда);
 	CommonTools.ЗапуститьВнешнееПриложение(ТекущаяКоманда, , , 5);
 	OPI_Инструменты.Пауза(3);

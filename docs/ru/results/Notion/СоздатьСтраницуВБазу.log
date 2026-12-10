@@ -1,8 +1,8 @@
 ﻿{
  "object": "page",
- "id": "42e82aa7-fc4e-81e5-8b85-dd84e1d6ce7c",
- "created_time": "2026-12-06T20:45:00.000Z",
- "last_edited_time": "2026-12-06T20:45:00.000Z",
+ "id": "43282aa7-fc4e-81ce-9142-eac1456a75c2",
+ "created_time": "2026-12-10T00:57:00.000Z",
+ "last_edited_time": "2026-12-10T00:57:00.000Z",
  "created_by": {
   "object": "user",
   "id": "8b07422e-eeea-40d1-8d5e-c784211825b0"
@@ -15,37 +15,32 @@
  "icon": null,
  "parent": {
   "type": "database_id",
-  "database_id": "42e82aa7-fc4e-814a-94bb-ea3a3f6195a3"
+  "database_id": "43282aa7-fc4e-81ab-9cee-d7b10bf0e14e"
  },
  "in_trash": false,
  "is_archived": false,
  "is_locked": false,
  "properties": {
-  "Описание": {
-   "id": "BBr%5C",
-   "type": "rich_text",
-   "rich_text": [
-    {
-     "type": "text",
-     "text": {
-      "content": "Наш первый клиент",
-      "link": null
-     },
-     "annotations": {
-      "bold": false,
-      "italic": false,
-      "strikethrough": false,
-      "underline": false,
-      "code": false,
-      "color": "default"
-     },
-     "plain_text": "Наш первый клиент",
-     "href": null
-    }
-   ]
+  "Дата создания": {
+   "id": "ABL%7D",
+   "type": "date",
+   "date": {
+    "start": "2026-12-10T03:57:00.000+00:00",
+    "end": null,
+    "time_zone": null
+   }
+  },
+  "Статус": {
+   "id": "ELEC",
+   "type": "select",
+   "select": {
+    "id": "926aa969-4c88-4ede-a1c2-18fb8e612854",
+    "name": "Новый",
+    "color": "green"
+   }
   },
   "Картинка": {
-   "id": "BwJc",
+   "id": "Hywg",
    "type": "files",
    "files": [
     {
@@ -58,31 +53,27 @@
    ]
   },
   "Активен": {
-   "id": "GcCa",
+   "id": "Jm%3C%3A",
    "type": "checkbox",
    "checkbox": true
   },
-  "Телефон": {
-   "id": "WIM%3A",
-   "type": "phone_number",
-   "phone_number": "***"
-  },
   "Пользователь": {
-   "id": "Y%3EKr",
+   "id": "R%3BWg",
    "type": "people",
    "people": []
   },
-  "Статус": {
-   "id": "%60TPF",
-   "type": "select",
-   "select": {
-    "id": "c6a3b6e1-a3f1-45ee-aad5-9db14fbf600b",
-    "name": "Новый",
-    "color": "green"
-   }
+  "Телефон": {
+   "id": "XCqW",
+   "type": "phone_number",
+   "phone_number": "***"
+  },
+  "Номер": {
+   "id": "cCUQ",
+   "type": "number",
+   "number": 1
   },
   "Почта": {
-   "id": "j%60Ne",
+   "id": "fwpX",
    "type": "rich_text",
    "rich_text": [
     {
@@ -104,19 +95,28 @@
     }
    ]
   },
-  "Дата создания": {
-   "id": "mt%5C%60",
-   "type": "date",
-   "date": {
-    "start": "2026-12-06T11:45:00.000+00:00",
-    "end": null,
-    "time_zone": null
-   }
-  },
-  "Номер": {
-   "id": "tWzK",
-   "type": "number",
-   "number": 1
+  "Описание": {
+   "id": "%7DeVs",
+   "type": "rich_text",
+   "rich_text": [
+    {
+     "type": "text",
+     "text": {
+      "content": "Наш первый клиент",
+      "link": null
+     },
+     "annotations": {
+      "bold": false,
+      "italic": false,
+      "strikethrough": false,
+      "underline": false,
+      "code": false,
+      "color": "default"
+     },
+     "plain_text": "Наш первый клиент",
+     "href": null
+    }
+   ]
   },
   "Имя": {
    "id": "title",
@@ -142,8 +142,8 @@
    ]
   }
  },
- "url": "https://app.notion.com/p/42e82aa7fc4e81e58b85dd84e1d6ce7c",
+ "url": "https://app.notion.com/p/43282aa7fc4e81ce9142eac1456a75c2",
  "public_url": null,
  "archived": false,
- "request_id": "bb0765ed-89a8-474e-8717-c61c27f8196d"
+ "request_id": "157405af-5027-4492-b0c7-eee8eee5a205"
 }

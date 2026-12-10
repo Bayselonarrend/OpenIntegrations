@@ -62,7 +62,9 @@ import Admonition from '@theme/Admonition';
 
     TFN = OPI_TestDataRetrieval.GetFileFromInternet(Image, "png");
 
-    ImageUpload = OPI_VK.UploadPhotoToServer(TFN, Parameters)["response"][0];
+    ImageResponse = OPI_VK.UploadPhotoToServer(TFN, Parameters);
+
+    ImageUpload = ImageResponse["response"][0];
     VideoUpload = OPI_VK.UploadVideoToServer(Video, "NewVideo", , , Parameters);
 
     ImageOwner = OPI_Tools.NumberToString(ImageUpload["owner_id"]);
@@ -112,7 +114,7 @@ import Admonition from '@theme/Admonition';
 ```json title="Result"
 {
  "response": {
-  "post_id": 14234
+  "post_id": 14456
  }
 }
 ```

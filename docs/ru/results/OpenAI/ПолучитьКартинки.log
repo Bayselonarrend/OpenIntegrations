@@ -1,16 +1,16 @@
 ﻿{
- "created": 1758628027,
- "id": "28d25cce-eda4-47e8-9423-f6a282f94c18",
+ "created": 1796865455,
+ "id": "7593c391-9acc-4f05-a24a-de0a0ef19165",
  "data": [
   {
    "embedding": null,
    "index": 0,
-   "url": "http://localhost:8080/generated-images/b642379283105.png"
+   "url": "http://hut.openintegrations.dev/generated-images/b642446294678.png"
   }
  ],
  "usage": {
-  "prompt_tokens": 0,
-  "completion_tokens": 0,
-  "total_tokens": 0
+  "prompt_tokens": "***",
+  "completion_tokens": "***",
+  "total_tokens": "***"
  }
 }

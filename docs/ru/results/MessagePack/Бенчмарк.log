@@ -1,1 +1,1 @@
-﻿"JSON ser 22 ms, des 18 ms | MessagePack ser 203 ms, des 236 ms | JSON 83363 chars, MP 50572 bytes"
+﻿"JSON ser 24 ms, des 20 ms | MessagePack ser 225 ms, des 261 ms | JSON 83363 chars, MP 50572 bytes"

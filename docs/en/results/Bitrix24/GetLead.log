@@ -1,6 +1,6 @@
 ﻿{
  "result": {
-  "ID": "4194",
+  "ID": "4274",
   "TITLE": "MegaClient",
   "HONORIFIC": null,
   "NAME": "Ivan",
@@ -8,7 +8,7 @@
   "LAST_NAME": "Ivanov",
   "COMPANY_TITLE": null,
   "COMPANY_ID": null,
-  "CONTACT_ID": "4194",
+  "CONTACT_ID": "4274",
   "IS_RETURN_CUSTOMER": "N",
   "BIRTHDATE": "",
   "SOURCE_ID": null,
@@ -26,15 +26,15 @@
   "ASSIGNED_BY_ID": "1",
   "CREATED_BY_ID": "1",
   "MODIFY_BY_ID": "1",
-  "DATE_CREATE": "2026-12-07T09:46:30+03:00",
-  "DATE_MODIFY": "2026-12-07T09:46:31+03:00",
-  "DATE_CLOSED": "2026-12-07T00:00:00+03:00",
+  "DATE_CREATE": "2026-12-10T09:11:57+03:00",
+  "DATE_MODIFY": "2026-12-10T09:11:57+03:00",
+  "DATE_CLOSED": "2026-12-10T00:00:00+03:00",
   "STATUS_SEMANTIC_ID": "S",
   "OPENED": "Y",
   "ORIGINATOR_ID": "***",
   "ORIGIN_ID": "***",
   "MOVED_BY_ID": "1",
-  "MOVED_TIME": "2026-12-07T09:46:31+03:00",
+  "MOVED_TIME": "2026-12-10T09:11:57+03:00",
   "ADDRESS": "Pushkin st., b. 10",
   "ADDRESS_2": null,
   "ADDRESS_CITY": null,
@@ -43,7 +43,7 @@
   "ADDRESS_PROVINCE": null,
   "ADDRESS_COUNTRY": "Russia",
   "ADDRESS_COUNTRY_CODE": null,
-  "ADDRESS_LOC_ADDR_ID": "8390",
+  "ADDRESS_LOC_ADDR_ID": "8550",
   "UTM_SOURCE": null,
   "UTM_MEDIUM": null,
   "UTM_CAMPAIGN": null,
@@ -51,16 +51,16 @@
   "UTM_TERM": null,
   "LAST_COMMUNICATION_TIME": null,
   "LAST_ACTIVITY_BY": "1",
-  "LAST_ACTIVITY_TIME": "2026-12-07T09:46:30+03:00",
+  "LAST_ACTIVITY_TIME": "2026-12-10T09:11:57+03:00",
   "EMAIL": [
    {
-    "ID": "25154",
+    "ID": "25634",
     "VALUE_TYPE": "HOME",
     "VALUE": "yo@example.com",
     "TYPE_ID": "EMAIL"
    },
    {
-    "ID": "25156",
+    "ID": "25636",
     "VALUE_TYPE": "WORK",
     "VALUE": "hi@example.com",
     "TYPE_ID": "EMAIL"
@@ -68,7 +68,7 @@
   ],
   "PHONE": [
    {
-    "ID": "25158",
+    "ID": "25638",
     "VALUE_TYPE": "WORK",
     "VALUE": "88005553535",
     "TYPE_ID": "PHONE"
@@ -76,13 +76,13 @@
   ]
  },
  "time": {
-  "start": 1796625993,
-  "finish": 1796625993.69554,
-  "duration": 0.695534944534302,
+  "start": 1796883121,
+  "finish": 1796883121.63566,
+  "duration": 0.635663032531738,
   "processing": 0,
-  "date_start": "2026-12-07T09:46:33+03:00",
-  "date_finish": "2026-12-07T09:46:33+03:00",
-  "operating_reset_at": 1796626560,
+  "date_start": "2026-12-10T09:12:01+03:00",
+  "date_finish": "2026-12-10T09:12:01+03:00",
+  "operating_reset_at": 1796883720,
   "operating": 0
  }
 }
