@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-10T00:39:11",
+ "generatedAt": "2026-12-10T03:28:29",
  "s3BaseUrl": "https://releases.openintegrations.dev",
  "githubDownloadBase": "https://github.com/Bayselonarrend/OpenIntegrations/releases/download",
  "githubReleaseBase": "https://github.com/Bayselonarrend/OpenIntegrations/releases/tag",
@@ -136,6 +136,12 @@
      "icon": "media/FTP.png",
      "description_ru": "FTPS снова передаёт данные на серверах с обязательным повторным использованием TLS-сессии",
      "description_en": "FTPS data transfer works again on servers that require TLS session reuse"
+    },
+    {
+     "lib": "FTP",
+     "icon": "media/FTP.png",
+     "description_ru": "Загрузка FTPS закрывает TLS канала данных после записи файла, чтобы сервер подтвердил приём, а не оборвал передачу по таймауту #135",
+     "description_en": "FTPS upload closes the data connection TLS after the file is written, so the server confirms the transfer instead of aborting it on timeout #135"
     },
     {
      "lib": "GRPC",
