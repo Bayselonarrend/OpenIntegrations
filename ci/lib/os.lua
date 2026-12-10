@@ -334,4 +334,68 @@ function O.kill(pid)
     end
 end
 
+function O.repair_reportportal_gateway()
+    -- After Docker is recreated, the gateway container can be healthy inside
+    -- while the published port accepts TCP and returns an empty reply.
+    -- The test client then has no launch id. Restarting the container rebinds the port.
+    if not O.windows then return end
+    local function healthy()
+        local script = O.temp("rp-gw"):gsub("%.txt$", ".ps1")
+        O.write(script, table.concat({
+            "function Probe([System.Net.IPAddress]$addr) {",
+            "  $client = New-Object System.Net.Sockets.TcpClient($addr.AddressFamily)",
+            "  try {",
+            "    $wait = $client.BeginConnect($addr, 9080, $null, $null)",
+            "    if (-not $wait.AsyncWaitHandle.WaitOne(3000, $false)) { return 'timeout' }",
+            "    $client.EndConnect($wait)",
+            "    $stream = $client.GetStream()",
+            "    $stream.ReadTimeout = 3000",
+            "    $payload = [Text.Encoding]::ASCII.GetBytes(\"GET /health HTTP/1.0`r`nHost: localhost`r`n`r`n\")",
+            "    $stream.Write($payload, 0, $payload.Length)",
+            "    $stream.Flush()",
+            "    $got = New-Object byte[] 512",
+            "    $n = 0",
+            "    try { $n = $stream.Read($got, 0, $got.Length) } catch { return 'empty' }",
+            "    if ($n -le 0) { return 'empty' }",
+            "    $text = [Text.Encoding]::ASCII.GetString($got, 0, $n)",
+            "    if ($text -match '^HTTP/1\\.[01] 200' -and $text -match 'status') { return 'ok' }",
+            "    return 'bad'",
+            "  } catch { return 'fail' } finally { $client.Close() }",
+            "}",
+            "$v4 = Probe ([System.Net.IPAddress]::Parse('127.0.0.1'))",
+            "$v6 = Probe ([System.Net.IPAddress]::IPv6Loopback)",
+            "if ($v4 -eq 'ok' -and $v6 -eq 'ok') { Write-Output 'RPGW:ok' }",
+            "else { Write-Output ('RPGW:fail ' + $v4 + ' ' + $v6) }",
+            "",
+        }, "\r\n"))
+        local text, code = O.capture_line("powershell -NoProfile -ExecutionPolicy Bypass -File " .. O.quote(script))
+        os.remove(script)
+        if code ~= 0 then return false end
+        local line = tostring(text or ""):gsub("%z", ""):match("RPGW:%S+") or "RPGW:fail"
+        return line == "RPGW:ok"
+    end
+    if healthy() then
+        print("ReportPortal gateway answers on the published port.")
+        io.stdout:flush()
+        return
+    end
+    print("ReportPortal gateway published port returned no HTTP body. Restarting the gateway container.")
+    io.stdout:flush()
+    local _, code = O.capture({ "docker", "restart", "reportportal-gateway-1" })
+    if code ~= 0 then
+        O.die("Could not restart the ReportPortal gateway")
+    end
+    local attempt = 1
+    while attempt <= 6 do
+        O.sleep(5)
+        if healthy() then
+            print("ReportPortal gateway answers on the published port.")
+            io.stdout:flush()
+            return
+        end
+        attempt = attempt + 1
+    end
+    O.die("ReportPortal gateway published port still returns no HTTP body")
+end
+
 return O

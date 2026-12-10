@@ -84,13 +84,19 @@ local function proxy_down(closed)
 end
 
 local closed = closed_ports()
-if not proxy_down(closed) then
-    if #closed == 0 then
+local function finish(closed_now)
+    if #closed_now == 0 then
         print("Stand ports are open.")
     else
-        print("Stand is accepting connections. Closed ports: " .. table.concat(closed, ", "))
+        print("Stand is accepting connections. Closed ports: " .. table.concat(closed_now, ", "))
     end
+    io.stdout:flush()
+    O.repair_reportportal_gateway()
     os.exit(0)
+end
+
+if not proxy_down(closed) then
+    finish(closed)
 end
 
 print("Closed ports: " .. table.concat(closed, ", "))
@@ -102,12 +108,7 @@ repeat
     if engine_ready() then
         closed = closed_ports()
         if not proxy_down(closed) then
-            if #closed == 0 then
-                print("Stand ports are open.")
-            else
-                print("Stand is accepting connections. Closed ports: " .. table.concat(closed, ", "))
-            end
-            os.exit(0)
+            finish(closed)
         end
     end
 until os.time() >= deadline

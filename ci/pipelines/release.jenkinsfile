@@ -44,6 +44,26 @@ pipeline {
             }
         }
 
+        stage('Warm WSL') {
+            steps {
+                script {
+                    def warm = bat(returnStatus: true, script: '''@echo off
+git fetch origin main --depth=1
+if errorlevel 1 exit /b 1
+git --no-pager show origin/main:ci/lua/wsl-warmup.lua > "%TEMP%\\opi-wsl-warmup.lua"
+if errorlevel 1 exit /b 1
+git --no-pager show origin/main:ci/lib/os.lua > "%TEMP%\\opi-os.lua"
+if errorlevel 1 exit /b 1
+set OPI_OS_LUA=%TEMP%\\opi-os.lua
+lua "%TEMP%\\opi-wsl-warmup.lua"
+''')
+                    if (warm != 0) {
+                        error("WSL distro did not start: ${warm}")
+                    }
+                }
+            }
+        }
+
         stage('Release') {
             steps {
                 withCredentials([string(credentialsId: 'gpgkey', variable: 'GPGKEY')]) {
