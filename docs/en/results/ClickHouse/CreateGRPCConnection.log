@@ -32,7 +32,7 @@
    ],
    "rows": 2,
    "statistics": {
-    "elapsed": 0.002337336,
+    "elapsed": 0.003948774,
     "rows_read": 0,
     "bytes_read": 0
    }
@@ -46,7 +46,7 @@
    "written_bytes": 0,
    "written_rows": 0
   },
-  "query_id": "c067d54e-4d90-4a35-98e3-99a9d26de0e8",
+  "query_id": "88f27af4-2709-465b-ac38-54cb7828948c",
   "stats": {
    "allocated_bytes": 8448,
    "applied_aggregation": false,

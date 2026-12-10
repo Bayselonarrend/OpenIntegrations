@@ -1,19 +1,11 @@
 ﻿{
  "data": [
   {
-   "id": "file-10",
-   "object": "file",
-   "bytes": 61,
-   "created_at": "2026-12-07T22:12:12.814123049Z",
-   "filename": "5a9a0834-b0da-49ee-a7b9-2ce435f6ad15.png",
-   "purpose": "assistants"
-  },
-  {
-   "id": "file-20",
+   "id": "file-9",
    "object": "file",
    "bytes": 2114025,
-   "created_at": "2026-12-08T20:38:07.891954099Z",
-   "filename": "743d8e9c-d75f-4160-88be-92c812ae37c1.png",
+   "created_at": "2026-12-10T01:17:47.652968124Z",
+   "filename": "b94a084b-1e81-4ec1-9d1d-4d9746f47de0.png",
    "purpose": "assistants"
   }
  ],

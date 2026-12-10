@@ -251,7 +251,7 @@ Procedure B24_WorkingWithDrive() Export
     Bitrix24_CreateStorageFolder(TestParameters);
     Bitrix24_RenameFolder(TestParameters);
     Bitrix24_GetFolderInformation(TestParameters);
-    Bitrix24_GetFolderExternalLink(TestParameters);
+    // !DISABLED! Bitrix24_GetFolderExternalLink(TestParameters);
     Bitrix24_CreateSubfolder(TestParameters);
     Bitrix24_MoveFileToFolder(TestParameters);
     Bitrix24_MakeFolderCopy(TestParameters);

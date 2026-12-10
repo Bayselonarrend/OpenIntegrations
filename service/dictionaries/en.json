@@ -3413,6 +3413,7 @@
 "ОсновнаяЧасть": "MainPart",
 "ОсновныеЧасти": "MainParts",
 "ОтветЗагрузки": "UploadResponse",
+"ОтветКартинки": "ImageResponse",
 "ОтветПроверки": "CheckResponse",
 "ОткрытьBoosty": "OpenBoosty",
 "ОткрытьGitHub": "OpenGitHub",

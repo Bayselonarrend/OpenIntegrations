@@ -1,21 +1,21 @@
 ﻿{
- "path": "disk:/Загрузки/7cd22bb9-c53b-451a-b2b5-e39311142e83.png",
+ "path": "disk:/Загрузки/4b50317d-8346-43bb-af51-8535f0698341.png",
  "type": "file",
- "name": "7cd22bb9-c53b-451a-b2b5-e39311142e83.png",
- "created": "2026-12-08T20:17:41+00:00",
- "modified": "2026-12-08T20:17:41+00:00",
+ "name": "4b50317d-8346-43bb-af51-8535f0698341.png",
+ "created": "2026-12-10T00:56:41+00:00",
+ "modified": "2026-12-10T00:56:41+00:00",
  "size": 2114023,
  "mime_type": "multipart",
  "md5": "9e0176f87f6565a22f78e0f9b39a4d78",
  "sha256": "89f8eb42a35208a17c85036e17237b0aa0657e1841efa6171dc5acbc0dea9e18",
  "media_type": "image",
- "resource_id": "1573541518:4514f28ee727345ecf6a72989ec6f02ed07b4089704620b2b162bfd9f5d6596c",
- "revision": 1796761061210173,
+ "resource_id": "1573541518:97d9f7a343ac37d7d3b7968fbfdffd58ddc30cf86399915bc50eb0d30d9f79c5",
+ "revision": 1796864201392172,
  "comment_ids": {
-  "public_resource": "1573541518:4514f28ee727345ecf6a72989ec6f02ed07b4089704620b2b162bfd9f5d6596c",
-  "private_resource": "1573541518:4514f28ee727345ecf6a72989ec6f02ed07b4089704620b2b162bfd9f5d6596c"
+  "public_resource": "1573541518:97d9f7a343ac37d7d3b7968fbfdffd58ddc30cf86399915bc50eb0d30d9f79c5",
+  "private_resource": "1573541518:97d9f7a343ac37d7d3b7968fbfdffd58ddc30cf86399915bc50eb0d30d9f79c5"
  },
  "exif": {},
  "antivirus_status": "clean",
- "file": "https://downloader.disk.yandex.ru/disk/6fee84c7485380f79ec06890d5745b4ad5d5f3859b2bb42dba92ac34d2268d7c/6b189e26/gwThwhLBKYvLhQCNnqAHis2YcFwsfqjLsYpIS51HAbU7kvipqH8yfeLLu0S5xDY8O6_3glD1XcK3PbUVMr47nw%3D%3D?uid=1573541518&filename=7cd22bb9-c53b-451a-b2b5-e39311142e83.png&disposition=attachment&hash=&limit=0&content_type=multipart&owner_uid=1573541518&fsize=2114023&hid=03d7263840468e281bd0b238a26e7d0d&media_type=image&tknv=v3&is_direct_zip_experiment=1&etag=9e0176f87f6565a22f78e0f9b39a4d78"
+ "file": "https://downloader.disk.yandex.ru/disk/d989d57ffa411b06afc7124950784e6e62a09dd9eea7f872d4920f20906c2c9a/6b1a310a/gwThwhLBKYvLhQCNnqAHigeZ4zJdZrVxKTaURda_2G3_mswjxaAHYX8EEzUW5Eu9yQy1o6jxwKhc40rfDfZOmQ%3D%3D?uid=1573541518&filename=4b50317d-8346-43bb-af51-8535f0698341.png&disposition=attachment&hash=&limit=0&content_type=multipart&owner_uid=1573541518&fsize=2114023&hid=03d7263840468e281bd0b238a26e7d0d&media_type=image&tknv=v3&is_direct_zip_experiment=1&etag=9e0176f87f6565a22f78e0f9b39a4d78"
 }

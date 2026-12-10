@@ -487,13 +487,37 @@ Procedure VK_CreateCompositePost(FunctionParameters)
 
     TFN = OPI_TestDataRetrieval.GetFileFromInternet(Image, "png");
 
-    ImageUpload = OPI_VK.UploadPhotoToServer(TFN, Parameters)["response"][0];
+    Options = New Structure;
+    Options.Insert("file", TFN);
+    Options.Insert("auth", Parameters);
+
+    ImageResponse = OPI_TestDataRetrieval.ExecuteTestCLI("vk", "UploadPhotoToServer", Options);
+
+    If TypeOf(ImageResponse) <> Type("Map") Then // SKIP
+        OPI_TestDataRetrieval.ProcessCLI(ImageResponse, "VK", "CreateCompositePost"); // SKIP
+        OPI_Tools.RemoveFileWithTry(TFN, "Failed to delete the temporary file after the test!!"); // SKIP
+        Return; // SKIP
+    EndIf; // SKIP
+
+    If TypeOf(ImageResponse["response"]) <> Type("Array") Then // SKIP
+        OPI_TestDataRetrieval.ProcessCLI(ImageResponse, "VK", "CreateCompositePost"); // SKIP
+        OPI_Tools.RemoveFileWithTry(TFN, "Failed to delete the temporary file after the test!!"); // SKIP
+        Return; // SKIP
+    EndIf; // SKIP
+
+    ImageUpload = ImageResponse["response"][0];
     Options = New Structure;
     Options.Insert("file", Video);
     Options.Insert("title", "NewVideo");
     Options.Insert("auth", Parameters);
 
     VideoUpload = OPI_TestDataRetrieval.ExecuteTestCLI("vk", "UploadVideoToServer", Options);
+
+    If TypeOf(VideoUpload) <> Type("Map") Then // SKIP
+        OPI_TestDataRetrieval.ProcessCLI(VideoUpload, "VK", "CreateCompositePost"); // SKIP
+        OPI_Tools.RemoveFileWithTry(TFN, "Failed to delete the temporary file after the test!!"); // SKIP
+        Return; // SKIP
+    EndIf; // SKIP
 
     ImageOwner = OPI_Tools.NumberToString(ImageUpload["owner_id"]);
     VideoOwner = OPI_Tools.NumberToString(VideoUpload["owner_id"]);

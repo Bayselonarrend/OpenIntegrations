@@ -14,16 +14,16 @@
    {
     "empty": false,
     "name": "local",
-    "sizeOnDisk": 90112
+    "sizeOnDisk": 94208
    },
    {
     "empty": false,
     "name": "main",
-    "sizeOnDisk": 73728
+    "sizeOnDisk": 40960
    }
   ],
   "ok": 1,
-  "totalSize": 425984,
+  "totalSize": 397312,
   "totalSizeMb": 0
  },
  "result": true

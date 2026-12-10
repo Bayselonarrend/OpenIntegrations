@@ -1,8 +1,8 @@
 ﻿{
  "response": [
   {
-   "period_from": 1796688000,
-   "period_to": 1796774399,
+   "period_from": 1796860800,
+   "period_to": 1796947199,
    "reach": {
     "cities": [],
     "countries": [],
@@ -19,8 +19,8 @@
    }
   },
   {
-   "period_from": 1796601600,
-   "period_to": 1796687999,
+   "period_from": 1796774400,
+   "period_to": 1796860799,
    "reach": {
     "cities": [],
     "countries": [],

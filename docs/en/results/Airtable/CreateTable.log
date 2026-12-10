@@ -1,20 +1,20 @@
 ﻿{
- "id": "tbl19NIIXeYDsMtpx",
+ "id": "tbl4Z4tQQ5DdugLQw",
  "name": "TestTable2",
  "description": "NewTable",
- "primaryFieldId": "fldyZr9tLxsYC4bPo",
+ "primaryFieldId": "fldlvvhS1ICRaWcuk",
  "fields": [
   {
    "type": "number",
    "options": {
     "precision": 0
    },
-   "id": "fldyZr9tLxsYC4bPo",
+   "id": "fldlvvhS1ICRaWcuk",
    "name": "Number"
   },
   {
    "type": "richText",
-   "id": "fldOFPdDSH7jrgN2x",
+   "id": "fldBWaOFHPFhQ6RB4",
    "name": "String"
   },
   {
@@ -22,7 +22,7 @@
    "options": {
     "isReversed": false
    },
-   "id": "fldZKXMsTRR8TcJBX",
+   "id": "fldEu76Gh3LN2kCY3",
    "name": "Attachment"
   },
   {
@@ -31,7 +31,7 @@
     "icon": "check",
     "color": "yellowBright"
    },
-   "id": "fldwTagXcHKqwycnM",
+   "id": "flddJ7P8xMgM5VuYq",
    "name": "Checkbox"
   },
   {
@@ -42,28 +42,28 @@
      "format": "YYYY-MM-DD"
     }
    },
-   "id": "fldD0d0dy3Dok6zBO",
+   "id": "fldHxfp7JSUxQ6taw",
    "name": "Date"
   },
   {
    "type": "phoneNumber",
-   "id": "fld5bohbWkmoiE7Kb",
+   "id": "fldhhoJOXev607lMX",
    "name": "Phone"
   },
   {
    "type": "email",
-   "id": "fldntRyG1mye7RKU5",
+   "id": "fld3Zji9GuA4JcinT",
    "name": "Email"
   },
   {
    "type": "url",
-   "id": "fld5yZwttwMLL75tq",
+   "id": "fld418lTKGlIe34y4",
    "name": "Link"
   }
  ],
  "views": [
   {
-   "id": "viwZTNcwalJuENYp9",
+   "id": "viwqXSGwryal3xyw9",
    "name": "Grid view",
    "type": "grid"
   }

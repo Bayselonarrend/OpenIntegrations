@@ -1,15 +1,15 @@
 ﻿{
  "result": {
-  "ID": "66326",
+  "ID": "66668",
   "NAME": "New catalog",
   "CODE": null,
   "STORAGE_ID": "3",
   "TYPE": "folder",
-  "REAL_OBJECT_ID": "66326",
+  "REAL_OBJECT_ID": "66668",
   "PARENT_ID": "3",
   "DELETED_TYPE": "0",
-  "CREATE_TIME": "2026-12-08T17:41:36+03:00",
-  "UPDATE_TIME": "2026-12-08T17:41:36+03:00",
+  "CREATE_TIME": "2026-12-10T09:01:41+03:00",
+  "UPDATE_TIME": "2026-12-10T09:01:41+03:00",
   "DELETE_TIME": null,
   "CREATED_BY": "1",
   "UPDATED_BY": "1",
@@ -17,13 +17,13 @@
   "DETAIL_URL": "https://b24-ar17wx.bitrix24.by/docs/path/New catalog"
  },
  "time": {
-  "start": 1796740899,
-  "finish": 1796740899.45595,
-  "duration": 0.455951929092407,
+  "start": 1796882504,
+  "finish": 1796882504.5013,
+  "duration": 0.501296997070312,
   "processing": 0,
-  "date_start": "2026-12-08T17:41:39+03:00",
-  "date_finish": "2026-12-08T17:41:39+03:00",
-  "operating_reset_at": 1796741460,
+  "date_start": "2026-12-10T09:01:44+03:00",
+  "date_finish": "2026-12-10T09:01:44+03:00",
+  "operating_reset_at": 1796883060,
   "operating": 0
  }
 }

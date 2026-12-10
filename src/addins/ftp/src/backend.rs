@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
 use common_backend::SyncBackendThread;
+use common_core::JanxValue;
 use common_logs::Logger;
 use common_tcp::proxy_settings::ProxySettings;
 use common_tcp::tls_settings::TlsSettings;
-use common_core::JanxValue;
 use common_utils::utils::janx_success;
 
 use crate::configuration::FtpSettings;
@@ -58,9 +58,7 @@ impl FtpBackend {
 
     pub fn set_logger(&mut self, logger: Arc<Logger>) -> Result<(), String> {
         if self.is_connected() {
-            return Err(
-                "Logger can only be set before the connection is established".to_string(),
-            );
+            return Err("Logger can only be set before the connection is established".to_string());
         }
         if self.logger.is_some() {
             return Ok(());
@@ -83,9 +81,7 @@ impl FtpBackend {
     }
 
     pub fn is_tls(&self) -> bool {
-        self.tls_settings
-            .as_ref()
-            .is_some_and(|s| s.use_tls)
+        self.tls_settings.as_ref().is_some_and(|s| s.use_tls)
     }
 
     pub fn get_configurations(&self) -> JanxValue {
@@ -132,13 +128,12 @@ impl FtpBackend {
 
         let thread = self.require_thread()?;
 
-        thread
-            .call(|response| WorkerCommand::Connect {
-                ftp_settings,
-                tls_settings: self.tls_settings.clone(),
-                proxy_settings: self.proxy_settings.clone(),
-                response,
-            })??;
+        thread.call(|response| WorkerCommand::Connect {
+            ftp_settings,
+            tls_settings: self.tls_settings.clone(),
+            proxy_settings: self.proxy_settings.clone(),
+            response,
+        })??;
 
         Ok(())
     }

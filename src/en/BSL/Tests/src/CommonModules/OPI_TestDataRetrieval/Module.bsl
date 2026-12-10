@@ -2202,7 +2202,10 @@ EndFunction
 Function Check_VK_CreateCompositePost(Val Result, Val Option)
 
     ExpectsThat(Result).ИмеетТип("Map").Заполнено();
-    ExpectsThat(Result["response"]["post_id"]).ИмеетТип("Number").Заполнено();
+
+    Response = Result["response"];
+    ExpectsThat(Response).ИмеетТип("Map");
+    ExpectsThat(Response["post_id"]).ИмеетТип("Number").Заполнено();
 
     OPI_Tools.Pause(2);
 
@@ -2213,7 +2216,10 @@ EndFunction
 Function Check_VK_CreatePoll(Val Result, Val Option)
 
     ExpectsThat(Result).ИмеетТип("Map").Заполнено();
-    ExpectsThat(Result["response"]["post_id"]).ИмеетТип("Number").Заполнено();
+
+    Response = Result["response"];
+    ExpectsThat(Response).ИмеетТип("Map");
+    ExpectsThat(Response["post_id"]).ИмеетТип("Number").Заполнено();
 
     Return Result;
 
