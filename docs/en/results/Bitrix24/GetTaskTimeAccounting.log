@@ -1,24 +1,24 @@
 ﻿{
  "result": {
-  "ID": "4732",
-  "TASK_ID": "12574",
+  "ID": "4740",
+  "TASK_ID": "12594",
   "USER_ID": "1",
   "COMMENT_TEXT": "Time spent on work",
   "SECONDS": "7200",
   "MINUTES": "120",
   "SOURCE": "2",
-  "CREATED_DATE": "2026-11-10T04:30:53+03:00",
-  "DATE_START": "2026-12-10T04:30:52+03:00",
-  "DATE_STOP": "2026-12-10T04:30:52+03:00"
+  "CREATED_DATE": "2026-11-10T09:02:34+03:00",
+  "DATE_START": "2026-12-10T09:02:32+03:00",
+  "DATE_STOP": "2026-12-10T09:02:32+03:00"
  },
  "time": {
-  "start": 1796866254,
-  "finish": 1796866254.23346,
-  "duration": 0.233463048934937,
+  "start": 1796882555,
+  "finish": 1796882555.34451,
+  "duration": 0.344510078430176,
   "processing": 0,
-  "date_start": "2026-12-10T04:30:54+03:00",
-  "date_finish": "2026-12-10T04:30:54+03:00",
-  "operating_reset_at": 1796866800,
+  "date_start": "2026-12-10T09:02:35+03:00",
+  "date_finish": "2026-12-10T09:02:35+03:00",
+  "operating_reset_at": 1796883120,
   "operating": 0
  }
 }
