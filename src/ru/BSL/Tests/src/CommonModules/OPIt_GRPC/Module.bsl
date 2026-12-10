@@ -771,7 +771,7 @@
         ВызватьИсключение OPI_Инструменты.JSONСтрокой(Соединение);
     КонецЕсли;
 
-    Результат = OPI_GRPC.ВызватьМетод(Соединение, "grpcbin.GRPCBin", "DummyUnary", , 1);
+    Результат = OPI_GRPC.ВызватьМетод(Соединение, "grpcbin.GRPCBin", "NoResponseUnary", , 1000);
 
     // END
 
