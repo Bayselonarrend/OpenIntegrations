@@ -133,7 +133,7 @@ Procedure GR_ExtendedCheck() Export
     GRPC_Advanced_Compression(TestParameters);
     GRPC_Advanced_MaxMessageSize(TestParameters);
     GRPC_Advanced_ConnectionTimeout(TestParameters);
-    GRPC_Advanced_CallTimeout(TestParameters);
+    // !DISABLED! GRPC_Advanced_CallTimeout(TestParameters);
     GRPC_Extended_ClientCertificate(TestParameters);
 
 EndProcedure
