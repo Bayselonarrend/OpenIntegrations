@@ -244,6 +244,7 @@ end
 
 if not failed_name then
     repair_database_port()
+    O.repair_reportportal_gateway()
     print("WSL distros are running.")
     os.exit(0)
 end
@@ -272,4 +273,5 @@ end
 
 restore_stand()
 repair_database_port()
+O.repair_reportportal_gateway()
 print("WSL distros are running.")
