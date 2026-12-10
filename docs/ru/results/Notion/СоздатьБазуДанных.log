@@ -1,9 +1,9 @@
 ﻿{
  "object": "database",
- "id": "43182aa7-fc4e-816a-879d-f74ee6f8fc46",
+ "id": "43282aa7-fc4e-81ab-9cee-d7b10bf0e14e",
  "cover": null,
  "icon": null,
- "created_time": "2026-12-09T22:05:00.000Z",
+ "created_time": "2026-12-10T00:57:00.000Z",
  "created_by": {
   "object": "user",
   "id": "8b07422e-eeea-40d1-8d5e-c784211825b0"
@@ -12,7 +12,7 @@
   "object": "user",
   "id": "8b07422e-eeea-40d1-8d5e-c784211825b0"
  },
- "last_edited_time": "2026-12-09T22:05:00.000Z",
+ "last_edited_time": "2026-12-10T00:57:00.000Z",
  "title": [
   {
    "type": "text",
@@ -37,56 +37,77 @@
  "database_type": null,
  "properties": {
   "Дата создания": {
-   "id": "Rg%3F%3E",
+   "id": "ABL%7D",
    "name": "Дата создания",
    "description": null,
    "type": "date",
    "date": {}
   },
-  "Пользователь": {
-   "id": "SzOx",
-   "name": "Пользователь",
+  "Сайт": {
+   "id": "BCXY",
+   "name": "Сайт",
    "description": null,
-   "type": "people",
-   "people": {}
+   "type": "url",
+   "url": {}
   },
-  "Почта": {
-   "id": "%5B%7CRr",
-   "name": "Почта",
+  "Статус": {
+   "id": "ELEC",
+   "name": "Статус",
    "description": null,
-   "type": "email",
-   "email": {}
-  },
-  "Активен": {
-   "id": "aJdz",
-   "name": "Активен",
-   "description": null,
-   "type": "checkbox",
-   "checkbox": {}
-  },
-  "Описание": {
-   "id": "anqA",
-   "name": "Описание",
-   "description": null,
-   "type": "rich_text",
-   "rich_text": {}
+   "type": "select",
+   "select": {
+    "options": [
+     {
+      "id": "926aa969-4c88-4ede-a1c2-18fb8e612854",
+      "name": "Новый",
+      "color": "green",
+      "description": null
+     },
+     {
+      "id": "0354a5f0-0473-4698-8ebc-808f561f638f",
+      "name": "В работе",
+      "color": "yellow",
+      "description": null
+     },
+     {
+      "id": "c0e6cd41-f16c-4378-84fd-5d049f2aac76",
+      "name": "Удаленный",
+      "color": "red",
+      "description": null
+     }
+    ]
+   }
   },
   "Картинка": {
-   "id": "bD%7Dy",
+   "id": "Hywg",
    "name": "Картинка",
    "description": null,
    "type": "files",
    "files": {}
   },
+  "Активен": {
+   "id": "Jm%3C%3A",
+   "name": "Активен",
+   "description": null,
+   "type": "checkbox",
+   "checkbox": {}
+  },
+  "Пользователь": {
+   "id": "R%3BWg",
+   "name": "Пользователь",
+   "description": null,
+   "type": "people",
+   "people": {}
+  },
   "Телефон": {
-   "id": "cb%3Fg",
+   "id": "XCqW",
    "name": "Телефон",
    "description": null,
    "type": "phone_number",
    "phone_number": {}
   },
   "Номер": {
-   "id": "iGY%3A",
+   "id": "cCUQ",
    "name": "Номер",
    "description": null,
    "type": "number",
@@ -94,40 +115,19 @@
     "format": "number"
    }
   },
-  "Сайт": {
-   "id": "r%3CaI",
-   "name": "Сайт",
+  "Почта": {
+   "id": "fwpX",
+   "name": "Почта",
    "description": null,
-   "type": "url",
-   "url": {}
+   "type": "email",
+   "email": {}
   },
-  "Статус": {
-   "id": "%7BL%3BX",
-   "name": "Статус",
+  "Описание": {
+   "id": "%7DeVs",
+   "name": "Описание",
    "description": null,
-   "type": "select",
-   "select": {
-    "options": [
-     {
-      "id": "0dfe002d-37f9-47a3-b1fb-87aed5381ae0",
-      "name": "Новый",
-      "color": "green",
-      "description": null
-     },
-     {
-      "id": "4dab2fa5-0839-4f91-a1eb-8e2fbcfafa53",
-      "name": "В работе",
-      "color": "yellow",
-      "description": null
-     },
-     {
-      "id": "43993725-4a8a-49b4-a321-daad82fd71e7",
-      "name": "Удаленный",
-      "color": "red",
-      "description": null
-     }
-    ]
-   }
+   "type": "rich_text",
+   "rich_text": {}
   },
   "Имя": {
    "id": "title",
@@ -141,9 +141,9 @@
   "type": "page_id",
   "page_id": "5dd94c34-fab0-4bff-986b-7511c0779f77"
  },
- "url": "https://app.notion.com/p/43182aa7fc4e816a879df74ee6f8fc46",
+ "url": "https://app.notion.com/p/43282aa7fc4e81ab9ceed7b10bf0e14e",
  "public_url": null,
  "in_trash": false,
  "archived": false,
- "request_id": "3479315e-fc42-4aa4-bc64-a029526f7b5b"
+ "request_id": "e02d80c5-fcfc-4e4a-8b78-60ccbdfb1e64"
 }

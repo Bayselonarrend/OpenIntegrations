@@ -12,7 +12,7 @@
  ],
  "rows": 1,
  "statistics": {
-  "elapsed": 0.002147783,
+  "elapsed": 0.002749662,
   "rows_read": 0,
   "bytes_read": 0
  }

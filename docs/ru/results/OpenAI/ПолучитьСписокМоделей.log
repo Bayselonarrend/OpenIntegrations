@@ -2,18 +2,6 @@
  "object": "list",
  "data": [
   {
-   "id": "sd-1.5-ggml",
-   "object": "model"
-  },
-  {
-   "id": "smolvlm-256m-instruct",
-   "object": "model"
-  },
-  {
-   "id": "whisper-1",
-   "object": "model"
-  },
-  {
    "id": "arcee-ai_afm-4.5b",
    "object": "model"
   },
@@ -23,6 +11,18 @@
   },
   {
    "id": "moondream2-20250414",
+   "object": "model"
+  },
+  {
+   "id": "sd-1.5-ggml",
+   "object": "model"
+  },
+  {
+   "id": "smolvlm-256m-instruct",
+   "object": "model"
+  },
+  {
+   "id": "whisper-1",
    "object": "model"
   },
   {

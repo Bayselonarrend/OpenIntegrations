@@ -3,7 +3,7 @@
   "cursor": {
    "firstBatch": [
     {
-     "_id": "6b19d37349704ac9b0d1a6e9",
+     "_id": "6b19fbed49704ac9b0d1aa13",
      "arrayField": [
       "A",
       "<<MinKey>>"
@@ -26,10 +26,10 @@
      "regexpField": "/[a-z]+@[a-z]+\\.[a-z]+/i",
      "stringField": "Текст",
      "symbolField": "Y",
-     "tsField": "Timestamp(1796865443, 0)"
+     "tsField": "Timestamp(1796875805, 0)"
     }
    ],
-   "id": 8686486295272203234,
+   "id": 8537933065968211475,
    "ns": "main.new_collection"
   },
   "ok": 1

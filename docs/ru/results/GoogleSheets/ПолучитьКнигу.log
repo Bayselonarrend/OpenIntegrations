@@ -1,5 +1,5 @@
 ﻿{
- "spreadsheetId": "1m-WOu072mUeOL-b2IYeLghQ9er8HonCCYPVZM7TejY8",
+ "spreadsheetId": "1MmbA_Gog_6Bv1J-gp7NGiH8KVWv0jvtF0UpAjOo2Syo",
  "properties": {
   "title": "Тестовая таблица",
   "locale": "ru_RU",
@@ -134,7 +134,7 @@
  "sheets": [
   {
    "properties": {
-    "sheetId": 261544148,
+    "sheetId": 196173657,
     "title": "Лист1",
     "index": 0,
     "sheetType": "GRID",
@@ -146,7 +146,7 @@
   },
   {
    "properties": {
-    "sheetId": 429111527,
+    "sheetId": 2005940183,
     "title": "Лист2",
     "index": 1,
     "sheetType": "GRID",
@@ -157,5 +157,5 @@
    }
   }
  ],
- "spreadsheetUrl": "https://docs.google.com/spreadsheets/d/1m-WOu072mUeOL-b2IYeLghQ9er8HonCCYPVZM7TejY8/edit"
+ "spreadsheetUrl": "https://docs.google.com/spreadsheets/d/1MmbA_Gog_6Bv1J-gp7NGiH8KVWv0jvtF0UpAjOo2Syo/edit"
 }
