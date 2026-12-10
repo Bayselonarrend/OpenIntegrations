@@ -14,7 +14,7 @@
 - У корневого `WorkflowJob` в ответе `getJobs` часто есть только `_class`, без `name`. Имя такого задания проверять точечным `getJob`.
 - Лог и тесты упавшего прогона: `getBuild`, `getBuildLog`, `searchBuildLog`, `getTestResults`. Очередь: `getQueueItem`, статус сервера: `getStatus`.
 - `triggerBuild` и `rebuildBuild` вызывать, только когда пользователь прямо просит запустить прогон. Цикл Alpaca запускает сборку и тесты сам; из чата его не повторять.
-- У `BigFloppa`, заданий `OpiBuild`/`OpiDocs` из его цепочки и тестовых пайплайнов есть параметр `BRANCH` (по умолчанию `main`) и `ADDINS_BRANCH` (по умолчанию `addins`). Jenkins читает Jenkinsfile из `main`, затем пайплайн делает checkout `BRANCH` и пушит коммит тестовых данных в эту ветку от Полины (`gitpolina`). Пока этих параметров нет в конфигурации задания, Jenkins отбрасывает переданные значения и прогон остаётся на `main` и ветке `addins`. `UPLOAD_ARTIFACTS` у `BigFloppa` по умолчанию `true`; для проверки изменений передавать `false`. Пока в Jenkinsfile на `main` параметра нет, в `triggerBuild` его не передавать. То же с `SKIP_DB_UPDATE` у `BigFloppa`: пока определение из Jenkinsfile не попало на `main` и задание с ним не запускалось, параметр не передавать. То же с `REBUILD_ADDINS`: пока Jenkinsfile с этим флагом не на `main` и `BigFloppa` с ним не запускался, параметр не передавать. `OpiBuild/RebuildAddins` читает Jenkinsfile с `main`, до этого пуша его не стартовать.
+- У `BigFloppa`, заданий `OpiBuild`/`OpiDocs` из его цепочки и тестовых пайплайнов есть параметр `BRANCH` (по умолчанию `main`) и `ADDINS_BRANCH` (по умолчанию `addins`). Jenkins читает Jenkinsfile из `main`, затем пайплайн делает checkout `BRANCH` и пушит коммит тестовых данных в эту ветку от Полины (`gitpolina`). Пока этих параметров нет в конфигурации задания, Jenkins отбрасывает переданные значения и прогон остаётся на `main` и ветке `addins`. `UPLOAD_ARTIFACTS` у `BigFloppa` по умолчанию `true`; для проверки изменений передавать `false`. Пока в Jenkinsfile на `main` параметра нет, в `triggerBuild` его не передавать. То же с `SKIP_DB_UPDATE` у `BigFloppa`: пока определение из Jenkinsfile не попало на `main` и задание с ним не запускалось, параметр не передавать.
 
 Jenkinsfile лежат в `ci/pipelines` (`paths.jenkinsSrc` в `ci/config.json`). Почти каждый пайплайн сначала вызывает `src/addins/sync-addins.bat` (на Linux — `sync-addins.sh`): в прогон попадают уже собранные zip компонент.
 
@@ -27,12 +27,11 @@ Lua-скрипт из Jenkinsfile запускает функция `lua(scriptP
 | `OpiBuild/OpiMain` | `main.jenkinsfile` | `MainProcessingScript.os`: зеркала OInt/en, CLI, `OPItc_*`, документация, индексы. Коммит `Main build (Jenkins)` и push в ветку сборки от Никиты (`gitnikita`, `Альпака Никита`) |
 | `OpiBuild/OpiCliCheck` | `cli_check.jenkinsfile` | `CLIOutputInspector.os` |
 | `OpiBuild/OpiBaseUpdate` | `edt_build.jenkinsfile` | `IBUpdater.os` — обновление тестовых баз 1С |
-| `OpiBuild/OpiRelease` | `release.jenkinsfile` | `ReleaseFactory.os`, архив каталога версии. Параметр `UPLOAD_ARTIFACTS`. Перед пакетами `ci/lua/wsl-warmup.lua` с `origin/main` запускает дистрибутивы `packaging.packageTypes`. При `HCS_E_CONNECTION_TIMEOUT` один раз выполняет `wsl --shutdown`, поднимает их снова и возвращает Docker: остановка WSL гасит `docker-desktop`. После этого скрипт проверяет опубликованный порт базы: контейнер информационных баз принимает запуск сессии, чужой сервер просит SCRAM. Если отвечает чужой, скрипт перезапускает контейнер `postgres-plain`. Тот же прогрев и `ci/lua/ensure-stand.lua` смотрят опубликованный порт шлюза ReportPortal: если он принимает TCP, но не отдаёт тело health, перезапускается контейнер `reportportal-gateway-1` |
+| `OpiBuild/OpiRelease` | `release.jenkinsfile` | `ReleaseFactory.os`, архив каталога версии. Параметр `UPLOAD_ARTIFACTS` |
 | `OpiBuild/Publish` | `publish.jenkinsfile` | `ReleasePublisher.os` — публикация релиза |
 | `OpiBuild/OpiOpmPush` | `opm_push.jenkinsfile` | `opm push` пакетов `oint` и `oint-cli` в stable |
 | `OpiBuild/OpiSonar` | `sonar.jenkinsfile` | SonarQube |
 | `OpiBuild/OpiSourceForge` | `sourceforge.jenkinsfile` | выгрузка на SourceForge |
-| `OpiBuild/RebuildAddins` | `rebuild_addins.jenkinsfile` | Пересобирает отмеченные нативные компоненты через `release.bat` и публикует zip в `ADDINS_BRANCH`. Флажок на каждую компоненту, по умолчанию все включены. `BRANCH` — ветка кода. Агент `windows`. Сборка идёт из junction `C:\j\RebuildAddins`: Strawberry Perl не видит пути длиннее 260 символов, и vendored OpenSSL в `ssh` иначе падает на Configure |
 
 ### Документация — папка `OpiDocs`
 
@@ -49,7 +48,7 @@ Lua-скрипт из Jenkinsfile запускает функция `lua(scriptP
 
 | fullName | Jenkinsfile | Что делает |
 |----------|-------------|------------|
-| `BigFloppa` | `big_floppa.jenkinsfile` | По очереди: при `REBUILD_ADDINS` (по умолчанию false) сначала `OpiBuild/RebuildAddins`, затем синхронизация компонент, `OpiMain`, `OpiCliCheck` (не ждёт), `OpiBaseUpdate`, `OpiRelease`, затем тестовые доки ru/en. `UPLOAD_ARTIFACTS` прокидывается в релиз. `SKIP_DB_UPDATE` (по умолчанию false) пропускает `OpiBaseUpdate`. `REBUILD_ADDINS` передаёт в пересборку `BRANCH` и `ADDINS_BRANCH`; флажки компонент остаются включёнными |
+| `BigFloppa` | `big_floppa.jenkinsfile` | По очереди: `OpiMain`, `OpiCliCheck` (не ждёт), `OpiBaseUpdate`, `OpiRelease`, затем тестовые доки ru/en. `UPLOAD_ARTIFACTS` прокидывается в релиз. `SKIP_DB_UPDATE` (по умолчанию false) пропускает `OpiBaseUpdate` |
 | корневое WorkflowJob рядом с `BigFloppa` | `publish_all.jenkinsfile` | `CONFIRM_RUN=true`, иначе пайплайн сам прерывается. Дальше боевые доки ru/en, `OpiBuild/Publish`, `OpiOpmPush`, `OpiSourceForge`. Имя на сервере перед запуском снять точечным `getJob`: в списке корня оно не приходит |
 
 ### Тесты — папка `OPITest`

@@ -30,7 +30,7 @@
 
 Сгенерированные Jenkinsfile тестов в `ci/pipelines/tests_split` и `ci/pipelines/tests_full` собираются из `service/templates/jenkins`. Правь шаблон и генератор, а не одну копию задания.
 
-Jenkins и Docker смотри через свои MCP. Задания из сессии не запускай. `release.bat`, git, gh и `publish-addins.lua` не вызывай: коммит и пуш в `main` делает задание.
+Jenkins и Docker смотри через свои MCP. Задания из сессии не запускай. `release.bat`, git, gh и `publish-addins.lua` не вызывай: коммит и пуш в `main` делает задание. Когда нужно посмотреть, как было раньше, читай историю методами MCP `git_log`, `git_file` и `git_diff`.
 
 ## Заметки
 
