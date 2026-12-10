@@ -7,6 +7,7 @@
   "credential": "gitnikita",
   "model": "grok-4.7",
   "role": "pipelines",
+  "reviewers": ["RuslanTheAlpaca", "bayselonarrend"],
   "job": "Alpaca/Nikita/AlpacaPipelines",
   "reactTo": ["bayselonarrend", "VitalyTheAlpaca", "PolinaTheAlpaca", "RuslanTheAlpaca", "KseniaTheAlpaca"]
 }

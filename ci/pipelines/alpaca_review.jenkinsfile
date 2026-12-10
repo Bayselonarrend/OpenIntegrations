@@ -198,6 +198,14 @@ pipeline {
                     if (newer != 2) {
                         error "Could not read mentions: ${newer}"
                     }
+                    def requested = lua(returnStatus: true, 'ci/alpaca/want-pr.lua')
+                    if (requested == 0) {
+                        withCredentials([gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default')]) {
+                            alpacaGh('ci/alpaca/ensure-pr.lua')
+                        }
+                    } else if (requested != 2) {
+                        error "Could not read the pull request request: ${requested}"
+                    }
                     if (!(verdict in ['approve', 'changes'])) {
                         writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nРевью не записало verdict.txt со строкой approve или changes.\n\n@NikitaTheAlpaca\n"
                         alpacaPost('pr')

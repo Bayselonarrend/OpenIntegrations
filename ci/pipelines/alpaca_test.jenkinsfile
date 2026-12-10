@@ -267,6 +267,14 @@ pipeline {
                     } else if (pending != 2) {
                         error "git status failed: ${pending}"
                     }
+                    def requested = lua(returnStatus: true, 'ci/alpaca/want-pr.lua')
+                    if (requested == 0) {
+                        withCredentials([gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default')]) {
+                            alpacaGh('ci/alpaca/ensure-pr.lua')
+                        }
+                    } else if (requested != 2) {
+                        error "Could not read the pull request request: ${requested}"
+                    }
                     def jobs = []
                     if (fileExists('ci/alpaca/out/test-job.txt')) {
                         jobs = readFile('ci/alpaca/out/test-job.txt')

@@ -10,5 +10,6 @@
   "approve": true,
   "job": "Alpaca/Ksenia/AlpacaAnalyze",
   "reactTo": ["bayselonarrend", "VitalyTheAlpaca", "PolinaTheAlpaca", "RuslanTheAlpaca", "NikitaTheAlpaca"],
-  "reviewer": "RuslanTheAlpaca"
+  "reviewer": "RuslanTheAlpaca",
+  "reviewers": ["RuslanTheAlpaca", "bayselonarrend"]
 }

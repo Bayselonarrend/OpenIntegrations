@@ -204,6 +204,14 @@ pipeline {
                             error "git status failed: ${pending}"
                         }
                     }
+                    def requested = lua(returnStatus: true, 'ci/alpaca/want-pr.lua')
+                    if (requested == 0) {
+                        withCredentials([gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default')]) {
+                            alpacaGh('ci/alpaca/ensure-pr.lua')
+                        }
+                    } else if (requested != 2) {
+                        error "Could not read the pull request request: ${requested}"
+                    }
                     if (!fileExists('ci/alpaca/out/comment.md')) {
                         error 'Comment is missing'
                     }
