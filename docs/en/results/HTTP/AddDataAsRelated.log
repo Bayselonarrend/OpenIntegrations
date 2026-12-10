@@ -1,6 +1,6 @@
 ﻿{
  "args": {},
- "data": "--c1221fd7116d4ca088628a0894da17fe\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{\r\n \"Field1\": 10,\r\n \"Field2\": \"Text\",\r\n \"Field3\": [\r\n  \"A\",\r\n  \"B\",\r\n  \"C\"\r\n ]\r\n}\r\n\r\n--c1221fd7116d4ca088628a0894da17fe--\r\n",
+ "data": "--5753c8abb74245eb9d2c6b83840324ff\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{\r\n \"Field1\": 10,\r\n \"Field2\": \"Text\",\r\n \"Field3\": [\r\n  \"A\",\r\n  \"B\",\r\n  \"C\"\r\n ]\r\n}\r\n\r\n--5753c8abb74245eb9d2c6b83840324ff--\r\n",
  "files": {},
  "form": {},
  "headers": {
@@ -9,11 +9,11 @@
   "Accept-Encoding": "gzip",
   "Connection": "Keep-Alive",
   "Content-Length": "208",
-  "Content-Type": "multipart/related; boundary=c1221fd7116d4ca088628a0894da17fe",
+  "Content-Type": "multipart/related; boundary=5753c8abb74245eb9d2c6b83840324ff",
   "Host": "bin.openintegrations.dev",
   "Max-Forwards": "10",
   "User-Agent": "1Script v$2.1.0.0",
-  "X-Arr-Log-Id": "26067f4d-bd67-41ab-9c95-c35aca5deca1",
+  "X-Arr-Log-Id": "58455377-5fa4-4dd3-863f-c142250fdc2d",
   "X-Arr-Ssl": "2048|256|C=BE, O=GlobalSign nv-sa, CN=GlobalSign GCC R6 AlphaSSL CA 2025|CN=*.openintegrations.dev",
   "X-Forwarded-Host": "bin.openintegrations.dev",
   "X-Original-Url": "***"

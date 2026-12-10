@@ -1,13 +1,13 @@
 ﻿{
- "result": 4846,
+ "result": 4854,
  "time": {
-  "start": 1796856848,
-  "finish": 1796856849.13948,
-  "duration": 1.13948392868042,
+  "start": 1796866085,
+  "finish": 1796866086.13921,
+  "duration": 1.13921093940735,
   "processing": 1,
-  "date_start": "2026-12-10T01:54:08+03:00",
-  "date_finish": "2026-12-10T01:54:09+03:00",
-  "operating_reset_at": 1796857440,
-  "operating": 0.687390804290772
+  "date_start": "2026-12-10T04:28:05+03:00",
+  "date_finish": "2026-12-10T04:28:06+03:00",
+  "operating_reset_at": 1796866680,
+  "operating": 0.74399209022522
  }
 }
