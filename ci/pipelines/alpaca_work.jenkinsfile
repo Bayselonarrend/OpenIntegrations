@@ -505,12 +505,15 @@ pipeline {
             when { expression { return env.ALPACA_COMMITTED == 'true' } }
             steps {
                 script {
+                    bat 'git update-index --no-skip-worktree -- ci/alpaca/rebuild-changed.lua'
                     bat 'git checkout -f origin/main -- ci/alpaca/rebuild-changed.lua'
                     def rebuilt = 1
                     try {
                         rebuilt = lua(returnStatus: true, 'ci/alpaca/rebuild-changed.lua')
                     } finally {
+                        bat 'git update-index --no-skip-worktree -- ci/alpaca/rebuild-changed.lua'
                         bat 'git checkout -f HEAD -- ci/alpaca/rebuild-changed.lua'
+                        bat 'git update-index --skip-worktree -- ci/alpaca/rebuild-changed.lua'
                     }
                     if (rebuilt == 2) {
                         env.ALPACA_COMMITTED = 'false'
