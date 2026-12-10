@@ -134,6 +134,81 @@ local function wait_stand(seconds)
     return true, closed
 end
 
+local function postgres_handshake()
+    local script = O.temp("pg-hs"):gsub("%.txt$", ".ps1")
+    O.write(script, table.concat({
+        "$ErrorActionPreference = 'Stop'",
+        "function Probe([System.Net.IPAddress]$addr) {",
+        "  $client = New-Object System.Net.Sockets.TcpClient($addr.AddressFamily)",
+        "  try {",
+        "    $wait = $client.BeginConnect($addr, 5432, $null, $null)",
+        "    if (-not $wait.AsyncWaitHandle.WaitOne(3000, $false)) { return 'timeout' }",
+        "    $client.EndConnect($wait)",
+        "    $stream = $client.GetStream()",
+        "    $stream.ReadTimeout = 3000",
+        "    $payload = [Text.Encoding]::ASCII.GetBytes(\"user`0postgres`0database`0postgres`0`0\")",
+        "    $ver = [BitConverter]::GetBytes([int]196608)",
+        "    [array]::Reverse($ver)",
+        "    $len = [BitConverter]::GetBytes([int](8 + $payload.Length))",
+        "    [array]::Reverse($len)",
+        "    $stream.Write($len, 0, 4)",
+        "    $stream.Write($ver, 0, 4)",
+        "    $stream.Write($payload, 0, $payload.Length)",
+        "    $stream.Flush()",
+        "    $got = New-Object byte[] 80",
+        "    $n = $stream.Read($got, 0, $got.Length)",
+        "    $text = [Text.Encoding]::ASCII.GetString($got, 0, [Math]::Max(0, $n))",
+        "    if ($text -like '*SCRAM*') { return 'scram' }",
+        "    if ($text -like '*application_name*') { return 'ok' }",
+        "    return 'other'",
+        "  } catch { return 'fail' } finally { $client.Close() }",
+        "}",
+        "$v4 = Probe ([System.Net.IPAddress]::Parse('127.0.0.1'))",
+        "$v6 = Probe ([System.Net.IPAddress]::IPv6Loopback)",
+        "if ($v4 -eq 'ok' -and $v6 -eq 'ok') { Write-Output 'PGHS:ok' }",
+        "elseif ($v4 -eq 'scram' -or $v6 -eq 'scram') { Write-Output 'PGHS:scram' }",
+        "else { Write-Output ('PGHS:fail ' + $v4 + ' ' + $v6) }",
+        "",
+    }, "\r\n"))
+    local text, code = O.capture_line("powershell -NoProfile -ExecutionPolicy Bypass -File " .. O.quote(script))
+    os.remove(script)
+    if code ~= 0 then
+        return false, "fail"
+    end
+    local line = plain(text):match("PGHS:%S+") or "PGHS:fail"
+    return line == "PGHS:ok", line
+end
+
+local function repair_database_port()
+    -- 1C opens localhost, which tries IPv6 first. After Docker is recreated, that
+    -- published port can be answered by another Postgres. The infobase container
+    -- accepts the startup and reports application_name; the wrong one asks for SCRAM.
+    local ok = postgres_handshake()
+    if ok then
+        print("Database port is served by the infobase container.")
+        io.stdout:flush()
+        return
+    end
+    print("Database port is served by the wrong server. Restarting the infobase container.")
+    io.stdout:flush()
+    local _, code = O.capture({ "docker", "restart", "postgres-plain" })
+    if code ~= 0 then
+        O.die("Could not restart the infobase container")
+    end
+    local attempt = 1
+    while attempt <= 6 do
+        O.sleep(5)
+        ok = postgres_handshake()
+        if ok then
+            print("Database port is served by the infobase container.")
+            io.stdout:flush()
+            return
+        end
+        attempt = attempt + 1
+    end
+    O.die("Database port is still served by the wrong server")
+end
+
 local function restore_stand()
     local ready, closed = wait_stand(60)
     if not ready then
@@ -168,6 +243,7 @@ for i = 1, #names do
 end
 
 if not failed_name then
+    repair_database_port()
     print("WSL distros are running.")
     os.exit(0)
 end
@@ -195,4 +271,5 @@ for i = 1, #names do
 end
 
 restore_stand()
+repair_database_port()
 print("WSL distros are running.")
