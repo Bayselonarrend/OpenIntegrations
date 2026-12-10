@@ -27,7 +27,7 @@ Lua-скрипт из Jenkinsfile запускает функция `lua(scriptP
 | `OpiBuild/OpiMain` | `main.jenkinsfile` | `MainProcessingScript.os`: зеркала OInt/en, CLI, `OPItc_*`, документация, индексы. Коммит `Main build (Jenkins)` и push в ветку сборки от Никиты (`gitnikita`, `Альпака Никита`) |
 | `OpiBuild/OpiCliCheck` | `cli_check.jenkinsfile` | `CLIOutputInspector.os` |
 | `OpiBuild/OpiBaseUpdate` | `edt_build.jenkinsfile` | `IBUpdater.os` — обновление тестовых баз 1С |
-| `OpiBuild/OpiRelease` | `release.jenkinsfile` | `ReleaseFactory.os`, архив каталога версии. Параметр `UPLOAD_ARTIFACTS` |
+| `OpiBuild/OpiRelease` | `release.jenkinsfile` | `ReleaseFactory.os`, архив каталога версии. Параметр `UPLOAD_ARTIFACTS`. Перед пакетами `ci/lua/wsl-warmup.lua` с `origin/main` запускает дистрибутивы `packaging.packageTypes`. При `HCS_E_CONNECTION_TIMEOUT` один раз выполняет `wsl --shutdown`, поднимает их снова и возвращает Docker: остановка WSL гасит `docker-desktop` |
 | `OpiBuild/Publish` | `publish.jenkinsfile` | `ReleasePublisher.os` — публикация релиза |
 | `OpiBuild/OpiOpmPush` | `opm_push.jenkinsfile` | `opm push` пакетов `oint` и `oint-cli` в stable |
 | `OpiBuild/OpiSonar` | `sonar.jenkinsfile` | SonarQube |

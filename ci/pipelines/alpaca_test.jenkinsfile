@@ -298,11 +298,11 @@ pipeline {
                             downstream = load('ci/alpaca/bsl-build.groovy').startBuild()
                         } catch (err) {
                             buildOk = false
-                            writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nСборка зеркал не стартовала, тесты OneScript не запускались.\n\n${err}\n\n@NikitaTheAlpaca\n"
+                            writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nBigFloppa не стартовал, тесты OneScript не запускались.\n\n${err}\n\n@NikitaTheAlpaca\n"
                         }
                         if (buildOk && (downstream.result ?: 'UNKNOWN') != 'SUCCESS') {
                             buildOk = false
-                            writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nСборка зеркал не прошла, тесты OneScript не запускались. Правка BSL в зеркало ещё не попала.\n\n${downstream.absoluteUrl}\n\n@NikitaTheAlpaca\n"
+                            writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nBigFloppa не прошёл, тесты OneScript не запускались.\n\n${downstream.absoluteUrl}\n\n@NikitaTheAlpaca\n"
                         }
                     }
                     if (!skipRun && buildOk) {
