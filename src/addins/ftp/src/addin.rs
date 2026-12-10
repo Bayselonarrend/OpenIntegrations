@@ -59,7 +59,12 @@ impl AddIn {
         }
     }
 
-    pub fn set_tls(&mut self, use_tls: bool, accept_invalid_certs: bool, ca_cert_path: &str) -> JanxValue {
+    pub fn set_tls(
+        &mut self,
+        use_tls: bool,
+        accept_invalid_certs: bool,
+        ca_cert_path: &str,
+    ) -> JanxValue {
         match self.lock_backend().set_tls(TlsSettings {
             use_tls,
             accept_invalid_certs,

@@ -3,11 +3,11 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use common_backend::SyncBackendThread;
+use common_core::JanxValue;
 use common_logs::Logger;
 use common_tcp::proxy_settings::ProxySettings;
 use common_tcp::tcp_establish;
 use common_tcp::tls_settings::TlsSettings;
-use common_core::JanxValue;
 use common_utils::utils::janx_error;
 
 fn value_to_error_string(value: JanxValue) -> String {
@@ -121,7 +121,10 @@ struct Session {
 
 impl Session {
     fn new(logger: Option<Arc<Logger>>) -> Self {
-        Self { logger, client: None }
+        Self {
+            logger,
+            client: None,
+        }
     }
 
     fn log(&self, message: &str) {
@@ -197,7 +200,9 @@ impl Session {
     }
 }
 
-pub fn spawn_thread(logger: Option<Arc<Logger>>) -> Result<SyncBackendThread<WorkerCommand>, String> {
+pub fn spawn_thread(
+    logger: Option<Arc<Logger>>,
+) -> Result<SyncBackendThread<WorkerCommand>, String> {
     SyncBackendThread::spawn("opi_ftp_backend", move |rx| {
         let mut session = Session::new(logger);
 

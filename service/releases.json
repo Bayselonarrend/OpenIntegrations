@@ -96,6 +96,12 @@
                 "description_en": "FTPS data transfer works again on servers that require TLS session reuse"
             },
             {
+                "lib": "FTP",
+                "icon": "media/FTP.png",
+                "description_ru": "Загрузка FTPS закрывает TLS канала данных после записи файла, чтобы сервер подтвердил приём, а не оборвал передачу по таймауту #135",
+                "description_en": "FTPS upload closes the data connection TLS after the file is written, so the server confirms the transfer instead of aborting it on timeout #135"
+            },
+            {
                 "lib": "GRPC",
                 "icon": "media/GRPC.png",
                 "description_ru": "В параметрах соединения можно задать User-Agent канала",
