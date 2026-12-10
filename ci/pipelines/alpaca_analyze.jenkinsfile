@@ -156,6 +156,7 @@ pipeline {
             steps {
                 script {
                     lua('ci/alpaca/clear-outputs.lua')
+                    writeFile file: 'ci/alpaca/out/mode.txt', text: 'analyze\n'
                     alpacaGh('ci/alpaca/prepare-task.lua', 'analyze')
                     def analyzed = lua(args: 'ci/alpaca/out/task.md', returnStatus: true, 'ci/alpaca/run-cursor.lua')
                     if (analyzed != 0) {

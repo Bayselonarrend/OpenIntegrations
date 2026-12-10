@@ -4,6 +4,8 @@
 
 Субагент тут не граница. У субагента остаются те же команды, включая git. Граница — обычный step задания: перед Cursor в `PATH` подставляются заглушки `git` и `gh`, а в конфиг CLI записывается запрет этих команд.
 
+Комментарий и approve агент не отправляет сам. В сессии он вызывает MCP `say` или `approve`. Метод проверяет текст, убирает секреты и кладёт результат в очередь задания. Задание после сессии публикует комментарий или review от токена этого агента. `approve` записан у Руслана, Ксении и Полины. В приёмке Ксении `approve` по-прежнему означает `accept`: задание коммитит заметки релиза и снимает черновик.
+
 ## Задания
 
 Их нужно один раз создать вручную. Репозиторий сам их на сервере не заводит. Все — Pipeline from SCM, ветка `*/main`, agent `windows`. SCM-credentials у Watch, очистки веток и Виталия — `gitalpaca`, у Полины — `gitpolina`, у Руслана — `gitruslan`, у Ксении — `gitksenia`, у Никиты — `gitnikita`. SCM самого задания Никиты читает Jenkinsfile с `gitalpaca`, а git и gh внутри прогона идут с `gitnikita`.
@@ -17,6 +19,7 @@
 | `Alpaca/Ruslan/AlpacaReview` | `Alpaca \| Руслан` | `ci/pipelines/alpaca_review.jenkinsfile` |
 | `Alpaca/Polina/AlpacaTest` | `Alpaca \| Полина` | `ci/pipelines/alpaca_test.jenkinsfile` |
 | `Alpaca/Ksenia/AlpacaAnalyze` | `Alpaca \| Ксения` | `ci/pipelines/alpaca_analyze.jenkinsfile` |
+| `Alpaca/Ksenia/AlpacaRelease` | `Alpaca \| Ксения` | `ci/pipelines/alpaca_release.jenkinsfile` |
 | `Alpaca/Nikita/AlpacaPipelines` | `Alpaca \| Никита` | `ci/pipelines/alpaca_pipelines.jenkinsfile` |
 | `Alpaca/AlpacaAddins` | очистка веток компонент | `ci/pipelines/alpaca_addins.jenkinsfile` |
 

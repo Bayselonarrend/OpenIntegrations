@@ -7,6 +7,7 @@
   "credential": "gitruslan",
   "model": "grok-4.7",
   "role": "reviewer",
+  "approve": true,
   "job": "Alpaca/Ruslan/AlpacaReview",
   "reactTo": ["bayselonarrend", "VitalyTheAlpaca", "PolinaTheAlpaca", "KseniaTheAlpaca", "NikitaTheAlpaca"]
 }

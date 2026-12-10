@@ -37,6 +37,10 @@ description: >-
 
 Проверка орфографии смотрит `src/ru/BSL/OpenIntegrations/**/*.bsl`, `docs/**/md/Instructions/*.md` и `docs/**/md/Start/*.md`. Конфиг `service/cspell.json`, свои слова — `service/dictionaries/knownWords.txt`, по одному слову на строку. Русский словарь подключён отдельно. Новое слово из BSL библиотеки, которого нет ни там, ни в `knownWords.txt`, допиши в `knownWords.txt` в той же форме, что в коде. Опечатку в словарь не добавляй: исправь текст. Тестовые модули эта проверка не читает.
 
+## Общение
+
+Комментарий и одобрение отправляются методами MCP `alpaca`: `say` и `approve`. Задание публикует очередь после сессии. `approve` разрешён Руслану, Ксении и Полине. В разборе тестов вместо этого `say` с `again: true` или `again: false`.
+
 ## Файлы, которые просит задание
 
 | Режим | Что записать |
@@ -44,10 +48,10 @@ description: >-
 | правка кода | реализация, без модулей `OPIt_*` и `OPI_ПолучениеДанныхТестов`, и `ci/alpaca/out/commit-msg.txt`. Если указание — вопрос и код менять не нужно, только `ci/alpaca/out/answer.md` |
 | тесты публичного API | только тесты по правилам `AGENTS.md`, реализацию не менять. Секреты тестов — `data.sqlite.gpg` через `.agents/skills/secret-data/SKILL.md`. Адрес стенда — `ПолучитьLocalhost()`: Windows `127.0.0.1`, Linux в Docker `host.docker.internal`. Текст до `// END` — пример на сайте, служебная строка — `// SKIP` |
 | перевод словаря | только пустые значения в `service/dictionaries/en.json`, по `.agents/skills/dictionaries/SKILL.md` |
-| падение сборки | только `ci/alpaca/out/comment.md` |
+| падение сборки | комментарий через MCP `say` |
 | выбор тестов | только `ci/alpaca/out/test-job.txt` |
-| разбор тестов | `ci/alpaca/out/verdict.txt` (`retrigger` или `stop`) и `ci/alpaca/out/comment.md`. Виталий пишет его от своего имени, Полина — от своего |
-| разбор Ксении | `ci/alpaca/out/verdict.txt` (`talk`, `rework` или `accept`) и `ci/alpaca/out/comment.md`. При `accept` ещё заметки релиза, главная страница библиотеки, стартовые страницы и корневые документы README, CONTRIBUTING, кодекс и LICENSE, если изменение видно пользователю. Текст `comment.md` задание публикует как одобряющее ревью |
+| разбор тестов | `ci/alpaca/out/verdict.txt` (`retrigger` или `stop`) через MCP `say` и `ci/alpaca/out/comment.md`. Виталий пишет его от своего имени, Полина — от своего |
+| разбор Ксении | `ci/alpaca/out/verdict.txt` (`talk`, `rework` или `accept`) через MCP `say` или `approve` и `ci/alpaca/out/comment.md`. При `accept` ещё заметки релиза, главная страница библиотеки, стартовые страницы и корневые документы README, CONTRIBUTING, кодекс и LICENSE, если изменение видно пользователю. Текст `comment.md` задание публикует как одобряющее ревью |
 
 Если в запуске снова пришлось сделать одно и то же действие руками, допиши одну строку в `ci/alpaca/agents/<id>/feelings.txt`: что повторяется и какой метод MCP это закрыл бы. Прежние строки не удаляй. Секреты и адреса Jenkins туда не пиши. Нет нового повтора — файл не трогай. Такой метод — новый файл в `ci/alpaca/mcp/methods/`.
 

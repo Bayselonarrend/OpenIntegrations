@@ -169,6 +169,7 @@ pipeline {
             steps {
                 script {
                     lua('ci/alpaca/clear-outputs.lua')
+                    writeFile file: 'ci/alpaca/out/mode.txt', text: 'review\n'
                     alpacaGh('ci/alpaca/prepare-task.lua', 'review')
                     def reviewed = lua(args: 'ci/alpaca/out/task.md', returnStatus: true, 'ci/alpaca/run-cursor.lua')
                     lua('ci/alpaca/restore-tree.lua')

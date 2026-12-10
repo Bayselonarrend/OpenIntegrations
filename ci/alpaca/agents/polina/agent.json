@@ -7,6 +7,7 @@
   "credential": "gitpolina",
   "model": "grok-4.7",
   "role": "tester",
+  "approve": true,
   "job": "Alpaca/Polina/AlpacaTest",
   "reactTo": ["bayselonarrend", "VitalyTheAlpaca", "RuslanTheAlpaca", "KseniaTheAlpaca", "NikitaTheAlpaca"]
 }

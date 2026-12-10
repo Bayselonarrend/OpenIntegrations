@@ -277,6 +277,7 @@ def alpacaCursor(String mode) {
     if (!keepTree) {
         lua('ci/alpaca/clear-outputs.lua')
     }
+    writeFile file: 'ci/alpaca/out/mode.txt', text: mode + '\n'
     alpacaGh('ci/alpaca/prepare-task.lua', "${mode}")
     def status = lua(args: "ci/alpaca/out/task.md", returnStatus: true, 'ci/alpaca/run-cursor.lua')
     if (!keepTree) {

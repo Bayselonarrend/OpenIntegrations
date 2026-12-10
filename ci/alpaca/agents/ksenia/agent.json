@@ -7,6 +7,7 @@
   "credential": "gitksenia",
   "model": "grok-4.7",
   "role": "analyst",
+  "approve": true,
   "job": "Alpaca/Ksenia/AlpacaAnalyze",
   "reactTo": ["bayselonarrend", "VitalyTheAlpaca", "PolinaTheAlpaca", "RuslanTheAlpaca", "NikitaTheAlpaca"],
   "reviewer": "RuslanTheAlpaca"

@@ -1,0 +1,98 @@
+{
+  "note": "Шаги релиза по порядку. Новый пункт — новый объект в steps, промпты агентов для этого не менять. kind: jenkins (одно задание или jobs), tests (прогоны, сводку потом пишет Полина), cursor (сессия агента), ask (упомянуть login и ждать его ответ Ксении), approve (одобрение PR). onFail — логин, кого звать вместе с владельцем, если jenkins-шаг упал. Melezh в релиз не входит.",
+  "steps": [
+    {
+      "id": "main-build",
+      "title": "Основная сборка проекта",
+      "kind": "jenkins",
+      "job": "OpiBuild/OpiMain",
+      "onFail": "NikitaTheAlpaca"
+    },
+    {
+      "id": "sonar",
+      "title": "Анализ SonarQube и правка замечаний",
+      "kind": "jenkins",
+      "job": "OpiBuild/OpiSonar",
+      "onFail": "VitalyTheAlpaca"
+    },
+    {
+      "id": "full-build",
+      "title": "Полное обновление и сборка",
+      "kind": "jenkins",
+      "job": "BigFloppa",
+      "flags": ["UPLOAD_ARTIFACTS=false"],
+      "onFail": "NikitaTheAlpaca"
+    },
+    {
+      "id": "addins",
+      "title": "Обновить компоненты на клиенте",
+      "kind": "ask",
+      "login": "NikitaTheAlpaca",
+      "instruction": "Обнови компоненты для этой версии на ветке addins из состояния релиза. Когда сделаешь, напиши в этот PR @KseniaTheAlpaca. Если шаг сделать нельзя, напиши @bayselonarrend и Ксению не упоминай как завершение."
+    },
+    {
+      "id": "tests",
+      "title": "Прогон всех вариантов тестов",
+      "kind": "tests",
+      "onFail": "NikitaTheAlpaca",
+      "jobs": [
+        "OPITest/OpiFullTest/Opi1cWinRu",
+        "OPITest/OpiFullTest/OpiCliWinRu",
+        "OPITest/OpiFullTest/OpiOsWinRu",
+        "OPITest/OpiFullTest/Opi1cWinEn",
+        "OPITest/OpiFullTest/OpiCliDebRu",
+        "OPITest/OpiFullTest/OpiOsRpmEn",
+        "OPITest/OpiFullTest/OpiCliRpmEn",
+        "OPITest/OpiFullTest/OpiOsWinEn",
+        "OPITest/OpiFullTest/OpiCliDebEn",
+        "OPITest/OpiFullTest/OpiOsDebRu",
+        "OPITest/OpiFullTest/OpiOsDebEn",
+        "OPITest/OpiFullTest/OpiCliRpmRu",
+        "OPITest/OpiFullTest/OpiOsRpmRu",
+        "OPITest/OpiFullTest/OpiCliWinEn"
+      ]
+    },
+    {
+      "id": "summary",
+      "title": "Сводка падений",
+      "kind": "cursor",
+      "agent": "polina",
+      "instruction": "Опубликуй сводку прогона через say. Таблица: задание, результат, что упало, одна строка ошибки. Упомяни @bayselonarrend. Ксению в этом комментарии не зови: она продолжит после подтверждения владельца. Консоль Jenkins не копируй."
+    },
+    {
+      "id": "confirm",
+      "title": "Подтверждение владельца",
+      "kind": "ask",
+      "login": "bayselonarrend",
+      "instruction": "Прогон закончен, сводка выше. Если можно продолжать релиз, напиши комментарий с @KseniaTheAlpaca. Если нет, напиши, что остановить."
+    },
+    {
+      "id": "docs-rebuild",
+      "title": "Повторная сборка, обновление данных для документации",
+      "kind": "jenkins",
+      "job": "OpiBuild/OpiMain",
+      "onFail": "NikitaTheAlpaca"
+    },
+    {
+      "id": "docs-test",
+      "title": "Тестовый деплой документации",
+      "kind": "jenkins",
+      "jobs": ["OpiDocs/OpiDocsTestRu", "OpiDocs/OpiDocsTestEn"],
+      "onFail": "NikitaTheAlpaca"
+    },
+    {
+      "id": "readme",
+      "title": "Значок новой библиотеки в README",
+      "kind": "cursor",
+      "agent": "ksenia",
+      "instruction": "Если в этом релизе есть новая библиотека, добавь её значок в README.md и README_ENG.md. Если новой библиотеки нет, файлы не меняй. Итог напиши через say и упомяни, есть значок или нет."
+    },
+    {
+      "id": "approve",
+      "title": "Одобрение PR",
+      "kind": "approve",
+      "agents": ["ksenia", "polina"],
+      "instruction": "Чеклист пройден. Поставь approve через MCP. Коротко напиши, почему релизные PR можно принимать. Публикацию релиза не запускай и не обещай."
+    }
+  ]
+}

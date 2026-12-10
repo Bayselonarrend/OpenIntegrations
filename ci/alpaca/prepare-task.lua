@@ -12,6 +12,7 @@ local modes = {
     confirm = true,
     analyze = true,
     pipelines = true,
+    release = true,
 }
 local mode = arg[1]
 if not modes[mode] then A.die("Bad mode: " .. tostring(mode)) end
@@ -180,11 +181,18 @@ if mode == "explain-build" then
     sb[#sb + 1] = A.limit(log or "log unavailable", 800)
 end
 
-if mode == "judge-tests" then
+if mode == "judge-tests" or mode == "release" then
     local summary = A.read(A.out .. "/tests-summary.md")
     sb[#sb + 1] = ""
     sb[#sb + 1] = "## Test results"
     sb[#sb + 1] = A.tail(summary or "summary unavailable", 800)
+end
+
+if mode == "release" then
+    local step = A.read(A.out .. "/release-step.md")
+    sb[#sb + 1] = ""
+    sb[#sb + 1] = "## Current release step"
+    sb[#sb + 1] = step or "step unavailable"
 end
 
 A.write(A.out .. "/task.md", table.concat(sb, "\n") .. "\n")
