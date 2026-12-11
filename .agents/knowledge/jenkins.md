@@ -4,7 +4,7 @@
 
 ## Jenkins
 
-Имя `https://jenkins.openintegrations.dev` резолвится только DNS-сервером самого Jenkins (`jenkinsHost` в `ci/config_global.json`). С этой машины оно недоступно. Отсюда открывать и вызывать HTTP по Tailscale: `http://100.74.74.9:8080/`. Путь задания тот же: `http://100.74.74.9:8080/job/OPITest/job/OpiFullTest/job/OpiOsWinRu/`. Если MCP вернул ссылку на `jenkins.openintegrations.dev`, для браузера и curl с этого ПК подставлять хост Tailscale, схему `http` и порт `8080`. Задания читать и запускать через MCP namespace `user-jenkins`.
+Имя `https://jenkins.openintegrations.dev` на машине сборки указывает на неё саму, порт 443 соединение принимает и HTTP-ответ не отдаёт. Контроллер слушает `http://127.0.0.1:8080/`. Сборка зеркал берёт этот адрес из `local.jenkinsHost`. С этой машины открывать интерфейс по Tailscale: `http://100.74.74.9:8080/`. Путь задания тот же: `http://100.74.74.9:8080/job/OPITest/job/OpiFullTest/job/OpiOsWinRu/`. Если MCP вернул ссылку на `jenkins.openintegrations.dev`, для браузера и curl с этого ПК подставлять хост Tailscale, схему `http` и порт `8080`. Задания читать и запускать через MCP namespace `user-jenkins`.
 
 `fullName` пишется через `/` (`OPITest/OpiFullTest/OpiOsWinRu`). Каталог `...\Jenkins\.jenkins\workspace\OPITest\OpiFullTest\OpiOsWinRu` — это тот же `fullName` с `\` вместо `/`.
 

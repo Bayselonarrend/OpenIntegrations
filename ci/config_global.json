@@ -72,8 +72,8 @@
     "value": "C:/Users/bayselonarrend/AppData/Local/1C/1cedtstart/projects"
    },
    "jenkinsHost": {
-    "description": "Jenkins URL",
-    "value": "https://jenkins.openintegrations.dev"
+    "description": "Jenkins API for builds on this machine. The public name on port 443 accepts a connection and returns no response; the controller answers on local HTTP.",
+    "value": "http://127.0.0.1:8080"
    },
    "rcloneConf": {
     "description": "rclone configuration name for web site deploying",
