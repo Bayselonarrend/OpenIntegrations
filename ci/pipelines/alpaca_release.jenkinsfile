@@ -36,6 +36,23 @@ void enqueueQuietReleaseDeletion(String jobName, int number) {
     jenkins.util.Timer.get().schedule(task, 20, java.util.concurrent.TimeUnit.SECONDS)
 }
 
+// Jenkins checkout fetches with depth 1 before any later script can run.
+// A leftover shallow.lock from a killed deepen blocks that fetch.
+def alpacaClearShallowLock() {
+    if (fileExists('ci/alpaca/clear-shallow-lock.lua')) {
+        lua('ci/alpaca/clear-shallow-lock.lua')
+        return
+    }
+    if (!fileExists('.git/shallow.lock')) {
+        return
+    }
+    if (isUnix()) {
+        sh(script: 'rm -f .git/shallow.lock', returnStatus: true)
+    } else {
+        bat(script: 'del /f /q .git\\shallow.lock', returnStatus: true)
+    }
+}
+
 def alpacaCredential(String agentId) {
     if (agentId == 'polina') return 'gitpolina'
     if (agentId == 'nikita') return 'gitnikita'
@@ -134,6 +151,7 @@ pipeline {
                     env.ALPACA_REASON = 'release'
                     env.ALPACA_CYCLE = '1'
                     env.ALPACA_MAX = '1'
+                    alpacaClearShallowLock()
                     checkout scm
                     lua('ci/alpaca/prepare-mcp.lua')
                 }

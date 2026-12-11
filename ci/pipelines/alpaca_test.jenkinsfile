@@ -20,6 +20,23 @@ def alpacaClearSkip() {
     }
 }
 
+// Jenkins checkout fetches with depth 1 before any later script can run.
+// A leftover shallow.lock from a killed deepen blocks that fetch.
+def alpacaClearShallowLock() {
+    if (fileExists('ci/alpaca/clear-shallow-lock.lua')) {
+        lua('ci/alpaca/clear-shallow-lock.lua')
+        return
+    }
+    if (!fileExists('.git/shallow.lock')) {
+        return
+    }
+    if (isUnix()) {
+        sh(script: 'rm -f .git/shallow.lock', returnStatus: true)
+    } else {
+        bat(script: 'del /f /q .git\\shallow.lock', returnStatus: true)
+    }
+}
+
 def alpacaCommitFeelings() {
     if (!env.ALPACA_BRANCH || !env.ALPACA_CREDENTIAL || !env.ALPACA_AGENT) {
         return
@@ -164,6 +181,7 @@ pipeline {
                     env.ALPACA_CREDENTIAL = 'gitpolina'
                     env.ALPACA_JOB = 'Alpaca/Polina/AlpacaTest'
                     alpacaClearSkip()
+                    alpacaClearShallowLock()
                     checkout scm
                     def issue = (params.ISSUE ?: '').trim()
                     def reason = (params.REASON ?: '').trim()
