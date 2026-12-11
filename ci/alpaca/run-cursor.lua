@@ -6,12 +6,31 @@ if not taskFile or not A.isfile(taskFile) then A.die("Task file not found: " .. 
 
 local configDir = A.abspath(A.out .. "/cursor-config")
 A.mkdirs(A.out .. "/cursor-config")
-A.write(A.out .. "/cursor-config/cli-config.json", [[
+local cliConfig = [[
 {
   "version": 1,
   "editor": { "vimMode": false },
   "permissions": {
-    "allow": [],
+    "allow": [
+      "Mcp(*:*)"
+    ],
+    "deny": [
+      "Shell(git)",
+      "Shell(git.exe)",
+      "Shell(gh)",
+      "Shell(gh.exe)",
+      "Shell(publish-addins.bat)",
+      "Shell(publish-addins)",
+      "Shell(publish-addins.lua)"
+    ]
+  }
+}
+]]
+A.write(A.out .. "/cursor-config/cli-config.json", cliConfig)
+A.mkdirs(".cursor")
+A.write(".cursor/cli.json", [[{
+  "permissions": {
+    "allow": ["Mcp(*:*)"],
     "deny": [
       "Shell(git)",
       "Shell(git.exe)",

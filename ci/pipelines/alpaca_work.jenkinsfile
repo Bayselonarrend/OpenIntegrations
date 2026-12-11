@@ -37,92 +37,32 @@ def alpacaClearShallowLock() {
     }
 }
 
+def alpacaLib() {
+    return load('ci/alpaca/pipeline.groovy')
+}
+
 def alpacaCommitFeelings() {
-    if (!env.ALPACA_BRANCH || !env.ALPACA_CREDENTIAL || !env.ALPACA_AGENT) {
-        return
-    }
-    def committed = 1
-    def notes = 1
-    withCredentials([gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default')]) {
-        committed = lua(returnStatus: true, 'ci/alpaca/commit-feelings.lua')
-        notes = lua(returnStatus: true, 'ci/alpaca/commit-notes.lua')
-    }
-    if (notes != 0 && notes != 2) {
-        echo "notes commit failed: ${notes}"
-    }
-    if (committed != 0 && committed != 2) {
-        echo "feelings commit failed: ${committed}"
-    }
+    alpacaLib().commitFeelings()
 }
 
 def alpacaLog(String jobName, int number, int count) {
-    def out = 'ci/alpaca/out/downstream-log.txt'
-    def status = lua(args: "\"${jobName}\" ${number} ${count} ${out}", returnStatus: true, 'ci/alpaca/read-log.lua')
-    if (status != 0 || !fileExists(out)) {
-        return "log unavailable: ${jobName} #${number} (${status})"
-    }
-    return readFile(out)
+    return alpacaLib().readLog(jobName, number, count)
 }
 
 def alpacaDecryptSecrets() {
-    withCredentials([string(credentialsId: 'gpgkey', variable: 'GPGKEY')]) {
-        def code
-        if (isUnix()) {
-            code = sh(returnStatus: true, script: 'gpg --quiet --batch --yes --decrypt --passphrase="$GPGKEY" --output ./data.sqlite ./data.sqlite.gpg')
-        } else {
-            code = bat(returnStatus: true, encoding: 'UTF-8', script: 'gpg --quiet --batch --yes --decrypt --passphrase="%GPGKEY%" --output ./data.sqlite ./data.sqlite.gpg')
-        }
-        if (code != 0) {
-            error "Could not decrypt data.sqlite: ${code}"
-        }
-    }
+    alpacaLib().decryptSecrets()
 }
 
 def alpacaBrief(String summary) {
-    def picked = []
-    for (line in summary.replace('\uFEFF', '').split(/\r?\n/)) {
-        def row = line.trim()
-        if (!row) {
-            continue
-        }
-        if (row.startsWith('OPITest/') || row == '---' || row.contains('ERROR in test ') || row.contains('Timeout has been exceeded') || row.contains('Setting overall build result') || row.startsWith('Finished:') || row.contains('did not start') || row.startsWith('invalid:')) {
-            picked << line
-        }
-        if (picked.size() >= 80) {
-            break
-        }
-    }
-    if (!picked.isEmpty()) {
-        return picked.join('\n')
-    }
-    if (summary.length() > 2000) {
-        return summary.substring(summary.length() - 2000)
-    }
-    return summary
+    return alpacaLib().brief(summary)
 }
 
 def alpacaGhStatus(String scriptPath, String args = '') {
-    def status = 1
-    for (int attempt = 1; attempt <= 4; attempt++) {
-        withCredentials([usernamePassword(credentialsId: env.ALPACA_CREDENTIAL, usernameVariable: 'ALPACA_GH_USER', passwordVariable: 'GH_TOKEN')]) {
-            status = lua(args: args, returnStatus: true, scriptPath)
-        }
-        if (status == 0 || status == 2) {
-            return status
-        }
-        echo "gh attempt ${attempt} failed with ${status}"
-        if (attempt < 4) {
-            sleep(time: 15 * attempt, unit: 'SECONDS')
-        }
-    }
-    return status
+    return alpacaLib().ghStatus(scriptPath, args)
 }
 
 def alpacaGh(String scriptPath, String args = '') {
-    def status = alpacaGhStatus(scriptPath, args)
-    if (status != 0) {
-        error "gh step failed: ${status}"
-    }
+    alpacaLib().gh(scriptPath, args)
 }
 
 def alpacaPostedAnswer() {
@@ -285,12 +225,11 @@ def alpacaRetrigger(String reason) {
 }
 
 def alpacaUseMainScripts() {
-    bat 'git update-index --no-skip-worktree -- ci/alpaca/bsl-build.groovy ci/alpaca/fill-dict.groovy'
-    bat 'git checkout -f origin/main -- ci/alpaca/bsl-build.groovy ci/alpaca/fill-dict.groovy'
+    alpacaLib().useMainScripts()
 }
 
 def alpacaCursor(String mode) {
-    def keepTree = (mode == 'edit' || mode == 'write-tests' || mode == 'translate-dict')
+    def keepTree = (mode == 'edit' || mode == 'translate-dict')
     if (!keepTree) {
         lua('ci/alpaca/clear-outputs.lua')
     }
@@ -406,21 +345,6 @@ pipeline {
                         alpacaMarkStarted()
                     }
                     alpacaGh('ci/alpaca/began.lua')
-                }
-            }
-        }
-
-        stage('Ready') {
-            when { expression { return env.ALPACA_SKIP != 'true' && env.ALPACA_REASON == 'comments' } }
-            steps {
-                script {
-                    def ready = alpacaGhStatus('ci/alpaca/mark-ready.lua')
-                    if (ready == 0) {
-                        env.ALPACA_SKIP = 'true'
-                        currentBuild.description = 'pr ready'
-                    } else if (ready != 2) {
-                        error "Could not update the draft: ${ready}"
-                    }
                 }
             }
         }
@@ -747,6 +671,9 @@ pipeline {
             script {
                 alpacaCommitFeelings()
                 alpacaClearSkip()
+                if (fileExists('ci/alpaca/pipeline.groovy')) {
+                    alpacaLib().scrubMcp()
+                }
             }
         }
     }

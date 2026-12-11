@@ -147,6 +147,21 @@ function A.timekey(s)
     return (tostring(s or ""):gsub("(%d%d:%d%d:%d%d)%.%d+", "%1"))
 end
 
+-- Hidden Jenkins origin of a published comment or review.
+-- JOB_NAME and BUILD_NUMBER belong to the job that posts the text.
+function A.stamp_job(text)
+    text = tostring(text or "")
+    local job = A.trim(A.env("JOB_NAME")):gsub("%-%-", "-")
+    local build = A.trim(A.env("BUILD_NUMBER"))
+    if job == "" or not build:match("^%d+$") then return text end
+    local mark = "<!-- alpaca-job: " .. job .. " #" .. build .. " -->"
+    local existing = "<!%-%- alpaca%-job:.-%-%->"
+    if text:find(existing) then
+        return (text:gsub(existing, mark, 1))
+    end
+    return mark .. "\n" .. text
+end
+
 function A.isfile(path)
     local f = io.open(path, "rb")
     if f then f:close() return true end

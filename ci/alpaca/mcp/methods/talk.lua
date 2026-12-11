@@ -18,7 +18,6 @@ end
 
 local silent_modes = {
     edit = true,
-    ["write-tests"] = true,
     ["pick-tests"] = true,
     ["translate-dict"] = true,
 }

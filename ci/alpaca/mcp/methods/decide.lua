@@ -64,7 +64,6 @@ end
 
 local commit_who = {
     edit = { vitaly = true },
-    ["write-tests"] = { polina = true },
     confirm = { polina = true },
     analyze = { ksenia = true },
     pipelines = { nikita = true },
@@ -73,7 +72,6 @@ local commit_who = {
 
 local test_who = {
     ["pick-tests"] = { vitaly = true },
-    ["write-tests"] = { polina = true },
     confirm = { polina = true },
 }
 
@@ -119,7 +117,6 @@ local answer_tool = {
 
 local open_who = {
     edit = { vitaly = true },
-    ["write-tests"] = { polina = true },
     confirm = { polina = true },
     analyze = { ksenia = true },
     pipelines = { nikita = true },

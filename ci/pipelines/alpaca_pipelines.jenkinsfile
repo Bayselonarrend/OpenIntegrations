@@ -39,41 +39,20 @@ def alpacaClearShallowLock() {
     }
 }
 
+def alpacaLib() {
+    return load('ci/alpaca/pipeline.groovy')
+}
+
 def alpacaCommitNotes() {
-    if (!env.ALPACA_CREDENTIAL || !env.ALPACA_AGENT) {
-        return
-    }
-    def notes = 1
-    withCredentials([gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default')]) {
-        notes = lua(returnStatus: true, 'ci/alpaca/commit-notes.lua')
-    }
-    if (notes != 0 && notes != 2) {
-        echo "notes commit failed: ${notes}"
-    }
+    alpacaLib().commitNotes()
 }
 
 def alpacaGhStatus(String scriptPath, String args = '') {
-    def status = 1
-    for (int attempt = 1; attempt <= 4; attempt++) {
-        withCredentials([usernamePassword(credentialsId: env.ALPACA_CREDENTIAL, usernameVariable: 'ALPACA_GH_USER', passwordVariable: 'GH_TOKEN')]) {
-            status = lua(args: args, returnStatus: true, scriptPath)
-        }
-        if (status == 0 || status == 2) {
-            return status
-        }
-        echo "gh attempt ${attempt} failed with ${status}"
-        if (attempt < 4) {
-            sleep(time: 15 * attempt, unit: 'SECONDS')
-        }
-    }
-    return status
+    return alpacaLib().ghStatus(scriptPath, args)
 }
 
 def alpacaGh(String scriptPath, String args = '') {
-    def status = alpacaGhStatus(scriptPath, args)
-    if (status != 0) {
-        error "gh step failed: ${status}"
-    }
+    alpacaLib().gh(scriptPath, args)
 }
 
 def alpacaPost() {
@@ -259,14 +238,8 @@ pipeline {
             script {
                 alpacaCommitNotes()
                 alpacaClearSkip()
-                if (fileExists('.cursor/mcp.json')) {
-                    bat 'del /q ".cursor\\mcp.json"'
-                }
-                if (fileExists('ci/alpaca/out/cursor-config/mcp.json')) {
-                    bat 'del /q "ci\\alpaca\\out\\cursor-config\\mcp.json"'
-                }
-                if (fileExists('ci/alpaca/out/jenkins-mcp.scrub')) {
-                    bat 'del /q "ci\\alpaca\\out\\jenkins-mcp.scrub"'
+                if (fileExists('ci/alpaca/pipeline.groovy')) {
+                    alpacaLib().scrubMcp()
                 }
             }
         }

@@ -41,5 +41,5 @@ end
 local code = A.run({ "gh", "pr", "ready", pr, "--repo", A.repo })
 if code ~= 0 then os.exit(code) end
 local body = A.out .. "/comment.md"
-A.write(body, "<!-- alpaca -->\r\n\r\n" .. reviewer .. " одобрил изменения. Снимаю черновик, PR готов.\r\n")
+A.write(body, A.stamp_job("<!-- alpaca -->\r\n\r\n" .. reviewer .. " одобрил изменения. Снимаю черновик, PR готов.\r\n"))
 os.exit(A.run({ "gh", "pr", "comment", pr, "--repo", A.repo, "--body-file", body }))

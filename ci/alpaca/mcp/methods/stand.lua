@@ -42,6 +42,7 @@ end
 
 local ports_tool = {
     name = "stand_ports",
+    agents = { "nikita" },
     description = "Проверяет порты стенда на 127.0.0.1 и возвращает, какие закрыты. Секретов в ответе нет.",
     inputSchema = schema({}),
     call = function()
@@ -67,6 +68,7 @@ local ports_tool = {
 
 local compose_tool = {
     name = "stand_compose",
+    agents = { "nikita" },
     description = "Возвращает compose-проект контейнера и текст его конфига. Пароли, секреты и токены в тексте заменены.",
     inputSchema = schema({
         name = { type = "string", description = "имя контейнера или сервиса" },

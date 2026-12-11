@@ -127,10 +127,29 @@ local run_tool = {
     end,
 }
 
+local installed_stamp = nil
+
+local function package_stamp(repo)
+    local acc = 0
+    local files = A.listfiles(repo .. "/src/ru/OInt")
+    table.sort(files)
+    for _, file in ipairs(files) do
+        local norm = file:gsub("\\", "/")
+        if not norm:find("/tests/", 1, true) and not norm:match("%.ospx$") then
+            local data = A.read(file) or ""
+            acc = (acc * 33 + #norm) % 2147483647
+            for i = 1, #data do
+                acc = (acc * 33 + data:byte(i)) % 2147483647
+            end
+        end
+    end
+    return acc
+end
+
 local test_tool = {
     name = "run_test",
     agents = runners,
-    description = "Ставит пакет oint из src/ru/OInt через opm build и opm install, затем запускает один тест: 1testrunner -run \"./src/ru/OInt/tests/...\" \"ИмяТеста\", как задание OneScript в Jenkins. Сначала вызови convert_ru_os, если менялась русская BSL. data.sqlite задание уже расшифровало в корень репозитория, как прогон тестов. Стенд этот метод не поднимает.",
+    description = "Ставит пакет oint из src/ru/OInt через opm build и opm install, затем запускает один тест за вызов: 1testrunner -run \"./src/ru/OInt/tests/...\" \"ИмяТеста\", как задание OneScript в Jenkins. Одно имя за раз — это формат 1testrunner, не лимит сессии. Вызывай снова для любого другого теста и после правки, пока нужные тесты не пройдут. Сначала вызови convert_ru_os, если менялась русская BSL. data.sqlite задание уже расшифровало в корень репозитория, как прогон тестов. Стенд этот метод не поднимает.",
     inputSchema = schema({
         module = { type = "string", description = "модуль теста, src/ru/OInt/tests/Modules/OPIt_FTP.os" },
         test = { type = "string", description = "имя запускаемого теста, например FT_РаботаСФайлами" },
@@ -143,14 +162,18 @@ local test_tool = {
         if not name then return nil, "bad test name" end
         local ver = package_version(repo)
         if not ver then return nil, "packagedef has no version" end
-        local built = run_cmd(repo .. "/src/ru/OInt", { "opm", "build" }, 300, "opm-build")
-        if not built then return nil, "opm build did not start" end
-        if not built:match("^exit 0\n") and built ~= "exit 0" then return built end
-        local ospx = "oint-" .. ver .. ".ospx"
-        local installed = run_cmd(repo .. "/src/ru/OInt", { "opm", "install", ospx }, 300, "opm-install")
-        os.remove(repo .. "/src/ru/OInt/" .. ospx)
-        if not installed then return nil, "opm install did not start" end
-        if not installed:match("^exit 0\n") and installed ~= "exit 0" then return installed end
+        local stamp = package_stamp(repo)
+        if stamp ~= installed_stamp then
+            local built = run_cmd(repo .. "/src/ru/OInt", { "opm", "build" }, 300, "opm-build")
+            if not built then return nil, "opm build did not start" end
+            if not built:match("^exit 0\n") and built ~= "exit 0" then return built end
+            local ospx = "oint-" .. ver .. ".ospx"
+            local installed = run_cmd(repo .. "/src/ru/OInt", { "opm", "install", ospx }, 300, "opm-install")
+            os.remove(repo .. "/src/ru/OInt/" .. ospx)
+            if not installed then return nil, "opm install did not start" end
+            if not installed:match("^exit 0\n") and installed ~= "exit 0" then return installed end
+            installed_stamp = stamp
+        end
         return run_cmd(repo, { "1testrunner", "-run", module, name }, 1500, "testrunner")
     end,
 }

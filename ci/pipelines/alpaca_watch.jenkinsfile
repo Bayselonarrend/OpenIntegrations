@@ -15,16 +15,19 @@ def lua(Map opts = [:], String scriptPath) {
 
 @NonCPS
 void enqueueQuietWatchDeletion(String jobName, int number) {
-    def left = new java.util.concurrent.atomic.AtomicInteger(4)
-    def task = null
-    task = {
+    scheduleQuietWatchDeletion(jobName, number, 4)
+}
+
+@NonCPS
+void scheduleQuietWatchDeletion(String jobName, int number, int left) {
+    def task = {
         def job = jenkins.model.Jenkins.instance.getItemByFullName(jobName)
         def finished = job == null ? null : job.getBuildByNumber(number)
         if (finished == null) {
             return
         }
-        if (finished.isBuilding() && left.decrementAndGet() > 0) {
-            jenkins.util.Timer.get().schedule(task, 20, java.util.concurrent.TimeUnit.SECONDS)
+        if (finished.isBuilding() && left > 1) {
+            scheduleQuietWatchDeletion(jobName, number, left - 1)
             return
         }
         if (!finished.isBuilding()) {

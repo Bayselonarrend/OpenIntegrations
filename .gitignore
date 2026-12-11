@@ -62,3 +62,4 @@ src/en/OInt/addins/*.zip
 /ci/alpaca/out/
 .agents/mcp/cache/
 .cursor/mcp.json
+.cursor/cli.json

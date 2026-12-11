@@ -17,16 +17,19 @@ def lua(Map opts = [:], String scriptPath) {
 
 @NonCPS
 void enqueueQuietReleaseDeletion(String jobName, int number) {
-    def left = new java.util.concurrent.atomic.AtomicInteger(4)
-    def task = null
-    task = {
+    scheduleQuietReleaseDeletion(jobName, number, 4)
+}
+
+@NonCPS
+void scheduleQuietReleaseDeletion(String jobName, int number, int left) {
+    def task = {
         def job = jenkins.model.Jenkins.instance.getItemByFullName(jobName)
         def finished = job == null ? null : job.getBuildByNumber(number)
         if (finished == null) {
             return
         }
-        if (finished.isBuilding() && left.decrementAndGet() > 0) {
-            jenkins.util.Timer.get().schedule(task, 20, java.util.concurrent.TimeUnit.SECONDS)
+        if (finished.isBuilding() && left > 1) {
+            scheduleQuietReleaseDeletion(jobName, number, left - 1)
             return
         }
         if (!finished.isBuilding()) {
@@ -61,21 +64,12 @@ def alpacaCredential(String agentId) {
     return 'gitksenia'
 }
 
+def alpacaLib() {
+    return load('ci/alpaca/pipeline.groovy')
+}
+
 def alpacaGhStatus(String scriptPath, String args = '') {
-    def status = 1
-    for (int attempt = 1; attempt <= 4; attempt++) {
-        withCredentials([usernamePassword(credentialsId: env.ALPACA_CREDENTIAL, usernameVariable: 'ALPACA_GH_USER', passwordVariable: 'GH_TOKEN')]) {
-            status = lua(args: args, returnStatus: true, scriptPath)
-        }
-        if (status == 0 || status == 2 || status == 3) {
-            return status
-        }
-        echo "gh attempt ${attempt} failed with ${status}"
-        if (attempt < 4) {
-            sleep(time: 15 * attempt, unit: 'SECONDS')
-        }
-    }
-    return status
+    return alpacaLib().ghStatus(scriptPath, args, true)
 }
 
 def alpacaPost() {
@@ -100,12 +94,7 @@ def alpacaLines(String path) {
 }
 
 def alpacaLog(String jobName, int number, int count) {
-    def out = 'ci/alpaca/out/downstream-log.txt'
-    def status = lua(args: "\"${jobName}\" ${number} ${count} ${out}", returnStatus: true, 'ci/alpaca/read-log.lua')
-    if (status != 0 || !fileExists(out)) {
-        return "log unavailable: ${jobName} #${number} (${status})"
-    }
-    return readFile(out)
+    return alpacaLib().readLog(jobName, number, count)
 }
 
 def alpacaReleaseCursor(String agentId) {
@@ -392,6 +381,16 @@ pipeline {
                             echo "Quiet build kept: ${err}"
                         }
                     }
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            script {
+                if (fileExists('ci/alpaca/pipeline.groovy')) {
+                    alpacaLib().scrubMcp()
                 }
             }
         }

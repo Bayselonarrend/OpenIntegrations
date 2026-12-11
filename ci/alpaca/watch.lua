@@ -58,12 +58,28 @@ local function other_jobs()
     return found
 end
 
+-- Writers share the test stand, so one Alpaca writer still waits for another.
+-- An unrelated Jenkins job does not hold that stand and does not block the queue.
+local function blocks_writer(name)
+    if name:find("AlpacaWatch", 1, true) then return false end
+    if name:find("AlpacaAddins", 1, true) then return false end
+    if name:find("AlpacaReview", 1, true) then return false end
+    if name:find("AlpacaWork", 1, true) then return true end
+    if name:find("AlpacaTest", 1, true) then return true end
+    if name:find("AlpacaAnalyze", 1, true) then return true end
+    if name:find("AlpacaPipelines", 1, true) then return true end
+    if name:find("AlpacaRelease", 1, true) then return true end
+    if name:find("BigFloppa", 1, true) then return true end
+    if name:find("OPITest", 1, true) then return true end
+    if name:find("OpiBuild", 1, true) then return true end
+    if name:find("OpiMain", 1, true) then return true end
+    return false
+end
+
 local function author_busy(running)
     for _, row in ipairs(running) do
         local name = row:gsub("%s+#%d+$", "")
-        if not name:find("AlpacaWatch", 1, true)
-            and not name:find("AlpacaAddins", 1, true)
-            and not name:find("AlpacaReview", 1, true) then
+        if blocks_writer(name) then
             return true
         end
     end
@@ -162,7 +178,7 @@ local function fresh_items()
     local list = {}
     local recent = A.json_out({
         "gh", "api",
-        "repos/" .. A.repo .. "/issues?state=open&sort=updated&direction=desc&per_page=20",
+        "repos/" .. A.repo .. "/issues?state=open&sort=updated&direction=desc&per_page=50",
     }, "gh api issues")
     if type(recent) ~= "table" then return list end
     if recent[1] == nil then
@@ -214,7 +230,7 @@ for _, agent in ipairs(A.agents()) do
                 "repo:" .. A.repo,
                 "mentions:" .. agent.login,
                 "is:open",
-                "--limit", "10", "--json", "number",
+                "--limit", "30", "--json", "number",
             }, "gh search issues")
             if type(hits) ~= "table" or hits[1] == nil then
                 print("agent=" .. agent.id .. " has no open mentions")

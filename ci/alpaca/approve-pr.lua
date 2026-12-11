@@ -24,6 +24,7 @@ if redacted > 0 then print("Removed Jenkins MCP token from the GitHub review") e
 if not text:find("<!-- alpaca -->", 1, true) then
     text = "<!-- alpaca -->\r\n\r\n" .. text
 end
+text = A.stamp_job(text)
 text = A.brief(text)
 if #text > 60000 then text = A.clip(text, 60000) end
 local payload = A.out .. "/approve.json"

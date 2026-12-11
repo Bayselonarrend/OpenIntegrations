@@ -3,7 +3,6 @@ local A = dofile(dir .. "/lib/alpaca.lua")
 
 local modes = {
     edit = true,
-    ["write-tests"] = true,
     ["translate-dict"] = true,
     ["explain-build"] = true,
     ["pick-tests"] = true,
@@ -118,6 +117,18 @@ if statCode ~= 0 or namesCode ~= 0 then
 end
 
 local sb = {}
+local skill = A.read(A.norm(A.root .. "/../../.agents/skills/alpaca/SKILL.md")) or ""
+if skill:sub(1, 3) == "---" then
+    local close = skill:find("\n---", 4, true)
+    if close then
+        local lineEnd = skill:find("\n", close + 4, true)
+        if lineEnd then skill = skill:sub(lineEnd + 1) end
+    end
+end
+if A.trim(skill) ~= "" then
+    sb[#sb + 1] = A.trim(skill)
+    sb[#sb + 1] = ""
+end
 sb[#sb + 1] = A.trim(A.read(agentPrompt) or "")
 sb[#sb + 1] = ""
 sb[#sb + 1] = A.trim(A.read(promptPath) or "")
@@ -162,7 +173,7 @@ if mode == "translate-dict" then
     end
 end
 
-if mode == "write-tests" then
+if mode == "confirm" then
     local pending = A.capture({ "git", "status", "--porcelain" })
     local diff = A.capture({ "git", "diff", "HEAD", "--", "src/ru/BSL/OpenIntegrations" })
     sb[#sb + 1] = ""

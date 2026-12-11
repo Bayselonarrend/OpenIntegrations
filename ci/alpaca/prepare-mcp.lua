@@ -112,7 +112,38 @@ if connected:find(marker, 1, true) then
     A.write(A.out .. "/jenkins-mcp.scrub", table.concat(remembered, "\n") .. "\n")
     connected = plain_replace(connected, marker, basic)
 end
+local function with_agent(text, agentId)
+    local data = A.decode(text, "mcp.json")
+    local servers = type(data) == "table" and data.mcpServers or nil
+    local alpaca = type(servers) == "table" and servers.alpaca or nil
+    if type(alpaca) ~= "table" then return text end
+    local env = alpaca.env
+    if type(env) ~= "table" or env == A.json.null then env = {} end
+    env.ALPACA_AGENT = agentId
+    alpaca.env = env
+    return A.json.encode(data)
+end
+
+local function platform_dir(cfg)
+    local localCfg = node(cfg, "local")
+    local exe = node(node(localCfg, "onecConfig"), "value")
+    if type(exe) ~= "string" or exe == "" then return nil end
+    exe = exe:gsub("\\", "/")
+    return exe:match("^(.*)/bin/[^/]+$")
+end
+
+local platformConfig = config
+local mainPlatform = git_show("origin/main:ci/config_global.json")
+if mainPlatform then
+    platformConfig = A.decode(mainPlatform, "origin/main:ci/config_global.json")
+end
+local platformPath = platform_dir(platformConfig)
+if platformPath then
+    connected = connected:gsub('("%-%-platform%-path"%s*,%s*")[^"]+(")', "%1" .. platformPath .. "%2")
+end
+
 print("MCP config: " .. agent.id)
+connected = with_agent(connected, agent.id)
 
 A.mkdirs(".cursor")
 A.write(".cursor/mcp.json", connected)
