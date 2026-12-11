@@ -48,7 +48,18 @@ pipeline {
                 // batch process is gone, and without this limit the caller waits out its own timeout.
                 timeout(time: 40, unit: 'MINUTES') {
                     withCredentials([string(credentialsId: 'gpgkey', variable: 'GPGKEY')]) {
-                        bat encoding: 'UTF-8', script:'chcp 65001 & oscript ./ci/os/MainProcessingScript.os %GPGKEY%'
+                        script {
+                            // Jenkinsfile is loaded from main, then the workspace becomes BRANCH.
+                            // A stale JenkinsTestsMethods.os on the issue branch reads the status
+                            // code on the HTTP client and aborts mirror generation. Run the copy
+                            // from main, then restore the branch file so the build commit leaves it.
+                            bat 'git fetch origin main --depth=1 && git checkout -f origin/main -- ci/os/internal/Classes/JenkinsTestsMethods.os'
+                            try {
+                                bat encoding: 'UTF-8', script:'chcp 65001 & oscript ./ci/os/MainProcessingScript.os %GPGKEY%'
+                            } finally {
+                                bat 'git checkout -f HEAD -- ci/os/internal/Classes/JenkinsTestsMethods.os'
+                            }
+                        }
                     }
                 }
             }
