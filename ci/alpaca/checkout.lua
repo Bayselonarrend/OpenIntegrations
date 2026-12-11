@@ -21,6 +21,7 @@ local function clear_skip(path)
     end
 end
 
+A.clear_shallow_lock()
 git({ "git", "fetch", "origin", "main" })
 local remote, remoteCode = A.capture({ "git", "ls-remote", "--heads", "origin", branch })
 if remoteCode ~= 0 then os.exit(remoteCode) end

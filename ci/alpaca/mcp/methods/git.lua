@@ -100,15 +100,22 @@ local function ensure_history(repo)
     if code ~= 0 or A.trim(text or "") ~= "true" then return end
     local exe = real_git()
     if not exe then return end
-    capture({
-        exe,
-        "--no-pager",
-        "-C", repo,
-        "fetch",
-        "--deepen=200",
-        "--quiet",
-        "origin",
-    })
+    local function deepen()
+        return capture({
+            exe,
+            "--no-pager",
+            "-C", repo,
+            "fetch",
+            "--deepen=200",
+            "--quiet",
+            "origin",
+        })
+    end
+    A.clear_shallow_lock(repo)
+    local _, fetchCode = deepen()
+    if fetchCode ~= 0 and A.clear_shallow_lock(repo) then
+        deepen()
+    end
 end
 
 local function rev_ok(value, default)

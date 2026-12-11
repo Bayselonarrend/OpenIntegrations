@@ -175,6 +175,7 @@ mklink /J C:\\j\\RebuildAddins "%WORKSPACE%" || exit /b 1
         stage('Publish') {
             steps {
                 script {
+                    lua('ci/alpaca/clear-shallow-lock.lua')
                     withCredentials([gitUsernamePassword(credentialsId: 'gitalpaca', gitToolName: 'Default')]) {
                         bat "git config user.email nikita.alpaca@openintegrations.dev"
                         bat 'git config user.name "Альпака Никита"'

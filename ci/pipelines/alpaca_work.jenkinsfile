@@ -527,9 +527,17 @@ pipeline {
                     if (rebuilt != 0) {
                         error "Add-in rebuild failed: ${rebuilt}"
                     }
+                    lua('ci/alpaca/clear-shallow-lock.lua')
                     def published = 1
                     withCredentials([gitUsernamePassword(credentialsId: 'gitalpaca', gitToolName: 'Default')]) {
                         published = lua(args: env.ALPACA_ADDINS, returnStatus: true, 'src/addins/publish-addins.lua')
+                    }
+                    if (published != 0 && fileExists('.git/shallow.lock')) {
+                        echo "Retrying add-in publish after a stale shallow lock"
+                        lua('ci/alpaca/clear-shallow-lock.lua')
+                        withCredentials([gitUsernamePassword(credentialsId: 'gitalpaca', gitToolName: 'Default')]) {
+                            published = lua(args: env.ALPACA_ADDINS, returnStatus: true, 'src/addins/publish-addins.lua')
+                        }
                     }
                     if (published != 0) {
                         writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nПубликация компонент не прошла. Новый цикл не запущен.\n\n@NikitaTheAlpaca\n"

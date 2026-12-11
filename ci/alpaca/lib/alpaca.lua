@@ -356,6 +356,44 @@ function A.norm(path)
     return out
 end
 
+function A.git_dir(start)
+    local dir = tostring(start or A.cwd()):gsub("\\", "/"):gsub("/+$", "")
+    while dir ~= "" do
+        local dot = dir .. "/.git"
+        if A.isfile(dot) then
+            local text = A.read(dot) or ""
+            local pointed = text:match("gitdir:%s*([^\r\n]+)")
+            if pointed and pointed ~= "" then
+                pointed = pointed:gsub("\\", "/"):gsub("%s+$", "")
+                if not pointed:match("^%a:/") and pointed:sub(1, 1) ~= "/" then
+                    if dir:sub(-1) == "/" then
+                        pointed = dir .. pointed
+                    else
+                        pointed = dir .. "/" .. pointed
+                    end
+                end
+                return pointed:gsub("/+$", "")
+            end
+        elseif A.isdir(dot) then
+            return dot
+        end
+        local parent = dir:match("^(.*)/[^/]+$")
+        if not parent or parent == dir then break end
+        dir = parent
+    end
+    return nil
+end
+
+-- A killed fetch --depth or --deepen leaves this file, and the next fetch stops.
+-- A lock held by a live git process stays: the delete fails and the caller retries later.
+function A.clear_shallow_lock(start)
+    local gitdir = A.git_dir(start)
+    if not gitdir then return false end
+    local lock = gitdir .. "/shallow.lock"
+    if not A.isfile(lock) then return false end
+    return os.remove(lock) and true or false
+end
+
 function A.cwd()
     local path = A.temp("cwd")
     -- On Windows `cd` is a builtin of the cmd that runs the script.
