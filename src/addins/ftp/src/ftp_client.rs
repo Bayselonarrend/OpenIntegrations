@@ -1,4 +1,5 @@
 use crate::configuration::FtpSettings;
+use crate::ftps_session::{SessionConnector, SessionStream};
 use crate::passive_establish;
 use base64::engine::general_purpose;
 use base64::Engine;
@@ -8,23 +9,18 @@ use common_janx::{janx, IntoJanx};
 use common_tcp::proxy_settings::ProxySettings;
 use common_tcp::tls_settings::TlsSettings;
 use common_utils::utils::{janx_error, janx_success};
-use rustls::{ClientConnection, StreamOwned};
 use serde::Serialize;
 use std::io::{copy, BufReader, Cursor, ErrorKind, Read, Write};
 use std::net::{SocketAddr, TcpStream};
 use std::str::FromStr;
 use std::string::String;
-use std::sync::Arc;
 use std::time::{Duration, Instant};
 use suppaftp::list::File;
 use suppaftp::types::Response;
-use suppaftp::{
-    DataStream, FtpError, FtpResult, FtpStream, Mode, RustlsConnector, RustlsFtpStream, Status,
-    TlsStream,
-};
+use suppaftp::{FtpError, FtpResult, FtpStream, ImplFtpStream, Mode, Status};
 
 pub enum FtpClient {
-    Secure(RustlsFtpStream),
+    Secure(ImplFtpStream<SessionStream>),
     Insecure(FtpStream),
 }
 
@@ -355,6 +351,7 @@ pub fn configure_ftp_client(
     tls_settings: Option<&TlsSettings>,
     proxy_settings: Option<&ProxySettings>,
     tcp_stream: TcpStream,
+    session: Option<std::sync::Arc<rustls::ClientConfig>>,
 ) -> Result<FtpClient, String> {
     let mode = if ftp_settings.passive {
         Mode::Passive
@@ -365,12 +362,15 @@ pub fn configure_ftp_client(
 
     if tls_settings.is_some_and(|s| s.use_tls) {
         let tls = tls_settings.unwrap();
-        let config = tls.get_rustls_config().map_err(|e| e.to_string())?;
+        let tls_connector = if let Some(config) = session {
+            SessionConnector::from_shared(config)
+        } else {
+            let config = tls.get_rustls_config_tls12().map_err(|e| e.to_string())?;
+            SessionConnector::new(config).0
+        };
 
-        let tls_connector = RustlsConnector::from(Arc::new(config));
-
-        let mut ftp_stream =
-            RustlsFtpStream::connect_with_stream(tcp_stream).map_err(|e| e.to_string())?;
+        let mut ftp_stream = ImplFtpStream::<SessionStream>::connect_with_stream(tcp_stream)
+            .map_err(|e| e.to_string())?;
 
         ftp_stream.set_mode(mode);
         ftp_stream.set_passive_nat_workaround(true);
@@ -383,18 +383,18 @@ pub fn configure_ftp_client(
         // забирает его в общий кэш до первой команды с каналом данных.
         let _ = secure_stream.noop();
 
-        if passive_proxy {
-            let ftp_settings_clone = ftp_settings.clone();
-            let proxy_settings_clone = proxy_settings.cloned();
-
-            secure_stream = secure_stream.passive_stream_builder(move |addr: SocketAddr| {
-                passive_establish::make_passive_proxy_stream(
-                    &ftp_settings_clone,
-                    &proxy_settings_clone,
-                    addr,
-                )
-            });
-        }
+        let ftp_settings_clone = ftp_settings.clone();
+        let proxy_settings_clone = proxy_settings.cloned();
+        secure_stream = secure_stream.passive_stream_builder(move |addr: SocketAddr| {
+            // Короткое чтение до открытия пассивного TCP: билет ещё может лежать
+            // на управляющем соединении после предыдущего ответа.
+            open_passive_socket(
+                &ftp_settings_clone,
+                &proxy_settings_clone,
+                passive_proxy,
+                addr,
+            )
+        });
 
         Ok(FtpClient::Secure(secure_stream))
     } else {
@@ -421,8 +421,21 @@ pub fn configure_ftp_client(
     }
 }
 
+fn open_passive_socket(
+    ftp_settings: &FtpSettings,
+    proxy_settings: &Option<ProxySettings>,
+    passive_proxy: bool,
+    addr: SocketAddr,
+) -> Result<TcpStream, FtpError> {
+    if passive_proxy {
+        passive_establish::make_passive_proxy_stream(ftp_settings, proxy_settings, addr)
+    } else {
+        TcpStream::connect(addr).map_err(FtpError::ConnectionError)
+    }
+}
+
 fn upload_secure<R: Read>(
-    stream: &mut RustlsFtpStream,
+    stream: &mut ImplFtpStream<SessionStream>,
     path: &str,
     reader: &mut R,
 ) -> Result<u64, String> {
@@ -434,66 +447,13 @@ fn upload_secure<R: Read>(
     data_stream
         .flush()
         .map_err(|e| format!("Upload error: {}", e))?;
-    // Билет TLS 1.3 одноразовый. Запись его не читает, и следующая команда
-    // открывает канал без повтора сессии: сервер отвечает 522.
-    remember_data_session(&mut data_stream)?;
+    // Билет канала забирает Drop потока, без ожидания данных STOR.
+    // Иначе сервер не присылает 226, пока клиент читает канал.
 
     stream
         .finalize_put_stream(data_stream)
         .map(|_| bytes)
         .map_err(|e| format!("Finalize error: {}", e))
-}
-
-fn remember_data_session<T>(stream: &mut DataStream<T>) -> Result<(), String>
-where
-    T: TlsStream<InnerStream = StreamOwned<ClientConnection, TcpStream>>,
-{
-    let DataStream::Ssl(tls) = stream else {
-        return Ok(());
-    };
-    let io = tls.mut_ref();
-    let previous = io.sock.read_timeout().ok().flatten();
-    let result = read_session_tickets(io);
-    let _ = io.sock.set_read_timeout(previous);
-    result
-}
-
-fn read_session_tickets(io: &mut StreamOwned<ClientConnection, TcpStream>) -> Result<(), String> {
-    let mut saw_bytes = false;
-    for _ in 0..8 {
-        let wait = if saw_bytes {
-            Duration::from_millis(50)
-        } else {
-            Duration::from_secs(1)
-        };
-        io.sock
-            .set_read_timeout(Some(wait))
-            .map_err(|e| format!("Upload error: {}", e))?;
-
-        match io.conn.read_tls(&mut io.sock) {
-            Ok(0) => break,
-            Ok(_) => {
-                saw_bytes = true;
-                io.conn
-                    .process_new_packets()
-                    .map_err(|e| format!("Upload error: {}", e))?;
-            }
-            Err(e) if e.kind() == ErrorKind::WouldBlock || e.kind() == ErrorKind::TimedOut => break,
-            Err(e) if e.kind() == ErrorKind::Interrupted => continue,
-            Err(e) => return Err(format!("Upload error: {}", e)),
-        }
-    }
-
-    while io.conn.wants_write() {
-        match io.conn.write_tls(&mut io.sock) {
-            Ok(0) => break,
-            Ok(_) => {}
-            Err(e) if e.kind() == ErrorKind::Interrupted => continue,
-            Err(e) if e.kind() == ErrorKind::WouldBlock || e.kind() == ErrorKind::TimedOut => break,
-            Err(e) => return Err(format!("Upload error: {}", e)),
-        }
-    }
-    Ok(())
 }
 
 fn upload_plain<R: Read>(

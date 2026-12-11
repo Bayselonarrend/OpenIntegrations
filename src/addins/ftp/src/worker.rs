@@ -10,17 +10,24 @@ use common_tcp::tcp_establish;
 use common_tcp::tls_settings::TlsSettings;
 use common_utils::utils::janx_error;
 
-fn value_to_error_string(value: JanxValue) -> String {
-    match value {
-        JanxValue::Object(map) => map
-            .get("error")
-            .and_then(|v| match v {
-                JanxValue::String(s) => Some(s.clone()),
-                _ => None,
-            })
-            .unwrap_or_else(|| "FTP client is not initialized".to_string()),
-        _ => "FTP client is not initialized".to_string(),
-    }
+fn session_died(text: &str) -> bool {
+    text.contains("522")
+        || text.contains("close_notify")
+        || text.contains("os error 10053")
+        || text.contains("os error 10054")
+        || text.contains("connection was aborted")
+        || text.contains("Connection reset")
+        || text.contains("broken pipe")
+}
+
+fn session_closed(value: &JanxValue) -> bool {
+    let JanxValue::Object(map) = value else {
+        return false;
+    };
+    let Some(JanxValue::String(text)) = map.get("error") else {
+        return false;
+    };
+    session_died(text)
 }
 
 use crate::configuration::FtpSettings;
@@ -117,6 +124,9 @@ pub enum WorkerCommand {
 struct Session {
     logger: Option<Arc<Logger>>,
     client: Option<FtpClient>,
+    ftp_settings: Option<FtpSettings>,
+    tls_settings: Option<TlsSettings>,
+    proxy_settings: Option<ProxySettings>,
 }
 
 impl Session {
@@ -124,6 +134,9 @@ impl Session {
         Self {
             logger,
             client: None,
+            ftp_settings: None,
+            tls_settings: None,
+            proxy_settings: None,
         }
     }
 
@@ -173,6 +186,7 @@ impl Session {
             tls_ref,
             proxy_settings.as_ref(),
             tcp_stream,
+            None,
         )?;
 
         let login = ftp_settings.login.as_deref();
@@ -180,9 +194,85 @@ impl Session {
 
         let auth = client.login(login, password)?;
 
+        self.ftp_settings = Some(ftp_settings);
+        self.tls_settings = tls_settings;
+        self.proxy_settings = proxy_settings;
         self.client = Some(auth);
         self.log("Connected to FTP");
         Ok(())
+    }
+
+    fn reconnect_shared(&mut self) -> Result<(), String> {
+        let config = crate::ftps_session::current_config().ok_or("no tls session")?;
+        let ftp_settings = self.ftp_settings.clone().ok_or("no ftp settings")?;
+        let tls_settings = self.tls_settings.clone();
+        let proxy_settings = self.proxy_settings.clone();
+        self.client = None;
+
+        let tcp_stream = tcp_establish::create_tcp_connection(
+            &ftp_settings.domain,
+            ftp_settings.port,
+            &proxy_settings,
+        )
+        .map_err(|e| e.to_string())?;
+        let w_timeout = Some(Duration::from_secs(ftp_settings.write_timeout));
+        let r_timeout = Some(Duration::from_secs(ftp_settings.read_timeout));
+        tcp_stream
+            .set_write_timeout(w_timeout)
+            .map_err(|e| e.to_string())?;
+        tcp_stream
+            .set_read_timeout(r_timeout)
+            .map_err(|e| e.to_string())?;
+
+        let client = ftp_client::configure_ftp_client(
+            &ftp_settings,
+            tls_settings.as_ref(),
+            proxy_settings.as_ref(),
+            tcp_stream,
+            Some(config),
+        )?;
+        let auth = client.login(
+            ftp_settings.login.as_deref(),
+            ftp_settings.password.as_deref(),
+        )?;
+        self.client = Some(auth);
+        Ok(())
+    }
+
+    fn retry_value(&mut self, mut op: impl FnMut(&mut FtpClient) -> JanxValue) -> JanxValue {
+        let Some(client) = self.client.as_mut() else {
+            return janx_error("FTP client is not initialized");
+        };
+        let result = op(client);
+        if !session_closed(&result) {
+            return result;
+        }
+        if self.reconnect_shared().is_err() {
+            return result;
+        }
+        let Some(client) = self.client.as_mut() else {
+            return result;
+        };
+        op(client)
+    }
+
+    fn retry_download(&mut self, path: &str) -> Result<Vec<u8>, String> {
+        let Some(client) = self.client.as_mut() else {
+            return Err("FTP client is not initialized".to_string());
+        };
+        match client.download_to_vec(path) {
+            Ok(buf) => Ok(buf),
+            Err(err) if session_died(&err) => {
+                if self.reconnect_shared().is_err() {
+                    return Err(err);
+                }
+                let Some(client) = self.client.as_mut() else {
+                    return Err(err);
+                };
+                client.download_to_vec(path)
+            }
+            Err(err) => Err(err),
+        }
     }
 
     fn close(&mut self) {
@@ -222,97 +312,55 @@ pub fn spawn_thread(
                     let _ = response.send(Ok(()));
                 }
                 WorkerCommand::GetWelcomeMsg { response } => {
-                    let result = match session.require_client() {
-                        Ok(c) => c.get_welcome_msg(),
-                        Err(e) => e,
-                    };
-                    let _ = response.send(result);
+                    let _ = response.send(session.retry_value(|c| c.get_welcome_msg()));
                 }
                 WorkerCommand::MakeDirectory { path, response } => {
-                    let result = match session.require_client() {
-                        Ok(c) => c.make_directory(&path),
-                        Err(e) => e,
-                    };
-                    let _ = response.send(result);
+                    let _ = response.send(session.retry_value(|c| c.make_directory(&path)));
                 }
                 WorkerCommand::RemoveDirectory { path, response } => {
-                    let result = match session.require_client() {
-                        Ok(c) => c.remove_directory(&path),
-                        Err(e) => e,
-                    };
-                    let _ = response.send(result);
+                    let _ = response.send(session.retry_value(|c| c.remove_directory(&path)));
                 }
                 WorkerCommand::ListDirectory { path, response } => {
-                    let result = match session.require_client() {
-                        Ok(c) => c.list_directory(&path),
-                        Err(e) => e,
-                    };
-                    let _ = response.send(result);
+                    let _ = response.send(session.retry_value(|c| c.list_directory(&path)));
                 }
                 WorkerCommand::UploadData {
                     path,
                     data,
                     response,
                 } => {
-                    let result = match session.require_client() {
-                        Ok(c) => c.upload_data(&path, &data),
-                        Err(e) => e,
-                    };
-                    let _ = response.send(result);
+                    let _ = response.send(session.retry_value(|c| c.upload_data(&path, &data)));
                 }
                 WorkerCommand::UploadFile {
                     path,
                     filepath,
                     response,
                 } => {
-                    let result = match session.require_client() {
-                        Ok(c) => c.upload_file(&path, &filepath),
-                        Err(e) => e,
-                    };
-                    let _ = response.send(result);
+                    let _ = response.send(session.retry_value(|c| c.upload_file(&path, &filepath)));
                 }
                 WorkerCommand::RemoveFile { path, response } => {
-                    let result = match session.require_client() {
-                        Ok(c) => c.remove_file(&path),
-                        Err(e) => e,
-                    };
-                    let _ = response.send(result);
+                    let _ = response.send(session.retry_value(|c| c.remove_file(&path)));
                 }
                 WorkerCommand::ObjectSize { path, response } => {
-                    let result = match session.require_client() {
-                        Ok(c) => c.object_size(&path),
-                        Err(e) => e,
-                    };
-                    let _ = response.send(result);
+                    let _ = response.send(session.retry_value(|c| c.object_size(&path)));
                 }
                 WorkerCommand::RenameObject {
                     path,
                     new_path,
                     response,
                 } => {
-                    let result = match session.require_client() {
-                        Ok(c) => c.rename_object(&path, &new_path),
-                        Err(e) => e,
-                    };
-                    let _ = response.send(result);
+                    let _ = response
+                        .send(session.retry_value(|c| c.rename_object(&path, &new_path)));
                 }
                 WorkerCommand::DownloadToFile {
                     path,
                     filepath,
                     response,
                 } => {
-                    let result = match session.require_client() {
-                        Ok(c) => c.download_to_file(&path, &filepath),
-                        Err(e) => e,
-                    };
-                    let _ = response.send(result);
+                    let _ = response
+                        .send(session.retry_value(|c| c.download_to_file(&path, &filepath)));
                 }
                 WorkerCommand::DownloadToBuffer { path, response } => {
-                    let result = match session.require_client() {
-                        Ok(c) => c.download_to_vec(&path),
-                        Err(e) => Err(value_to_error_string(e)),
-                    };
-                    let _ = response.send(result);
+                    let _ = response.send(session.retry_download(&path));
                 }
                 WorkerCommand::Ping { response } => {
                     let result = match session.require_client() {
@@ -322,39 +370,21 @@ pub fn spawn_thread(
                     let _ = response.send(result);
                 }
                 WorkerCommand::ExecuteCommand { command, response } => {
-                    let result = match session.require_client() {
-                        Ok(c) => c.execute_command(&command),
-                        Err(e) => e,
-                    };
-                    let _ = response.send(result);
+                    let _ = response.send(session.retry_value(|c| c.execute_command(&command)));
                 }
                 WorkerCommand::GetCurrentDirectory { response } => {
-                    let result = match session.require_client() {
-                        Ok(c) => c.get_current_directory(),
-                        Err(e) => e,
-                    };
-                    let _ = response.send(result);
+                    let _ = response.send(session.retry_value(|c| c.get_current_directory()));
                 }
                 WorkerCommand::ChangeCurrentDirectory { path, response } => {
-                    let result = match session.require_client() {
-                        Ok(c) => c.change_current_directory(&path),
-                        Err(e) => e,
-                    };
-                    let _ = response.send(result);
+                    let _ =
+                        response.send(session.retry_value(|c| c.change_current_directory(&path)));
                 }
                 WorkerCommand::GetFeatures { response } => {
-                    let result = match session.require_client() {
-                        Ok(c) => c.get_features(),
-                        Err(e) => e,
-                    };
-                    let _ = response.send(result);
+                    let _ = response.send(session.retry_value(|c| c.get_features()));
                 }
                 WorkerCommand::ExecuteStandardCommand { command, response } => {
-                    let result = match session.require_client() {
-                        Ok(c) => c.execute_standard_command(&command),
-                        Err(e) => e,
-                    };
-                    let _ = response.send(result);
+                    let _ =
+                        response.send(session.retry_value(|c| c.execute_standard_command(&command)));
                 }
                 WorkerCommand::SetLogger { logger, response } => {
                     session.logger = Some(logger);

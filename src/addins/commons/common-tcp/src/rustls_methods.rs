@@ -19,6 +19,15 @@ impl TlsSettings {
         self.build_rustls_config(rustls::ALL_VERSIONS)
     }
 
+    /// FTPS с require_ssl_reuse. vsftpd не выдаёт билет на первом рукопожатии
+    /// процесса и после неудачного reuse закрывает управляющее соединение.
+    /// Билет TLS 1.2 появляется на рукопожатии канала данных. Следующее
+    /// соединение с тем же кэшем его возобновляет. TLS 1.3 кладёт одноразовый
+    /// билет уже после Finished, и к ClientHello канала его ещё нет.
+    pub fn get_rustls_config_tls12(&self) -> Result<ClientConfig, String> {
+        self.build_rustls_config(&[&rustls::version::TLS12])
+    }
+
     fn build_rustls_config(
         &self,
         versions: &[&'static rustls::SupportedProtocolVersion],
