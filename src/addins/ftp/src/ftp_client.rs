@@ -379,6 +379,10 @@ pub fn configure_ftp_client(
             .into_secure(tls_connector, &ftp_settings.domain)
             .map_err(|e| e.to_string())?;
 
+        // Билет TLS 1.3 приходит следом за рукопожатием. Ответ на NOOP
+        // забирает его в общий кэш до первой команды с каналом данных.
+        let _ = secure_stream.noop();
+
         if passive_proxy {
             let ftp_settings_clone = ftp_settings.clone();
             let proxy_settings_clone = proxy_settings.cloned();
