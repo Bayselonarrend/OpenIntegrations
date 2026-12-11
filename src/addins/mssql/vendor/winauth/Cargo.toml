@@ -1,0 +1,17 @@
+[package]
+name = "winauth"
+version = "0.0.5"
+edition = "2018"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "NTLMv2 for tiberius. Fork of winauth 0.0.5 with rand 0.8.6 (GHSA-cq8v-f236-94qc)."
+
+[dependencies]
+base64 = "0.10"
+bitflags = "1.1"
+byteorder = "1.2.0"
+md5 = "0.6.1"
+rand = "0.8.6"
+
+[target.'cfg(windows)'.dependencies]
+winapi = { version = "0.3", features = ["winerror", "sspi"] }
