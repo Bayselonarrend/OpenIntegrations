@@ -15,30 +15,6 @@ def lua(Map opts = [:], String scriptPath) {
 // Create the job once by hand. A build with VERSION=x.y.z opens two draft PRs.
 // A build without VERSION continues the open release. Cron polls for the owner's answer.
 
-@NonCPS
-void enqueueQuietReleaseDeletion(String jobName, int number) {
-    scheduleQuietReleaseDeletion(jobName, number, 4)
-}
-
-@NonCPS
-void scheduleQuietReleaseDeletion(String jobName, int number, int left) {
-    def task = {
-        def job = jenkins.model.Jenkins.instance.getItemByFullName(jobName)
-        def finished = job == null ? null : job.getBuildByNumber(number)
-        if (finished == null) {
-            return
-        }
-        if (finished.isBuilding() && left > 1) {
-            scheduleQuietReleaseDeletion(jobName, number, left - 1)
-            return
-        }
-        if (!finished.isBuilding()) {
-            finished.delete()
-        }
-    } as Runnable
-    jenkins.util.Timer.get().schedule(task, 20, java.util.concurrent.TimeUnit.SECONDS)
-}
-
 // Jenkins checkout fetches with depth 1 before any later script can run.
 // A leftover shallow.lock from a killed deepen blocks that fetch.
 def alpacaClearShallowLock() {
@@ -119,6 +95,7 @@ pipeline {
     options {
         skipDefaultCheckout()
         disableConcurrentBuilds()
+        buildDiscarder(logRotator(numToKeepStr: '40'))
         timeout(time: 18, unit: 'HOURS')
         timestamps()
     }
@@ -374,12 +351,8 @@ pipeline {
                         error "Unknown release action: ${action}"
                     }
 
-                    if (quiet && currentBuild.currentResult == 'SUCCESS') {
-                        try {
-                            enqueueQuietReleaseDeletion(env.JOB_NAME, env.BUILD_NUMBER as int)
-                        } catch (err) {
-                            echo "Quiet build kept: ${err}"
-                        }
+                    if (quiet) {
+                        currentBuild.description = currentBuild.description ?: 'idle'
                     }
                 }
             }

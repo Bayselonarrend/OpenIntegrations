@@ -13,30 +13,6 @@ def lua(Map opts = [:], String scriptPath) {
 // Script path: ci/pipelines/alpaca_watch.jenkinsfile
 // Agent label: windows. The windows agent needs gh. Issue and PR calls use GH_TOKEN from gitalpaca.
 
-@NonCPS
-void enqueueQuietWatchDeletion(String jobName, int number) {
-    scheduleQuietWatchDeletion(jobName, number, 4)
-}
-
-@NonCPS
-void scheduleQuietWatchDeletion(String jobName, int number, int left) {
-    def task = {
-        def job = jenkins.model.Jenkins.instance.getItemByFullName(jobName)
-        def finished = job == null ? null : job.getBuildByNumber(number)
-        if (finished == null) {
-            return
-        }
-        if (finished.isBuilding() && left > 1) {
-            scheduleQuietWatchDeletion(jobName, number, left - 1)
-            return
-        }
-        if (!finished.isBuilding()) {
-            finished.delete()
-        }
-    } as Runnable
-    jenkins.util.Timer.get().schedule(task, 20, java.util.concurrent.TimeUnit.SECONDS)
-}
-
 pipeline {
     agent { label 'windows' }
 
@@ -111,18 +87,4 @@ pipeline {
         }
     }
 
-    post {
-        cleanup {
-            script {
-                def note = currentBuild.description ?: ''
-                if (currentBuild.currentResult == 'SUCCESS' && !note.trim()) {
-                    try {
-                        enqueueQuietWatchDeletion(env.JOB_NAME, env.BUILD_NUMBER as int)
-                    } catch (err) {
-                        echo "Quiet build kept: ${err}"
-                    }
-                }
-            }
-        }
-    }
 }
