@@ -11259,7 +11259,7 @@
     }
    ],
    "example": "```bsl title=\"1C:Enterprise/OneScript code example\"\n    Result = OPI_FTP.GetLoggingSettings(True, 100, GetTempFileName());\n```",
-   "result": "```json title=\"Result\"\n{\n \"mode\": \"both\",\n \"max_entries\": 100,\n \"file_path\": \"C:\\\\Users\\\\bayselonarrend\\\\AppData\\\\Local\\\\Temp\\\\3yhpmybx.5rt\"\n}\n```"
+   "result": "```json title=\"Result\"\n{\n \"mode\": \"both\",\n \"max_entries\": 100,\n \"file_path\": \"C:\\\\Users\\\\bayselonarrend\\\\AppData\\\\Local\\\\Temp\\\\2z233tq1.nxq\"\n}\n```"
   },
   {
    "library": "FTP",
@@ -11295,7 +11295,7 @@
     }
    ],
    "example": "```bsl title=\"1C:Enterprise/OneScript code example\"\n    LogFile         = GetTempFileName(\"txt\");\n    LoggingSettings = OPI_FTP.GetLoggingSettings(True, 100, LogFile);\n\n    Host     = \"172.33.0.10\";\n    Port     = \"21\";\n    Login    = \"bayselonarrend\";\n    Password = \"12we...\";\n\n    UseProxy = True;\n    FTPS     = True;\n\n    ProxySettings = Undefined;\n    TLSSettings   = Undefined;\n\n    FTPSettings = OPI_FTP.GetConnectionSettings(Host, Port, Login, Password);\n\n    If UseProxy Then\n\n        ProxyType = \"http\";\n\n        ProxyAddress  = \"127.0.0.1\";\n        ProxyPort     = \"8071\";\n        ProxyLogin    = \"proxyuser\";\n        ProxyPassword = \"12we...\";\n\n        ProxySettings = OPI_FTP.GetProxySettings(ProxyAddress, ProxyPort, ProxyType, ProxyLogin, ProxyPassword);\n\n    EndIf;\n\n    If FTPS Then\n        TLSSettings = OPI_FTP.GetTLSSettings(True);\n    EndIf;\n\n    Connection = OPI_FTP.CreateConnection(FTPSettings, ProxySettings, TLSSettings, LoggingSettings);\n\n    If Not OPI_FTP.IsConnector(Connection) Then\n        Raise OPI_Tools.JSONString(Connection);\n    EndIf;\n\n    Result = OPI_FTP.Ping(Connection);\n\n    Result = OPI_FTP.GetLog(Connection);\n```",
-   "result": "```json title=\"Result\"\n{\n \"logs\": [\n  \"[2026-12-11 16:54:31.466] Connecting to FTP...\",\n  \"[2026-12-11 16:54:31.477] Connected to FTP\",\n  \"[2026-12-11 16:54:32.084] Closing FTP connection\"\n ],\n \"result\": true,\n \"returned\": 3,\n \"total\": 3\n}\n```"
+   "result": "```json title=\"Result\"\n{\n \"logs\": [\n  \"[2026-12-11 18:50:53.017] Connecting to FTP...\",\n  \"[2026-12-11 18:50:53.027] Connected to FTP\",\n  \"[2026-12-11 18:50:53.637] Closing FTP connection\"\n ],\n \"result\": true,\n \"returned\": 3,\n \"total\": 3\n}\n```"
   },
   {
    "library": "FTP",
