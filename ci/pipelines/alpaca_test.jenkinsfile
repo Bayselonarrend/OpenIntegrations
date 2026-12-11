@@ -308,7 +308,12 @@ pipeline {
                             downstream = load('ci/alpaca/bsl-build.groovy').startBuild()
                         } catch (err) {
                             buildOk = false
-                            writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nСборка зеркал не стартовала, тесты OneScript не запускались.\n\n${err}\n\n@NikitaTheAlpaca\n"
+                            def detail = "${err}"
+                            def lead = 'Сборка зеркал не стартовала, тесты OneScript не запускались.'
+                            if (detail.contains('Timeout has been exceeded')) {
+                                lead = 'Ожидание сборки зеркал прервано по таймауту, тесты OneScript не запускались.'
+                            }
+                            writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\n${lead}\n\n${detail}\n\n@NikitaTheAlpaca\n"
                         }
                         if (buildOk && (downstream.result ?: 'UNKNOWN') != 'SUCCESS') {
                             buildOk = false

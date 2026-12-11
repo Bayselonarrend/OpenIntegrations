@@ -44,8 +44,12 @@ pipeline {
 
         stage('Build') {
             steps {
-                withCredentials([string(credentialsId: 'gpgkey', variable: 'GPGKEY')]) {
-                    bat encoding: 'UTF-8', script:'chcp 65001 & oscript ./ci/os/MainProcessingScript.os %GPGKEY%'
+                // A normal run finishes within 10 minutes. After a controller reboot the
+                // batch process is gone, and without this limit the caller waits out its own timeout.
+                timeout(time: 40, unit: 'MINUTES') {
+                    withCredentials([string(credentialsId: 'gpgkey', variable: 'GPGKEY')]) {
+                        bat encoding: 'UTF-8', script:'chcp 65001 & oscript ./ci/os/MainProcessingScript.os %GPGKEY%'
+                    }
                 }
             }
         }
