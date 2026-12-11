@@ -106,8 +106,19 @@ def alpacaNoChanges() {
         env.ALPACA_TESTS = 'true'
         return
     }
-    def marker = fileExists('ci/alpaca/out/started.txt') ? '' : "<!-- alpaca-start -->\n\n"
-    writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n${marker}Агент не менял код. Сборка, тесты и публикация не запускались. Новый цикл не запущен.\n"
+    def wantPr = lua(returnStatus: true, 'ci/alpaca/want-pr.lua')
+    if (wantPr != 0 && wantPr != 2) {
+        error "Could not read the pull request request: ${wantPr}"
+    }
+    if (!fileExists('ci/alpaca/out/comment.md')) {
+        def marker = fileExists('ci/alpaca/out/started.txt') ? '' : "<!-- alpaca-start -->\n\n"
+        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n${marker}Агент не менял код. Сборка, тесты и публикация не запускались. Новый цикл не запущен.\n"
+    }
+    if (wantPr == 0) {
+        // open_pr: publish after ensure-pr so the comment lands on the PR and can wake the reviewer
+        env.ALPACA_DEFER_POST = 'true'
+        return
+    }
     alpacaPost()
     currentBuild.description = 'no code changes'
 }
@@ -431,6 +442,10 @@ pipeline {
                     }
                     def requested = lua(returnStatus: true, 'ci/alpaca/want-pr.lua')
                     if (requested == 2) {
+                        if (env.ALPACA_DEFER_POST == 'true') {
+                            alpacaPost()
+                            currentBuild.description = 'no code changes'
+                        }
                         return
                     }
                     if (requested != 0) {
@@ -438,6 +453,15 @@ pipeline {
                     }
                     withCredentials([gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default')]) {
                         alpacaGh('ci/alpaca/ensure-pr.lua')
+                    }
+                    if (env.ALPACA_DEFER_POST == 'true') {
+                        lua('ci/alpaca/mention-reviewer.lua')
+                        alpacaPost()
+                        bat 'del /f /q ci\\alpaca\\out\\comment.md ci\\alpaca\\out\\say-queued.txt 2>nul'
+                        currentBuild.description = 'opened PR'
+                    } else if (fileExists('ci/alpaca/out/say-queued.txt')) {
+                        alpacaPost()
+                        bat 'del /f /q ci\\alpaca\\out\\comment.md ci\\alpaca\\out\\say-queued.txt 2>nul'
                     }
                 }
             }

@@ -17,7 +17,6 @@ local function schema(props, required)
 end
 
 local silent_modes = {
-    edit = true,
     ["pick-tests"] = true,
     ["translate-dict"] = true,
 }
@@ -51,6 +50,7 @@ end
 local function queue(text, verdict)
     A.mkdirs(A.out)
     A.write(A.out .. "/comment.md", text)
+    A.write(A.out .. "/say-queued.txt", "1\n")
     if verdict and verdict ~= "" then
         A.write(A.out .. "/verdict.txt", verdict .. "\n")
     else
