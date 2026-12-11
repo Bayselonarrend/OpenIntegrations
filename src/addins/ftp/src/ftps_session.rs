@@ -39,33 +39,21 @@ pub struct SessionConnector {
     slot: Arc<ControlSlot>,
 }
 
-static CURRENT_CONFIG: Mutex<Option<Arc<ClientConfig>>> = Mutex::new(None);
-
 impl SessionConnector {
-    pub fn new(config: ClientConfig) -> (Self, Arc<ControlSlot>) {
-        let config = Arc::new(config);
-        *CURRENT_CONFIG.lock().unwrap_or_else(|err| err.into_inner()) = Some(config.clone());
-        let slot = ControlSlot::new();
-        (
-            Self {
-                config,
-                slot: slot.clone(),
-            },
-            slot,
-        )
+    pub fn new(config: ClientConfig) -> Self {
+        Self::from_shared(Arc::new(config))
     }
 
     pub fn from_shared(config: Arc<ClientConfig>) -> Self {
-        let slot = ControlSlot::new();
-        Self { config, slot }
+        Self {
+            config,
+            slot: ControlSlot::new(),
+        }
     }
-}
 
-pub fn current_config() -> Option<Arc<ClientConfig>> {
-    CURRENT_CONFIG
-        .lock()
-        .unwrap_or_else(|err| err.into_inner())
-        .clone()
+    pub fn config(&self) -> Arc<ClientConfig> {
+        Arc::clone(&self.config)
+    }
 }
 
 impl std::fmt::Debug for SessionConnector {

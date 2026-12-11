@@ -2,6 +2,8 @@ use std::sync::mpsc::Sender;
 use std::sync::Arc;
 use std::time::Duration;
 
+use rustls::ClientConfig;
+
 use common_backend::SyncBackendThread;
 use common_core::JanxValue;
 use common_logs::Logger;
@@ -127,6 +129,8 @@ struct Session {
     ftp_settings: Option<FtpSettings>,
     tls_settings: Option<TlsSettings>,
     proxy_settings: Option<ProxySettings>,
+    /// Кэш TLS этого соединения. Второе ОткрытьСоединение его не подменяет.
+    tls_config: Option<Arc<ClientConfig>>,
 }
 
 impl Session {
@@ -137,6 +141,7 @@ impl Session {
             ftp_settings: None,
             tls_settings: None,
             proxy_settings: None,
+            tls_config: None,
         }
     }
 
@@ -181,7 +186,7 @@ impl Session {
             .set_read_timeout(r_timeout)
             .map_err(|e| e.to_string())?;
 
-        let client = ftp_client::configure_ftp_client(
+        let (client, tls_config) = ftp_client::configure_ftp_client(
             &ftp_settings,
             tls_ref,
             proxy_settings.as_ref(),
@@ -197,13 +202,14 @@ impl Session {
         self.ftp_settings = Some(ftp_settings);
         self.tls_settings = tls_settings;
         self.proxy_settings = proxy_settings;
+        self.tls_config = tls_config;
         self.client = Some(auth);
         self.log("Connected to FTP");
         Ok(())
     }
 
     fn reconnect_shared(&mut self) -> Result<(), String> {
-        let config = crate::ftps_session::current_config().ok_or("no tls session")?;
+        let config = self.tls_config.clone().ok_or("no tls session")?;
         let ftp_settings = self.ftp_settings.clone().ok_or("no ftp settings")?;
         let tls_settings = self.tls_settings.clone();
         let proxy_settings = self.proxy_settings.clone();
@@ -224,7 +230,7 @@ impl Session {
             .set_read_timeout(r_timeout)
             .map_err(|e| e.to_string())?;
 
-        let client = ftp_client::configure_ftp_client(
+        let (client, _) = ftp_client::configure_ftp_client(
             &ftp_settings,
             tls_settings.as_ref(),
             proxy_settings.as_ref(),
@@ -276,6 +282,7 @@ impl Session {
     }
 
     fn close(&mut self) {
+        self.tls_config = None;
         if let Some(mut client) = self.client.take() {
             self.log("Closing FTP connection");
             match &mut client {

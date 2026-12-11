@@ -9,11 +9,13 @@ use common_janx::{janx, IntoJanx};
 use common_tcp::proxy_settings::ProxySettings;
 use common_tcp::tls_settings::TlsSettings;
 use common_utils::utils::{janx_error, janx_success};
+use rustls::ClientConfig;
 use serde::Serialize;
 use std::io::{copy, BufReader, Cursor, ErrorKind, Read, Write};
 use std::net::{SocketAddr, TcpStream};
 use std::str::FromStr;
 use std::string::String;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 use suppaftp::list::File;
 use suppaftp::types::Response;
@@ -351,8 +353,8 @@ pub fn configure_ftp_client(
     tls_settings: Option<&TlsSettings>,
     proxy_settings: Option<&ProxySettings>,
     tcp_stream: TcpStream,
-    session: Option<std::sync::Arc<rustls::ClientConfig>>,
-) -> Result<FtpClient, String> {
+    session: Option<Arc<ClientConfig>>,
+) -> Result<(FtpClient, Option<Arc<ClientConfig>>), String> {
     let mode = if ftp_settings.passive {
         Mode::Passive
     } else {
@@ -366,8 +368,9 @@ pub fn configure_ftp_client(
             SessionConnector::from_shared(config)
         } else {
             let config = tls.get_rustls_config_tls12().map_err(|e| e.to_string())?;
-            SessionConnector::new(config).0
+            SessionConnector::new(config)
         };
+        let tls_config = tls_connector.config();
 
         let mut ftp_stream = ImplFtpStream::<SessionStream>::connect_with_stream(tcp_stream)
             .map_err(|e| e.to_string())?;
@@ -380,7 +383,7 @@ pub fn configure_ftp_client(
             .map_err(|e| e.to_string())?;
 
         // Билет TLS 1.3 приходит следом за рукопожатием. Ответ на NOOP
-        // забирает его в общий кэш до первой команды с каналом данных.
+        // забирает его в кэш этого соединения до первой команды с каналом данных.
         let _ = secure_stream.noop();
 
         let ftp_settings_clone = ftp_settings.clone();
@@ -396,7 +399,7 @@ pub fn configure_ftp_client(
             )
         });
 
-        Ok(FtpClient::Secure(secure_stream))
+        Ok((FtpClient::Secure(secure_stream), Some(tls_config)))
     } else {
         let mut ftp_stream =
             FtpStream::connect_with_stream(tcp_stream).map_err(|e| e.to_string())?;
@@ -417,7 +420,7 @@ pub fn configure_ftp_client(
             });
         }
 
-        Ok(FtpClient::Insecure(ftp_stream))
+        Ok((FtpClient::Insecure(ftp_stream), None))
     }
 }
 
