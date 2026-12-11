@@ -6,3 +6,4 @@
 Снова руками гоняю oscript и 1testrunner: MCP alpaca в сессии не подключён. Закрыли бы run_os и run_test.
 Снова руками собираю пакет opm и запускаю один тест 1testrunner: MCP alpaca в сессии не подключён. Закрыл бы run_test.
 Снова вызываю git_log, notes_write и answer через lua: MCP alpaca не подключён к сессии. Закрыл бы подключённый сервер alpaca.
+Снова пишу commit_message и заметку через lua: MCP alpaca в сессии не подключён. Закрыл бы подключённый сервер alpaca.

@@ -8,6 +8,7 @@ use common_janx::{janx, IntoJanx};
 use common_tcp::proxy_settings::ProxySettings;
 use common_tcp::tls_settings::TlsSettings;
 use common_utils::utils::{janx_error, janx_success};
+use rustls::{ClientConnection, StreamOwned};
 use serde::Serialize;
 use std::io::{copy, BufReader, Cursor, ErrorKind, Read, Write};
 use std::net::{SocketAddr, TcpStream};
@@ -17,7 +18,10 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 use suppaftp::list::File;
 use suppaftp::types::Response;
-use suppaftp::{FtpError, FtpResult, FtpStream, Mode, RustlsConnector, RustlsFtpStream, Status};
+use suppaftp::{
+    DataStream, FtpError, FtpResult, FtpStream, Mode, RustlsConnector, RustlsFtpStream, Status,
+    TlsStream,
+};
 
 pub enum FtpClient {
     Secure(RustlsFtpStream),
@@ -423,12 +427,69 @@ fn upload_secure<R: Read>(
         .map_err(|e| format!("Data stream error: {}", e))?;
 
     let bytes = copy(reader, &mut data_stream).map_err(|e| format!("Upload error: {}", e))?;
-    wait_for_writable(&mut data_stream, Duration::from_secs(5))?;
+    data_stream
+        .flush()
+        .map_err(|e| format!("Upload error: {}", e))?;
+    // Билет TLS 1.3 одноразовый. Запись его не читает, и следующая команда
+    // открывает канал без повтора сессии: сервер отвечает 522.
+    remember_data_session(&mut data_stream)?;
 
     stream
         .finalize_put_stream(data_stream)
         .map(|_| bytes)
         .map_err(|e| format!("Finalize error: {}", e))
+}
+
+fn remember_data_session<T>(stream: &mut DataStream<T>) -> Result<(), String>
+where
+    T: TlsStream<InnerStream = StreamOwned<ClientConnection, TcpStream>>,
+{
+    let DataStream::Ssl(tls) = stream else {
+        return Ok(());
+    };
+    let io = tls.mut_ref();
+    let previous = io.sock.read_timeout().ok().flatten();
+    let result = read_session_tickets(io);
+    let _ = io.sock.set_read_timeout(previous);
+    result
+}
+
+fn read_session_tickets(io: &mut StreamOwned<ClientConnection, TcpStream>) -> Result<(), String> {
+    let mut saw_bytes = false;
+    for _ in 0..8 {
+        let wait = if saw_bytes {
+            Duration::from_millis(50)
+        } else {
+            Duration::from_secs(1)
+        };
+        io.sock
+            .set_read_timeout(Some(wait))
+            .map_err(|e| format!("Upload error: {}", e))?;
+
+        match io.conn.read_tls(&mut io.sock) {
+            Ok(0) => break,
+            Ok(_) => {
+                saw_bytes = true;
+                io.conn
+                    .process_new_packets()
+                    .map_err(|e| format!("Upload error: {}", e))?;
+            }
+            Err(e) if e.kind() == ErrorKind::WouldBlock || e.kind() == ErrorKind::TimedOut => break,
+            Err(e) if e.kind() == ErrorKind::Interrupted => continue,
+            Err(e) => return Err(format!("Upload error: {}", e)),
+        }
+    }
+
+    while io.conn.wants_write() {
+        match io.conn.write_tls(&mut io.sock) {
+            Ok(0) => break,
+            Ok(_) => {}
+            Err(e) if e.kind() == ErrorKind::Interrupted => continue,
+            Err(e) if e.kind() == ErrorKind::WouldBlock || e.kind() == ErrorKind::TimedOut => break,
+            Err(e) => return Err(format!("Upload error: {}", e)),
+        }
+    }
+    Ok(())
 }
 
 fn upload_plain<R: Read>(

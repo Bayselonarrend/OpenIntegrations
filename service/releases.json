@@ -138,6 +138,12 @@
                 "description_en": "Restored support for the legacy `ssh-rsa` host key algorithm for SSH/SFTP servers that no longer offer modern host keys #119"
             },
             {
+                "lib": "FTP",
+                "icon": "media/FTP.png",
+                "description_ru": "Канал данных FTPS возобновляет TLS-сессию управляющего соединения: список каталога и загрузка файла проходят на сервере, который требует повтор сессии",
+                "description_en": "The FTPS data connection resumes the control connection TLS session, so directory listing and file upload succeed on a server that requires session reuse"
+            },
+            {
                 "lib": "All",
                 "icon": "media/logo.png",
                 "description_ru": "Убрана проверка режима совместимости в расширении для более простого обновления через панель управления в версии для 1С:Предприятие",
