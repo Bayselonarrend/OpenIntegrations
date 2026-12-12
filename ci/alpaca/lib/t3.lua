@@ -157,26 +157,13 @@ return function(A)
         save_settings(file, settings)
     end
 
-    -- One agent turn in a new thread of the checkout.
+    -- One agent turn: a new thread of the checkout, or a new turn of an interrupted one.
     -- Exit code: 0 completed, 2 waiting for a person, 1 anything else.
-    function T.run(opts)
-        local argv = { command(), "thread", "start", opts.workspace, opts.prompt, "--title", opts.title, "--json" }
-        if opts.provider then
-            argv[#argv + 1] = "--provider"
-            argv[#argv + 1] = opts.provider
-            argv[#argv + 1] = "--model"
-            argv[#argv + 1] = opts.model
-            for _, option in ipairs(opts.options or {}) do
-                argv[#argv + 1] = "--option"
-                argv[#argv + 1] = option.id .. "=" .. option.value
-            end
-        end
-        argv[#argv + 1] = "--wait"
-        local log = A.out .. "/t3-thread.log"
+    function T.wait_client(argv, logName)
+        local log = A.out .. "/" .. logName
         local exitfile = A.out .. "/t3-thread.exit"
-        local proc = A.spawn({ argv = argv, log = log, exitfile = exitfile, cwd = opts.workspace, tag = "t3" })
+        local proc = A.spawn({ argv = argv, log = log, exitfile = exitfile, cwd = A.cwd(), tag = "t3" })
         if not proc then A.die("t3 thread did not start") end
-        print("T3 Code thread: " .. tostring(opts.provider) .. "/" .. tostring(opts.model))
         local beat = os.time()
         while A.alive(proc) do
             A.sleep(10)
@@ -208,6 +195,36 @@ return function(A)
         if result.status == "completed" then return 0, result end
         if result.status == "waiting" then return 2, result end
         return 1, result
+    end
+
+    function T.run(opts)
+        local argv = { command(), "thread", "start", opts.workspace, opts.prompt, "--title", opts.title, "--json" }
+        if opts.provider then
+            argv[#argv + 1] = "--provider"
+            argv[#argv + 1] = opts.provider
+            argv[#argv + 1] = "--model"
+            argv[#argv + 1] = opts.model
+            for _, option in ipairs(opts.options or {}) do
+                argv[#argv + 1] = "--option"
+                argv[#argv + 1] = option.id .. "=" .. option.value
+            end
+        end
+        argv[#argv + 1] = "--wait"
+        print("T3 Code thread: " .. tostring(opts.provider) .. "/" .. tostring(opts.model))
+        return T.wait_client(argv, "t3-thread.log")
+    end
+
+    -- A run can end in `cancelled` when the provider stream drops mid-turn. The same
+    -- thread takes a new turn and continues from what it has already done.
+    function T.resume(threadId, message)
+        local argv = { command(), "thread", "send", threadId, message, "--wait", "--json" }
+        return T.wait_client(argv, "t3-resume.log")
+    end
+
+    -- The latest messages of a thread, for the job log when a session keeps failing.
+    function T.show(threadId, count)
+        local text = A.capture({ command(), "thread", "show", threadId, "--messages", tostring(count or 4) })
+        return A.tail(text, 15)
     end
 
     return T

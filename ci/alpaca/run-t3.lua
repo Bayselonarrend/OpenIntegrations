@@ -47,7 +47,9 @@ local title = "Alpaca " .. agent.id .. " " .. (mode ~= "" and mode or "session")
     .. " #" .. A.env("ALPACA_ISSUE") .. " cycle " .. A.env("ALPACA_CYCLE")
 
 -- The models go in the order of agent.json. One that cannot run now counts as absent:
--- the provider is switched off in T3 Code, or the thread failed before it did anything.
+-- the provider is switched off in T3 Code, or the session failed before it did anything.
+-- A `cancelled` run gets up to two more turns on the same thread: the provider stream
+-- sometimes drops mid-turn, and the next turn continues from what is already done.
 local before = trace()
 local code = 1
 for _, want in ipairs(agent.models or {}) do
@@ -60,7 +62,8 @@ for _, want in ipairs(agent.models or {}) do
         if want.thinking and want.thinking ~= "" and agent.thinking and agent.thinking ~= "" then
             options[#options + 1] = { id = want.thinking, value = agent.thinking }
         end
-        code = T.run({
+        local result
+        code, result = T.run({
             workspace = workspace,
             title = title,
             prompt = prompt,
@@ -68,7 +71,16 @@ for _, want in ipairs(agent.models or {}) do
             model = want.model,
             options = options,
         })
+        local tries = 0
+        while code == 1 and result and result.status == "cancelled" and trace() == before and tries < 2 do
+            tries = tries + 1
+            print("The session was cancelled, continuing the same thread (" .. tries .. ")")
+            code, result = T.resume(result.threadId, "The run was interrupted. Continue the task from where it stopped.")
+        end
         if code ~= 1 or trace() ~= before then break end
+        if result and result.threadId then
+            print(T.show(result.threadId, 4))
+        end
         print("Model skipped: " .. want.model .. " failed before it did anything")
     end
 end
