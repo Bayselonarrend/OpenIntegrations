@@ -1,0 +1,11 @@
+2026-12-13 02:22:26.526 [main] INFO  r.a.context.McpServerApplicationKt - Starting McpServerApplicationKt v0.3.2 using Java 25.0.2 with PID 56964 (C:\Users\bayselonarrend\AppData\Local\Jenkins\.jenkins\workspace\Alpaca\Polina\AlpacaTest\.agents\mcp\cache\mcp-bsl-context-0.3.2.jar started by bayselonarrend in C:\Users\bayselonarrend\AppData\Local\Jenkins\.jenkins\workspace\Alpaca\Polina\AlpacaTest)
+2026-12-13 02:22:26.528 [main] DEBUG r.a.context.McpServerApplicationKt - Running with Spring Boot v3.5.3, Spring v6.2.8
+2026-12-13 02:22:26.528 [main] INFO  r.a.context.McpServerApplicationKt - The following 1 profile is active: "stdio"
+2026-12-13 02:22:27.325 [main] INFO  o.s.a.m.s.a.McpServerAutoConfiguration - Enable tools capabilities, notification: true
+2026-12-13 02:22:27.375 [main] INFO  o.s.a.m.s.a.McpServerAutoConfiguration - Registered tools: 5
+2026-12-13 02:22:27.375 [main] INFO  o.s.a.m.s.a.McpServerAutoConfiguration - Enable resources capabilities, notification: true
+2026-12-13 02:22:27.376 [main] INFO  o.s.a.m.s.a.McpServerAutoConfiguration - Enable prompts capabilities, notification: true
+2026-12-13 02:22:27.377 [main] INFO  o.s.a.m.s.a.McpServerAutoConfiguration - Enable completions capabilities
+2026-12-13 02:22:27.523 [pool-2-thread-1] INFO  i.m.server.McpAsyncServer - Client initialize request - Protocol: 2025-11-25, Capabilities: ClientCapabilities[experimental=null, roots=RootCapabilities[listChanged=null], sampling=null], Info: Implementation[name=qwen-cli-mcp-client-bsl-platform, version=0.0.1]
+2026-12-13 02:22:27.527 [pool-2-thread-1] WARN  i.m.server.McpAsyncServer - Client requested unsupported protocol version: 2025-11-25, so the server will suggest the 2024-11-05 version instead
+2026-12-13 02:22:27.689 [main] INFO  r.a.context.McpServerApplicationKt - Started McpServerApplicationKt in 1.559 seconds (process running for 2.196)
