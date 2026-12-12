@@ -166,7 +166,7 @@ pipeline {
                     def reviewed = lua(args: 'ci/alpaca/out/task.md', returnStatus: true, 'ci/alpaca/run-t3.lua')
                     lua('ci/alpaca/restore-tree.lua')
                     if (reviewed != 0) {
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nРевью не записалось, сессия агента в T3 Code завершилась с кодом ${reviewed}.\n\n@NikitaTheAlpaca\n"
+                        alpacaLib().failureComment("<!-- alpaca -->\n\nРевью не записалось, сессия агента в T3 Code завершилась с кодом ${reviewed}.\n\n@NikitaTheAlpaca\n", reviewed)
                         alpacaPost('pr')
                         error "Agent session failed: ${reviewed}"
                     }

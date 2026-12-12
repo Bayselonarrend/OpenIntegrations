@@ -166,7 +166,7 @@ pipeline {
                     def edited = lua(args: 'ci/alpaca/out/task.md', returnStatus: true, 'ci/alpaca/run-t3.lua')
                     if (edited != 0) {
                         lua('ci/alpaca/restore-tree.lua')
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nПравка пайплайна не записалась, сессия агента в T3 Code завершилась с кодом ${edited}.\n"
+                        alpacaLib().failureComment("<!-- alpaca -->\n\nПравка пайплайна не записалась, сессия агента в T3 Code завершилась с кодом ${edited}.\n", edited)
                         alpacaPost()
                         error "Agent session failed: ${edited}"
                     }

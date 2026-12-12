@@ -179,17 +179,15 @@ pipeline {
             when { expression { return env.ALPACA_SKIP != 'true' } }
             steps {
                 script {
-                    alpacaGh('ci/alpaca/prepare-task.lua', 'confirm')
                     writeFile file: 'ci/alpaca/out/mode.txt', text: 'confirm\n'
-                    def tested = 1
-                    withCredentials([string(credentialsId: 'gpgkey', variable: 'GPGKEY')]) {
-                        tested = lua(args: 'ci/alpaca/out/task.md', returnStatus: true, 'ci/alpaca/run-t3.lua')
-                    }
+                    alpacaGh('ci/alpaca/prepare-task.lua', 'confirm')
+                    def tested = lua(args: 'ci/alpaca/out/task.md', returnStatus: true, 'ci/alpaca/run-t3.lua')
                     if (tested != 0) {
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nПроверка не записалась, сессия агента в T3 Code завершилась с кодом ${tested}.\n\n@NikitaTheAlpaca\n"
+                        alpacaLib().failureComment("<!-- alpaca -->\n\nПроверка не записалась, сессия агента в T3 Code завершилась с кодом ${tested}.\n\n@NikitaTheAlpaca\n", tested)
                         alpacaPost()
                         error "Agent session failed: ${tested}"
                     }
+                    lua('ci/alpaca/polina-files.lua')
                     def pending = lua(returnStatus: true, 'ci/alpaca/git-dirty.lua')
                     def pushedBranch = false
                     if (pending == 0) {
@@ -278,62 +276,18 @@ pipeline {
                         }
                     }
                     if (!skipRun && buildOk) {
-                        def expanded = []
-                        for (int i = 0; i < jobs.size(); i++) {
-                            def jobName = jobs[i]
-                            if (expanded.contains(jobName)) {
-                                continue
-                            }
-                            expanded << jobName
-                            def enJob = jobName.replaceAll(/OpiOsWinRu$/, 'OpiOsWinEn')
-                            if (enJob != jobName && !expanded.contains(enJob)) {
-                                expanded << enJob
-                            }
-                        }
-                        def summaryFile = 'ci/alpaca/out/tests-summary.md'
-                        writeFile file: summaryFile, text: ''
-                        def links = ''
-                        def blockNote = ''
-                        def blocked = false
-                        for (int i = 0; i < expanded.size(); i++) {
-                            def jobName = expanded[i].replace('\uFEFF', '').trim()
-                            if (!(jobName ==~ /^OPITest\/Opi(FullTest|SplitTests)\/[A-Za-z0-9_.\/]+$/)) {
-                                blocked = true
-                                blockNote = "invalid: ${jobName}\n"
-                                writeFile file: summaryFile, text: readFile(summaryFile) + blockNote
-                                break
-                            }
-                            try {
-                                def testRun = build job: jobName, wait: true, propagate: false, parameters: [
-                                    [$class: 'StringParameterValue', name: 'BRANCH', value: testBranch],
-                                    [$class: 'StringParameterValue', name: 'ADDINS_BRANCH', value: testAddins]
-                                ]
-                                def result = testRun.result ?: 'UNKNOWN'
-                                def link = "${jobName} ${result} ${testRun.absoluteUrl}\n"
-                                links += link
-                                def chunk = link
-                                if (result != 'SUCCESS') {
-                                    chunk += alpacaLog(jobName, testRun.number as int, 200) + "\n"
-                                }
-                                def current = readFile(summaryFile) + chunk
-                                if (current.length() > 150000) {
-                                    current = "...\n" + current.substring(current.length() - 150000)
-                                }
-                                writeFile file: summaryFile, text: current
-                            } catch (err) {
-                                blocked = true
-                                blockNote = "${jobName} did not start: ${err}\n"
-                                writeFile file: summaryFile, text: readFile(summaryFile) + blockNote
-                                break
-                            }
-                        }
+                        def run = alpacaLib().runTestJobs(jobs, testBranch, testAddins)
+                        def summaryFile = run.summaryFile
+                        def links = run.links
+                        def blockNote = run.blockNote
+                        def blocked = run.blocked
                         if (blocked) {
                             writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nТестовое задание не запустилось.\n\n${links}${blockNote}\n@NikitaTheAlpaca\n"
                         } else {
                             def judged = alpacaSession('judge-tests')
                             if (judged != 0 || !fileExists('ci/alpaca/out/comment.md')) {
                                 def summary = alpacaBrief(readFile(summaryFile))
-                                writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nПрогон завершился, разбор не записался. Сессия агента в T3 Code завершилась с кодом ${judged}.\n\n${summary}\n\n@NikitaTheAlpaca\n"
+                                alpacaLib().failureComment("<!-- alpaca -->\n\nПрогон завершился, разбор не записался. Сессия агента в T3 Code завершилась с кодом ${judged}.\n\n${summary}\n\n@NikitaTheAlpaca\n", judged)
                             }
                         }
                     }

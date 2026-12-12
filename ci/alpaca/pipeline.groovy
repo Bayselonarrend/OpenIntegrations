@@ -146,4 +146,72 @@ def scrubMcp() {
     }
 }
 
+// A failed session keeps the comment the agent already queued: the verdict
+// survives and the failure is appended. Without a queue the static text is used.
+def failureComment(String fallback, int code) {
+    if (fileExists('ci/alpaca/out/say-queued.txt') && fileExists('ci/alpaca/out/comment.md')) {
+        def existing = readFile('ci/alpaca/out/comment.md').replace('\uFEFF', '')
+        writeFile file: 'ci/alpaca/out/comment.md', text: existing + "\n\nСессия агента в T3 Code завершилась с кодом ${code} после этого комментария. Новый цикл не запущен.\n"
+        return
+    }
+    writeFile file: 'ci/alpaca/out/comment.md', text: fallback
+}
+
+// One test-run loop for Work and Test: each RU job plus its EN pair, a summary
+// file with failure logs, invalid-name and did-not-start handling.
+def runTestJobs(List jobs, String branch, String addins) {
+    def expanded = []
+    for (int i = 0; i < jobs.size(); i++) {
+        def jobName = jobs[i]
+        if (expanded.contains(jobName)) {
+            continue
+        }
+        expanded << jobName
+        def enJob = jobName.replaceAll(/OpiOsWinRu$/, 'OpiOsWinEn')
+        if (enJob != jobName && !expanded.contains(enJob)) {
+            expanded << enJob
+        }
+    }
+    def summaryFile = 'ci/alpaca/out/tests-summary.md'
+    writeFile file: summaryFile, text: ''
+    def links = ''
+    def blockNote = ''
+    def anyFailed = false
+    def blocked = false
+    for (int i = 0; i < expanded.size(); i++) {
+        def jobName = expanded[i].replace('\uFEFF', '').trim()
+        if (!(jobName ==~ /^OPITest\/Opi(FullTest|SplitTests)\/[A-Za-z0-9_.\/]+$/)) {
+            blocked = true
+            blockNote = "invalid: ${jobName}\n"
+            writeFile file: summaryFile, text: readFile(summaryFile) + blockNote
+            break
+        }
+        try {
+            def testRun = build job: jobName, wait: true, propagate: false, parameters: [
+                [$class: 'StringParameterValue', name: 'BRANCH', value: branch],
+                [$class: 'StringParameterValue', name: 'ADDINS_BRANCH', value: addins]
+            ]
+            def result = testRun.result ?: 'UNKNOWN'
+            def link = "${jobName} ${result} ${testRun.absoluteUrl}\n"
+            links += link
+            def chunk = link
+            if (result != 'SUCCESS') {
+                anyFailed = true
+                chunk += readLog(jobName, testRun.number as int, 200) + "\n"
+            }
+            def current = readFile(summaryFile) + chunk
+            if (current.length() > 150000) {
+                current = "...\n" + current.substring(current.length() - 150000)
+            }
+            writeFile file: summaryFile, text: current
+        } catch (err) {
+            blocked = true
+            blockNote = "${jobName} did not start: ${err}\n"
+            writeFile file: summaryFile, text: readFile(summaryFile) + blockNote
+            break
+        }
+    }
+    return [anyFailed: anyFailed, blocked: blocked, links: links, blockNote: blockNote, summaryFile: summaryFile]
+}
+
 return this
