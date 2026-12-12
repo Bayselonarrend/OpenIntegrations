@@ -94,12 +94,55 @@ end
 -- T3 Code starts the MCP servers of a thread. ci/alpaca/agents/<id>/mcp.json says which
 -- ones; here they are saved for the project of this workspace, with workspace paths
 -- and commands resolved on this agent. The Jenkins token is not stored in the repository.
+local function basic_token(user, token)
+    local chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+    local data = user .. ":" .. token
+    local out = {}
+    local i = 1
+    while i <= #data do
+        local b1 = data:byte(i)
+        local b2 = (i + 1 <= #data) and data:byte(i + 1) or nil
+        local b3 = (i + 2 <= #data) and data:byte(i + 2) or nil
+        local n = b1 * 65536 + (b2 or 0) * 256 + (b3 or 0)
+        local c1 = math.floor(n / 262144) % 64
+        local c2 = math.floor(n / 4096) % 64
+        local c3 = math.floor(n / 64) % 64
+        local c4 = n % 64
+        out[#out + 1] = chars:sub(c1 + 1, c1 + 1) .. chars:sub(c2 + 1, c2 + 1)
+        if not b2 then
+            out[#out + 1] = "=="
+        elseif not b3 then
+            out[#out + 1] = chars:sub(c3 + 1, c3 + 1) .. "="
+        else
+            out[#out + 1] = chars:sub(c3 + 1, c3 + 1) .. chars:sub(c4 + 1, c4 + 1)
+        end
+        i = i + 3
+    end
+    return table.concat(out)
+end
+
+local jenkinsBasic = nil
+local function jenkins_basic()
+    if jenkinsBasic then return jenkinsBasic end
+    local basic = A.env("JENKINS_MCP_BASIC")
+    if basic == "" then
+        local user = A.env("JENKINS_MCP_USER")
+        local token = A.env("JENKINS_MCP_TOKEN")
+        if user == "" or token == "" then A.die("Jenkins MCP credential is empty") end
+        basic = basic_token(user, token)
+    end
+    local remembered = { basic }
+    local password = A.env("JENKINS_MCP_TOKEN")
+    if #password >= 8 then remembered[#remembered + 1] = password end
+    A.write(A.out .. "/jenkins-mcp.scrub", table.concat(remembered, "\n") .. "\n")
+    jenkinsBasic = basic
+    return basic
+end
+
 local function fill(text)
     local value = text:gsub("%${workspaceFolder}", rootUrl)
     if value:find("${JENKINS_MCP_BASIC}", 1, true) then
-        local basic = A.env("JENKINS_MCP_BASIC")
-        if basic == "" then A.die("Jenkins MCP credential is empty") end
-        value = value:gsub("${JENKINS_MCP_BASIC}", basic)
+        value = value:gsub("${JENKINS_MCP_BASIC}", jenkins_basic())
     end
     return value
 end
