@@ -128,7 +128,13 @@ return function(A)
         local text, code = A.capture({ command(), "project", "add", root, "--title", title })
         local id = text:match("Added project (%x+%-%x+%-%x+%-%x+%-%x+)")
         if code ~= 0 or not id then
-            -- The checkout is a project already: an older thread of it knows the id.
+            -- The checkout is a project already. Rename resolves it by path and prints
+            -- the id even when the title stays the same; a project without threads
+            -- leaves no other trace of its id.
+            text = A.capture({ command(), "project", "rename", root, title })
+            id = text:match("[Pp]roject (%x+%-%x+%-%x+%-%x+%-%x+)")
+        end
+        if not id then
             text = A.capture({ command(), "thread", "list", "--project", root, "--json" })
             id = text:match('"projectId"%s*:%s*"([^"]+)"')
         end
