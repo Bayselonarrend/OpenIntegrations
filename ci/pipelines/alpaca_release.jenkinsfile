@@ -73,7 +73,7 @@ def alpacaLog(String jobName, int number, int count) {
     return alpacaLib().readLog(jobName, number, count)
 }
 
-def alpacaReleaseCursor(String agentId) {
+def alpacaReleaseSession(String agentId) {
     env.ALPACA_AGENT = agentId
     env.ALPACA_CREDENTIAL = alpacaCredential(agentId)
     lua('ci/alpaca/clear-outputs.lua')
@@ -82,7 +82,7 @@ def alpacaReleaseCursor(String agentId) {
     if (prepared != 0) {
         error "Could not prepare the release task: ${prepared}"
     }
-    def status = lua(args: 'ci/alpaca/out/task.md', returnStatus: true, 'ci/alpaca/run-cursor.lua')
+    def status = lua(args: 'ci/alpaca/out/task.md', returnStatus: true, 'ci/alpaca/run-t3.lua')
     if (agentId != 'ksenia') {
         lua('ci/alpaca/restore-tree.lua')
     }
@@ -250,17 +250,17 @@ pipeline {
                             continue
                         }
 
-                        if (action == 'cursor') {
+                        if (action == 'agent') {
                             def agentId = actionLines.size() > 1 ? actionLines[1] : 'ksenia'
-                            def ran = alpacaReleaseCursor(agentId)
+                            def ran = alpacaReleaseSession(agentId)
                             if (ran != 0 || !fileExists('ci/alpaca/out/comment.md')) {
-                                writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nШаг релиза не записался. Cursor CLI завершился с кодом ${ran}.\n\n@bayselonarrend @NikitaTheAlpaca\n"
+                                writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nШаг релиза не записался. Сессия агента в T3 Code завершилась с кодом ${ran}.\n\n@bayselonarrend @NikitaTheAlpaca\n"
                                 env.ALPACA_CREDENTIAL = 'gitksenia'
                                 alpacaPost()
                                 withCredentials([gitUsernamePassword(credentialsId: 'gitksenia', gitToolName: 'Default')]) {
                                     alpacaGhStatus('ci/alpaca/release-run.lua', 'block')
                                 }
-                                currentBuild.description = "cursor ${agentId} failed"
+                                currentBuild.description = "session ${agentId} failed"
                                 break
                             }
                             if (agentId == 'polina') {
@@ -303,7 +303,7 @@ pipeline {
                             }
                             for (int i = 0; i < agents.size(); i++) {
                                 def agentId = agents[i]
-                                def ran = alpacaReleaseCursor(agentId)
+                                def ran = alpacaReleaseSession(agentId)
                                 def verdict = ''
                                 if (fileExists('ci/alpaca/out/verdict.txt')) {
                                     def line = readFile('ci/alpaca/out/verdict.txt').replace('\uFEFF', '').split(/\r?\n/).find { it.trim() }

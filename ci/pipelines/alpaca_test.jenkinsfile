@@ -61,14 +61,14 @@ def alpacaUseMainScripts() {
     alpacaLib().useMainScripts()
 }
 
-def alpacaCursor(String mode) {
+def alpacaSession(String mode) {
     def keepTree = (mode == 'translate-dict')
     if (!keepTree) {
         lua('ci/alpaca/clear-outputs.lua')
     }
     writeFile file: 'ci/alpaca/out/mode.txt', text: mode + '\n'
     alpacaGh('ci/alpaca/prepare-task.lua', "${mode}")
-    def status = lua(args: 'ci/alpaca/out/task.md', returnStatus: true, 'ci/alpaca/run-cursor.lua')
+    def status = lua(args: 'ci/alpaca/out/task.md', returnStatus: true, 'ci/alpaca/run-t3.lua')
     if (!keepTree) {
         lua('ci/alpaca/restore-tree.lua')
     }
@@ -183,18 +183,18 @@ pipeline {
                     writeFile file: 'ci/alpaca/out/mode.txt', text: 'confirm\n'
                     def tested = 1
                     withCredentials([string(credentialsId: 'gpgkey', variable: 'GPGKEY')]) {
-                        tested = lua(args: 'ci/alpaca/out/task.md', returnStatus: true, 'ci/alpaca/run-cursor.lua')
+                        tested = lua(args: 'ci/alpaca/out/task.md', returnStatus: true, 'ci/alpaca/run-t3.lua')
                     }
                     if (tested != 0) {
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nПроверка не записалась, Cursor CLI завершился с кодом ${tested}.\n\n@NikitaTheAlpaca\n"
+                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nПроверка не записалась, сессия агента в T3 Code завершилась с кодом ${tested}.\n\n@NikitaTheAlpaca\n"
                         alpacaPost()
-                        error "Cursor CLI failed: ${tested}"
+                        error "Agent session failed: ${tested}"
                     }
                     def pending = lua(returnStatus: true, 'ci/alpaca/git-dirty.lua')
                     def pushedBranch = false
                     if (pending == 0) {
                         alpacaUseMainScripts()
-                        def dict = load('ci/alpaca/fill-dict.groovy').fill { alpacaCursor('translate-dict') }
+                        def dict = load('ci/alpaca/fill-dict.groovy').fill { alpacaSession('translate-dict') }
                         if (dict < 0) {
                             writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nПеревод новых слов словаря завершился с кодом ${-dict}. Коммит не сделан.\n\n@NikitaTheAlpaca\n"
                             alpacaPost()
@@ -330,10 +330,10 @@ pipeline {
                         if (blocked) {
                             writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nТестовое задание не запустилось.\n\n${links}${blockNote}\n@NikitaTheAlpaca\n"
                         } else {
-                            def judged = alpacaCursor('judge-tests')
+                            def judged = alpacaSession('judge-tests')
                             if (judged != 0 || !fileExists('ci/alpaca/out/comment.md')) {
                                 def summary = alpacaBrief(readFile(summaryFile))
-                                writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nПрогон завершился, разбор не записался. Cursor CLI завершился с кодом ${judged}.\n\n${summary}\n\n@NikitaTheAlpaca\n"
+                                writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nПрогон завершился, разбор не записался. Сессия агента в T3 Code завершилась с кодом ${judged}.\n\n${summary}\n\n@NikitaTheAlpaca\n"
                             }
                         }
                     }

@@ -7,6 +7,9 @@ local dir = (arg[0] or ""):gsub("\\", "/"):match("^(.*)/[^/]+$") or "."
 local A = dofile(dir .. "/../lib/alpaca.lua")
 local json = A.json
 
+-- T3 Code starts this server, so the job variables come from the session file.
+A.load_session(A.out .. "/session.env")
+
 local alpaca = A.norm(A.root)
 local repo = A.norm(alpaca .. "/../..")
 if repo == "" then repo = "." end

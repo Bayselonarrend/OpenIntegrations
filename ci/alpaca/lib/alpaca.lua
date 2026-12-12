@@ -53,9 +53,17 @@ end
 
 function A.exec(line)
     if A.windows then
-        return A.code(os.execute("set GH_PROMPT_DISABLED=1& set GH_PAGER=& set GIT_TERMINAL_PROMPT=0& " .. line))
+        local head = "set GH_PROMPT_DISABLED=1& set GH_PAGER=& set GIT_TERMINAL_PROMPT=0& "
+        if A.session("PATH") ~= "" then
+            head = head .. 'set "PATH=' .. A.session("PATH") .. ';%PATH%"& '
+        end
+        return A.code(os.execute(head .. line))
     end
-    return A.code(os.execute("GH_PROMPT_DISABLED=1 GH_PAGER= GIT_TERMINAL_PROMPT=0 " .. line))
+    local head = "GH_PROMPT_DISABLED=1 GH_PAGER= GIT_TERMINAL_PROMPT=0 "
+    if A.session("PATH") ~= "" then
+        head = head .. 'PATH="' .. A.session("PATH") .. ':$PATH" '
+    end
+    return A.code(os.execute(head .. line))
 end
 
 function A.run(args)
@@ -70,8 +78,27 @@ function A.ieq(a, b)
     return tostring(a or ""):lower() == tostring(b or ""):lower()
 end
 
+-- The agent session is started by T3 Code, not by Jenkins, so its process knows
+-- none of the job variables. They travel in ci/alpaca/out/session.env instead.
+-- Every method file loads this library again, so the table is shared by name.
+local session = rawget(_G, "ALPACA_SESSION") or {}
+rawset(_G, "ALPACA_SESSION", session)
+
+function A.load_session(path)
+    local text = A.read(path)
+    if not text then return end
+    for _, line in ipairs(A.lines(text)) do
+        local name, value = line:match("^(%w+)=(.*)$")
+        if name then session[name] = value end
+    end
+end
+
+function A.session(name)
+    return session[name] or ""
+end
+
 function A.env(name)
-    return os.getenv(name) or ""
+    return os.getenv(name) or session[name] or ""
 end
 
 function A.lines(text)
@@ -234,7 +261,12 @@ function A.secret_needles()
     if scrub then
         for _, line in ipairs(A.lines(scrub)) do add(A.trim(line)) end
     end
-    for _, path in ipairs({ ".cursor/mcp.json", A.out .. "/cursor-config/mcp.json" }) do
+    -- The Jenkins MCP header is saved in the T3 Code settings of this user.
+    local t3home = A.env("T3CODE_HOME")
+    if t3home == "" then
+        t3home = (A.windows and A.env("USERPROFILE") or A.env("HOME")) .. "/.t3"
+    end
+    for _, path in ipairs({ t3home .. "/userdata/settings.json" }) do
         local text = A.read(path)
         if text then add(text:match("Basic ([A-Za-z0-9+/=]+)")) end
     end

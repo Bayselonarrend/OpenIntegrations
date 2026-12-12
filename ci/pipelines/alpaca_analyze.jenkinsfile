@@ -150,12 +150,12 @@ pipeline {
                     lua('ci/alpaca/clear-outputs.lua')
                     writeFile file: 'ci/alpaca/out/mode.txt', text: 'analyze\n'
                     alpacaGh('ci/alpaca/prepare-task.lua', 'analyze')
-                    def analyzed = lua(args: 'ci/alpaca/out/task.md', returnStatus: true, 'ci/alpaca/run-cursor.lua')
+                    def analyzed = lua(args: 'ci/alpaca/out/task.md', returnStatus: true, 'ci/alpaca/run-t3.lua')
                     if (analyzed != 0) {
                         lua('ci/alpaca/restore-tree.lua')
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nРазбор не записался, Cursor CLI завершился с кодом ${analyzed}.\n\n@NikitaTheAlpaca\n"
+                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nРазбор не записался, сессия агента в T3 Code завершилась с кодом ${analyzed}.\n\n@NikitaTheAlpaca\n"
                         alpacaPost()
-                        error "Cursor CLI failed: ${analyzed}"
+                        error "Agent session failed: ${analyzed}"
                     }
                     def verdict = ''
                     if (fileExists('ci/alpaca/out/verdict.txt')) {

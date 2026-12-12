@@ -13,8 +13,8 @@ def lua(Map opts = [:], String scriptPath) {
 // gh and git inside the build use credential gitnikita.
 // Script path: ci/pipelines/alpaca_pipelines.jenkinsfile
 // Agent label: windows. gh and git use ci/alpaca/agents/nikita/agent.json.
-// The Jenkins MCP basic token is credential jenkins-mcp. It is written into the
-// session mcp.json and is not stored in the repository.
+// The Jenkins MCP basic token is credential jenkins-mcp. While the job runs it is
+// saved in the T3 Code settings of this workspace and is not stored in the repository.
 
 def alpacaClearSkip() {
     if (fileExists('ci/alpaca/clear-skip.lua')) {
@@ -163,12 +163,12 @@ pipeline {
                     lua('ci/alpaca/clear-outputs.lua')
                     writeFile file: 'ci/alpaca/out/mode.txt', text: 'pipelines\n'
                     alpacaGh('ci/alpaca/prepare-task.lua', 'pipelines')
-                    def edited = lua(args: 'ci/alpaca/out/task.md', returnStatus: true, 'ci/alpaca/run-cursor.lua')
+                    def edited = lua(args: 'ci/alpaca/out/task.md', returnStatus: true, 'ci/alpaca/run-t3.lua')
                     if (edited != 0) {
                         lua('ci/alpaca/restore-tree.lua')
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nПравка пайплайна не записалась, Cursor CLI завершился с кодом ${edited}.\n"
+                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nПравка пайплайна не записалась, сессия агента в T3 Code завершилась с кодом ${edited}.\n"
                         alpacaPost()
-                        error "Cursor CLI failed: ${edited}"
+                        error "Agent session failed: ${edited}"
                     }
                     def files = lua(returnStatus: true, 'ci/alpaca/ci-files.lua')
                     if (files != 0) {

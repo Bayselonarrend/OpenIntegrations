@@ -139,18 +139,10 @@ def useMainScripts() {
     bat 'git checkout -f origin/main -- ci/alpaca/bsl-build.groovy ci/alpaca/fill-dict.groovy'
 }
 
+// The Jenkins MCP token is saved in the T3 Code settings while the job runs.
 def scrubMcp() {
-    if (fileExists('.cursor/mcp.json')) {
-        bat 'del /q ".cursor\\mcp.json"'
-    }
-    if (fileExists('.cursor/cli.json')) {
-        bat 'del /q ".cursor\\cli.json"'
-    }
-    if (fileExists('ci/alpaca/out/cursor-config/mcp.json')) {
-        bat 'del /q "ci\\alpaca\\out\\cursor-config\\mcp.json"'
-    }
-    if (fileExists('ci/alpaca/out/jenkins-mcp.scrub')) {
-        bat 'del /q "ci\\alpaca\\out\\jenkins-mcp.scrub"'
+    if (fileExists('ci/alpaca/scrub-t3.lua')) {
+        lua(returnStatus: true, 'ci/alpaca/scrub-t3.lua')
     }
 }
 

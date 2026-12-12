@@ -1,4 +1,4 @@
--- Read-only git history. The session PATH points at ci/alpaca/deny, so this file
+-- Read-only git history. The session PATH starts with ci/alpaca/deny, so this file
 -- calls the real git binary and never checkout, commit, reset, or push.
 local src = debug.getinfo(1, "S").source
 if src:sub(1, 1) == "@" then src = src:sub(2) end

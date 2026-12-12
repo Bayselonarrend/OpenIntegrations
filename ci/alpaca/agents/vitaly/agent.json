@@ -5,7 +5,11 @@
   "gender": "male",
   "email": "vitaly.alpaca@openintegrations.dev",
   "credential": "gitalpaca",
-  "model": "grok-4.7",
+  "models": [
+    { "model": "grok-4.7", "provider": ["cursor", "grok"], "thinking": "reasoning_effort" },
+    { "model": "glm-5.4", "provider": ["acpRegistry_glm_agent"], "thinking": "thought_level" }
+  ],
+  "thinking": "medium",
   "role": "author",
   "job": "Alpaca/Vitaly/AlpacaWork",
   "reactTo": ["bayselonarrend", "RuslanTheAlpaca", "PolinaTheAlpaca", "KseniaTheAlpaca", "NikitaTheAlpaca"],

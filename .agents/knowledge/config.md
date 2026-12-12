@@ -56,6 +56,6 @@
 - `cachePath` — каталог скачанных файлов MCP. Сейчас `./.agents/mcp/cache`.
 - `downloads` — URL файлов, которые надо положить в этот каталог перед агентом. Имя файла берётся из URL.
 
-Каталог `cachePath` в `.gitignore`. Копия `.cursor/mcp.json` туда не коммитится. Какой сервер подключать, написано в `ci/alpaca/agents/<id>/mcp.json`: задание копирует его в `.cursor/mcp.json`.
+Каталог `cachePath` в `.gitignore`. Какой сервер подключать, написано в `ci/alpaca/agents/<id>/mcp.json`: задание сохраняет эти серверы для проекта этого каталога в настройках T3 Code. Имя сервера — латиница с маленькой буквы, как требует T3 Code.
 
-`AlpacaWork`, ревью, тесты и приёмка после checkout вызывают `ci/alpaca/prepare-mcp.lua`. Скрипт читает рабочее дерево. Если блока `ai.mcp` в нём нет, берёт `ci/config_global.json` с `origin/main`. Уже скачанный непустой файл повторно не качается. Платформа в `mcp.json` агента — каталог той же установки, что `local.onecConfig`.
+`AlpacaWork`, `AlpacaTest`, ревью, приёмка и пайплайны после checkout вызывают `ci/alpaca/prepare-mcp.lua`. Скрипт читает рабочее дерево. Если блока `ai.mcp` в нём нет, берёт `ci/config_global.json` с `origin/main`. Уже скачанный непустой файл повторно не качается. Платформа в `mcp.json` агента — каталог той же установки, что `local.onecConfig`.

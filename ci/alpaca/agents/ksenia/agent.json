@@ -5,7 +5,11 @@
   "gender": "female",
   "email": "ksenia.alpaca@openintegrations.dev",
   "credential": "gitksenia",
-  "model": "grok-4.7",
+  "models": [
+    { "model": "glm-5.4", "provider": ["acpRegistry_glm_agent"], "thinking": "thought_level" },
+    { "model": "grok-4.7", "provider": ["cursor", "grok"], "thinking": "reasoning_effort" }
+  ],
+  "thinking": "high",
   "role": "analyst",
   "approve": true,
   "job": "Alpaca/Ksenia/AlpacaAnalyze",

@@ -11,7 +11,7 @@ def lua(Map opts = [:], String scriptPath) {
 // Folder display name: Alpaca | Виталий. Jenkins rejects "|" in an item name.
 // Pipeline from SCM, branch */main, credentials gitalpaca.
 // Script path: ci/pipelines/alpaca_work.jenkinsfile
-// Agent label: windows. The windows agent needs gh and the Cursor CLI (agent or cursor-agent).
+// Agent label: windows. The windows agent needs gh, the t3 command and a running T3 Code service.
 // gh and git use the credential from ci/alpaca/agents/vitaly/agent.json.
 
 def alpacaClearSkip() {
@@ -239,14 +239,14 @@ def alpacaUseMainScripts() {
     alpacaLib().useMainScripts()
 }
 
-def alpacaCursor(String mode) {
+def alpacaSession(String mode) {
     def keepTree = (mode == 'edit' || mode == 'translate-dict')
     if (!keepTree) {
         lua('ci/alpaca/clear-outputs.lua')
     }
     writeFile file: 'ci/alpaca/out/mode.txt', text: mode + '\n'
     alpacaGh('ci/alpaca/prepare-task.lua', "${mode}")
-    def status = lua(args: "ci/alpaca/out/task.md", returnStatus: true, 'ci/alpaca/run-cursor.lua')
+    def status = lua(args: "ci/alpaca/out/task.md", returnStatus: true, 'ci/alpaca/run-t3.lua')
     if (!keepTree) {
         lua('ci/alpaca/restore-tree.lua')
     }
@@ -365,12 +365,12 @@ pipeline {
             steps {
                 script {
                     lua('ci/alpaca/remove-answer.lua')
-                    def edited = alpacaCursor('edit')
+                    def edited = alpacaSession('edit')
                     if (edited != 0) {
                         def marker = fileExists('ci/alpaca/out/started.txt') ? '' : "<!-- alpaca-start -->\n\n"
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n${marker}Cursor CLI завершился с кодом ${edited}. Новый цикл не запущен.\n\n@NikitaTheAlpaca\n"
+                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n${marker}Сессия агента в T3 Code завершилась с кодом ${edited}. Новый цикл не запущен.\n\n@NikitaTheAlpaca\n"
                         alpacaPost()
-                        error "Cursor CLI failed: ${edited}"
+                        error "Agent session failed: ${edited}"
                     }
                     lua('ci/alpaca/drop-author-tests.lua')
                     def pending = lua(returnStatus: true, 'ci/alpaca/git-dirty.lua')
@@ -382,7 +382,7 @@ pipeline {
                         error "git status failed: ${pending}"
                     }
                     alpacaUseMainScripts()
-                    def dict = load('ci/alpaca/fill-dict.groovy').fill { alpacaCursor('translate-dict') }
+                    def dict = load('ci/alpaca/fill-dict.groovy').fill { alpacaSession('translate-dict') }
                     if (dict < 0) {
                         def marker = fileExists('ci/alpaca/out/started.txt') ? '' : "<!-- alpaca-start -->\n\n"
                         writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n${marker}Перевод новых слов словаря завершился с кодом ${-dict}. Коммит не сделан. Новый цикл не запущен.\n\n@NikitaTheAlpaca\n"
@@ -541,7 +541,7 @@ pipeline {
                     }
                     writeFile file: 'ci/alpaca/out/build-log.txt', text: alpacaLog('BigFloppa', downstream.number as int, 40)
                     try {
-                        alpacaCursor('explain-build')
+                        alpacaSession('explain-build')
                     } catch (err) {
                         echo "Build explanation failed: ${err}"
                     }
@@ -567,13 +567,13 @@ pipeline {
                 script {
                     def picked = 1
                     try {
-                        picked = alpacaCursor('pick-tests')
+                        picked = alpacaSession('pick-tests')
                     } catch (err) {
                         echo "Test pick failed: ${err}"
                         picked = 1
                     }
                     if (picked != 0 || !fileExists('ci/alpaca/out/test-job.txt')) {
-                        def why = picked != 0 ? "Cursor CLI завершился с кодом ${picked}." : "Файл задания не записан."
+                        def why = picked != 0 ? "Сессия агента в T3 Code завершилась с кодом ${picked}." : "Файл задания не записан."
                         writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nНе удалось выбрать тестовое задание. ${why} Новый цикл не запущен.\n\n@NikitaTheAlpaca\n"
                         alpacaPost()
                         currentBuild.description = 'no test job'
@@ -652,7 +652,7 @@ pipeline {
                     }
                     def judged = 1
                     try {
-                        judged = alpacaCursor('judge-tests')
+                        judged = alpacaSession('judge-tests')
                     } catch (err) {
                         echo "Test judge failed: ${err}"
                         judged = 1
@@ -671,7 +671,7 @@ pipeline {
                     } else if (rawVerdict != 'retrigger' && rawVerdict != 'stop') {
                         verdict = 'retrigger'
                         def summary = alpacaBrief(readFile(summaryFile))
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nВыбранные тесты упали, разбор не завершился. Cursor CLI завершился с кодом ${judged}.\n\n${summary}\n\n@NikitaTheAlpaca\n"
+                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nВыбранные тесты упали, разбор не завершился. Сессия агента в T3 Code завершилась с кодом ${judged}.\n\n${summary}\n\n@NikitaTheAlpaca\n"
                     }
                     if (!fileExists('ci/alpaca/out/comment.md')) {
                         def fallback = anyFailed

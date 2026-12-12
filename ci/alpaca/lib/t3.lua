@@ -1,0 +1,214 @@
+-- T3 Code for the Alpaca jobs: the t3 command, its settings file and one agent thread.
+local src = debug.getinfo(1, "S").source
+if src:sub(1, 1) == "@" then src = src:sub(2) end
+src = src:gsub("\\", "/")
+
+return function(A)
+    local json = A.json
+    local T = {}
+
+    function T.home()
+        local home = A.env("T3CODE_HOME")
+        if home == "" then
+            home = (A.windows and A.env("USERPROFILE") or A.env("HOME")) .. "/.t3"
+        end
+        return (home:gsub("\\", "/"):gsub("/+$", ""))
+    end
+
+    local function version_key(name)
+        local a, b, c = name:match("^(%d+)%.(%d+)%.(%d+)")
+        if not a then return nil end
+        return tonumber(a) * 1000000 + tonumber(b) * 1000 + tonumber(c)
+    end
+
+    local cached = nil
+
+    function T.exe()
+        if cached then return cached end
+        local home = T.home()
+        local user = A.windows and A.env("USERPROFILE") or A.env("HOME")
+        local bin = A.windows and "t3.exe" or "t3"
+        local best, bestKey = nil, nil
+        for _, name in ipairs(A.listdirs(home .. "/runtime/versions")) do
+            local key = version_key(name)
+            local cand = home .. "/runtime/versions/" .. name .. "/" .. bin
+            if key and A.isfile(cand) and (not bestKey or key > bestKey) then
+                best, bestKey = cand, key
+            end
+        end
+        if not best then best = A.which("t3") end
+        if not best and A.isfile(home .. "/bin/" .. bin) then best = home .. "/bin/" .. bin end
+        if not best then
+            local shim = user .. "/.local/bin/" .. (A.windows and "t3.cmd" or "t3")
+            if A.isfile(shim) then best = shim end
+        end
+        cached = best
+        return best
+    end
+
+    local function command()
+        local exe = T.exe()
+        if not exe then A.die("t3 command not found. Install T3 Code on this agent.") end
+        return exe
+    end
+
+    function T.settings_file()
+        return T.home() .. "/userdata/settings.json"
+    end
+
+    local function read_settings()
+        local file = T.settings_file()
+        local text = A.read(file)
+        if not text then A.die("T3 Code settings not found: " .. file) end
+        return file, A.decode(text, file), text
+    end
+
+    -- T3 Code reads the file as soon as it is saved. The old copy leaves before the
+    -- new one takes its name, so a partial write never reaches the server.
+    local function save_settings(file, settings)
+        local part = file .. ".alpaca"
+        A.write(part, json.encode(settings))
+        os.remove(file)
+        if not os.rename(part, file) then A.die("Could not save " .. file) end
+    end
+
+    -- The provider instance is where T3 Code takes the environment of everything the
+    -- agent runs, and its PATH replaces the inherited one.
+    function T.instance(candidates)
+        local _, settings = read_settings()
+        local instances = settings.providerInstances
+        if type(instances) ~= "table" or instances == json.null then return nil end
+        for _, id in ipairs(candidates or {}) do
+            local provider = instances[id]
+            if type(provider) == "table" and provider ~= json.null and provider.enabled ~= false then
+                return id
+            end
+        end
+        return nil
+    end
+
+    -- Jenkins does git, gh and the publishing. The agent gets the deny stubs first on PATH.
+    function T.deny(instance, path)
+        local file, settings = read_settings()
+        local provider = settings.providerInstances and settings.providerInstances[instance]
+        if type(provider) ~= "table" or provider == json.null then
+            A.die("Provider instance " .. instance .. " is not in " .. file)
+        end
+        local environment = provider.environment
+        if environment == json.null then environment = nil end
+        if type(environment) ~= "table" then
+            provider.environment = json.array({ { name = "PATH", value = path, sensitive = false } })
+        else
+            local hit = false
+            for _, variable in ipairs(environment) do
+                if tostring(variable.name):upper() == "PATH" then
+                    hit = true
+                    variable.value = path
+                end
+            end
+            if not hit then
+                environment[#environment + 1] = { name = "PATH", value = path, sensitive = false }
+            end
+        end
+        save_settings(file, settings)
+        print("PATH of provider " .. instance .. " starts with the deny stubs")
+    end
+
+    -- The project of a checkout. Each Jenkins workspace is its own project.
+    function T.project(root, title)
+        local remembered = A.trim(A.read(A.out .. "/t3-project.txt") or "")
+        if remembered ~= "" then return remembered end
+        local text, code = A.capture({ command(), "project", "add", root, "--title", title })
+        local id = text:match("Added project (%x+%-%x+%-%x+%-%x+%-%x+)")
+        if code ~= 0 or not id then
+            -- The checkout is a project already: an older thread of it knows the id.
+            text = A.capture({ command(), "thread", "list", "--project", root, "--json" })
+            id = text:match('"projectId"%s*:%s*"([^"]+)"')
+        end
+        if not id then A.die("Could not find the T3 Code project of " .. root) end
+        A.mkdirs(A.out)
+        A.write(A.out .. "/t3-project.txt", id .. "\n")
+        return id
+    end
+
+    -- Settings of one project: its MCP servers and, with `mode`, where its threads work.
+    -- A server set to false is removed from the project.
+    function T.override(projectId, servers, mode)
+        local file, settings = read_settings()
+        local overrides = settings.projectSettingsOverrides
+        if type(overrides) ~= "table" or overrides == json.null then
+            overrides = {}
+            settings.projectSettingsOverrides = overrides
+        end
+        local project = overrides[projectId]
+        if type(project) ~= "table" or project == json.null then
+            project = {}
+            overrides[projectId] = project
+        end
+        local mcp = project.mcpServers
+        if type(mcp) ~= "table" or mcp == json.null then
+            mcp = {}
+            project.mcpServers = mcp
+        end
+        for name, server in pairs(servers) do
+            mcp[name] = (server ~= false) and server or nil
+        end
+        if mode then project.defaultThreadEnvMode = mode end
+        save_settings(file, settings)
+    end
+
+    -- One agent turn in a new thread of the checkout.
+    -- Exit code: 0 completed, 2 waiting for a person, 1 anything else.
+    function T.run(opts)
+        local argv = { command(), "thread", "start", opts.workspace, opts.prompt, "--title", opts.title, "--json" }
+        if opts.provider then
+            argv[#argv + 1] = "--provider"
+            argv[#argv + 1] = opts.provider
+            argv[#argv + 1] = "--model"
+            argv[#argv + 1] = opts.model
+            for _, option in ipairs(opts.options or {}) do
+                argv[#argv + 1] = "--option"
+                argv[#argv + 1] = option.id .. "=" .. option.value
+            end
+        end
+        argv[#argv + 1] = "--wait"
+        local log = A.out .. "/t3-thread.log"
+        local exitfile = A.out .. "/t3-thread.exit"
+        local proc = A.spawn({ argv = argv, log = log, exitfile = exitfile, cwd = opts.workspace, tag = "t3" })
+        if not proc then A.die("t3 thread did not start") end
+        print("T3 Code thread: " .. tostring(opts.provider) .. "/" .. tostring(opts.model))
+        local beat = os.time()
+        while A.alive(proc) do
+            A.sleep(10)
+            if os.time() - beat >= 300 then
+                print("T3 Code thread is still running")
+                beat = os.time()
+            end
+        end
+        A.sleep(1)
+        local code = A.finish(proc) or 1
+        local lines = A.lines(A.read(log) or "")
+        local result = nil
+        for index = #lines, 1, -1 do
+            if lines[index]:sub(1, 1) == "{" then
+                local ok, value = pcall(json.decode, A.trim(lines[index]))
+                if ok and type(value) == "table" and value.threadId then result = value end
+                break
+            end
+        end
+        if not result then
+            print(table.concat(lines, "\n", math.max(1, #lines - 39)))
+            return (code == 0) and 1 or code, nil
+        end
+        A.write(A.out .. "/t3-thread.txt", tostring(result.threadId) .. "\n")
+        print("T3 Code thread " .. tostring(result.threadId) .. ": " .. tostring(result.status))
+        if type(result.error) == "string" and result.error ~= "" then
+            print("T3 Code error: " .. A.limit(result.error, 20))
+        end
+        if result.status == "completed" then return 0, result end
+        if result.status == "waiting" then return 2, result end
+        return 1, result
+    end
+
+    return T
+end

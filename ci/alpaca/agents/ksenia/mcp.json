@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "1c-platform": {
+    "bsl-platform": {
       "type": "stdio",
       "command": "java",
       "args": [

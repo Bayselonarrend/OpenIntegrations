@@ -70,7 +70,7 @@ OpenIntegrations — библиотека для разных серверов �
 
 Цикл по открытому issue, назначенному на `VitalyTheAlpaca`, делают два задания Jenkins, не чат. Описание: `.agents/knowledge/alpaca.md`.
 
-В сеансе, который запущен `AlpacaWork`, Cursor только меняет код:
+В сеансе, который запущен `AlpacaWork`, агент только меняет код:
 
 - не вызывать `git`, `gh` и `publish-addins.lua`;
 - не запускать Jenkins;

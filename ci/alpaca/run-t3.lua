@@ -1,0 +1,75 @@
+-- One Alpaca session: a new T3 Code thread in the workspace of the job.
+-- Usage: lua ci/alpaca/run-t3.lua ci/alpaca/out/task.md
+local dir = (arg[0] or ""):gsub("\\", "/"):match("^(.*)/[^/]+$") or "."
+local A = dofile(dir .. "/lib/alpaca.lua")
+local T = dofile(dir .. "/lib/t3.lua")(A)
+
+local taskFile = arg[1]
+if not taskFile or not A.isfile(taskFile) then A.die("Task file not found: " .. tostring(taskFile)) end
+if A.env("ALPACA_AGENT") == "" then A.die("ALPACA_AGENT is empty") end
+if A.env("PATH") == "" then A.die("PATH is empty") end
+
+local agent = A.agent(A.env("ALPACA_AGENT"))
+local mode = A.trim(A.read(A.out .. "/mode.txt") or ""):lower()
+
+-- The MCP server is started by T3 Code, not by Jenkins, so the session context travels in a file.
+local context = {}
+for _, name in ipairs({
+    "ALPACA_AGENT", "ALPACA_ISSUE", "ALPACA_BRANCH", "ALPACA_REASON", "ALPACA_CYCLE", "ALPACA_MAX", "PATH",
+}) do
+    local value = A.env(name)
+    if value ~= "" then context[#context + 1] = name .. "=" .. value end
+end
+A.write(A.out .. "/session.env", table.concat(context, "\n") .. "\n")
+
+-- What the session leaves behind: the tree and the files the agent writes its decisions to.
+-- The run itself writes t3-thread.* and the spawn scripts of T.run; they are not counted.
+local function trace()
+    local state = A.capture({ "git", "status", "--porcelain" })
+    local names = {}
+    for _, file in ipairs(A.listfiles(A.out)) do
+        local name = file:gsub("\\", "/"):match("[^/]+$")
+        if not name:match("^t3%-") and not name:match("%-t3%.") and name ~= "session.env"
+            and name ~= "mode.txt" and name ~= "task.md" then
+            names[#names + 1] = name .. ":" .. tostring(A.filesize(file))
+        end
+    end
+    table.sort(names)
+    return state .. table.concat(names, "\n")
+end
+
+local workspace = A.cwd()
+local fullTask = A.abspath(taskFile)
+local prompt = "Read and follow " .. fullTask
+    .. ". git, gh and publish-addins are forbidden, including by full path. Jenkins runs them."
+    .. " The T3 Code tools for pull requests, branches, issues, comments, schedules and other threads are forbidden too."
+local title = "Alpaca " .. agent.id .. " " .. (mode ~= "" and mode or "session")
+    .. " #" .. A.env("ALPACA_ISSUE") .. " cycle " .. A.env("ALPACA_CYCLE")
+
+-- The models go in the order of agent.json. One that cannot run now counts as absent:
+-- the provider is switched off in T3 Code, or the thread failed before it did anything.
+local before = trace()
+local code = 1
+for _, want in ipairs(agent.models or {}) do
+    local instance = T.instance(want.provider)
+    if not instance then
+        print("Model skipped: " .. want.model .. " has no enabled provider in T3 Code")
+    else
+        T.deny(instance, A.abspath(dir .. "/deny") .. (A.windows and ";" or ":") .. A.env("PATH"))
+        local options = {}
+        if want.thinking and want.thinking ~= "" and agent.thinking and agent.thinking ~= "" then
+            options[#options + 1] = { id = want.thinking, value = agent.thinking }
+        end
+        code = T.run({
+            workspace = workspace,
+            title = title,
+            prompt = prompt,
+            provider = instance,
+            model = want.model,
+            options = options,
+        })
+        if code ~= 1 or trace() ~= before then break end
+        print("Model skipped: " .. want.model .. " failed before it did anything")
+    end
+end
+os.exit(code)
