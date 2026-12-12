@@ -87,6 +87,13 @@ return function(A)
         return nil
     end
 
+    function T.environment_servers()
+        local _, settings = read_settings()
+        local servers = settings.mcpServers
+        if type(servers) ~= "table" or servers == json.null then return {} end
+        return servers
+    end
+
     -- Jenkins does git, gh and the publishing. The agent gets the deny stubs first on PATH.
     function T.deny(instance, path)
         local file, settings = read_settings()

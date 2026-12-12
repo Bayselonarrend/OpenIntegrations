@@ -201,6 +201,14 @@ for _, entry in ipairs(servers) do
     saved[entry.name] = { enabled = true, transport = transport }
     print("MCP server saved for project " .. project .. ": " .. entry.name)
 end
+-- The MCP set of the agent is exactly its mcp.json: environment-level servers
+-- are switched off for this project, so a dead one cannot fail the session open.
+for name in pairs(T.environment_servers()) do
+    if not saved[name] then
+        saved[name] = { enabled = false }
+        print("MCP server disabled for project " .. project .. ": " .. name)
+    end
+end
 -- The agent works in the checkout of the job, never in a worktree of T3 Code.
 T.override(project, saved, "local")
 os.exit(0)
