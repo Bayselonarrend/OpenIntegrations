@@ -60,15 +60,21 @@ end
 
 -- Writers share the test stand, so one Alpaca writer still waits for another.
 -- An unrelated Jenkins job does not hold that stand and does not block the queue.
+-- Writer jobs come from the agent profiles; the release job and the build/test
+-- folders are the stand itself.
+local writer_jobs = { "Alpaca/Ksenia/AlpacaRelease" }
+for _, agent in ipairs(A.agents()) do
+    if not A.ieq(agent.role, "reviewer") and type(agent.job) == "string" then
+        writer_jobs[#writer_jobs + 1] = agent.job
+    end
+end
+
 local function blocks_writer(name)
     if name:find("AlpacaWatch", 1, true) then return false end
     if name:find("AlpacaAddins", 1, true) then return false end
-    if name:find("AlpacaReview", 1, true) then return false end
-    if name:find("AlpacaWork", 1, true) then return true end
-    if name:find("AlpacaTest", 1, true) then return true end
-    if name:find("AlpacaAnalyze", 1, true) then return true end
-    if name:find("AlpacaPipelines", 1, true) then return true end
-    if name:find("AlpacaRelease", 1, true) then return true end
+    for _, job in ipairs(writer_jobs) do
+        if name:find(job, 1, true) then return true end
+    end
     if name:find("BigFloppa", 1, true) then return true end
     if name:find("OPITest", 1, true) then return true end
     if name:find("OpiBuild", 1, true) then return true end
