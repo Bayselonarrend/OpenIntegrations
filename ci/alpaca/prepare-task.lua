@@ -59,7 +59,9 @@ local function rows_of(items)
     return rows
 end
 
-local function append_thread(sb, heading, items, prop)
+-- The newest comments carry the task; older history is cut to a character budget
+-- so a long issue does not bloat every session prompt.
+local function append_thread(sb, heading, items, prop, budget)
     sb[#sb + 1] = "## " .. heading
     local rows = rows_of(items)
     if #rows == 0 then
@@ -70,10 +72,24 @@ local function append_thread(sb, heading, items, prop)
     table.sort(rows, function(a, b)
         return tostring(a[prop] or "") < tostring(b[prop] or "")
     end)
-    for _, item in ipairs(rows) do
+    local picked = {}
+    local used = 0
+    for i = #rows, 1, -1 do
+        local body = A.trim(rows[i].body)
+        if #body > 6000 then body = A.clip(body, 6000) .. "\n..." end
+        if used + #body > budget and #picked > 0 then break end
+        used = used + #body
+        picked[#picked + 1] = { row = rows[i], body = body }
+    end
+    if #picked < #rows then
+        sb[#sb + 1] = "(older comments omitted: " .. tostring(#rows - #picked) .. ")"
+        sb[#sb + 1] = ""
+    end
+    for i = #picked, 1, -1 do
+        local item = picked[i].row
         local who = login_of(item)
         sb[#sb + 1] = "### " .. who .. " (" .. role_of(item, who) .. ") " .. tostring(item[prop] or "")
-        sb[#sb + 1] = A.trim(item.body)
+        sb[#sb + 1] = picked[i].body
         sb[#sb + 1] = ""
     end
 end
@@ -144,11 +160,11 @@ if type(issueObj.body) == "string" and issueObj.body ~= "" then
     sb[#sb + 1] = A.trim(issueObj.body)
 end
 sb[#sb + 1] = ""
-append_thread(sb, "Issue comments", issueObj.comments, "createdAt")
+append_thread(sb, "Issue comments", issueObj.comments, "createdAt", 24000)
 if prObj then
-    append_thread(sb, "PR comments", prObj.comments, "createdAt")
-    append_thread(sb, "PR reviews", prObj.reviews, "submittedAt")
-    append_thread(sb, "PR line comments", review_comments(prText), "created_at")
+    append_thread(sb, "PR comments", prObj.comments, "createdAt", 24000)
+    append_thread(sb, "PR reviews", prObj.reviews, "submittedAt", 12000)
+    append_thread(sb, "PR line comments", review_comments(prText), "created_at", 12000)
 end
 sb[#sb + 1] = "## Diff against origin/main"
 sb[#sb + 1] = A.limit(stat, 150)
@@ -206,6 +222,7 @@ if mode == "release" then
     sb[#sb + 1] = step or "step unavailable"
 end
 
-A.write(A.out .. "/task.md", table.concat(sb, "\n") .. "\n")
-print("Wrote task.md for " .. mode)
+local task = table.concat(sb, "\n") .. "\n"
+A.write(A.out .. "/task.md", task)
+print("Wrote task.md for " .. mode .. " (" .. #task .. " bytes)")
 os.exit(0)
