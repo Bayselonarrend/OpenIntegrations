@@ -11,6 +11,8 @@ if A.env("PATH") == "" then A.die("PATH is empty") end
 
 local agent = A.agent(A.env("ALPACA_AGENT"))
 local mode = A.trim(A.read(A.out .. "/mode.txt") or ""):lower()
+-- Mechanical modes decide little: low reasoning there saves tokens.
+local mechanical = { ["translate-dict"] = true, ["pick-tests"] = true, ["explain-build"] = true }
 
 -- The MCP server is started by T3 Code, not by Jenkins, so the session context travels in a file.
 local context = {}
@@ -61,7 +63,7 @@ for _, want in ipairs(agent.models or {}) do
         T.deny(instance, A.abspath(dir .. "/deny") .. (A.windows and ";" or ":") .. A.env("PATH"))
         local options = {}
         if want.thinking and want.thinking ~= "" and agent.thinking and agent.thinking ~= "" then
-            options[#options + 1] = { id = want.thinking, value = agent.thinking }
+            options[#options + 1] = { id = want.thinking, value = mechanical[mode] and "low" or agent.thinking }
         end
         local result
         code, result = T.run({
