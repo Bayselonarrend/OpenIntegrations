@@ -87,6 +87,8 @@ rawset(_G, "ALPACA_SESSION", session)
 function A.load_session(path)
     local text = A.read(path)
     if not text then return end
+    -- run-t3 writes only non-empty values: keys of a previous job must not survive.
+    for key in pairs(session) do session[key] = nil end
     for _, line in ipairs(A.lines(text)) do
         local name, value = line:match("^([%w_]+)=(.*)$")
         if name then session[name] = value end

@@ -8,6 +8,9 @@ end
 
 git({ "git", "fetch", "origin", "main" })
 git({ "git", "checkout", "-f", "-B", "main", "origin/main" })
+-- Pre-deepen for the MCP git history methods, best effort.
+A.clear_shallow_lock()
+A.run({ "git", "fetch", "--deepen=200", "--quiet", "origin" })
 git({ "git", "clean", "-fd", "-e", "ci/alpaca/out", "-e", "/ci/alpaca/out" })
 A.rmtree(A.out)
 A.mkdirs(A.out)

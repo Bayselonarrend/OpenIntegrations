@@ -31,6 +31,9 @@ if A.trim(remote) ~= "" then
 else
     git({ "git", "checkout", "-f", "-B", branch, "origin/main" })
 end
+-- Pre-deepen for the MCP git history methods: their first in-session call
+-- must not hit the tool timeout on a shallow fetch. Best effort only.
+A.run({ "git", "fetch", "--deepen=200", "--quiet", "origin" })
 git({ "git", "clean", "-fd", "-e", "ci/alpaca/out" })
 
 -- Pipeline scripts stay on main. The issue branch keeps the copy from the day it was cut.

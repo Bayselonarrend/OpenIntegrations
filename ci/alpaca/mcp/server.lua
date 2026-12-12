@@ -148,8 +148,14 @@ local function handle(message)
     elseif method == "ping" then
         reply(id, {})
     elseif method == "tools/list" then
+        -- The server can start before the job writes session.env and can outlive
+        -- that job: read the session again when answering.
+        A.load_session(A.out .. "/session.env")
+        ctx.agent = A.env("ALPACA_AGENT")
         reply(id, { tools = listed_tools() })
     elseif method == "tools/call" then
+        A.load_session(A.out .. "/session.env")
+        ctx.agent = A.env("ALPACA_AGENT")
         local tool = by_name[tostring(params.name or "")]
         if not tool or not agent_allowed(tool) then
             reply(id, tool_result("unknown tool " .. tostring(params.name), true))
