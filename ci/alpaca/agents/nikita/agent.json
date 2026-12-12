@@ -6,6 +6,7 @@
   "email": "nikita.alpaca@openintegrations.dev",
   "credential": "gitnikita",
   "models": [
+    { "model": "qwen4-max(qwen-subscription)", "provider": ["acpRegistry_qwen_code"] },
     { "model": "grok-4.7", "provider": ["cursor", "grok"], "thinking": "reasoning_effort" },
     { "model": "glm-5.4", "provider": ["acpRegistry_glm_agent"], "thinking": "thought_level" }
   ],
