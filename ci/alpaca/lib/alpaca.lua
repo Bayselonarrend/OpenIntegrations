@@ -176,12 +176,19 @@ end
 
 -- Hidden Jenkins origin of a published comment or review.
 -- JOB_NAME and BUILD_NUMBER belong to the job that posts the text.
+-- The session model comes from t3-model.txt written by run-t3.lua of the same build.
 function A.stamp_job(text)
     text = tostring(text or "")
     local job = A.trim(A.env("JOB_NAME")):gsub("%-%-", "-")
     local build = A.trim(A.env("BUILD_NUMBER"))
     if job == "" or not build:match("^%d+$") then return text end
-    local mark = "<!-- alpaca-job: " .. job .. " #" .. build .. " -->"
+    local agent = ""
+    local recorded = A.trim(A.read(A.out .. "/t3-model.txt") or "")
+    local recordedBuild, model = recorded:match("^(%d+)%s+(.+)$")
+    if recordedBuild == build and model then
+        agent = "; agent: " .. model
+    end
+    local mark = "<!-- alpaca-job: " .. job .. " #" .. build .. agent .. " -->"
     local existing = "<!%-%- alpaca%-job:.-%-%->"
     if text:find(existing) then
         return (text:gsub(existing, mark, 1))

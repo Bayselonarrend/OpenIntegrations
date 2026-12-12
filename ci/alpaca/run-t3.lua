@@ -52,6 +52,7 @@ local title = "Alpaca " .. agent.id .. " " .. (mode ~= "" and mode or "session")
 -- sometimes drops mid-turn, and the next turn continues from what is already done.
 local before = trace()
 local code = 1
+local used = nil
 for _, want in ipairs(agent.models or {}) do
     local instance = T.instance(want.provider)
     if not instance then
@@ -71,6 +72,7 @@ for _, want in ipairs(agent.models or {}) do
             model = want.model,
             options = options,
         })
+        used = instance .. "/" .. want.model
         local tries = 0
         while code == 1 and result and result.status == "cancelled" and trace() == before and tries < 2 do
             tries = tries + 1
@@ -83,5 +85,10 @@ for _, want in ipairs(agent.models or {}) do
         end
         print("Model skipped: " .. want.model .. " failed before it did anything")
     end
+end
+-- The hidden comment marker carries the model of this build; stamp_job trusts
+-- the file only while its BUILD_NUMBER matches, so a stale one is ignored.
+if used then
+    A.write(A.out .. "/t3-model.txt", A.env("BUILD_NUMBER") .. " " .. used .. "\n")
 end
 os.exit(code)
