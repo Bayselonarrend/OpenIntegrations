@@ -88,7 +88,7 @@ function A.load_session(path)
     local text = A.read(path)
     if not text then return end
     for _, line in ipairs(A.lines(text)) do
-        local name, value = line:match("^(%w+)=(.*)$")
+        local name, value = line:match("^([%w_]+)=(.*)$")
         if name then session[name] = value end
     end
 end
