@@ -510,6 +510,10 @@ pipeline {
                         alpacaPost()
                         error "publish-addins failed: ${published}"
                     }
+                    // The orphan-branch round trip of publish-addins restores the
+                    // issue branch's old ci/alpaca over the main overlay. Put main's
+                    // scripts and agent profiles back before BigFloppa and Tests.
+                    lua('ci/alpaca/overlay.lua')
                 }
             }
         }
