@@ -44,7 +44,14 @@ local workspace = A.cwd()
 local fullTask = A.abspath(taskFile)
 local prompt = "Read and follow " .. fullTask
     .. ". git, gh and publish-addins are forbidden, including by full path. Jenkins runs them."
-    .. " The T3 Code tools for pull requests, branches, issues, comments, schedules and other threads are forbidden too."
+if agent.readThreads then
+    -- Nikita reads the sessions of the other agents to analyze failures; read-only.
+    prompt = prompt .. " Reading other T3 Code threads is allowed for analysis: thread list and thread read only."
+        .. " Sending to, launching or cancelling other threads is forbidden."
+        .. " The T3 Code tools for pull requests, branches, issues, comments and schedules are forbidden too."
+else
+    prompt = prompt .. " The T3 Code tools for pull requests, branches, issues, comments, schedules and other threads are forbidden too."
+end
 local title = "Alpaca " .. agent.id .. " " .. (mode ~= "" and mode or "session")
     .. " #" .. A.env("ALPACA_ISSUE") .. " cycle " .. A.env("ALPACA_CYCLE")
 
