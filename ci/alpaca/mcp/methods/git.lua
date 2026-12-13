@@ -106,7 +106,7 @@ local function ensure_history(repo)
             "--no-pager",
             "-C", repo,
             "fetch",
-            "--deepen=200",
+            "--depth=200",
             "--quiet",
             "origin",
         })
