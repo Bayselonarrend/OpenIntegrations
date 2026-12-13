@@ -1,13 +1,13 @@
 ﻿{
- "result": 119010,
+ "result": 119321,
  "time": {
-  "start": 1796882028,
-  "finish": 1796882028.69362,
-  "duration": 0.693614959716797,
+  "start": 1797189942,
+  "finish": 1797189942.29763,
+  "duration": 0.297632932662964,
   "processing": 0,
-  "date_start": "2026-12-10T08:53:48+03:00",
-  "date_finish": "2026-12-10T08:53:48+03:00",
-  "operating_reset_at": 1796882580,
+  "date_start": "2026-12-13T22:25:42+03:00",
+  "date_finish": "2026-12-13T22:25:42+03:00",
+  "operating_reset_at": 1797190500,
   "operating": 0
  }
 }

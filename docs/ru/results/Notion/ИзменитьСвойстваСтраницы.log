@@ -1,8 +1,8 @@
 ﻿{
  "object": "page",
- "id": "43282aa7-fc4e-8197-a352-fa4bb082361a",
- "created_time": "2026-12-10T00:57:00.000Z",
- "last_edited_time": "2026-12-10T00:57:00.000Z",
+ "id": "43582aa7-fc4e-81bc-977d-f0360671856a",
+ "created_time": "2026-12-13T19:16:00.000Z",
+ "last_edited_time": "2026-12-13T19:16:00.000Z",
  "created_by": {
   "object": "user",
   "id": "8b07422e-eeea-40d1-8d5e-c784211825b0"
@@ -55,8 +55,8 @@
    ]
   }
  },
- "url": "https://app.notion.com/p/43282aa7fc4e8197a352fa4bb082361a",
+ "url": "https://app.notion.com/p/43582aa7fc4e81bc977df0360671856a",
  "public_url": null,
  "archived": false,
- "request_id": "1243fb61-35f2-48f3-b4ad-0bdf2e77f4aa"
+ "request_id": "58ab8b93-3b25-42ae-8d14-880c50a2d7c3"
 }

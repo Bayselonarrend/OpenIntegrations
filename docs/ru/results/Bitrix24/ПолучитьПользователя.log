@@ -1,14 +1,14 @@
 ﻿{
  "result": [
   {
-   "ID": "4460",
-   "XML_ID": "83388542",
+   "ID": "4467",
+   "XML_ID": "83499634",
    "ACTIVE": true,
    "NAME": "Олег",
    "LAST_NAME": "Лама",
-   "EMAIL": "80f7bb1b-e789-4c43-a47d-822bfb20ce91@example.org",
+   "EMAIL": "7b0b2197-fb02-4930-93f0-07918c2177c8@example.org",
    "LAST_LOGIN": "",
-   "DATE_REGISTER": "2026-12-10T03:00:00+03:00",
+   "DATE_REGISTER": "2026-12-13T03:00:00+03:00",
    "IS_ONLINE": "N",
    "TIMESTAMP_X": {},
    "PERSONAL_GENDER": "",
@@ -23,13 +23,13 @@
  ],
  "total": 1,
  "time": {
-  "start": 1796882074,
-  "finish": 1796882074.3235,
-  "duration": 0.32349705696106,
+  "start": 1797189983,
+  "finish": 1797189983.72085,
+  "duration": 0.720845937728882,
   "processing": 0,
-  "date_start": "2026-12-10T08:54:34+03:00",
-  "date_finish": "2026-12-10T08:54:34+03:00",
-  "operating_reset_at": 1796882640,
+  "date_start": "2026-12-13T22:26:23+03:00",
+  "date_finish": "2026-12-13T22:26:23+03:00",
+  "operating_reset_at": 1797190560,
   "operating": 0
  }
 }

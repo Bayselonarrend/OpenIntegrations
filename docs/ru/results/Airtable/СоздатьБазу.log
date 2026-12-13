@@ -1,28 +1,28 @@
 ﻿{
- "id": "app9gXrhbfDOs3azN",
+ "id": "appWJtde1ADr3YGOM",
  "tables": [
   {
-   "id": "tblaaUCPLlrxeTaDF",
+   "id": "tblJn9hgrfoJ9huXd",
    "name": "Тестовая таблица",
-   "primaryFieldId": "fldmazZMoyaBa3Hmq",
+   "primaryFieldId": "fldzhN0LQ9Szumc7x",
    "fields": [
     {
      "type": "number",
      "options": {
       "precision": 0
      },
-     "id": "fldmazZMoyaBa3Hmq",
+     "id": "fldzhN0LQ9Szumc7x",
      "name": "Номер"
     },
     {
      "type": "richText",
-     "id": "fldRDMYEOMxZynGCn",
+     "id": "fldGajklTDlE00mLw",
      "name": "Строковое"
     }
    ],
    "views": [
     {
-     "id": "viwAvxMnThLCQPhqc",
+     "id": "viwWIIeBM0759R17Q",
      "name": "Grid view",
      "type": "grid"
     }
