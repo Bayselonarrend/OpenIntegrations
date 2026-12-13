@@ -641,7 +641,28 @@ local function spawn_windows(opts)
     local runner = A.out .. "/run-agent.cmd"
     if tag and tag ~= "" then runner = A.out .. "/run-" .. tag .. ".cmd" end
     local bits = { "call" }
-    for _, arg in ipairs(opts.argv) do bits[#bits + 1] = cmd_quote(arg) end
+    -- A quoted bare name reaches a .bat shim with %0 unexpanded, so %~dp0 points
+    -- at the cwd instead of the shim directory (opm.bat loses its lib). The full
+    -- path keeps %~dp0 correct. cmd.exe also rejects quoted switches: /d and /c
+    -- stay unquoted or the spawned command dies before it runs.
+    local argv = opts.argv or {}
+    local program = argv[1]
+    local is_cmd = type(program) == "string"
+        and (program:lower() == "cmd" or program:lower() == "cmd.exe"
+            or program:lower():match("[/\\]cmd%.exe$") ~= nil)
+    if type(program) == "string" and not program:match("^%a:[/\\]") and program:sub(1, 1) ~= "/" then
+        local found = A.which(program)
+        if found then program = found end
+    end
+    for index, arg in ipairs(argv) do
+        if index == 1 then
+            bits[#bits + 1] = cmd_quote(program)
+        elseif is_cmd and tostring(arg):match("^/%a") then
+            bits[#bits + 1] = tostring(arg)
+        else
+            bits[#bits + 1] = cmd_quote(arg)
+        end
+    end
     local lines = { "@echo off" }
     if opts.path_prefix and opts.path_prefix ~= "" then
         lines[#lines + 1] = 'set "PATH=' .. opts.path_prefix .. ';%PATH%"'

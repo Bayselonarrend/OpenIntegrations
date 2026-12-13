@@ -1,3 +1,3 @@
 @echo off
-lua "%~dp0publish-addins.lua" %*
-exit /b %ERRORLEVEL%
+echo Alpaca: publish-addins is disabled for the agent. Jenkins publishes components. 1>&2
+exit /b 1

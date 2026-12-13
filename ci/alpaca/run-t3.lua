@@ -55,42 +55,68 @@ local title = "Alpaca " .. agent.id .. " " .. (mode ~= "" and mode or "session")
 local before = trace()
 local code = 1
 local used = nil
-for _, want in ipairs(agent.models or {}) do
-    local instance = T.instance(want.provider)
-    if not instance then
-        print("Model skipped: " .. want.model .. " has no enabled provider in T3 Code")
-    else
-        T.deny(instance, A.abspath(dir .. "/deny") .. (A.windows and ";" or ":") .. A.env("PATH"))
-        local options = {}
-        if want.thinking and want.thinking ~= "" and agent.thinking and agent.thinking ~= "" then
-            options[#options + 1] = { id = want.thinking, value = mechanical[mode] and "low" or agent.thinking }
+-- A session that dies before the first print leaves the job a bare exit code.
+-- Name the agent, mode and model count up front so a silent stop is debuggable.
+print("run-t3: agent " .. agent.id .. ", mode " .. (mode ~= "" and mode or "session")
+    .. ", models " .. tostring(#(agent.models or {})))
+io.stdout:flush()
+
+local function try_models()
+    for _, want in ipairs(agent.models or {}) do
+        local instance = T.instance(want.provider)
+        if not instance then
+            print("Model skipped: " .. want.model .. " has no enabled provider in T3 Code")
+        else
+            T.deny(instance, A.abspath(dir .. "/deny") .. (A.windows and ";" or ":") .. A.env("PATH"))
+            local options = {}
+            if want.thinking and want.thinking ~= "" and agent.thinking and agent.thinking ~= "" then
+                options[#options + 1] = { id = want.thinking, value = mechanical[mode] and "low" or agent.thinking }
+            end
+            local result
+            code, result = T.run({
+                workspace = workspace,
+                title = title,
+                prompt = prompt,
+                provider = instance,
+                model = want.model,
+                options = options,
+            })
+            used = instance .. "/" .. want.model
+            local tries = 0
+            while code == 1 and result and result.status == "cancelled" and trace() == before and tries < 2 do
+                tries = tries + 1
+                print("The session was cancelled, continuing the same thread (" .. tries .. ")")
+                code, result = T.resume(result.threadId, "The run was interrupted. Continue the task from where it stopped.")
+            end
+            io.stdout:flush()
+            if code ~= 1 or trace() ~= before then return end
+            if result and result.threadId then
+                print(T.show(result.threadId, 4))
+            end
+            print("Model skipped: " .. want.model .. " failed before it did anything")
         end
-        local result
-        code, result = T.run({
-            workspace = workspace,
-            title = title,
-            prompt = prompt,
-            provider = instance,
-            model = want.model,
-            options = options,
-        })
-        used = instance .. "/" .. want.model
-        local tries = 0
-        while code == 1 and result and result.status == "cancelled" and trace() == before and tries < 2 do
-            tries = tries + 1
-            print("The session was cancelled, continuing the same thread (" .. tries .. ")")
-            code, result = T.resume(result.threadId, "The run was interrupted. Continue the task from where it stopped.")
-        end
-        if code ~= 1 or trace() ~= before then break end
-        if result and result.threadId then
-            print(T.show(result.threadId, 4))
-        end
-        print("Model skipped: " .. want.model .. " failed before it did anything")
+        io.stdout:flush()
     end
+end
+
+try_models()
+-- No model even started: the provider list or the settings can be momentarily
+-- unreadable while T3 Code reloads them. One short pause and a second pass cost
+-- nothing, because nothing ran yet.
+if code == 1 and not used then
+    print("run-t3: no model started, retrying once")
+    io.stdout:flush()
+    A.sleep(3)
+    try_models()
+end
+if code == 1 and not used then
+    print("run-t3: no model could start; check providerInstances in T3 Code settings and the agent models list")
+    io.stdout:flush()
 end
 -- The hidden comment marker carries the model of this build; stamp_job trusts
 -- the file only while its BUILD_NUMBER matches, so a stale one is ignored.
 if used then
     A.write(A.out .. "/t3-model.txt", A.env("BUILD_NUMBER") .. " " .. used .. "\n")
 end
+io.stdout:flush()
 os.exit(code)

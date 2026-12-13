@@ -63,13 +63,25 @@ return function(A)
         return file, A.decode(text, file), text
     end
 
-    -- T3 Code reads the file as soon as it is saved. The old copy leaves before the
-    -- new one takes its name, so a partial write never reaches the server.
+    -- T3 Code reads the file as soon as it is saved. Write the new copy beside it
+    -- and replace the target in one rename: a partial write never reaches the
+    -- server, and the file never disappears. Deleting it first dropped the
+    -- settings watch, so a saved override could stay unseen until a restart.
     local function save_settings(file, settings)
         local part = file .. ".alpaca"
         A.write(part, json.encode(settings))
-        os.remove(file)
-        if not os.rename(part, file) then A.die("Could not save " .. file) end
+        local ok
+        if A.windows then
+            local from = part:gsub("/", "\\")
+            local to = file:gsub("/", "\\")
+            ok = A.exec("move /y " .. A.quote(from) .. " " .. A.quote(to) .. " >nul") == 0
+        else
+            ok = os.rename(part, file)
+        end
+        if not ok then
+            os.remove(part)
+            A.die("Could not save " .. file)
+        end
     end
 
     -- The provider instance is where T3 Code takes the environment of everything the
@@ -103,21 +115,32 @@ return function(A)
         end
         local environment = provider.environment
         if environment == json.null then environment = nil end
+        local changed = false
         if type(environment) ~= "table" then
             provider.environment = json.array({ { name = "PATH", value = path, sensitive = false } })
+            changed = true
         else
             local hit = false
             for _, variable in ipairs(environment) do
                 if tostring(variable.name):upper() == "PATH" then
                     hit = true
-                    variable.value = path
+                    if variable.value ~= path then
+                        variable.value = path
+                        changed = true
+                    end
                 end
             end
             if not hit then
                 environment[#environment + 1] = { name = "PATH", value = path, sensitive = false }
+                changed = true
             end
         end
-        save_settings(file, settings)
+        -- Rewriting settings makes T3 Code reload them and reconnect MCP servers.
+        -- Skip the write when the PATH is already right, so a session does not churn
+        -- the settings (and the MCP connections) for nothing.
+        if changed then
+            save_settings(file, settings)
+        end
         print("PATH of provider " .. instance .. " starts with the deny stubs")
     end
 
@@ -146,6 +169,19 @@ return function(A)
 
     -- Settings of one project: its MCP servers and, with `mode`, where its threads work.
     -- A server set to false is removed from the project.
+    local function same(a, b)
+        if a == b then return true end
+        if type(a) ~= "table" or type(b) ~= "table" then return false end
+        if a == json.null or b == json.null then return false end
+        for k, v in pairs(a) do
+            if not same(v, b[k]) then return false end
+        end
+        for k in pairs(b) do
+            if a[k] == nil then return false end
+        end
+        return true
+    end
+
     function T.override(projectId, servers, mode)
         local file, settings = read_settings()
         local overrides = settings.projectSettingsOverrides
@@ -163,11 +199,23 @@ return function(A)
             mcp = {}
             project.mcpServers = mcp
         end
+        local changed = false
         for name, server in pairs(servers) do
-            mcp[name] = (server ~= false) and server or nil
+            local want = (server ~= false) and server or nil
+            if not same(mcp[name], want) then
+                mcp[name] = want
+                changed = true
+            end
         end
-        if mode then project.defaultThreadEnvMode = mode end
-        save_settings(file, settings)
+        if mode and project.defaultThreadEnvMode ~= mode then
+            project.defaultThreadEnvMode = mode
+            changed = true
+        end
+        -- An unchanged override must not rewrite settings: every rewrite makes
+        -- T3 Code reload and reconnect the MCP servers of the running threads.
+        if changed then
+            save_settings(file, settings)
+        end
     end
 
     -- One agent turn: a new thread of the checkout, or a new turn of an interrupted one.
