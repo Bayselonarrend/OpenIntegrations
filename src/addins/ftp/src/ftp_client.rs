@@ -367,7 +367,7 @@ pub fn configure_ftp_client(
         let tls_connector = if let Some(config) = session {
             SessionConnector::from_shared(config)
         } else {
-            let config = tls.get_rustls_config_tls12().map_err(|e| e.to_string())?;
+            let config = tls.get_rustls_config().map_err(|e| e.to_string())?;
             SessionConnector::new(config)
         };
         let tls_config = tls_connector.config();

@@ -34,5 +34,6 @@ httparse = "1.10.1"
 rustls = "0.23.37"
 
 # 8.0.2 не публикует TlsConnector и читает 522 до билета рукопожатия канала.
+# Каталог готовит prepare-suppaftp.lua: исходники crates.io плюс suppaftp-patch.
 [patch.crates-io]
-suppaftp = { path = "suppaftp" }
+suppaftp = { path = "target/suppaftp-8.0.2" }
