@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-12T01:28:19",
+ "generatedAt": "2026-12-13T10:19:31",
  "s3BaseUrl": "https://releases.openintegrations.dev",
  "githubDownloadBase": "https://github.com/Bayselonarrend/OpenIntegrations/releases/download",
  "githubReleaseBase": "https://github.com/Bayselonarrend/OpenIntegrations/releases/tag",
@@ -182,8 +182,8 @@
     {
      "lib": "FTP",
      "icon": "media/FTP.png",
-     "description_ru": "Канал данных FTPS возобновляет TLS-сессию управляющего соединения: список каталога и загрузка файла проходят на сервере, который требует повтор сессии",
-     "description_en": "The FTPS data connection resumes the control connection TLS session, so directory listing and file upload succeed on a server that requires session reuse"
+     "description_ru": "Канал данных FTPS возобновляет TLS-сессию управляющего соединения: список каталога и загрузка файла проходят на сервере, который требует повтор сессии. Повтор сессии работает и на TLS 1.2, и на TLS 1.3 #137",
+     "description_en": "The FTPS data connection resumes the control connection TLS session, so directory listing and file upload succeed on a server that requires session reuse. Session reuse works over both TLS 1.2 and TLS 1.3 #137"
     },
     {
      "lib": "All",
