@@ -2,6 +2,7 @@ mod addin;
 mod backend;
 mod configuration;
 mod ftp_client;
+mod ftps_session;
 mod passive_establish;
 mod worker;
 

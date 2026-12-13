@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": ["Mcp(*:*)"],
+    "deny": [
+      "Shell(git)",
+      "Shell(git.exe)",
+      "Shell(gh)",
+      "Shell(gh.exe)",
+      "Shell(publish-addins.bat)",
+      "Shell(publish-addins)",
+      "Shell(publish-addins.lua)"
+    ]
+  }
+}

@@ -19,20 +19,16 @@ impl TlsSettings {
         self.build_rustls_config(rustls::ALL_VERSIONS)
     }
 
-    /// FTPS data connections have to resume the control session. Servers
-    /// enforce that with OpenSSL SSL_session_reused(), which is set for a
-    /// resumed TLS 1.2 session and stays clear for TLS 1.3.
-    pub fn get_rustls_config_tls12(&self) -> Result<ClientConfig, String> {
-        self.build_rustls_config(&[&rustls::version::TLS12])
-    }
-
     fn build_rustls_config(
         &self,
         versions: &[&'static rustls::SupportedProtocolVersion],
     ) -> Result<ClientConfig, String> {
         use std::sync::Arc;
 
-        let _ = ring::default_provider().install_default();
+        let provider = ring::default_provider();
+        // В одну библиотеку собраны ring и aws-lc-rs. Явный провайдер держит
+        // один кэш сессии для управляющего соединения и канала данных.
+        let _ = provider.clone().install_default();
 
         let mut root_store = rustls::RootCertStore::empty();
 
@@ -61,8 +57,10 @@ impl TlsSettings {
             }
         }
 
-        let config_builder =
-            ClientConfig::builder_with_protocol_versions(versions).with_root_certificates(root_store);
+        let config_builder = ClientConfig::builder_with_provider(Arc::new(provider))
+            .with_protocol_versions(versions)
+            .map_err(|e| format!("Failed to build TLS config: {}", e))?
+            .with_root_certificates(root_store);
 
         let mut config = client_config(config_builder, &self.client_cert_chain, &self.client_key)?;
 
@@ -72,7 +70,7 @@ impl TlsSettings {
                 .set_certificate_verifier(Arc::new(NoCertificateVerification));
         }
 
-        config.resumption = rustls::client::Resumption::default();
+        config.resumption = rustls::client::Resumption::in_memory_sessions(256);
         Ok(config)
     }
 }

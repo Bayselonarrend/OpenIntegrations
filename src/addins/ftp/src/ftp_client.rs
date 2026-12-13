@@ -1,4 +1,5 @@
 use crate::configuration::FtpSettings;
+use crate::ftps_session::{SessionConnector, SessionStream};
 use crate::passive_establish;
 use base64::engine::general_purpose;
 use base64::Engine;
@@ -8,22 +9,20 @@ use common_janx::{janx, IntoJanx};
 use common_tcp::proxy_settings::ProxySettings;
 use common_tcp::tls_settings::TlsSettings;
 use common_utils::utils::{janx_error, janx_success};
+use rustls::ClientConfig;
 use serde::Serialize;
 use std::io::{copy, BufReader, Cursor, ErrorKind, Read, Write};
-use std::net::{Shutdown, SocketAddr, TcpStream};
+use std::net::{SocketAddr, TcpStream};
 use std::str::FromStr;
 use std::string::String;
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use suppaftp::list::File;
 use suppaftp::types::Response;
-use suppaftp::{
-    DataStream, FtpError, FtpResult, FtpStream, Mode, RustlsConnector, RustlsFtpStream, Status,
-    TlsStream,
-};
+use suppaftp::{FtpError, FtpResult, FtpStream, ImplFtpStream, Mode, Status};
 
 pub enum FtpClient {
-    Secure(RustlsFtpStream),
+    Secure(ImplFtpStream<SessionStream>),
     Insecure(FtpStream),
 }
 
@@ -354,7 +353,8 @@ pub fn configure_ftp_client(
     tls_settings: Option<&TlsSettings>,
     proxy_settings: Option<&ProxySettings>,
     tcp_stream: TcpStream,
-) -> Result<FtpClient, String> {
+    session: Option<Arc<ClientConfig>>,
+) -> Result<(FtpClient, Option<Arc<ClientConfig>>), String> {
     let mode = if ftp_settings.passive {
         Mode::Passive
     } else {
@@ -364,12 +364,16 @@ pub fn configure_ftp_client(
 
     if tls_settings.is_some_and(|s| s.use_tls) {
         let tls = tls_settings.unwrap();
-        let config = tls.get_rustls_config_tls12().map_err(|e| e.to_string())?;
+        let tls_connector = if let Some(config) = session {
+            SessionConnector::from_shared(config)
+        } else {
+            let config = tls.get_rustls_config().map_err(|e| e.to_string())?;
+            SessionConnector::new(config)
+        };
+        let tls_config = tls_connector.config();
 
-        let tls_connector = RustlsConnector::from(Arc::new(config));
-
-        let mut ftp_stream =
-            RustlsFtpStream::connect_with_stream(tcp_stream).map_err(|e| e.to_string())?;
+        let mut ftp_stream = ImplFtpStream::<SessionStream>::connect_with_stream(tcp_stream)
+            .map_err(|e| e.to_string())?;
 
         ftp_stream.set_mode(mode);
         ftp_stream.set_passive_nat_workaround(true);
@@ -378,26 +382,24 @@ pub fn configure_ftp_client(
             .into_secure(tls_connector, &ftp_settings.domain)
             .map_err(|e| e.to_string())?;
 
-        if passive_proxy {
-            let ftp_settings_clone = ftp_settings.clone();
-            let proxy_settings_clone = proxy_settings.cloned();
+        // Билет TLS 1.3 приходит следом за рукопожатием. Ответ на NOOP
+        // забирает его в кэш этого соединения до первой команды с каналом данных.
+        let _ = secure_stream.noop();
 
-            secure_stream = secure_stream.passive_stream_builder(move |addr: SocketAddr| {
-                passive_establish::make_passive_proxy_stream(
-                    &ftp_settings_clone,
-                    &proxy_settings_clone,
-                    addr,
-                )
-            });
-        } else {
-            let ftp_settings_clone = ftp_settings.clone();
+        let ftp_settings_clone = ftp_settings.clone();
+        let proxy_settings_clone = proxy_settings.cloned();
+        secure_stream = secure_stream.passive_stream_builder(move |addr: SocketAddr| {
+            // Короткое чтение до открытия пассивного TCP: билет ещё может лежать
+            // на управляющем соединении после предыдущего ответа.
+            open_passive_socket(
+                &ftp_settings_clone,
+                &proxy_settings_clone,
+                passive_proxy,
+                addr,
+            )
+        });
 
-            secure_stream = secure_stream.passive_stream_builder(move |addr: SocketAddr| {
-                passive_establish::make_passive_direct_stream(&ftp_settings_clone, addr)
-            });
-        }
-
-        Ok(FtpClient::Secure(secure_stream))
+        Ok((FtpClient::Secure(secure_stream), Some(tls_config)))
     } else {
         let mut ftp_stream =
             FtpStream::connect_with_stream(tcp_stream).map_err(|e| e.to_string())?;
@@ -416,20 +418,27 @@ pub fn configure_ftp_client(
                     addr,
                 )
             });
-        } else {
-            let ftp_settings_clone = ftp_settings.clone();
-
-            ftp_stream = ftp_stream.passive_stream_builder(move |addr: SocketAddr| {
-                passive_establish::make_passive_direct_stream(&ftp_settings_clone, addr)
-            });
         }
 
-        Ok(FtpClient::Insecure(ftp_stream))
+        Ok((FtpClient::Insecure(ftp_stream), None))
+    }
+}
+
+fn open_passive_socket(
+    ftp_settings: &FtpSettings,
+    proxy_settings: &Option<ProxySettings>,
+    passive_proxy: bool,
+    addr: SocketAddr,
+) -> Result<TcpStream, FtpError> {
+    if passive_proxy {
+        passive_establish::make_passive_proxy_stream(ftp_settings, proxy_settings, addr)
+    } else {
+        TcpStream::connect(addr).map_err(FtpError::ConnectionError)
     }
 }
 
 fn upload_secure<R: Read>(
-    stream: &mut RustlsFtpStream,
+    stream: &mut ImplFtpStream<SessionStream>,
     path: &str,
     reader: &mut R,
 ) -> Result<u64, String> {
@@ -438,7 +447,11 @@ fn upload_secure<R: Read>(
         .map_err(|e| format!("Data stream error: {}", e))?;
 
     let bytes = copy(reader, &mut data_stream).map_err(|e| format!("Upload error: {}", e))?;
-    shutdown_ftps_data(&mut data_stream)?;
+    data_stream
+        .flush()
+        .map_err(|e| format!("Upload error: {}", e))?;
+    // Билет канала забирает Drop потока, без ожидания данных STOR.
+    // Иначе сервер не присылает 226, пока клиент читает канал.
 
     stream
         .finalize_put_stream(data_stream)
@@ -456,6 +469,7 @@ fn upload_plain<R: Read>(
         .map_err(|e| format!("Data stream error: {}", e))?;
 
     let bytes = copy(reader, &mut data_stream).map_err(|e| format!("Upload error: {}", e))?;
+    wait_for_writable(&mut data_stream, Duration::from_secs(5))?;
 
     stream
         .finalize_put_stream(data_stream)
@@ -463,73 +477,20 @@ fn upload_plain<R: Read>(
         .map_err(|e| format!("Finalize error: {}", e))
 }
 
-fn shutdown_ftps_data<T>(stream: &mut DataStream<T>) -> Result<(), String>
-where
-    T: TlsStream<InnerStream = rustls::StreamOwned<rustls::ClientConnection, TcpStream>>,
-{
-    let DataStream::Ssl(tls) = stream else {
-        return Ok(());
-    };
-
-    // Сервер подтверждает STOR после close_notify на канале данных.
-    // Алерт уходит до закрытия сокета, затем читается ответ: иначе сервер
-    // не видит TLS shutdown и отвечает 421.
-    finish_rustls_data(tls.mut_ref())
-}
-
-fn finish_rustls_data(
-    io: &mut rustls::StreamOwned<rustls::ClientConnection, TcpStream>,
-) -> Result<(), String> {
-    io.flush().map_err(|e| format!("Upload error: {}", e))?;
-
-    let _ = io.sock.set_nodelay(true);
-    io.conn.send_close_notify();
-    while io.conn.wants_write() {
-        match io.conn.write_tls(&mut io.sock) {
-            Ok(0) => return Err("Upload error: TLS shutdown stalled".to_string()),
-            Ok(_) => {}
-            Err(e) if e.kind() == ErrorKind::Interrupted => {}
-            Err(e) => return Err(format!("Upload error: {}", e)),
-        }
-    }
-
-    let previous_timeout = io.sock.read_timeout().ok().flatten();
-    let wait = previous_timeout
-        .map(|current| current.min(Duration::from_secs(5)))
-        .unwrap_or(Duration::from_secs(5));
-    let _ = io.sock.set_read_timeout(Some(wait));
-
-    let mut buf = [0u8; 4096];
+fn wait_for_writable<S: Write>(stream: &mut S, timeout: Duration) -> Result<(), String> {
+    let start = Instant::now();
     loop {
-        let state = match io.conn.process_new_packets() {
-            Ok(state) => state,
-            Err(_) => break,
-        };
-
-        if state.plaintext_bytes_to_read() > 0 {
-            loop {
-                match io.conn.reader().read(&mut buf) {
-                    Ok(0) | Err(_) => break,
-                    Ok(_) => {}
+        match stream.write(&[]) {
+            Ok(_) => return Ok(()),
+            Err(e) if e.kind() == ErrorKind::WouldBlock => {
+                if start.elapsed() > timeout {
+                    return Err("Check error: Write timed out".to_string());
                 }
+                std::thread::yield_now();
             }
-        }
-
-        if state.peer_has_closed() || !io.conn.wants_read() {
-            break;
-        }
-
-        match io.conn.read_tls(&mut io.sock) {
-            Ok(0) => break,
-            Ok(_) => {}
-            Err(e) if e.kind() == ErrorKind::Interrupted => {}
-            Err(_) => break,
+            Err(e) => return Err(format!("Check error: {}", e)),
         }
     }
-
-    let _ = io.sock.set_read_timeout(previous_timeout);
-    let _ = io.sock.shutdown(Shutdown::Write);
-    Ok(())
 }
 
 fn ftp_object_value(obj: &FtpObject) -> JanxValue {

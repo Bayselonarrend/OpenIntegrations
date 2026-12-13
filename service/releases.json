@@ -84,24 +84,6 @@
                 "description_en": "`GetStatistics` requests application statistics: `stats.get` is called with `app_id` and without `group_id`. A request with `group_id` returns an internal server error, and so does sending both identifiers #132"
             },
             {
-                "lib": "FTP",
-                "icon": "media/FTP.png",
-                "description_ru": "Улучшена стабильность FTP: передача данных в пассивном режиме ограничена таймаутом соединения",
-                "description_en": "Improved FTP stability: passive data transfers are limited by the connection timeout"
-            },
-            {
-                "lib": "FTP",
-                "icon": "media/FTP.png",
-                "description_ru": "FTPS снова передаёт данные на серверах с обязательным повторным использованием TLS-сессии",
-                "description_en": "FTPS data transfer works again on servers that require TLS session reuse"
-            },
-            {
-                "lib": "FTP",
-                "icon": "media/FTP.png",
-                "description_ru": "Загрузка FTPS закрывает TLS канала данных после записи файла, чтобы сервер подтвердил приём, а не оборвал передачу по таймауту #135",
-                "description_en": "FTPS upload closes the data connection TLS after the file is written, so the server confirms the transfer instead of aborting it on timeout #135"
-            },
-            {
                 "lib": "GRPC",
                 "icon": "media/GRPC.png",
                 "description_ru": "В параметрах соединения можно задать User-Agent канала",
@@ -154,6 +136,12 @@
                 "icon": "media/SSH.png",
                 "description_ru": "Восстановлена поддержка устаревшего алгоритма хост-ключа `ssh-rsa` для SSH/SFTP-серверов, которые больше не отдают современные ключи #119",
                 "description_en": "Restored support for the legacy `ssh-rsa` host key algorithm for SSH/SFTP servers that no longer offer modern host keys #119"
+            },
+            {
+                "lib": "FTP",
+                "icon": "media/FTP.png",
+                "description_ru": "Канал данных FTPS возобновляет TLS-сессию управляющего соединения: список каталога и загрузка файла проходят на сервере, который требует повтор сессии. Повтор сессии работает и на TLS 1.2, и на TLS 1.3 #137",
+                "description_en": "The FTPS data connection resumes the control connection TLS session, so directory listing and file upload succeed on a server that requires session reuse. Session reuse works over both TLS 1.2 and TLS 1.3 #137"
             },
             {
                 "lib": "All",
