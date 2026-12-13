@@ -67,6 +67,7 @@ git({ "git", "reset", "-q", "HEAD", "--", tooling[1], tooling[2], tooling[3] })
 for _, file in ipairs(tooling) do
     git({ "git", "update-index", "--skip-worktree", "--", file })
 end
+A.hide_overlay()
 
 A.rmtree(A.out)
 A.mkdirs(A.out)

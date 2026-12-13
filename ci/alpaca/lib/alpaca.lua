@@ -440,6 +440,59 @@ function A.git_dir(start)
     return nil
 end
 
+-- The main overlay leaves files the issue branch does not track untracked after
+-- the index reset. Hide them and the MCP runtime log from git status through
+-- .git/info/exclude: they are pipeline artifacts, not agent edits, and the
+-- release/dirty guards must not see them on branches older than the overlay.
+function A.hide_overlay()
+    local gitdir = A.git_dir()
+    if not gitdir then return end
+    local paths = {
+        "ci/alpaca",
+        "src/addins/sync-addins.bat",
+        "src/addins/sync-addins.sh",
+        "src/addins/publish-addins.lua",
+    }
+    local treeArgs = { "git", "ls-tree", "-r", "--name-only", "origin/main", "--" }
+    local listArgs = { "git", "ls-files", "--" }
+    for _, path in ipairs(paths) do
+        treeArgs[#treeArgs + 1] = path
+        listArgs[#listArgs + 1] = path
+    end
+    local mainText, mainCode = A.capture(treeArgs)
+    if mainCode ~= 0 then return end
+    local listText, listCode = A.capture(listArgs)
+    if listCode ~= 0 then return end
+    local tracked = {}
+    for _, line in ipairs(A.lines(listText)) do
+        local path = A.trim(line)
+        if path ~= "" then tracked[path] = true end
+    end
+    local patterns = { "/mcp-server.log" }
+    for _, line in ipairs(A.lines(mainText)) do
+        local path = A.trim(line)
+        if path ~= "" and not tracked[path] then
+            patterns[#patterns + 1] = "/" .. path
+        end
+    end
+    local file = gitdir .. "/info/exclude"
+    local kept = {}
+    local inside = false
+    for _, line in ipairs(A.lines(A.read(file) or "")) do
+        if line == "# alpaca overlay (managed)" then
+            inside = true
+        elseif line == "# end alpaca overlay" then
+            inside = false
+        elseif not inside then
+            kept[#kept + 1] = line
+        end
+    end
+    kept[#kept + 1] = "# alpaca overlay (managed)"
+    for _, pattern in ipairs(patterns) do kept[#kept + 1] = pattern end
+    kept[#kept + 1] = "# end alpaca overlay"
+    A.write(file, table.concat(kept, "\n") .. "\n")
+end
+
 -- A killed fetch --depth or --deepen leaves this file, and the next fetch stops.
 -- A lock held by a live git process stays: the delete fails and the caller retries later.
 function A.clear_shallow_lock(start)
