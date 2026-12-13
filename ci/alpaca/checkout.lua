@@ -21,6 +21,7 @@ local function clear_skip(path)
     end
 end
 
+A.clear_shallow_lock()
 git({ "git", "fetch", "origin", "main" })
 local remote, remoteCode = A.capture({ "git", "ls-remote", "--heads", "origin", branch })
 if remoteCode ~= 0 then os.exit(remoteCode) end
@@ -30,6 +31,21 @@ if A.trim(remote) ~= "" then
 else
     git({ "git", "checkout", "-f", "-B", branch, "origin/main" })
 end
+-- Pre-fetch history for the MCP git history methods: their first in-session
+-- call must not hit the tool timeout on a shallow fetch. --depth counts from
+-- the branch tips, so repeated runs stay idempotent; --deepen counted from the
+-- current shallow boundary and grew the history (and the packs) without bound.
+-- Best effort only.
+A.run({ "git", "fetch", "--depth=200", "--quiet", "origin" })
+-- Pack maintenance: every fetch adds packs, and the Jenkins git plugin (JGit)
+-- loads every pack index into the controller heap. Accumulated packs caused
+-- OutOfMemoryError at checkout. gc --auto consolidates them once the pack
+-- limit is reached; run it synchronously and prune unreachable objects.
+A.run({ "git", "config", "gc.autoPackLimit", "8" })
+A.run({ "git", "config", "gc.autoDetach", "false" })
+A.run({ "git", "config", "gc.reflogExpire", "now" })
+A.run({ "git", "config", "gc.reflogExpireUnreachable", "now" })
+A.run({ "git", "gc", "--auto", "--prune=now", "--quiet" })
 git({ "git", "clean", "-fd", "-e", "ci/alpaca/out" })
 
 -- Pipeline scripts stay on main. The issue branch keeps the copy from the day it was cut.
@@ -63,6 +79,7 @@ git({ "git", "reset", "-q", "HEAD", "--", tooling[1], tooling[2], tooling[3] })
 for _, file in ipairs(tooling) do
     git({ "git", "update-index", "--skip-worktree", "--", file })
 end
+A.hide_overlay()
 
 A.rmtree(A.out)
 A.mkdirs(A.out)

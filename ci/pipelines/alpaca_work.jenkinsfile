@@ -11,7 +11,7 @@ def lua(Map opts = [:], String scriptPath) {
 // Folder display name: Alpaca | Виталий. Jenkins rejects "|" in an item name.
 // Pipeline from SCM, branch */main, credentials gitalpaca.
 // Script path: ci/pipelines/alpaca_work.jenkinsfile
-// Agent label: windows. The windows agent needs gh and the Cursor CLI (agent or cursor-agent).
+// Agent label: windows. The windows agent needs gh, the t3 command and a running T3 Code service.
 // gh and git use the credential from ci/alpaca/agents/vitaly/agent.json.
 
 def alpacaClearSkip() {
@@ -20,92 +20,49 @@ def alpacaClearSkip() {
     }
 }
 
-def alpacaCommitFeelings() {
-    if (!env.ALPACA_BRANCH || !env.ALPACA_CREDENTIAL || !env.ALPACA_AGENT) {
+// Jenkins checkout fetches with depth 1 before any later script can run.
+// A leftover shallow.lock from a killed deepen blocks that fetch.
+def alpacaClearShallowLock() {
+    if (fileExists('ci/alpaca/clear-shallow-lock.lua')) {
+        lua('ci/alpaca/clear-shallow-lock.lua')
         return
     }
-    def committed = 1
-    def notes = 1
-    withCredentials([gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default')]) {
-        committed = lua(returnStatus: true, 'ci/alpaca/commit-feelings.lua')
-        notes = lua(returnStatus: true, 'ci/alpaca/commit-notes.lua')
+    if (!fileExists('.git/shallow.lock')) {
+        return
     }
-    if (notes != 0 && notes != 2) {
-        echo "notes commit failed: ${notes}"
+    if (isUnix()) {
+        sh(script: 'rm -f .git/shallow.lock', returnStatus: true)
+    } else {
+        bat(script: 'del /f /q .git\\shallow.lock', returnStatus: true)
     }
-    if (committed != 0 && committed != 2) {
-        echo "feelings commit failed: ${committed}"
-    }
+}
+
+def alpacaLib() {
+    return load('ci/alpaca/pipeline.groovy')
+}
+
+def alpacaCommitFeelings() {
+    alpacaLib().commitFeelings()
 }
 
 def alpacaLog(String jobName, int number, int count) {
-    def out = 'ci/alpaca/out/downstream-log.txt'
-    def status = lua(args: "\"${jobName}\" ${number} ${count} ${out}", returnStatus: true, 'ci/alpaca/read-log.lua')
-    if (status != 0 || !fileExists(out)) {
-        return "log unavailable: ${jobName} #${number} (${status})"
-    }
-    return readFile(out)
+    return alpacaLib().readLog(jobName, number, count)
 }
 
 def alpacaDecryptSecrets() {
-    withCredentials([string(credentialsId: 'gpgkey', variable: 'GPGKEY')]) {
-        def code
-        if (isUnix()) {
-            code = sh(returnStatus: true, script: 'gpg --quiet --batch --yes --decrypt --passphrase="$GPGKEY" --output ./data.sqlite ./data.sqlite.gpg')
-        } else {
-            code = bat(returnStatus: true, encoding: 'UTF-8', script: 'gpg --quiet --batch --yes --decrypt --passphrase="%GPGKEY%" --output ./data.sqlite ./data.sqlite.gpg')
-        }
-        if (code != 0) {
-            error "Could not decrypt data.sqlite: ${code}"
-        }
-    }
+    alpacaLib().decryptSecrets()
 }
 
 def alpacaBrief(String summary) {
-    def picked = []
-    for (line in summary.replace('\uFEFF', '').split(/\r?\n/)) {
-        def row = line.trim()
-        if (!row) {
-            continue
-        }
-        if (row.startsWith('OPITest/') || row == '---' || row.contains('ERROR in test ') || row.contains('Timeout has been exceeded') || row.contains('Setting overall build result') || row.startsWith('Finished:') || row.contains('did not start') || row.startsWith('invalid:')) {
-            picked << line
-        }
-        if (picked.size() >= 80) {
-            break
-        }
-    }
-    if (!picked.isEmpty()) {
-        return picked.join('\n')
-    }
-    if (summary.length() > 2000) {
-        return summary.substring(summary.length() - 2000)
-    }
-    return summary
+    return alpacaLib().brief(summary)
 }
 
 def alpacaGhStatus(String scriptPath, String args = '') {
-    def status = 1
-    for (int attempt = 1; attempt <= 4; attempt++) {
-        withCredentials([usernamePassword(credentialsId: env.ALPACA_CREDENTIAL, usernameVariable: 'ALPACA_GH_USER', passwordVariable: 'GH_TOKEN')]) {
-            status = lua(args: args, returnStatus: true, scriptPath)
-        }
-        if (status == 0 || status == 2) {
-            return status
-        }
-        echo "gh attempt ${attempt} failed with ${status}"
-        if (attempt < 4) {
-            sleep(time: 15 * attempt, unit: 'SECONDS')
-        }
-    }
-    return status
+    return alpacaLib().ghStatus(scriptPath, args)
 }
 
 def alpacaGh(String scriptPath, String args = '') {
-    def status = alpacaGhStatus(scriptPath, args)
-    if (status != 0) {
-        error "gh step failed: ${status}"
-    }
+    alpacaLib().gh(scriptPath, args)
 }
 
 def alpacaPostedAnswer() {
@@ -149,8 +106,19 @@ def alpacaNoChanges() {
         env.ALPACA_TESTS = 'true'
         return
     }
-    def marker = fileExists('ci/alpaca/out/started.txt') ? '' : "<!-- alpaca-start -->\n\n"
-    writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n${marker}Агент не менял код. Сборка, тесты и публикация не запускались. Новый цикл не запущен.\n"
+    def wantPr = lua(returnStatus: true, 'ci/alpaca/want-pr.lua')
+    if (wantPr != 0 && wantPr != 2) {
+        error "Could not read the pull request request: ${wantPr}"
+    }
+    if (!fileExists('ci/alpaca/out/comment.md')) {
+        def marker = fileExists('ci/alpaca/out/started.txt') ? '' : "<!-- alpaca-start -->\n\n"
+        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n${marker}Агент не менял код. Сборка, тесты и публикация не запускались. Новый цикл не запущен.\n"
+    }
+    if (wantPr == 0) {
+        // open_pr: publish after ensure-pr so the comment lands on the PR and can wake the reviewer
+        env.ALPACA_DEFER_POST = 'true'
+        return
+    }
     alpacaPost()
     currentBuild.description = 'no code changes'
 }
@@ -268,18 +236,17 @@ def alpacaRetrigger(String reason) {
 }
 
 def alpacaUseMainScripts() {
-    bat 'git update-index --no-skip-worktree -- ci/alpaca/bsl-build.groovy ci/alpaca/fill-dict.groovy'
-    bat 'git checkout -f origin/main -- ci/alpaca/bsl-build.groovy ci/alpaca/fill-dict.groovy'
+    alpacaLib().useMainScripts()
 }
 
-def alpacaCursor(String mode) {
-    def keepTree = (mode == 'edit' || mode == 'write-tests' || mode == 'translate-dict')
+def alpacaSession(String mode) {
+    def keepTree = (mode == 'edit' || mode == 'translate-dict')
     if (!keepTree) {
         lua('ci/alpaca/clear-outputs.lua')
     }
     writeFile file: 'ci/alpaca/out/mode.txt', text: mode + '\n'
     alpacaGh('ci/alpaca/prepare-task.lua', "${mode}")
-    def status = lua(args: "ci/alpaca/out/task.md", returnStatus: true, 'ci/alpaca/run-cursor.lua')
+    def status = lua(args: "ci/alpaca/out/task.md", returnStatus: true, 'ci/alpaca/run-t3.lua')
     if (!keepTree) {
         lua('ci/alpaca/restore-tree.lua')
     }
@@ -311,6 +278,7 @@ pipeline {
                     env.ALPACA_CREDENTIAL = 'gitalpaca'
                     env.ALPACA_JOB = 'Alpaca/Vitaly/AlpacaWork'
                     alpacaClearSkip()
+                    alpacaClearShallowLock()
                     checkout scm
                     def issue = (params.ISSUE ?: '').trim()
                     def reason = (params.REASON ?: 'new').trim()
@@ -392,32 +360,17 @@ pipeline {
             }
         }
 
-        stage('Ready') {
-            when { expression { return env.ALPACA_SKIP != 'true' && env.ALPACA_REASON == 'comments' } }
-            steps {
-                script {
-                    def ready = alpacaGhStatus('ci/alpaca/mark-ready.lua')
-                    if (ready == 0) {
-                        env.ALPACA_SKIP = 'true'
-                        currentBuild.description = 'pr ready'
-                    } else if (ready != 2) {
-                        error "Could not update the draft: ${ready}"
-                    }
-                }
-            }
-        }
-
         stage('Code') {
             when { expression { return env.ALPACA_SKIP != 'true' && env.ALPACA_REASON != 'resume' } }
             steps {
                 script {
                     lua('ci/alpaca/remove-answer.lua')
-                    def edited = alpacaCursor('edit')
+                    def edited = alpacaSession('edit')
                     if (edited != 0) {
                         def marker = fileExists('ci/alpaca/out/started.txt') ? '' : "<!-- alpaca-start -->\n\n"
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n${marker}Cursor CLI завершился с кодом ${edited}. Новый цикл не запущен.\n\n@NikitaTheAlpaca\n"
+                        alpacaLib().failureComment("<!-- alpaca -->\n${marker}Сессия агента в T3 Code завершилась с кодом ${edited}. Новый цикл не запущен.\n\n@NikitaTheAlpaca\n", edited)
                         alpacaPost()
-                        error "Cursor CLI failed: ${edited}"
+                        error "Agent session failed: ${edited}"
                     }
                     lua('ci/alpaca/drop-author-tests.lua')
                     def pending = lua(returnStatus: true, 'ci/alpaca/git-dirty.lua')
@@ -429,7 +382,7 @@ pipeline {
                         error "git status failed: ${pending}"
                     }
                     alpacaUseMainScripts()
-                    def dict = load('ci/alpaca/fill-dict.groovy').fill { alpacaCursor('translate-dict') }
+                    def dict = load('ci/alpaca/fill-dict.groovy').fill { alpacaSession('translate-dict') }
                     if (dict < 0) {
                         def marker = fileExists('ci/alpaca/out/started.txt') ? '' : "<!-- alpaca-start -->\n\n"
                         writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n${marker}Перевод новых слов словаря завершился с кодом ${-dict}. Коммит не сделан. Новый цикл не запущен.\n\n@NikitaTheAlpaca\n"
@@ -489,6 +442,10 @@ pipeline {
                     }
                     def requested = lua(returnStatus: true, 'ci/alpaca/want-pr.lua')
                     if (requested == 2) {
+                        if (env.ALPACA_DEFER_POST == 'true') {
+                            alpacaPost()
+                            currentBuild.description = 'no code changes'
+                        }
                         return
                     }
                     if (requested != 0) {
@@ -496,6 +453,15 @@ pipeline {
                     }
                     withCredentials([gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default')]) {
                         alpacaGh('ci/alpaca/ensure-pr.lua')
+                    }
+                    if (env.ALPACA_DEFER_POST == 'true') {
+                        lua('ci/alpaca/mention-reviewer.lua')
+                        alpacaPost()
+                        bat 'del /f /q ci\\alpaca\\out\\comment.md ci\\alpaca\\out\\say-queued.txt 2>nul'
+                        currentBuild.description = 'opened PR'
+                    } else if (fileExists('ci/alpaca/out/say-queued.txt')) {
+                        alpacaPost()
+                        bat 'del /f /q ci\\alpaca\\out\\comment.md ci\\alpaca\\out\\say-queued.txt 2>nul'
                     }
                 }
             }
@@ -505,12 +471,15 @@ pipeline {
             when { expression { return env.ALPACA_COMMITTED == 'true' } }
             steps {
                 script {
+                    bat 'git update-index --no-skip-worktree -- ci/alpaca/rebuild-changed.lua'
                     bat 'git checkout -f origin/main -- ci/alpaca/rebuild-changed.lua'
                     def rebuilt = 1
                     try {
                         rebuilt = lua(returnStatus: true, 'ci/alpaca/rebuild-changed.lua')
                     } finally {
+                        bat 'git update-index --no-skip-worktree -- ci/alpaca/rebuild-changed.lua'
                         bat 'git checkout -f HEAD -- ci/alpaca/rebuild-changed.lua'
+                        bat 'git update-index --skip-worktree -- ci/alpaca/rebuild-changed.lua'
                     }
                     if (rebuilt == 2) {
                         env.ALPACA_COMMITTED = 'false'
@@ -524,15 +493,27 @@ pipeline {
                     if (rebuilt != 0) {
                         error "Add-in rebuild failed: ${rebuilt}"
                     }
+                    lua('ci/alpaca/clear-shallow-lock.lua')
                     def published = 1
                     withCredentials([gitUsernamePassword(credentialsId: 'gitalpaca', gitToolName: 'Default')]) {
                         published = lua(args: env.ALPACA_ADDINS, returnStatus: true, 'src/addins/publish-addins.lua')
+                    }
+                    if (published != 0 && fileExists('.git/shallow.lock')) {
+                        echo "Retrying add-in publish after a stale shallow lock"
+                        lua('ci/alpaca/clear-shallow-lock.lua')
+                        withCredentials([gitUsernamePassword(credentialsId: 'gitalpaca', gitToolName: 'Default')]) {
+                            published = lua(args: env.ALPACA_ADDINS, returnStatus: true, 'src/addins/publish-addins.lua')
+                        }
                     }
                     if (published != 0) {
                         writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nПубликация компонент не прошла. Новый цикл не запущен.\n\n@NikitaTheAlpaca\n"
                         alpacaPost()
                         error "publish-addins failed: ${published}"
                     }
+                    // The orphan-branch round trip of publish-addins restores the
+                    // issue branch's old ci/alpaca over the main overlay. Put main's
+                    // scripts and agent profiles back before BigFloppa and Tests.
+                    lua('ci/alpaca/overlay.lua')
                 }
             }
         }
@@ -564,7 +545,7 @@ pipeline {
                     }
                     writeFile file: 'ci/alpaca/out/build-log.txt', text: alpacaLog('BigFloppa', downstream.number as int, 40)
                     try {
-                        alpacaCursor('explain-build')
+                        alpacaSession('explain-build')
                     } catch (err) {
                         echo "Build explanation failed: ${err}"
                     }
@@ -590,13 +571,13 @@ pipeline {
                 script {
                     def picked = 1
                     try {
-                        picked = alpacaCursor('pick-tests')
+                        picked = alpacaSession('pick-tests')
                     } catch (err) {
                         echo "Test pick failed: ${err}"
                         picked = 1
                     }
                     if (picked != 0 || !fileExists('ci/alpaca/out/test-job.txt')) {
-                        def why = picked != 0 ? "Cursor CLI завершился с кодом ${picked}." : "Файл задания не записан."
+                        def why = picked != 0 ? "Сессия агента в T3 Code завершилась с кодом ${picked}." : "Файл задания не записан."
                         writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nНе удалось выбрать тестовое задание. ${why} Новый цикл не запущен.\n\n@NikitaTheAlpaca\n"
                         alpacaPost()
                         currentBuild.description = 'no test job'
@@ -614,59 +595,13 @@ pipeline {
                         currentBuild.description = 'tests not required'
                         return
                     }
-                    def expanded = []
-                    for (int i = 0; i < jobs.size(); i++) {
-                        def jobName = jobs[i]
-                        if (expanded.contains(jobName)) {
-                            continue
-                        }
-                        expanded << jobName
-                        def enJob = jobName.replaceAll(/OpiOsWinRu$/, 'OpiOsWinEn')
-                        if (enJob != jobName && !expanded.contains(enJob)) {
-                            expanded << enJob
-                        }
-                    }
-                    jobs = expanded
                     alpacaSay('Начинаю прогон тестов, RU и EN.')
-                    def summaryFile = 'ci/alpaca/out/tests-summary.md'
-                    writeFile file: summaryFile, text: ''
-                    def links = ''
-                    def blockNote = ''
-                    def anyFailed = false
-                    def blocked = false
-                    for (int i = 0; i < jobs.size(); i++) {
-                        def jobName = jobs[i].replace('\uFEFF', '').trim()
-                        if (!(jobName ==~ /^OPITest\/Opi(FullTest|SplitTests)\/[A-Za-z0-9_.\/]+$/)) {
-                            blocked = true
-                            blockNote = "invalid: ${jobName}\n"
-                            writeFile file: summaryFile, text: readFile(summaryFile) + blockNote
-                            break
-                        }
-                        try {
-                            def testRun = build job: jobName, wait: true, propagate: false, parameters: [
-                                [$class: 'StringParameterValue', name: 'BRANCH', value: env.ALPACA_BRANCH],
-                                [$class: 'StringParameterValue', name: 'ADDINS_BRANCH', value: env.ALPACA_ADDINS]
-                            ]
-                            def result = testRun.result ?: 'UNKNOWN'
-                            def link = "${jobName} ${result} ${testRun.absoluteUrl}\n"
-                            links += link
-                            def chunk = link
-                            if (result != 'SUCCESS') {
-                                anyFailed = true
-                                chunk += alpacaLog(jobName, testRun.number as int, 200) + "\n"
-                            }
-                            def current = readFile(summaryFile) + chunk
-                            if (current.length() > 150000) {
-                                current = "...\n" + current.substring(current.length() - 150000)
-                            }
-                            writeFile file: summaryFile, text: current
-                        } catch (err) {
-                            blocked = true
-                            blockNote = "${jobName} did not start: ${err}\n"
-                            writeFile file: summaryFile, text: readFile(summaryFile) + blockNote
-                            break
-                        }
-                    }
+                    def run = alpacaLib().runTestJobs(jobs, env.ALPACA_BRANCH, env.ALPACA_ADDINS)
+                    def summaryFile = run.summaryFile
+                    def links = run.links
+                    def blockNote = run.blockNote
+                    def anyFailed = run.anyFailed
+                    def blocked = run.blocked
                     if (blocked) {
                         writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nТестовое задание не запустилось. Новый цикл не запущен.\n\n${links}${blockNote}\n@NikitaTheAlpaca\n"
                         alpacaPost()
@@ -675,7 +610,7 @@ pipeline {
                     }
                     def judged = 1
                     try {
-                        judged = alpacaCursor('judge-tests')
+                        judged = alpacaSession('judge-tests')
                     } catch (err) {
                         echo "Test judge failed: ${err}"
                         judged = 1
@@ -694,7 +629,7 @@ pipeline {
                     } else if (rawVerdict != 'retrigger' && rawVerdict != 'stop') {
                         verdict = 'retrigger'
                         def summary = alpacaBrief(readFile(summaryFile))
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nВыбранные тесты упали, разбор не завершился. Cursor CLI завершился с кодом ${judged}.\n\n${summary}\n\n@NikitaTheAlpaca\n"
+                        alpacaLib().failureComment("<!-- alpaca -->\n\nВыбранные тесты упали, разбор не завершился. Сессия агента в T3 Code завершилась с кодом ${judged}.\n\n${summary}\n\n@NikitaTheAlpaca\n", judged)
                     }
                     if (!fileExists('ci/alpaca/out/comment.md')) {
                         def fallback = anyFailed
@@ -718,6 +653,9 @@ pipeline {
             script {
                 alpacaCommitFeelings()
                 alpacaClearSkip()
+                if (fileExists('ci/alpaca/pipeline.groovy')) {
+                    alpacaLib().scrubMcp()
+                }
             }
         }
     }

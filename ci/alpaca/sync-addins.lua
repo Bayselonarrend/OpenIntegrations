@@ -39,11 +39,18 @@ if A.ieq(head, ref) then
     os.exit(0)
 end
 
-if git_at({ "fetch", "origin", ref, "--depth=1" }) ~= 0 then
+local function fetch_ref(name)
+    A.clear_shallow_lock(root)
+    if git_at({ "fetch", "origin", name, "--depth=1" }) == 0 then return true end
+    if not A.clear_shallow_lock(root) then return false end
+    return git_at({ "fetch", "origin", name, "--depth=1" }) == 0
+end
+
+if not fetch_ref(ref) then
     if ref == "addins" then os.exit(1) end
     print(ref .. " is not on origin yet. Syncing addins.")
     ref = "addins"
-    git({ "fetch", "origin", "addins", "--depth=1" })
+    if not fetch_ref("addins") then os.exit(1) end
 end
 
 git({

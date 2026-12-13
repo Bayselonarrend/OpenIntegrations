@@ -270,7 +270,7 @@ local function emit(state)
         write_action(lines)
         os.exit(0)
     end
-    if kind == "cursor" then
+    if kind == "agent" then
         A.write(A.out .. "/release-step.md", "# " .. tostring(step.title) .. "\n\n" .. tostring(step.instruction or "") .. "\n")
         write_action({ "cursor", tostring(step.agent or "ksenia") })
         os.exit(0)

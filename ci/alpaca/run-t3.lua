@@ -1,0 +1,129 @@
+-- One Alpaca session: a new T3 Code thread in the workspace of the job.
+-- Usage: lua ci/alpaca/run-t3.lua ci/alpaca/out/task.md
+local dir = (arg[0] or ""):gsub("\\", "/"):match("^(.*)/[^/]+$") or "."
+local A = dofile(dir .. "/lib/alpaca.lua")
+local T = dofile(dir .. "/lib/t3.lua")(A)
+
+local taskFile = arg[1]
+if not taskFile or not A.isfile(taskFile) then A.die("Task file not found: " .. tostring(taskFile)) end
+if A.env("ALPACA_AGENT") == "" then A.die("ALPACA_AGENT is empty") end
+if A.env("PATH") == "" then A.die("PATH is empty") end
+
+local agent = A.agent(A.env("ALPACA_AGENT"))
+local mode = A.trim(A.read(A.out .. "/mode.txt") or ""):lower()
+-- Mechanical modes decide little: low reasoning there saves tokens.
+local mechanical = { ["translate-dict"] = true, ["pick-tests"] = true, ["explain-build"] = true }
+
+-- The MCP server is started by T3 Code, not by Jenkins, so the session context travels in a file.
+local context = {}
+for _, name in ipairs({
+    "ALPACA_AGENT", "ALPACA_ISSUE", "ALPACA_BRANCH", "ALPACA_REASON", "ALPACA_CYCLE", "ALPACA_MAX", "PATH",
+}) do
+    local value = A.env(name)
+    if value ~= "" then context[#context + 1] = name .. "=" .. value end
+end
+A.write(A.out .. "/session.env", table.concat(context, "\n") .. "\n")
+
+-- What the session leaves behind: the tree and the files the agent writes its decisions to.
+-- The run itself writes t3-thread.* and the spawn scripts of T.run; they are not counted.
+local function trace()
+    local state = A.capture({ "git", "status", "--porcelain" })
+    local names = {}
+    for _, file in ipairs(A.listfiles(A.out)) do
+        local name = file:gsub("\\", "/"):match("[^/]+$")
+        if not name:match("^t3%-") and not name:match("%-t3%.") and name ~= "session.env"
+            and name ~= "mode.txt" and name ~= "task.md" then
+            names[#names + 1] = name .. ":" .. tostring(A.filesize(file))
+        end
+    end
+    table.sort(names)
+    return state .. table.concat(names, "\n")
+end
+
+local workspace = A.cwd()
+local fullTask = A.abspath(taskFile)
+local prompt = "Read and follow " .. fullTask
+    .. ". git, gh and publish-addins are forbidden, including by full path. Jenkins runs them."
+if agent.readThreads then
+    -- Nikita reads the sessions of the other agents to analyze failures; read-only.
+    prompt = prompt .. " Reading other T3 Code threads is allowed for analysis: thread list and thread read only."
+        .. " Sending to, launching or cancelling other threads is forbidden."
+        .. " The T3 Code tools for pull requests, branches, issues, comments and schedules are forbidden too."
+else
+    prompt = prompt .. " The T3 Code tools for pull requests, branches, issues, comments, schedules and other threads are forbidden too."
+end
+local title = "Alpaca " .. agent.id .. " " .. (mode ~= "" and mode or "session")
+    .. " #" .. A.env("ALPACA_ISSUE") .. " cycle " .. A.env("ALPACA_CYCLE")
+
+-- The models go in the order of agent.json. One that cannot run now counts as absent:
+-- the provider is switched off in T3 Code, or the session failed before it did anything.
+-- A `cancelled` run gets up to two more turns on the same thread: the provider stream
+-- sometimes drops mid-turn, and the next turn continues from what is already done.
+local before = trace()
+local code = 1
+local used = nil
+-- A session that dies before the first print leaves the job a bare exit code.
+-- Name the agent, mode and model count up front so a silent stop is debuggable.
+print("run-t3: agent " .. agent.id .. ", mode " .. (mode ~= "" and mode or "session")
+    .. ", models " .. tostring(#(agent.models or {})))
+io.stdout:flush()
+
+local function try_models()
+    for _, want in ipairs(agent.models or {}) do
+        local instance = T.instance(want.provider)
+        if not instance then
+            print("Model skipped: " .. want.model .. " has no enabled provider in T3 Code")
+        else
+            T.deny(instance, A.abspath(dir .. "/deny") .. (A.windows and ";" or ":") .. A.env("PATH"))
+            local options = {}
+            if want.thinking and want.thinking ~= "" and agent.thinking and agent.thinking ~= "" then
+                options[#options + 1] = { id = want.thinking, value = mechanical[mode] and "low" or agent.thinking }
+            end
+            local result
+            code, result = T.run({
+                workspace = workspace,
+                title = title,
+                prompt = prompt,
+                provider = instance,
+                model = want.model,
+                options = options,
+            })
+            used = instance .. "/" .. want.model
+            local tries = 0
+            while code == 1 and result and result.status == "cancelled" and trace() == before and tries < 2 do
+                tries = tries + 1
+                print("The session was cancelled, continuing the same thread (" .. tries .. ")")
+                code, result = T.resume(result.threadId, "The run was interrupted. Continue the task from where it stopped.")
+            end
+            io.stdout:flush()
+            if code ~= 1 or trace() ~= before then return end
+            if result and result.threadId then
+                print(T.show(result.threadId, 4))
+            end
+            print("Model skipped: " .. want.model .. " failed before it did anything")
+        end
+        io.stdout:flush()
+    end
+end
+
+try_models()
+-- No model even started: the provider list or the settings can be momentarily
+-- unreadable while T3 Code reloads them. One short pause and a second pass cost
+-- nothing, because nothing ran yet.
+if code == 1 and not used then
+    print("run-t3: no model started, retrying once")
+    io.stdout:flush()
+    A.sleep(3)
+    try_models()
+end
+if code == 1 and not used then
+    print("run-t3: no model could start; check providerInstances in T3 Code settings and the agent models list")
+    io.stdout:flush()
+end
+-- The hidden comment marker carries the model of this build; stamp_job trusts
+-- the file only while its BUILD_NUMBER matches, so a stale one is ignored.
+if used then
+    A.write(A.out .. "/t3-model.txt", A.env("BUILD_NUMBER") .. " " .. used .. "\n")
+end
+io.stdout:flush()
+os.exit(code)

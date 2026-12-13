@@ -48,6 +48,12 @@ local code = A.with_identity(agent, function()
     return A.run({ "git", "commit", "-F", msgFile })
 end)
 if code ~= 0 then os.exit(code) end
-git_exit({ "git", "push", "origin", "HEAD:main" })
+local pushCode = A.run({ "git", "push", "origin", "HEAD:main" })
+if pushCode ~= 0 then
+    -- main can move while the agent session runs; rebase onto it and retry.
+    git_exit({ "git", "fetch", "origin", "main" })
+    git_exit({ "git", "rebase", "origin/main" })
+    git_exit({ "git", "push", "origin", "HEAD:main" })
+end
 print("PUSHED")
 os.exit(0)

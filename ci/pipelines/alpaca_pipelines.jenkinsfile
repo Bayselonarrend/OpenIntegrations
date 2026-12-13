@@ -13,8 +13,8 @@ def lua(Map opts = [:], String scriptPath) {
 // gh and git inside the build use credential gitnikita.
 // Script path: ci/pipelines/alpaca_pipelines.jenkinsfile
 // Agent label: windows. gh and git use ci/alpaca/agents/nikita/agent.json.
-// The Jenkins MCP basic token is credential jenkins-mcp. It is written into the
-// session mcp.json and is not stored in the repository.
+// The Jenkins MCP basic token is credential jenkins-mcp. While the job runs it is
+// saved in the T3 Code settings of this workspace and is not stored in the repository.
 
 def alpacaClearSkip() {
     if (fileExists('ci/alpaca/clear-skip.lua')) {
@@ -22,41 +22,37 @@ def alpacaClearSkip() {
     }
 }
 
-def alpacaCommitNotes() {
-    if (!env.ALPACA_CREDENTIAL || !env.ALPACA_AGENT) {
+// Jenkins checkout fetches with depth 1 before any later script can run.
+// A leftover shallow.lock from a killed deepen blocks that fetch.
+def alpacaClearShallowLock() {
+    if (fileExists('ci/alpaca/clear-shallow-lock.lua')) {
+        lua('ci/alpaca/clear-shallow-lock.lua')
         return
     }
-    def notes = 1
-    withCredentials([gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default')]) {
-        notes = lua(returnStatus: true, 'ci/alpaca/commit-notes.lua')
+    if (!fileExists('.git/shallow.lock')) {
+        return
     }
-    if (notes != 0 && notes != 2) {
-        echo "notes commit failed: ${notes}"
+    if (isUnix()) {
+        sh(script: 'rm -f .git/shallow.lock', returnStatus: true)
+    } else {
+        bat(script: 'del /f /q .git\\shallow.lock', returnStatus: true)
     }
+}
+
+def alpacaLib() {
+    return load('ci/alpaca/pipeline.groovy')
+}
+
+def alpacaCommitNotes() {
+    alpacaLib().commitNotes()
 }
 
 def alpacaGhStatus(String scriptPath, String args = '') {
-    def status = 1
-    for (int attempt = 1; attempt <= 4; attempt++) {
-        withCredentials([usernamePassword(credentialsId: env.ALPACA_CREDENTIAL, usernameVariable: 'ALPACA_GH_USER', passwordVariable: 'GH_TOKEN')]) {
-            status = lua(args: args, returnStatus: true, scriptPath)
-        }
-        if (status == 0 || status == 2) {
-            return status
-        }
-        echo "gh attempt ${attempt} failed with ${status}"
-        if (attempt < 4) {
-            sleep(time: 15 * attempt, unit: 'SECONDS')
-        }
-    }
-    return status
+    return alpacaLib().ghStatus(scriptPath, args)
 }
 
 def alpacaGh(String scriptPath, String args = '') {
-    def status = alpacaGhStatus(scriptPath, args)
-    if (status != 0) {
-        error "gh step failed: ${status}"
-    }
+    alpacaLib().gh(scriptPath, args)
 }
 
 def alpacaPost() {
@@ -107,6 +103,7 @@ pipeline {
                     env.ALPACA_CREDENTIAL = 'gitnikita'
                     env.ALPACA_JOB = 'Alpaca/Nikita/AlpacaPipelines'
                     alpacaClearSkip()
+                    alpacaClearShallowLock()
                     checkout scm
                     def issue = (params.ISSUE ?: '').trim()
                     def reason = (params.REASON ?: '').trim()
@@ -166,12 +163,12 @@ pipeline {
                     lua('ci/alpaca/clear-outputs.lua')
                     writeFile file: 'ci/alpaca/out/mode.txt', text: 'pipelines\n'
                     alpacaGh('ci/alpaca/prepare-task.lua', 'pipelines')
-                    def edited = lua(args: 'ci/alpaca/out/task.md', returnStatus: true, 'ci/alpaca/run-cursor.lua')
+                    def edited = lua(args: 'ci/alpaca/out/task.md', returnStatus: true, 'ci/alpaca/run-t3.lua')
                     if (edited != 0) {
                         lua('ci/alpaca/restore-tree.lua')
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nПравка пайплайна не записалась, Cursor CLI завершился с кодом ${edited}.\n"
+                        alpacaLib().failureComment("<!-- alpaca -->\n\nПравка пайплайна не записалась, сессия агента в T3 Code завершилась с кодом ${edited}.\n", edited)
                         alpacaPost()
-                        error "Cursor CLI failed: ${edited}"
+                        error "Agent session failed: ${edited}"
                     }
                     def files = lua(returnStatus: true, 'ci/alpaca/ci-files.lua')
                     if (files != 0) {
@@ -181,19 +178,44 @@ pipeline {
                         error "ci file check failed: ${files}"
                     }
                     def pending = lua(returnStatus: true, 'ci/alpaca/git-dirty.lua')
+                    def requested = lua(returnStatus: true, 'ci/alpaca/want-pr.lua')
+                    if (requested != 0 && requested != 2) {
+                        error "Could not read the pull request request: ${requested}"
+                    }
                     if (pending == 0) {
                         def committed = 1
                         withCredentials([
                             gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default'),
                             usernamePassword(credentialsId: env.ALPACA_CREDENTIAL, usernameVariable: 'ALPACA_GH_USER', passwordVariable: 'GH_TOKEN')
                         ]) {
-                            committed = lua(returnStatus: true, 'ci/alpaca/commit-main.lua')
+                            if (requested == 0) {
+                                def moved = lua(returnStatus: true, 'ci/alpaca/onto-issue.lua')
+                                if (moved != 0) {
+                                    error "Could not move onto the issue branch: ${moved}"
+                                }
+                                committed = lua(returnStatus: true, 'ci/alpaca/commit-push.lua')
+                            } else {
+                                committed = lua(returnStatus: true, 'ci/alpaca/commit-main.lua')
+                            }
                         }
                         if (committed != 0 && committed != 2) {
                             error "git commit failed: ${committed}"
                         }
+                        if (requested == 0 && committed == 0) {
+                            withCredentials([gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default')]) {
+                                alpacaGh('ci/alpaca/ensure-pr.lua')
+                            }
+                        }
                     } else if (pending != 2) {
                         error "git status failed: ${pending}"
+                    } else if (requested == 0) {
+                        withCredentials([gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default')]) {
+                            def moved = lua(returnStatus: true, 'ci/alpaca/onto-issue.lua')
+                            if (moved != 0) {
+                                error "Could not move onto the issue branch: ${moved}"
+                            }
+                            alpacaGh('ci/alpaca/ensure-pr.lua')
+                        }
                     }
                     if (!fileExists('ci/alpaca/out/comment.md')) {
                         error 'Comment is missing'
@@ -205,7 +227,7 @@ pipeline {
                         error "Could not read mentions: ${newer}"
                     }
                     alpacaPost()
-                    currentBuild.description = pending == 0 ? 'pushed main' : 'answered'
+                    currentBuild.description = pending != 0 ? 'answered' : (requested == 0 ? 'opened pr' : 'pushed main')
                 }
             }
         }
@@ -216,14 +238,8 @@ pipeline {
             script {
                 alpacaCommitNotes()
                 alpacaClearSkip()
-                if (fileExists('.cursor/mcp.json')) {
-                    bat 'del /q ".cursor\\mcp.json"'
-                }
-                if (fileExists('ci/alpaca/out/cursor-config/mcp.json')) {
-                    bat 'del /q "ci\\alpaca\\out\\cursor-config\\mcp.json"'
-                }
-                if (fileExists('ci/alpaca/out/jenkins-mcp.scrub')) {
-                    bat 'del /q "ci\\alpaca\\out\\jenkins-mcp.scrub"'
+                if (fileExists('ci/alpaca/pipeline.groovy')) {
+                    alpacaLib().scrubMcp()
                 }
             }
         }

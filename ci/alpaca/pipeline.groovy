@@ -139,19 +139,79 @@ def useMainScripts() {
     bat 'git checkout -f origin/main -- ci/alpaca/bsl-build.groovy ci/alpaca/fill-dict.groovy'
 }
 
+// The Jenkins MCP token is saved in the T3 Code settings while the job runs.
 def scrubMcp() {
-    if (fileExists('.cursor/mcp.json')) {
-        bat 'del /q ".cursor\\mcp.json"'
+    if (fileExists('ci/alpaca/scrub-t3.lua')) {
+        lua(returnStatus: true, 'ci/alpaca/scrub-t3.lua')
     }
-    if (fileExists('.cursor/cli.json')) {
-        bat 'del /q ".cursor\\cli.json"'
+}
+
+// A failed session keeps the comment the agent already queued: the verdict
+// survives and the failure is appended. Without a queue the static text is used.
+def failureComment(String fallback, int code) {
+    if (fileExists('ci/alpaca/out/say-queued.txt') && fileExists('ci/alpaca/out/comment.md')) {
+        def existing = readFile('ci/alpaca/out/comment.md').replace('\uFEFF', '')
+        writeFile file: 'ci/alpaca/out/comment.md', text: existing + "\n\nСессия агента в T3 Code завершилась с кодом ${code} после этого комментария. Новый цикл не запущен.\n"
+        return
     }
-    if (fileExists('ci/alpaca/out/cursor-config/mcp.json')) {
-        bat 'del /q "ci\\alpaca\\out\\cursor-config\\mcp.json"'
+    writeFile file: 'ci/alpaca/out/comment.md', text: fallback
+}
+
+// One test-run loop for Work and Test: each RU job plus its EN pair, a summary
+// file with failure logs, invalid-name and did-not-start handling.
+def runTestJobs(List jobs, String branch, String addins) {
+    def expanded = []
+    for (int i = 0; i < jobs.size(); i++) {
+        def jobName = jobs[i]
+        if (expanded.contains(jobName)) {
+            continue
+        }
+        expanded << jobName
+        def enJob = jobName.replaceAll(/OpiOsWinRu$/, 'OpiOsWinEn')
+        if (enJob != jobName && !expanded.contains(enJob)) {
+            expanded << enJob
+        }
     }
-    if (fileExists('ci/alpaca/out/jenkins-mcp.scrub')) {
-        bat 'del /q "ci\\alpaca\\out\\jenkins-mcp.scrub"'
+    def summaryFile = 'ci/alpaca/out/tests-summary.md'
+    writeFile file: summaryFile, text: ''
+    def links = ''
+    def blockNote = ''
+    def anyFailed = false
+    def blocked = false
+    for (int i = 0; i < expanded.size(); i++) {
+        def jobName = expanded[i].replace('\uFEFF', '').trim()
+        if (!(jobName ==~ /^OPITest\/Opi(FullTest|SplitTests)\/[A-Za-z0-9_.\/]+$/)) {
+            blocked = true
+            blockNote = "invalid: ${jobName}\n"
+            writeFile file: summaryFile, text: readFile(summaryFile) + blockNote
+            break
+        }
+        try {
+            def testRun = build job: jobName, wait: true, propagate: false, parameters: [
+                [$class: 'StringParameterValue', name: 'BRANCH', value: branch],
+                [$class: 'StringParameterValue', name: 'ADDINS_BRANCH', value: addins]
+            ]
+            def result = testRun.result ?: 'UNKNOWN'
+            def link = "${jobName} ${result} ${testRun.absoluteUrl}\n"
+            links += link
+            def chunk = link
+            if (result != 'SUCCESS') {
+                anyFailed = true
+                chunk += readLog(jobName, testRun.number as int, 200) + "\n"
+            }
+            def current = readFile(summaryFile) + chunk
+            if (current.length() > 150000) {
+                current = "...\n" + current.substring(current.length() - 150000)
+            }
+            writeFile file: summaryFile, text: current
+        } catch (err) {
+            blocked = true
+            blockNote = "${jobName} did not start: ${err}\n"
+            writeFile file: summaryFile, text: readFile(summaryFile) + blockNote
+            break
+        }
     }
+    return [anyFailed: anyFailed, blocked: blocked, links: links, blockNote: blockNote, summaryFile: summaryFile]
 }
 
 return this

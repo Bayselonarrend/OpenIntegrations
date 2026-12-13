@@ -2,7 +2,7 @@
 -- The issue text and the pull request text are stamps too, with the same fields
 -- as a comment. stamps() reads a whole thread for the job that is already running.
 -- tail() is the Watch read: newest page first, then older pages only until the
--- newest alpaca mention is inside the window. Three pages is the cap. The main
+-- newest alpaca mention is inside the window. Six pages is the cap. The main
 -- text is always included, it is not part of that page walk.
 return function(A)
     local json = A.json
@@ -316,7 +316,7 @@ query($owner:String!, $name:String!, $number:Int!, $cursor:String) {
         local function backward(query, number, pick, absorb, field)
             local cursor = json.null
             local pageNo = 0
-            while pageNo < 3 do
+            while pageNo < 6 do
                 pageNo = pageNo + 1
                 local data = gql_data(query, {
                     owner = owner,

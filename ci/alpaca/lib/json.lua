@@ -53,8 +53,19 @@ local function parse_string(s, i)
             elseif e == "u" then
                 local hex = s:sub(i + 2, i + 5)
                 if not hex:match("^%x%x%x%x$") then error("bad unicode escape") end
-                out[#out + 1] = utf8_char(tonumber(hex, 16))
+                local cp = tonumber(hex, 16)
                 i = i + 6
+                -- A surrogate pair is one code point: written as two, it is not valid UTF-8.
+                local low
+                if cp >= 0xD800 and cp <= 0xDBFF and s:sub(i, i + 1) == "\\u" then
+                    low = tonumber(s:sub(i + 2, i + 5), 16)
+                    if low and (low < 0xDC00 or low > 0xDFFF) then low = nil end
+                end
+                if low then
+                    cp = 0x10000 + (cp - 0xD800) * 0x400 + (low - 0xDC00)
+                    i = i + 6
+                end
+                out[#out + 1] = utf8_char(cp)
             else
                 error("bad escape")
             end

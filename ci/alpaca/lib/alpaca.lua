@@ -53,9 +53,17 @@ end
 
 function A.exec(line)
     if A.windows then
-        return A.code(os.execute("set GH_PROMPT_DISABLED=1& set GH_PAGER=& set GIT_TERMINAL_PROMPT=0& " .. line))
+        local head = "set GH_PROMPT_DISABLED=1& set GH_PAGER=& set GIT_TERMINAL_PROMPT=0& "
+        if A.session("PATH") ~= "" then
+            head = head .. 'set "PATH=' .. A.session("PATH") .. ';%PATH%"& '
+        end
+        return A.code(os.execute(head .. line))
     end
-    return A.code(os.execute("GH_PROMPT_DISABLED=1 GH_PAGER= GIT_TERMINAL_PROMPT=0 " .. line))
+    local head = "GH_PROMPT_DISABLED=1 GH_PAGER= GIT_TERMINAL_PROMPT=0 "
+    if A.session("PATH") ~= "" then
+        head = head .. 'PATH="' .. A.session("PATH") .. ':$PATH" '
+    end
+    return A.code(os.execute(head .. line))
 end
 
 function A.run(args)
@@ -70,8 +78,29 @@ function A.ieq(a, b)
     return tostring(a or ""):lower() == tostring(b or ""):lower()
 end
 
+-- The agent session is started by T3 Code, not by Jenkins, so its process knows
+-- none of the job variables. They travel in ci/alpaca/out/session.env instead.
+-- Every method file loads this library again, so the table is shared by name.
+local session = rawget(_G, "ALPACA_SESSION") or {}
+rawset(_G, "ALPACA_SESSION", session)
+
+function A.load_session(path)
+    local text = A.read(path)
+    if not text then return end
+    -- run-t3 writes only non-empty values: keys of a previous job must not survive.
+    for key in pairs(session) do session[key] = nil end
+    for _, line in ipairs(A.lines(text)) do
+        local name, value = line:match("^([%w_]+)=(.*)$")
+        if name then session[name] = value end
+    end
+end
+
+function A.session(name)
+    return session[name] or ""
+end
+
 function A.env(name)
-    return os.getenv(name) or ""
+    return os.getenv(name) or session[name] or ""
 end
 
 function A.lines(text)
@@ -147,6 +176,28 @@ function A.timekey(s)
     return (tostring(s or ""):gsub("(%d%d:%d%d:%d%d)%.%d+", "%1"))
 end
 
+-- Hidden Jenkins origin of a published comment or review.
+-- JOB_NAME and BUILD_NUMBER belong to the job that posts the text.
+-- The session model comes from t3-model.txt written by run-t3.lua of the same build.
+function A.stamp_job(text)
+    text = tostring(text or "")
+    local job = A.trim(A.env("JOB_NAME")):gsub("%-%-", "-")
+    local build = A.trim(A.env("BUILD_NUMBER"))
+    if job == "" or not build:match("^%d+$") then return text end
+    local agent = ""
+    local recorded = A.trim(A.read(A.out .. "/t3-model.txt") or "")
+    local recordedBuild, model = recorded:match("^(%d+)%s+(.+)$")
+    if recordedBuild == build and model then
+        agent = "; agent: " .. model
+    end
+    local mark = "<!-- alpaca-job: " .. job .. " #" .. build .. agent .. " -->"
+    local existing = "<!%-%- alpaca%-job:.-%-%->"
+    if text:find(existing) then
+        return (text:gsub(existing, mark, 1))
+    end
+    return mark .. "\n" .. text
+end
+
 function A.isfile(path)
     local f = io.open(path, "rb")
     if f then f:close() return true end
@@ -219,7 +270,12 @@ function A.secret_needles()
     if scrub then
         for _, line in ipairs(A.lines(scrub)) do add(A.trim(line)) end
     end
-    for _, path in ipairs({ ".cursor/mcp.json", A.out .. "/cursor-config/mcp.json" }) do
+    -- The Jenkins MCP header is saved in the T3 Code settings of this user.
+    local t3home = A.env("T3CODE_HOME")
+    if t3home == "" then
+        t3home = (A.windows and A.env("USERPROFILE") or A.env("HOME")) .. "/.t3"
+    end
+    for _, path in ipairs({ t3home .. "/userdata/settings.json" }) do
         local text = A.read(path)
         if text then add(text:match("Basic ([A-Za-z0-9+/=]+)")) end
     end
@@ -354,6 +410,97 @@ function A.norm(path)
     local out = table.concat(parts, "/", 1, n)
     if absolute then return "/" .. out end
     return out
+end
+
+function A.git_dir(start)
+    local dir = tostring(start or A.cwd()):gsub("\\", "/"):gsub("/+$", "")
+    while dir ~= "" do
+        local dot = dir .. "/.git"
+        if A.isfile(dot) then
+            local text = A.read(dot) or ""
+            local pointed = text:match("gitdir:%s*([^\r\n]+)")
+            if pointed and pointed ~= "" then
+                pointed = pointed:gsub("\\", "/"):gsub("%s+$", "")
+                if not pointed:match("^%a:/") and pointed:sub(1, 1) ~= "/" then
+                    if dir:sub(-1) == "/" then
+                        pointed = dir .. pointed
+                    else
+                        pointed = dir .. "/" .. pointed
+                    end
+                end
+                return pointed:gsub("/+$", "")
+            end
+        elseif A.isdir(dot) then
+            return dot
+        end
+        local parent = dir:match("^(.*)/[^/]+$")
+        if not parent or parent == dir then break end
+        dir = parent
+    end
+    return nil
+end
+
+-- The main overlay leaves files the issue branch does not track untracked after
+-- the index reset. Hide them and the MCP runtime log from git status through
+-- .git/info/exclude: they are pipeline artifacts, not agent edits, and the
+-- release/dirty guards must not see them on branches older than the overlay.
+function A.hide_overlay()
+    local gitdir = A.git_dir()
+    if not gitdir then return end
+    local paths = {
+        "ci/alpaca",
+        "src/addins/sync-addins.bat",
+        "src/addins/sync-addins.sh",
+        "src/addins/publish-addins.lua",
+    }
+    local treeArgs = { "git", "ls-tree", "-r", "--name-only", "origin/main", "--" }
+    local listArgs = { "git", "ls-files", "--" }
+    for _, path in ipairs(paths) do
+        treeArgs[#treeArgs + 1] = path
+        listArgs[#listArgs + 1] = path
+    end
+    local mainText, mainCode = A.capture(treeArgs)
+    if mainCode ~= 0 then return end
+    local listText, listCode = A.capture(listArgs)
+    if listCode ~= 0 then return end
+    local tracked = {}
+    for _, line in ipairs(A.lines(listText)) do
+        local path = A.trim(line)
+        if path ~= "" then tracked[path] = true end
+    end
+    local patterns = { "/mcp-server.log" }
+    for _, line in ipairs(A.lines(mainText)) do
+        local path = A.trim(line)
+        if path ~= "" and not tracked[path] then
+            patterns[#patterns + 1] = "/" .. path
+        end
+    end
+    local file = gitdir .. "/info/exclude"
+    local kept = {}
+    local inside = false
+    for _, line in ipairs(A.lines(A.read(file) or "")) do
+        if line == "# alpaca overlay (managed)" then
+            inside = true
+        elseif line == "# end alpaca overlay" then
+            inside = false
+        elseif not inside then
+            kept[#kept + 1] = line
+        end
+    end
+    kept[#kept + 1] = "# alpaca overlay (managed)"
+    for _, pattern in ipairs(patterns) do kept[#kept + 1] = pattern end
+    kept[#kept + 1] = "# end alpaca overlay"
+    A.write(file, table.concat(kept, "\n") .. "\n")
+end
+
+-- A killed fetch --depth or --deepen leaves this file, and the next fetch stops.
+-- A lock held by a live git process stays: the delete fails and the caller retries later.
+function A.clear_shallow_lock(start)
+    local gitdir = A.git_dir(start)
+    if not gitdir then return false end
+    local lock = gitdir .. "/shallow.lock"
+    if not A.isfile(lock) then return false end
+    return os.remove(lock) and true or false
 end
 
 function A.cwd()
@@ -494,7 +641,28 @@ local function spawn_windows(opts)
     local runner = A.out .. "/run-agent.cmd"
     if tag and tag ~= "" then runner = A.out .. "/run-" .. tag .. ".cmd" end
     local bits = { "call" }
-    for _, arg in ipairs(opts.argv) do bits[#bits + 1] = cmd_quote(arg) end
+    -- A quoted bare name reaches a .bat shim with %0 unexpanded, so %~dp0 points
+    -- at the cwd instead of the shim directory (opm.bat loses its lib). The full
+    -- path keeps %~dp0 correct. cmd.exe also rejects quoted switches: /d and /c
+    -- stay unquoted or the spawned command dies before it runs.
+    local argv = opts.argv or {}
+    local program = argv[1]
+    local is_cmd = type(program) == "string"
+        and (program:lower() == "cmd" or program:lower() == "cmd.exe"
+            or program:lower():match("[/\\]cmd%.exe$") ~= nil)
+    if type(program) == "string" and not program:match("^%a:[/\\]") and program:sub(1, 1) ~= "/" then
+        local found = A.which(program)
+        if found then program = found end
+    end
+    for index, arg in ipairs(argv) do
+        if index == 1 then
+            bits[#bits + 1] = cmd_quote(program)
+        elseif is_cmd and tostring(arg):match("^/%a") then
+            bits[#bits + 1] = tostring(arg)
+        else
+            bits[#bits + 1] = cmd_quote(arg)
+        end
+    end
     local lines = { "@echo off" }
     if opts.path_prefix and opts.path_prefix ~= "" then
         lines[#lines + 1] = 'set "PATH=' .. opts.path_prefix .. ';%PATH%"'

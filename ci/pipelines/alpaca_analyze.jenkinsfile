@@ -20,46 +20,37 @@ def alpacaClearSkip() {
     }
 }
 
-def alpacaCommitFeelings() {
-    if (!env.ALPACA_BRANCH || !env.ALPACA_CREDENTIAL || !env.ALPACA_AGENT) {
+// Jenkins checkout fetches with depth 1 before any later script can run.
+// A leftover shallow.lock from a killed deepen blocks that fetch.
+def alpacaClearShallowLock() {
+    if (fileExists('ci/alpaca/clear-shallow-lock.lua')) {
+        lua('ci/alpaca/clear-shallow-lock.lua')
         return
     }
-    def committed = 1
-    def notes = 1
-    withCredentials([gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default')]) {
-        committed = lua(returnStatus: true, 'ci/alpaca/commit-feelings.lua')
-        notes = lua(returnStatus: true, 'ci/alpaca/commit-notes.lua')
+    if (!fileExists('.git/shallow.lock')) {
+        return
     }
-    if (notes != 0 && notes != 2) {
-        echo "notes commit failed: ${notes}"
+    if (isUnix()) {
+        sh(script: 'rm -f .git/shallow.lock', returnStatus: true)
+    } else {
+        bat(script: 'del /f /q .git\\shallow.lock', returnStatus: true)
     }
-    if (committed != 0 && committed != 2) {
-        echo "feelings commit failed: ${committed}"
-    }
+}
+
+def alpacaLib() {
+    return load('ci/alpaca/pipeline.groovy')
+}
+
+def alpacaCommitFeelings() {
+    alpacaLib().commitFeelings()
 }
 
 def alpacaGhStatus(String scriptPath, String args = '') {
-    def status = 1
-    for (int attempt = 1; attempt <= 4; attempt++) {
-        withCredentials([usernamePassword(credentialsId: env.ALPACA_CREDENTIAL, usernameVariable: 'ALPACA_GH_USER', passwordVariable: 'GH_TOKEN')]) {
-            status = lua(args: args, returnStatus: true, scriptPath)
-        }
-        if (status == 0 || status == 2) {
-            return status
-        }
-        echo "gh attempt ${attempt} failed with ${status}"
-        if (attempt < 4) {
-            sleep(time: 15 * attempt, unit: 'SECONDS')
-        }
-    }
-    return status
+    return alpacaLib().ghStatus(scriptPath, args)
 }
 
 def alpacaGh(String scriptPath, String args = '') {
-    def status = alpacaGhStatus(scriptPath, args)
-    if (status != 0) {
-        error "gh step failed: ${status}"
-    }
+    alpacaLib().gh(scriptPath, args)
 }
 
 def alpacaPost() {
@@ -99,6 +90,7 @@ pipeline {
                     env.ALPACA_CREDENTIAL = 'gitksenia'
                     env.ALPACA_JOB = 'Alpaca/Ksenia/AlpacaAnalyze'
                     alpacaClearSkip()
+                    alpacaClearShallowLock()
                     checkout scm
                     def issue = (params.ISSUE ?: '').trim()
                     def reason = (params.REASON ?: '').trim()
@@ -158,12 +150,12 @@ pipeline {
                     lua('ci/alpaca/clear-outputs.lua')
                     writeFile file: 'ci/alpaca/out/mode.txt', text: 'analyze\n'
                     alpacaGh('ci/alpaca/prepare-task.lua', 'analyze')
-                    def analyzed = lua(args: 'ci/alpaca/out/task.md', returnStatus: true, 'ci/alpaca/run-cursor.lua')
+                    def analyzed = lua(args: 'ci/alpaca/out/task.md', returnStatus: true, 'ci/alpaca/run-t3.lua')
                     if (analyzed != 0) {
                         lua('ci/alpaca/restore-tree.lua')
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nРазбор не записался, Cursor CLI завершился с кодом ${analyzed}.\n\n@NikitaTheAlpaca\n"
+                        alpacaLib().failureComment("<!-- alpaca -->\n\nРазбор не записался, сессия агента в T3 Code завершилась с кодом ${analyzed}.\n\n@NikitaTheAlpaca\n", analyzed)
                         alpacaPost()
-                        error "Cursor CLI failed: ${analyzed}"
+                        error "Agent session failed: ${analyzed}"
                     }
                     def verdict = ''
                     if (fileExists('ci/alpaca/out/verdict.txt')) {
@@ -203,6 +195,14 @@ pipeline {
                         } else if (pending != 2) {
                             error "git status failed: ${pending}"
                         }
+                    }
+                    def requested = lua(returnStatus: true, 'ci/alpaca/want-pr.lua')
+                    if (requested == 0) {
+                        withCredentials([gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default')]) {
+                            alpacaGh('ci/alpaca/ensure-pr.lua')
+                        }
+                    } else if (requested != 2) {
+                        error "Could not read the pull request request: ${requested}"
                     }
                     if (!fileExists('ci/alpaca/out/comment.md')) {
                         error 'Comment is missing'
@@ -245,6 +245,9 @@ pipeline {
             script {
                 alpacaCommitFeelings()
                 alpacaClearSkip()
+                if (fileExists('ci/alpaca/pipeline.groovy')) {
+                    alpacaLib().scrubMcp()
+                }
             }
         }
     }

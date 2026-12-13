@@ -60,5 +60,8 @@ src/en/OInt/addins/*.zip
 
 /ignore
 /ci/alpaca/out/
+# bsl-platform MCP jar writes this log into the workspace root
+/mcp-server.log
 .agents/mcp/cache/
 .cursor/mcp.json
+.cursor/cli.json

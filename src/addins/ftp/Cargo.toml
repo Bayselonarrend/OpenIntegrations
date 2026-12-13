@@ -31,7 +31,7 @@ chrono = { version = "0.4", features = ["serde"] }
 webpki-roots = "1.0.1"
 rustls-pemfile = "2.2.0"
 httparse = "1.10.1"
-rustls = "0.23.37"
+rustls = "0.23.46"
 
 # 8.0.2 не публикует TlsConnector и читает 522 до билета рукопожатия канала.
 # Каталог готовит prepare-suppaftp.lua: исходники crates.io плюс suppaftp-patch.
