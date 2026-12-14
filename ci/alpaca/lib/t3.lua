@@ -137,6 +137,21 @@ return function(A)
         if changed then save_settings(file, settings) end
     end
 
+    -- Current value of one environment variable of a provider, re-read from settings.
+    -- Used to confirm CLINE_MCP_SETTINGS_PATH actually reached the file before a Cline
+    -- session relies on it; returns "" when the variable or the provider is absent.
+    function T.provider_env(instance, name)
+        local _, settings = read_settings()
+        local provider = settings.providerInstances and settings.providerInstances[instance]
+        local env = provider and provider ~= json.null and provider.environment or nil
+        for _, variable in ipairs(type(env) == "table" and env or {}) do
+            if tostring(variable.name):upper() == tostring(name):upper() then
+                return tostring(variable.value or "")
+            end
+        end
+        return ""
+    end
+
     -- Only remove references to this workspace, including on fallback providers.
     function T.clear_cline_mcp(clineFile)
         local file, settings = read_settings()

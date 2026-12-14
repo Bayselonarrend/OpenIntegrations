@@ -64,6 +64,8 @@ cline config mcp --json     # список того, что Cline видит
 
 В CI скрипт `prepare-mcp.lua` собирает из `mcp.json` агента отдельный `out/cline-mcp.json` с HTTP и stdio. Перед запуском Cline скрипт `run-t3.lua` задаёт `CLINE_MCP_SETTINGS_PATH` в окружении провайдера. Если файла нет, модель пропускается. После задания `scrub-t3.lua` удаляет файл с учётными данными и ссылки на него. Окружение общее для экземпляра провайдера, поэтому задания с одним экземпляром Cline следует выполнять последовательно. Для проверки изоляции используйте ACP. Обычный CLI может подключиться к уже работающему hub с другим окружением.
 
+T3 Code переиспользует живой процесс `cline.exe` (и его `--cline-hub-daemon`) между сессиями (`ProviderSessionManager.releaseIfStillIdle`). Процесс, запущенный до записи `CLINE_MCP_SETTINGS_PATH`, сохраняет старое окружение: MCP `alpaca` не стартует, `say` недоступен (AlpacaPipelines #119). Поэтому `run-t3.lua` после `prepare_environment` убивает процесс `cline.exe` (`cline_respawn`), чтобы T3 Code пересоздал его с новым окружением. Перед этим `T.provider_env` перечитывает `settings.json` и печатает значение переменной для диагностики.
+
 Labs MCP gateway (`mcpGatewayEnabled`) этого не заменяет: шлюз подменяет адрес на `${endpoint}/up/<имя>`, только когда сам держит OAuth-токен сервера (`McpClientOAuth.holdsToken`). Сервер с готовым `Basic`-заголовком в шлюз не попадает.
 
 Альтернатива для CI — встроенный stdio-мост: `t3 acp-mcp-bridge` с `T3_ACP_MCP_ENDPOINT` и `T3_ACP_MCP_AUTHORIZATION` в окружении процесса. Проверено на `jenkins`: `tools/list` возвращает инструменты плагина. Для этого `prepare-mcp.lua` должен переносить поле `env` из `mcp.json` в `transport.env`, сейчас он сохраняет только `command` и `args`.

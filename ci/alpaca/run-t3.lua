@@ -21,6 +21,24 @@ local function cline_provider(instance)
     return instance == "acpRegistry_cline" or instance:match("^acpRegistry_cline_") ~= nil
 end
 
+-- Cline reads MCP only from CLINE_MCP_SETTINGS_PATH in its own process env and
+-- ignores the mcpServers of the ACP session. T3 Code reuses a live Cline process
+-- (and its --cline-hub-daemon) across sessions (ProviderSessionManager.releaseIfStillIdle),
+-- so a process started before this job wrote the variable keeps the old environment:
+-- the alpaca MCP never starts and `say` is unavailable (AlpacaPipelines #119).
+-- Kill the live Cline processes AFTER prepare_environment wrote the variable, so T3
+-- Code respawns them with the environment that carries CLINE_MCP_SETTINGS_PATH.
+local function cline_respawn(instance)
+    if not cline_provider(instance) then return end
+    if A.windows then
+        A.exec("taskkill /F /IM cline.exe >nul 2>&1")
+    else
+        A.exec("pkill -f 'cline.*--acp' >/dev/null 2>&1; pkill -f 'cline-hub-daemon' >/dev/null 2>&1")
+    end
+    -- Give T3 Code a moment to notice the process died before the session starts.
+    A.sleep(2)
+end
+
 -- Cline starts a session on its usage-billing provider; only the `cline-pass/...`
 -- model slug moves it to the subscription, and the agent pays per token otherwise.
 -- Pin the option the same way the model is pinned, so a session never bills.
@@ -101,6 +119,13 @@ local function try_models()
         else
             local path = A.abspath(dir .. "/deny") .. (A.windows and ";" or ":") .. A.env("PATH")
             T.prepare_environment(instance, path, cline_provider(instance) and clineFile or nil)
+            if cline_provider(instance) then
+                -- Confirm the variable actually reached settings.json before relying on it.
+                local seen = T.provider_env(instance, "CLINE_MCP_SETTINGS_PATH")
+                print("Cline MCP settings path in provider env: " .. (seen ~= "" and seen or "(MISSING)"))
+                -- Respawn the live Cline process so it picks up that environment.
+                cline_respawn(instance)
+            end
             local options = billing_options(instance, want.model)
             if want.thinking and want.thinking ~= "" and agent.thinking and agent.thinking ~= "" then
                 options[#options + 1] = { id = want.thinking, value = mechanical[mode] and "low" or agent.thinking }
