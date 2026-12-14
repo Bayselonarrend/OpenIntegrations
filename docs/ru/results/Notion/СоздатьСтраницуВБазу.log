@@ -1,8 +1,8 @@
 ﻿{
  "object": "page",
- "id": "43582aa7-fc4e-81c3-909b-f19760a241a7",
- "created_time": "2026-12-13T19:16:00.000Z",
- "last_edited_time": "2026-12-13T19:16:00.000Z",
+ "id": "43682aa7-fc4e-81a9-944b-c8e5d811e663",
+ "created_time": "2026-12-14T06:09:00.000Z",
+ "last_edited_time": "2026-12-14T06:09:00.000Z",
  "created_by": {
   "object": "user",
   "id": "8b07422e-eeea-40d1-8d5e-c784211825b0"
@@ -15,83 +15,38 @@
  "icon": null,
  "parent": {
   "type": "database_id",
-  "database_id": "43582aa7-fc4e-8160-86d3-f4fe7aa0e25b"
+  "database_id": "43682aa7-fc4e-8176-8eec-d90177929ca4"
  },
  "in_trash": false,
  "is_archived": false,
  "is_locked": false,
  "properties": {
+  "Пользователь": {
+   "id": "%3Ctgf",
+   "type": "people",
+   "people": []
+  },
   "Телефон": {
-   "id": "%3B%60bl",
+   "id": "YDk%3C",
    "type": "phone_number",
    "phone_number": "***"
   },
+  "Номер": {
+   "id": "Y%60IC",
+   "type": "number",
+   "number": 1
+  },
   "Статус": {
-   "id": "%40%5Czb",
+   "id": "%5B%5CFA",
    "type": "select",
    "select": {
-    "id": "f43f979f-4887-41c5-bea5-c8fba1d01c1a",
+    "id": "ea41e099-fc40-4f48-9a90-94bc05ebf804",
     "name": "Новый",
     "color": "green"
    }
   },
-  "Описание": {
-   "id": "fjaw",
-   "type": "rich_text",
-   "rich_text": [
-    {
-     "type": "text",
-     "text": {
-      "content": "Наш первый клиент",
-      "link": null
-     },
-     "annotations": {
-      "bold": false,
-      "italic": false,
-      "strikethrough": false,
-      "underline": false,
-      "code": false,
-      "color": "default"
-     },
-     "plain_text": "Наш первый клиент",
-     "href": null
-    }
-   ]
-  },
-  "Номер": {
-   "id": "gj%40E",
-   "type": "number",
-   "number": 1
-  },
-  "Дата создания": {
-   "id": "lYSu",
-   "type": "date",
-   "date": {
-    "start": "2026-12-13T10:16:00.000+00:00",
-    "end": null,
-    "time_zone": null
-   }
-  },
-  "Пользователь": {
-   "id": "obwS",
-   "type": "people",
-   "people": []
-  },
-  "Картинка": {
-   "id": "sOGv",
-   "type": "files",
-   "files": [
-    {
-     "name": "Лого",
-     "type": "external",
-     "external": {
-      "url": "https://releases.openintegrations.dev/test_data/picture.jpg"
-     }
-    }
-   ]
-  },
   "Почта": {
-   "id": "uoYA",
+   "id": "%5BvSv",
    "type": "rich_text",
    "rich_text": [
     {
@@ -113,10 +68,55 @@
     }
    ]
   },
+  "Дата создания": {
+   "id": "q%5Eun",
+   "type": "date",
+   "date": {
+    "start": "2026-12-14T09:09:00.000+00:00",
+    "end": null,
+    "time_zone": null
+   }
+  },
+  "Описание": {
+   "id": "wMH~",
+   "type": "rich_text",
+   "rich_text": [
+    {
+     "type": "text",
+     "text": {
+      "content": "Наш первый клиент",
+      "link": null
+     },
+     "annotations": {
+      "bold": false,
+      "italic": false,
+      "strikethrough": false,
+      "underline": false,
+      "code": false,
+      "color": "default"
+     },
+     "plain_text": "Наш первый клиент",
+     "href": null
+    }
+   ]
+  },
   "Активен": {
-   "id": "utfH",
+   "id": "%7BcFM",
    "type": "checkbox",
    "checkbox": true
+  },
+  "Картинка": {
+   "id": "%7DqY%3B",
+   "type": "files",
+   "files": [
+    {
+     "name": "Лого",
+     "type": "external",
+     "external": {
+      "url": "https://releases.openintegrations.dev/test_data/picture.jpg"
+     }
+    }
+   ]
   },
   "Имя": {
    "id": "title",
@@ -142,8 +142,8 @@
    ]
   }
  },
- "url": "https://app.notion.com/p/43582aa7fc4e81c3909bf19760a241a7",
+ "url": "https://app.notion.com/p/43682aa7fc4e81a9944bc8e5d811e663",
  "public_url": null,
  "archived": false,
- "request_id": "e565de4d-1027-47d7-ba18-5e128b43d75d"
+ "request_id": "db50ce8a-7dd2-41a9-9776-0099e8fdfbf3"
 }

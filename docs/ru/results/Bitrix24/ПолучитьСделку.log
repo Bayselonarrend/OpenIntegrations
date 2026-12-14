@@ -1,6 +1,6 @@
 ﻿{
  "result": {
-  "ID": "8547",
+  "ID": "8554",
   "TITLE": "Плановая продажа",
   "TYPE_ID": "GOODS",
   "STAGE_ID": "NEW",
@@ -20,8 +20,8 @@
   "ASSIGNED_BY_ID": "1",
   "CREATED_BY_ID": "1",
   "MODIFY_BY_ID": "1",
-  "DATE_CREATE": "2026-12-13T22:26:49+03:00",
-  "DATE_MODIFY": "2026-12-13T22:26:49+03:00",
+  "DATE_CREATE": "2026-12-14T09:19:18+03:00",
+  "DATE_MODIFY": "2026-12-14T09:19:18+03:00",
   "OPENED": "Y",
   "CLOSED": "N",
   "COMMENTS": null,
@@ -38,8 +38,8 @@
   "ORIGINATOR_ID": "***",
   "ORIGIN_ID": "***",
   "MOVED_BY_ID": "1",
-  "MOVED_TIME": "2026-12-13T22:26:49+03:00",
-  "LAST_ACTIVITY_TIME": "2026-12-13T22:26:49+03:00",
+  "MOVED_TIME": "2026-12-14T09:19:18+03:00",
+  "LAST_ACTIVITY_TIME": "2026-12-14T09:19:18+03:00",
   "UTM_SOURCE": null,
   "UTM_MEDIUM": null,
   "UTM_CAMPAIGN": null,
@@ -49,13 +49,13 @@
   "LAST_ACTIVITY_BY": "1"
  },
  "time": {
-  "start": 1797190012,
-  "finish": 1797190012.52044,
-  "duration": 0.520443916320801,
+  "start": 1797229162,
+  "finish": 1797229162.4035,
+  "duration": 0.403496980667114,
   "processing": 0,
-  "date_start": "2026-12-13T22:26:52+03:00",
-  "date_finish": "2026-12-13T22:26:52+03:00",
-  "operating_reset_at": 1797190560,
+  "date_start": "2026-12-14T09:19:22+03:00",
+  "date_finish": "2026-12-14T09:19:22+03:00",
+  "operating_reset_at": 1797229740,
   "operating": 0
  }
 }
