@@ -178,6 +178,22 @@ return function(A)
         return id
     end
 
+    -- Names of the servers the settings file holds for the project right now.
+    -- prepare-mcp.lua writes them before the session; what is left by the time
+    -- the thread starts says whether T3 Code kept the override.
+    function T.project_servers(projectId)
+        local _, settings = read_settings()
+        local overrides = settings.projectSettingsOverrides
+        local project = type(overrides) == "table" and overrides[projectId] or nil
+        local mcp = type(project) == "table" and project.mcpServers or nil
+        local names = {}
+        for name in pairs(type(mcp) == "table" and mcp or {}) do
+            names[#names + 1] = tostring(name)
+        end
+        table.sort(names)
+        return names
+    end
+
     -- Settings of one project: its MCP servers and, with `mode`, where its threads work.
     -- A server set to false is removed from the project.
     local function same(a, b)

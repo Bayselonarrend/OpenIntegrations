@@ -444,6 +444,10 @@ end
 -- the index reset. Hide them and the MCP runtime log from git status through
 -- .git/info/exclude: they are pipeline artifacts, not agent edits, and the
 -- release/dirty guards must not see them on branches older than the overlay.
+-- The MCP runtime log goes too, with its dated rotations: the jar writes them
+-- into the workspace root when a session starts, and a file that appears there
+-- makes run-t3.lua count a session that failed on its first turn as one that
+-- edited something, so the next model is never tried.
 function A.hide_overlay()
     local gitdir = A.git_dir()
     if not gitdir then return end
@@ -468,7 +472,7 @@ function A.hide_overlay()
         local path = A.trim(line)
         if path ~= "" then tracked[path] = true end
     end
-    local patterns = { "/mcp-server.log" }
+    local patterns = { "/mcp-server.log", "/mcp-server.log.*" }
     for _, line in ipairs(A.lines(mainText)) do
         local path = A.trim(line)
         if path ~= "" and not tracked[path] then

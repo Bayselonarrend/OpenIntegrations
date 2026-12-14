@@ -84,6 +84,11 @@ local used = nil
 -- Name the agent, mode and model count up front so a silent stop is debuggable.
 print("run-t3: agent " .. agent.id .. ", mode " .. (mode ~= "" and mode or "session")
     .. ", models " .. tostring(#(agent.models or {})))
+local project = A.trim(A.read(A.out .. "/t3-project.txt") or "")
+if project ~= "" then
+    local servers = table.concat(T.project_servers(project), ", ")
+    print("run-t3: project MCP servers: " .. (servers ~= "" and servers or "(none)"))
+end
 io.stdout:flush()
 
 local function try_models()
