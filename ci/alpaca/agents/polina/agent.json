@@ -8,9 +8,8 @@
   "models": [
     { "model": "grok-4.7", "provider": ["cursor", "grok"], "thinking": "reasoning_effort" },
     { "model": "qwen4-max(qwen-subscription)", "provider": ["acpRegistry_qwen_code"] },
-    { "model": "glm-5.4", "provider": ["acpRegistry_glm_agent"], "thinking": "thought_level" },
     { "model": "cline-pass/kimi-k3.1-pro", "provider": ["acpRegistry_cline"] },
-    { "model": "cline-pass/deepseek-v4-pro", "provider": ["acpRegistry_cline"] }
+    { "model": "glm-5.4", "provider": ["acpRegistry_glm_agent"], "thinking": "thought_level" }
   ],
   "thinking": "medium",
   "role": "tester",
