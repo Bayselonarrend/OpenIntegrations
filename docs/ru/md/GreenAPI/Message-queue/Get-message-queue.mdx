@@ -88,153 +88,43 @@ import Admonition from '@theme/Admonition';
 ```json title="Результат"
 [
  {
-  "messageID": "3EB033FEA24A3F1EA84287",
-  "type": "sendMessage",
-  "body": {
-   "chatId": "***",
-   "message": "Новое сообщение",
-   "archive": false,
-   "linkPreview": true,
-   "typingTime": null,
-   "typePreview": "small"
-  }
- },
- {
-  "messageID": "3EB0A00C6A523699FB0BB4",
-  "type": "sendMessage",
-  "body": {
-   "chatId": "***",
-   "message": "Новое сообщение",
-   "quotedMessageId": "3EB033FEA24A3F1EA84287",
-   "archive": false,
-   "linkPreview": true,
-   "typingTime": null,
-   "typePreview": "small"
-  }
- },
- {
-  "messageID": "3EB0545124792C055A073E",
-  "type": "sendFileByUrl",
-  "body": {
-   "chatId": "***",
-   "urlFile": "https://do-mediaout-7107.fra1.digitaloceanspaces.com/7105187566/12f61d22-d4a4-43d8-a0b2-b70a7d5b10e9.jpg",
-   "fileName": "photo.jpg",
-   "caption": "Описание файла",
-   "typingType": "recording",
-   "typingTime": null
-  }
- },
- {
-  "messageID": "3EB0DF25F5BCC89125F75C",
-  "type": "sendFileByUrl",
-  "body": {
-   "chatId": "***",
-   "urlFile": "https://do-mediaout-7107.fra1.digitaloceanspaces.com/7105187566/fd499886-7118-47f3-a007-6b170000bbbf.mp4",
-   "fileName": "vid.mp4",
-   "caption": "Описание файла",
-   "quotedMessageId": "3EB0545124792C055A073E",
-   "typingType": "recording",
-   "typingTime": null
-  }
- },
- {
-  "messageID": "3EB09FD0CD29D3A994F56B",
-  "type": "sendFileByUrl",
-  "body": {
-   "chatId": "***",
-   "urlFile": "https://releases.openintegrations.dev/test_data/picture.jpg",
-   "fileName": "photo.jpg",
-   "caption": "Описание файла",
-   "typingTime": null,
-   "typingType": "composing"
-  }
- },
- {
-  "messageID": "3EB07A12ABDC45EC8417D7",
-  "type": "sendFileByUrl",
-  "body": {
-   "chatId": "***",
-   "urlFile": "https://releases.openintegrations.dev/test_data/video.mp4",
-   "fileName": "vid.mp4",
-   "caption": "Описание файла",
-   "quotedMessageId": "3EB09FD0CD29D3A994F56B",
-   "typingTime": null,
-   "typingType": "composing"
-  }
- },
- {
-  "messageID": "3EB08C3BF8B89F77B952A7",
-  "type": "sendPoll",
-  "body": {
-   "chatId": "***",
-   "message": "Какой ваш любимый цвет?",
-   "options": [
-    {
-     "optionName": "Красный"
-    },
-    {
-     "optionName": "Желтый"
-    },
-    {
-     "optionName": "Зеленый"
-    }
-   ],
-   "multipleAnswers": false,
-   "archive": false,
-   "typingTime": null
-  }
- },
- {
-  "messageID": "3EB0F36FF73188900DC3D5",
-  "type": "sendPoll",
-  "body": {
-   "chatId": "***",
-   "message": "Какой ваш любимый цвет?",
-   "options": [
-    {
-     "optionName": "Красный"
-    },
-    {
-     "optionName": "Желтый"
-    },
-    {
-     "optionName": "Зеленый"
-    }
-   ],
-   "multipleAnswers": true,
-   "quotedMessageId": "3EB08C3BF8B89F77B952A7",
-   "archive": false,
-   "typingTime": null
-  }
- },
- {
-  "messageID": "3EB0C38A4F2A1BB3A9968F",
-  "type": "sendLocation",
-  "body": {
-   "chatId": "***",
-   "latitude": 53.908522,
-   "longitude": 27.574821,
-   "address": "Площадь Победы, Минск",
-   "nameLocation": "пл. Победы",
-   "archive": false,
-   "typingTime": null
-  }
- },
- {
-  "messageID": "3EB07B89F349FC89F85CB0",
-  "type": "sendLocation",
-  "body": {
-   "chatId": "***",
-   "quotedMessageId": "3EB0C38A4F2A1BB3A9968F",
-   "latitude": 53.908522,
-   "longitude": 27.574821,
-   "archive": false,
-   "typingTime": null
-  }
- },
- {
-  "messageID": "3EB0109CBD2C3C6B427478",
+  "messageID": "3EB095B5828C1473E3046F",
   "type": "sendContact",
   "body": {
-...
+   "chatId": "***",
+   "contact": {
+    "phoneContact": "***",
+    "company": "Велосипед"
+   },
+   "quotedMessageId": "3EB0FBC727716380DEAC49",
+   "archive": false,
+   "typingTime": null
+  }
+ },
+ {
+  "messagesIDs": [
+   "3EB0E68D68A51BACA6558C"
+  ],
+  "type": "ForwardMessages",
+  "body": {
+   "chatId": "***",
+   "chatIdFrom": "***",
+   "messages": [
+    "3EB0EBB073D7796CDD7AF8"
+   ],
+   "typingTime": null
+  }
+ },
+ {
+  "messageID": "3EB0F702B3CC4980AE1349",
+  "type": "editMessage",
+  "body": {
+   "chatId": "***",
+   "idMessage": "3EB0EBB073D7796CDD7AF8",
+   "message": "Новый текст сообщения",
+   "linkPreview": true,
+   "typingTime": null
+  }
+ }
+]
 ```
