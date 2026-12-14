@@ -156,23 +156,27 @@ return function(A)
     end
 
     -- The project of a checkout. Each Jenkins workspace is its own project.
+    -- The id is resolved through T3 Code every time, not taken from the remembered
+    -- file alone: the record of an id T3 no longer knows is dropped from the settings
+    -- on the next start, and an override written for it never reaches the session.
     function T.project(root, title)
         local remembered = A.trim(A.read(A.out .. "/t3-project.txt") or "")
-        if remembered ~= "" then return remembered end
-        local text, code = A.capture({ command(), "project", "add", root, "--title", title })
-        local id = text:match("Added project (%x+%-%x+%-%x+%-%x+%-%x+)")
-        if code ~= 0 or not id then
-            -- The checkout is a project already. Rename resolves it by path and prints
-            -- the id even when the title stays the same; a project without threads
-            -- leaves no other trace of its id.
-            text = A.capture({ command(), "project", "rename", root, title })
-            id = text:match("[Pp]roject (%x+%-%x+%-%x+%-%x+%-%x+)")
+        -- Rename resolves the checkout by path and prints the current id, so it never
+        -- answers with a stale one and creates nothing.
+        local text = A.capture({ command(), "project", "rename", root, title })
+        local id = text:match("[Pp]roject (%x+%-%x+%-%x+%-%x+%-%x+)")
+        if not id then
+            text = A.capture({ command(), "project", "add", root, "--title", title })
+            id = text:match("Added project (%x+%-%x+%-%x+%-%x+%-%x+)")
         end
         if not id then
             text = A.capture({ command(), "thread", "list", "--project", root, "--json" })
             id = text:match('"projectId"%s*:%s*"([^"]+)"')
         end
         if not id then A.die("Could not find the T3 Code project of " .. root) end
+        if remembered ~= "" and remembered ~= id then
+            print("The T3 Code project of this workspace changed: " .. remembered .. " -> " .. id)
+        end
         A.mkdirs(A.out)
         A.write(A.out .. "/t3-project.txt", id .. "\n")
         return id
@@ -242,6 +246,17 @@ return function(A)
         -- T3 Code reload and reconnect the MCP servers of the running threads.
         if changed then
             save_settings(file, settings)
+            -- T3 Code drops the record of a project it does not know, quietly and on
+            -- its next start, so a written override is verified instead of assumed:
+            -- the session starts without its MCP tools and fails on the missing
+            -- comment otherwise, far from the cause.
+            local _, reread = read_settings()
+            local written = type(reread.projectSettingsOverrides) == "table"
+                and reread.projectSettingsOverrides[projectId] or nil
+            if type(written) ~= "table" or written == json.null then
+                A.die("T3 Code lost the MCP override of project " .. projectId
+                    .. "; the project id is not the one of this workspace")
+            end
         end
     end
 
