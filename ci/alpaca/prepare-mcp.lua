@@ -172,6 +172,11 @@ local saved = {}
 -- filters HTTP by the transports the agent advertises, and Cline advertises none.
 -- The same set is therefore written twice: for T3 Code and for Cline.
 local cline = {}
+-- An HTTP server the environment already gives (jenkins with its stored token) is only
+-- switched on for the project. A project record that carried its own transport with a
+-- header next to that namesake was gone from T3 Code by the session start: the agent
+-- ran without any of its MCP tools (AlpacaPipelines 115-117).
+local environment = T.environment_servers()
 for _, entry in ipairs(servers) do
     local server = entry.server
     local transport = {}
@@ -208,8 +213,13 @@ for _, entry in ipairs(servers) do
             transport = { type = "stdio", command = transport.command, args = json.array(args) },
         }
     end
-    saved[entry.name] = { enabled = true, transport = transport }
-    print("MCP server saved for project " .. project .. ": " .. entry.name)
+    if type(server.url) == "string" and environment[entry.name] ~= nil then
+        saved[entry.name] = { enabled = true }
+        print("MCP server switched on for project " .. project .. ": " .. entry.name .. " (environment server)")
+    else
+        saved[entry.name] = { enabled = true, transport = transport }
+        print("MCP server saved for project " .. project .. ": " .. entry.name)
+    end
 end
 -- T3 Code gets project overrides only for the servers it can deliver; Cline gets the
 -- whole set of the agent in its own file. Servers of the environment are left out of
@@ -219,7 +229,7 @@ A.write(clineFile, json.encode({ mcpServers = cline }))
 print("Cline MCP settings: " .. clineFile .. " (" .. tostring(#servers) .. " servers)")
 -- The MCP set of the agent is exactly its mcp.json: environment-level servers
 -- are switched off for this project, so a dead one cannot fail the session open.
-for name in pairs(T.environment_servers()) do
+for name in pairs(environment) do
     if not saved[name] then
         saved[name] = { enabled = false }
         print("MCP server disabled for project " .. project .. ": " .. name)

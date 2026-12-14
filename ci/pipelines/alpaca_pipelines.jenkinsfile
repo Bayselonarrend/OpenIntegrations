@@ -13,8 +13,9 @@ def lua(Map opts = [:], String scriptPath) {
 // gh and git inside the build use credential gitnikita.
 // Script path: ci/pipelines/alpaca_pipelines.jenkinsfile
 // Agent label: windows. gh and git use ci/alpaca/agents/nikita/agent.json.
-// The Jenkins MCP basic token is credential jenkins-mcp. While the job runs it is
-// saved in the T3 Code settings of this workspace and is not stored in the repository.
+// The Jenkins MCP server is the one of the T3 Code environment: prepare-mcp.lua only
+// switches it on for this project, and its token stays in the T3 Code settings of this
+// agent, never in the repository. Credential jenkins-mcp fills the Cline MCP file only.
 
 def alpacaClearSkip() {
     if (fileExists('ci/alpaca/clear-skip.lua')) {
@@ -217,8 +218,11 @@ pipeline {
                             alpacaGh('ci/alpaca/ensure-pr.lua')
                         }
                     }
+                    // A session that started without the alpaca MCP has no say and no
+                    // commit_message. The push must not stay silent: the job says so itself.
                     if (!fileExists('ci/alpaca/out/comment.md')) {
-                        error 'Comment is missing'
+                        def outcome = pending != 0 ? 'Код не менялся.' : (requested == 0 ? 'Изменения закоммичены и открыты в pull request.' : 'Изменения закоммичены в main.')
+                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nСессия агента прошла без инструментов MCP alpaca, своего комментария у неё нет. ${outcome} Лог — в задании ${env.JOB_NAME} #${env.BUILD_NUMBER}.\n"
                     }
                     def newer = alpacaGhStatus('ci/alpaca/newer-mention.lua')
                     if (newer == 0) {
