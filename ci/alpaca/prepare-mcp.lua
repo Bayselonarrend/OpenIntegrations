@@ -168,6 +168,10 @@ end
 -- The saved form of a server is the one T3 Code itself writes to settings.json.
 local project = T.project(root, "Alpaca " .. agent.id)
 local saved = {}
+-- Cline takes MCP servers only from its own file, not from the ACP session: T3 Code
+-- filters HTTP by the transports the agent advertises, and Cline advertises none.
+-- The same set is therefore written twice: for T3 Code and for Cline.
+local cline = {}
 for _, entry in ipairs(servers) do
     local server = entry.server
     local transport = {}
@@ -184,6 +188,9 @@ for _, entry in ipairs(servers) do
                 A.write(A.out .. "/jenkins-mcp.scrub", table.concat(remembered, "\n") .. "\n")
             end
         end
+        cline[entry.name] = {
+            transport = { type = "streamableHttp", url = transport.url, headers = transport.headers },
+        }
     else
         transport.type = "stdio"
         transport.command = absolute(tostring(server.command))
@@ -197,10 +204,19 @@ for _, entry in ipairs(servers) do
             end
         end
         transport.args = json.array(args)
+        cline[entry.name] = {
+            transport = { type = "stdio", command = transport.command, args = json.array(args) },
+        }
     end
     saved[entry.name] = { enabled = true, transport = transport }
     print("MCP server saved for project " .. project .. ": " .. entry.name)
 end
+-- T3 Code gets project overrides only for the servers it can deliver; Cline gets the
+-- whole set of the agent in its own file. Servers of the environment are left out of
+-- both: the set of the agent is exactly its mcp.json.
+local clineFile = A.out .. "/cline-mcp.json"
+A.write(clineFile, json.encode({ mcpServers = cline }))
+print("Cline MCP settings: " .. clineFile .. " (" .. tostring(#servers) .. " servers)")
 -- The MCP set of the agent is exactly its mcp.json: environment-level servers
 -- are switched off for this project, so a dead one cannot fail the session open.
 for name in pairs(T.environment_servers()) do

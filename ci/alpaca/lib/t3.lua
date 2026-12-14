@@ -106,42 +106,53 @@ return function(A)
         return servers
     end
 
-    -- Jenkins does git, gh and the publishing. The agent gets the deny stubs first on PATH.
-    function T.deny(instance, path)
+    local function set_env(provider, name, value)
+        local env = provider.environment
+        if not env or env == json.null then
+            env = json.array({})
+            provider.environment = env
+        end
+        for _, variable in ipairs(env) do
+            if tostring(variable.name):upper() == name then
+                if variable.value == value then return false end
+                variable.value = value
+                return true
+            end
+        end
+        env[#env + 1] = { name = name, value = value, sensitive = false }
+        return true
+    end
+
+    -- T3 reloads providers on settings changes. Apply both variables in one write.
+    function T.prepare_environment(instance, path, clineFile)
         local file, settings = read_settings()
         local provider = settings.providerInstances and settings.providerInstances[instance]
-        if type(provider) ~= "table" or provider == json.null then
+        if not provider or provider == json.null then
             A.die("Provider instance " .. instance .. " is not in " .. file)
         end
-        local environment = provider.environment
-        if environment == json.null then environment = nil end
+        local changed = set_env(provider, "PATH", path)
+        if clineFile then
+            changed = set_env(provider, "CLINE_MCP_SETTINGS_PATH", clineFile) or changed
+        end
+        if changed then save_settings(file, settings) end
+    end
+
+    -- Only remove references to this workspace, including on fallback providers.
+    function T.clear_cline_mcp(clineFile)
+        local file, settings = read_settings()
         local changed = false
-        if type(environment) ~= "table" then
-            provider.environment = json.array({ { name = "PATH", value = path, sensitive = false } })
-            changed = true
-        else
-            local hit = false
-            for _, variable in ipairs(environment) do
-                if tostring(variable.name):upper() == "PATH" then
-                    hit = true
-                    if variable.value ~= path then
-                        variable.value = path
+        for _, provider in pairs(settings.providerInstances or {}) do
+            local env = provider.environment
+            if env and env ~= json.null then
+                for i = #env, 1, -1 do
+                    if env[i].name == "CLINE_MCP_SETTINGS_PATH" and env[i].value == clineFile then
+                        table.remove(env, i)
                         changed = true
                     end
                 end
             end
-            if not hit then
-                environment[#environment + 1] = { name = "PATH", value = path, sensitive = false }
-                changed = true
-            end
         end
-        -- Rewriting settings makes T3 Code reload them and reconnect MCP servers.
-        -- Skip the write when the PATH is already right, so a session does not churn
-        -- the settings (and the MCP connections) for nothing.
-        if changed then
-            save_settings(file, settings)
-        end
-        print("PATH of provider " .. instance .. " starts with the deny stubs")
+        if changed then save_settings(file, settings) end
     end
 
     -- The project of a checkout. Each Jenkins workspace is its own project.

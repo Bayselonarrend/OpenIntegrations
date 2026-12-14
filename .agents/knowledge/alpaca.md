@@ -37,6 +37,35 @@ MCP-серверы сессии запускает T3 Code, поэтому пе�
 
 Каждая сессия — новый поток в T3 Code с заголовком `Alpaca <агент> <режим> #<issue> cycle <цикл>`; его номер пишется в `ci/alpaca/out/t3-thread.txt`, лог — в `t3-thread.log`. После сессии поток переводится в settled, чтобы не висел в активном списке. Сессия завершилась с ошибкой, когда `t3 thread start --wait` вернул не ноль: 2 значит, что агент ждёт ответа человека.
 
+### Провайдер Cline и HTTP MCP
+
+Серверы, которые T3 Code передаёт агенту, фильтруются по транспорту: ACP-агент получает HTTP-MCP только если сам объявил `mcpCapabilities.http` в `initialize`. Cline этого не объявляет, поэтому серверы, заданные **в настройках T3 Code**, в его сессию не попадают: T3 Code пишет предупреждение `MCP servers skipped: <имена>` и оставляет их за бортом. Флаг провайдера `acceptsUnadvertisedHttpMcp`, снимающий фильтр, в `server.asar` выставлен только у Antigravity и из настроек не переопределяется.
+
+Обойти это можно на стороне самого Cline: он читает собственный файл MCP поверх серверов из ACP-сессии. Путь — `~/.cline/data/settings/cline_mcp_settings.json` (каталог задаётся `CLINE_DIR` / `CLINE_DATA_DIR` / `CLINE_MCP_SETTINGS_PATH`). Формат: `mcpServers.<имя>.transport` с `type: "streamableHttp"` (`sse` тоже принимается), `url` и `headers`. Такой сервер Cline поднимает сам, и предупреждения T3 Code на него не действуют. Проверено живым прогоном: `jenkins`, `github` и `auditor` из этого файла дали инструменты `jenkins__*`, `github__*`, `auditor__*`.
+
+Добавлять серверы в файл — через сам Cline, а не ручной записью:
+
+```
+cline mcp install jenkins <url> --transport http --header 'Authorization: Basic <...>' --yes --json
+cline config mcp --json     # список того, что Cline видит
+```
+
+В CI скрипт `prepare-mcp.lua` собирает из `mcp.json` агента отдельный `out/cline-mcp.json` с HTTP и stdio. Перед запуском Cline скрипт `run-t3.lua` задаёт `CLINE_MCP_SETTINGS_PATH` в окружении провайдера. Если файла нет, модель пропускается. После задания `scrub-t3.lua` удаляет файл с учётными данными и ссылки на него. Окружение общее для экземпляра провайдера, поэтому задания с одним экземпляром Cline следует выполнять последовательно. Для проверки изоляции используйте ACP. Обычный CLI может подключиться к уже работающему hub с другим окружением.
+
+Labs MCP gateway (`mcpGatewayEnabled`) этого не заменяет: шлюз подменяет адрес на `${endpoint}/up/<имя>`, только когда сам держит OAuth-токен сервера (`McpClientOAuth.holdsToken`). Сервер с готовым `Basic`-заголовком в шлюз не попадает.
+
+Альтернатива для CI — встроенный stdio-мост: `t3 acp-mcp-bridge` с `T3_ACP_MCP_ENDPOINT` и `T3_ACP_MCP_AUTHORIZATION` в окружении процесса. Проверено на `jenkins`: `tools/list` возвращает инструменты плагина. Для этого `prepare-mcp.lua` должен переносить поле `env` из `mcp.json` в `transport.env`, сейчас он сохраняет только `command` и `args`.
+
+### Подписка Cline Pass и оплата по токенам
+
+Модели Cline приходят с опцией `provider` (`Provider`, «The authentication provider to use»): `cline` — Cline Usage-Billing, `cline-pass` — ClinePass, `openai-codex` — подписка ChatGPT. Значение по умолчанию для любой модели Cline — `cline`, то есть **оплата по токенам**. Проверено на живой ACP-сессии: `session/new` отдаёт `provider="cline"` даже для модели с префиксом `cline-pass/`.
+
+На подписку сессию переводит слаг модели: `set_model` на `cline-pass/<модель>` отправляет `config_option_update`, где `provider` становится `cline-pass`. В каталоге моделей группа `cline-pass` идёт с `pricing: 0`, группы с оплатой по токенам туда не попадают. В `~/.cline/data/sessions/<id>/<id>.json` подтверждение лежит в поле `provider` — у подписочной сессии там `cline-pass`.
+
+Отсюда правило для CI: у модели с префиксом `cline-pass/` биллинг закрепляется явно. `run-t3.lua` добавляет в `--option` `provider=cline-pass` (для слагов без префикса — `cline`) и печатает в лог строку `Cline billing pinned: provider=... `. T3 Code применяет такую опцию к сессии и пишет предупреждение, только если агент её не объявил.
+
+Проверять биллинг надо на ACP, а не через CLI: `cline` без `--acp` подключается к уже работающему hub-демону и читает глобальный `cline_mcp_settings.json`, поэтому результаты CLI-пробы не относятся к сессии.
+
 | id | Логин | Роль |
 | --- | --- | --- |
 | `vitaly` | `VitalyTheAlpaca` | Автор. Реагирует только на `@VitalyTheAlpaca` от `bayselonarrend`, `RuslanTheAlpaca`, `PolinaTheAlpaca`, `KseniaTheAlpaca` и `NikitaTheAlpaca`. |

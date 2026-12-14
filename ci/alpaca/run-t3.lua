@@ -14,6 +14,24 @@ local mode = A.trim(A.read(A.out .. "/mode.txt") or ""):lower()
 -- Mechanical modes decide little: low reasoning there saves tokens.
 local mechanical = { ["translate-dict"] = true, ["pick-tests"] = true, ["explain-build"] = true }
 
+-- Cline reads its MCP servers from its own file, never from the ACP session, so it
+-- gets this file with exactly the servers of the agent (prepare-mcp.lua writes it).
+local clineFile = A.abspath(A.out .. "/cline-mcp.json")
+local function cline_provider(instance)
+    return instance == "acpRegistry_cline" or instance:match("^acpRegistry_cline_") ~= nil
+end
+
+-- Cline starts a session on its usage-billing provider; only the `cline-pass/...`
+-- model slug moves it to the subscription, and the agent pays per token otherwise.
+-- Pin the option the same way the model is pinned, so a session never bills.
+local function billing_options(instance, model)
+    local pinned = {}
+    if not cline_provider(instance) then return pinned end
+    local pass = tostring(model):match("^cline%-pass/") ~= nil
+    pinned[#pinned + 1] = { id = "provider", value = pass and "cline-pass" or "cline" }
+    return pinned
+end
+
 -- The MCP server is started by T3 Code, not by Jenkins, so the session context travels in a file.
 local context = {}
 for _, name in ipairs({
@@ -71,11 +89,14 @@ io.stdout:flush()
 local function try_models()
     for _, want in ipairs(agent.models or {}) do
         local instance = T.instance(want.provider)
-        if not instance then
+        if instance and cline_provider(instance) and not A.isfile(clineFile) then
+            print("Model skipped: missing Cline MCP settings for " .. want.model)
+        elseif not instance then
             print("Model skipped: " .. want.model .. " has no enabled provider in T3 Code")
         else
-            T.deny(instance, A.abspath(dir .. "/deny") .. (A.windows and ";" or ":") .. A.env("PATH"))
-            local options = {}
+            local path = A.abspath(dir .. "/deny") .. (A.windows and ";" or ":") .. A.env("PATH")
+            T.prepare_environment(instance, path, cline_provider(instance) and clineFile or nil)
+            local options = billing_options(instance, want.model)
             if want.thinking and want.thinking ~= "" and agent.thinking and agent.thinking ~= "" then
                 options[#options + 1] = { id = want.thinking, value = mechanical[mode] and "low" or agent.thinking }
             end
@@ -89,6 +110,10 @@ local function try_models()
                 options = options,
             })
             used = instance .. "/" .. want.model
+            if cline_provider(instance) then
+                local pass = tostring(want.model):match("^cline%-pass/") ~= nil
+                print("Cline billing pinned: provider=" .. (pass and "cline-pass" or "cline") .. " for " .. want.model)
+            end
             local tries = 0
             while code == 1 and result and result.status == "cancelled" and trace() == before and tries < 2 do
                 tries = tries + 1
