@@ -1,16 +1,16 @@
 ﻿{
  "model": "tinyllama",
- "created_at": "2026-12-10T01:40:47.8110863Z",
+ "created_at": "2026-12-15T10:35:44.3818778Z",
  "message": {
   "role": "assistant",
-  "content": "The latest version of Croquis's 1C:Enterprise is named \"Enterprise Edition\" and was released in May 2021. It includes several new updates and enhancements to its existing features, as well as some new ones. However, the first version of 1C:Enterprise (also called 1C:ERP) that introduced the system back in 2003 is still available for purchase on the Croquis website at https://www.croquis.com/1cen/."
+  "content": "1C:Enterprise was officially launched in 2007. However, the previous versions of 1C were released over several years before that. The last major release of the earlier 1C versions was called 1C:2008. Currently, there is a new version of 1C being developed and will be available for public use in the future. As mentioned above, it's the latest version of 1C:Enterprise that is currently in use by large corporations across different industries. However, it may take some time before all existing 1C installations are updated to the new version.\""
  },
  "done": true,
  "done_reason": "stop",
- "total_duration": 2092791700,
- "load_duration": 70672500,
- "prompt_eval_count": 261,
- "prompt_eval_duration": 439612000,
- "eval_count": 110,
- "eval_duration": 1576021000
+ "total_duration": 1807199600,
+ "load_duration": 60586200,
+ "prompt_eval_count": 201,
+ "prompt_eval_duration": 130360999,
+ "eval_count": 132,
+ "eval_duration": 1610190000
 }

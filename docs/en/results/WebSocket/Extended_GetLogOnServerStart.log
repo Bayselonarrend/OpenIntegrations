@@ -1,11 +1,11 @@
 ﻿{
  "logs": [
-  "[2026-12-10 04:37:47.298] Starting WebSocket server on port 9893 with config: WebSocketServerConfig { max_connections: 100, routes: [\"/\"] }",
-  "[2026-12-10 04:37:47.298] Adding WebSocket route: /",
-  "[2026-12-10 04:37:47.298] WebSocket server listening on 0.0.0.0:9893",
-  "[2026-12-10 04:37:47.432] Connection added: 252ddb32-2212-4ef1-ae21-9e2595b597aa",
-  "[2026-12-10 04:37:47.433] WebSocket connected: 252ddb32-2212-4ef1-ae21-9e2595b597aa",
-  "[2026-12-10 04:37:47.434] Received 25 bytes from WebSocket 252ddb32-2212-4ef1-ae21-9e2595b597aa"
+  "[2026-12-15 13:32:22.648] Starting WebSocket server on port 9893 with config: WebSocketServerConfig { max_connections: 100, routes: [\"/\"] }",
+  "[2026-12-15 13:32:22.649] Adding WebSocket route: /",
+  "[2026-12-15 13:32:22.650] WebSocket server listening on 0.0.0.0:9893",
+  "[2026-12-15 13:32:22.737] Connection added: e907c82a-60bb-47df-a784-03008718ea2e",
+  "[2026-12-15 13:32:22.737] WebSocket connected: e907c82a-60bb-47df-a784-03008718ea2e",
+  "[2026-12-15 13:32:22.738] Received 25 bytes from WebSocket e907c82a-60bb-47df-a784-03008718ea2e"
  ],
  "result": true,
  "returned": 6,
