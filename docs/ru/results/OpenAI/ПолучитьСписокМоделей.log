@@ -2,14 +2,6 @@
  "object": "list",
  "data": [
   {
-   "id": "arcee-ai_afm-4.5b",
-   "object": "model"
-  },
-  {
-   "id": "bark-cpp-small",
-   "object": "model"
-  },
-  {
    "id": "moondream2-20250414",
    "object": "model"
   },
@@ -23,6 +15,14 @@
   },
   {
    "id": "whisper-1",
+   "object": "model"
+  },
+  {
+   "id": "arcee-ai_afm-4.5b",
+   "object": "model"
+  },
+  {
+   "id": "bark-cpp-small",
    "object": "model"
   },
   {

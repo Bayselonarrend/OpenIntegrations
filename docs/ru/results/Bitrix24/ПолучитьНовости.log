@@ -1,7 +1,7 @@
 ﻿{
  "result": [
   {
-   "ID": "4872",
+   "ID": "4880",
    "BLOG_ID": "1",
    "PUBLISH_STATUS": "P",
    "TITLE": "Новый заголовок новости",
@@ -11,7 +11,7 @@
    "CODE": null,
    "MICRO": "N",
    "DETAIL_TEXT": "Новый текст новости",
-   "DATE_PUBLISH": "2026-12-15T12:28:36+03:00",
+   "DATE_PUBLISH": "2026-12-15T15:14:24+03:00",
    "CATEGORY_ID": null,
    "HAS_SOCNET_ALL": "N",
    "HAS_TAGS": "N",
@@ -62,7 +62,7 @@
      "BASE_TYPE": "file"
     },
     "VALUE": false,
-    "ENTITY_VALUE_ID": 4872,
+    "ENTITY_VALUE_ID": 4880,
     "VALUE_EXISTS": true,
     "VALUE_RAW": null,
     "CUSTOM_DATA": []
@@ -93,7 +93,7 @@
      "BASE_TYPE": "int"
     },
     "VALUE": null,
-    "ENTITY_VALUE_ID": 4872,
+    "ENTITY_VALUE_ID": 4880,
     "VALUE_EXISTS": true,
     "VALUE_RAW": null,
     "CUSTOM_DATA": []
@@ -138,7 +138,7 @@
      "BASE_TYPE": "int"
     },
     "VALUE": null,
-    "ENTITY_VALUE_ID": 4872,
+    "ENTITY_VALUE_ID": 4880,
     "VALUE_EXISTS": true,
     "VALUE_RAW": null,
     "CUSTOM_DATA": []
@@ -177,13 +177,13 @@
      ]
     },
     "VALUE": [
-     19234,
-     19236,
-     19238
+     19266,
+     19268,
+     19270
     ],
-    "ENTITY_VALUE_ID": 4872,
+    "ENTITY_VALUE_ID": 4880,
     "VALUE_EXISTS": true,
-    "VALUE_RAW": "a:3:{i:0;i:19234;i:1;i:19236;i:2;i:19238;}",
+    "VALUE_RAW": "a:3:{i:0;i:19266;i:1;i:19268;i:2;i:19270;}",
     "CUSTOM_DATA": {
      "PHOTO_TEMPLATE": ""
     }
@@ -230,7 +230,7 @@
      ]
     },
     "VALUE": null,
-    "ENTITY_VALUE_ID": 4872,
+    "ENTITY_VALUE_ID": 4880,
     "VALUE_EXISTS": true,
     "VALUE_RAW": null,
     "CUSTOM_DATA": []
@@ -275,7 +275,7 @@
      "BASE_TYPE": "int"
     },
     "VALUE": null,
-    "ENTITY_VALUE_ID": 4872,
+    "ENTITY_VALUE_ID": 4880,
     "VALUE_EXISTS": true,
     "VALUE_RAW": null,
     "CUSTOM_DATA": []
@@ -322,7 +322,7 @@
      "BASE_TYPE": "datetime"
     },
     "VALUE": "",
-    "ENTITY_VALUE_ID": 4872,
+    "ENTITY_VALUE_ID": 4880,
     "VALUE_EXISTS": true,
     "VALUE_RAW": null,
     "CUSTOM_DATA": []
@@ -361,27 +361,27 @@
      "BASE_TYPE": "int"
     },
     "VALUE": null,
-    "ENTITY_VALUE_ID": 4872,
+    "ENTITY_VALUE_ID": 4880,
     "VALUE_EXISTS": true,
     "VALUE_RAW": null,
     "CUSTOM_DATA": []
    },
    "FILES": [
-    19234,
-    19236,
-    19238
+    19266,
+    19268,
+    19270
    ]
   }
  ],
  "total": 1,
  "time": {
-  "start": 1797326929,
-  "finish": 1797326929.16594,
-  "duration": 0.165941953659058,
+  "start": 1797336877,
+  "finish": 1797336877.59579,
+  "duration": 0.595793008804321,
   "processing": 0,
-  "date_start": "2026-12-15T12:28:49+03:00",
-  "date_finish": "2026-12-15T12:28:49+03:00",
-  "operating_reset_at": 1797327480,
+  "date_start": "2026-12-15T15:14:37+03:00",
+  "date_finish": "2026-12-15T15:14:37+03:00",
+  "operating_reset_at": 1797337440,
   "operating": 0
  }
 }

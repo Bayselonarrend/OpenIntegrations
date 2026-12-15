@@ -1,7 +1,7 @@
 ﻿{
  "ok": true,
  "result": {
-  "message_id": 25169,
+  "message_id": 25204,
   "from": {
    "id": 6129457865,
    "is_bot": true,
@@ -15,15 +15,15 @@
    "username": "bayselonarrend",
    "type": "private"
   },
-  "date": 1797326491,
+  "date": 1797336547,
   "audio": {
    "duration": 228,
    "file_name": "audio",
    "mime_type": "audio/mpeg",
    "title": "Dogs",
    "performer": "Motorhead",
-   "file_id": "CQACAgIAAxkDAAJiUWshBphu8UTjcBupxo4mFVP3xiiQAAIEpwAC8w8ISRFp2FsJpLCmPQQ",
-   "file_unique_id": "AgADBKcAAvMPCEk",
+   "file_id": "CQACAgIAAxkDAAJidGshLeI4yfF-SzIkIAABaK5AKeh-HwACaqgAAvMPCElAjzSJJ-vsuz0E",
+   "file_unique_id": "AgADaqgAAvMPCEk",
    "file_size": 9229352
   },
   "caption": "Строковое значение"

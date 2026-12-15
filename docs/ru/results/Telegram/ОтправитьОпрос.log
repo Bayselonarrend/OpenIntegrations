@@ -1,7 +1,7 @@
 ﻿{
  "ok": true,
  "result": {
-  "message_id": 25177,
+  "message_id": 25212,
   "from": {
    "id": 6129457865,
    "is_bot": true,
@@ -15,9 +15,9 @@
    "username": "bayselonarrend",
    "type": "private"
   },
-  "date": 1797326604,
+  "date": 1797336680,
   "poll": {
-   "id": "5262473700933900306",
+   "id": "5262473700933900399",
    "question": "Какой ваш любимый цвет?",
    "options": [
     {

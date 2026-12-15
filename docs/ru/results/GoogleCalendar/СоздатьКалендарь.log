@@ -1,7 +1,7 @@
 ﻿{
  "kind": "calendar#calendar",
- "etag": "\"hsWU62NBYCnymXwghTaClzGEbME\"",
- "id": "b913a227ab3f9ea6d48d4acca5a7847623d7d49bfc70c8e097008fce855fa51f@group.calendar.google.com",
+ "etag": "\"yWMU4DL3hCldT5VBfL7oFf0V-Pk\"",
+ "id": "651cda1959e30296bbe42848c519f789a488a2d5e90abaae5f6695373f8edd36@group.calendar.google.com",
  "summary": "Тестовый календарь",
  "timeZone": "Europe/Moscow",
  "dataOwner": "bayselonarrend@gmail.com",
@@ -13,100 +13,100 @@
  "labelProperties": {
   "eventLabels": [
    {
-    "id": "047df157-02e4-4cb6-9ba9-dd189dc24a07",
-    "backgroundColor": "#ad1457"
-   },
-   {
-    "id": "0ee8c03f-805e-4cfc-a320-a3a740fd5b5e",
-    "backgroundColor": "#e67c73"
-   },
-   {
-    "id": "22fd6998-e5b1-4995-aec8-422942772717",
-    "backgroundColor": "#795548"
-   },
-   {
-    "id": "39c53123-9eb3-4834-b4b9-e213c9d0b117",
-    "backgroundColor": "#4285f4"
-   },
-   {
-    "id": "4140c3c5-fa8a-4428-adb3-f31885eef582",
-    "backgroundColor": "#d81b60"
-   },
-   {
-    "id": "52cc7980-29d5-43d1-8355-ea3ea21e316d",
-    "backgroundColor": "#d50000"
-   },
-   {
-    "id": "56ae6fae-6577-4b54-a83b-111c445b6a34",
-    "backgroundColor": "#f6bf26"
-   },
-   {
-    "id": "5adaf067-4e02-486a-8da4-26bcef04d753",
-    "backgroundColor": "#f09300"
-   },
-   {
-    "id": "68e7b6ca-c593-4271-9976-dfba78124b01",
-    "backgroundColor": "#33b679"
-   },
-   {
-    "id": "6f3d8e9a-b837-4c42-bcfa-991fa4cc0dcd",
-    "backgroundColor": "#039be5"
-   },
-   {
-    "id": "81a50c78-57db-4de9-b688-3afc62fbb576",
-    "backgroundColor": "#7cb342"
-   },
-   {
-    "id": "90419285-4d07-4710-8303-24e1b3c52791",
-    "backgroundColor": "#7986cb"
-   },
-   {
-    "id": "93897069-19b9-4da4-890d-592bd7d461e8",
-    "backgroundColor": "#a79b8e"
-   },
-   {
-    "id": "97db8bd2-6f6a-49c9-af28-c84c99e67f89",
-    "backgroundColor": "#616161"
-   },
-   {
-    "id": "afb17fff-43cd-4d8d-90fb-b62e70ea5d01",
-    "backgroundColor": "#0b8043"
-   },
-   {
-    "id": "b0aeb50d-386c-44b6-87b2-3b29187d6653",
+    "id": "25c91b47-d4b7-4db8-aa59-9baadc3f3595",
     "backgroundColor": "#c0ca33"
    },
    {
-    "id": "c6ca60db-4d48-4889-a232-9dfb93b983a4",
-    "backgroundColor": "#9e69af"
-   },
-   {
-    "id": "d3030bbb-23cc-41e6-ae12-676ba55adab7",
-    "backgroundColor": "#b39ddb"
-   },
-   {
-    "id": "d58c42c7-77ce-4c4c-83f2-f78b5f043a8a",
+    "id": "291cc4eb-8e26-47d4-a1b9-dd446bfb0f4b",
     "backgroundColor": "#ef6c00"
    },
    {
-    "id": "da2ccd72-adc4-4faa-9413-cd0f7e53e50f",
+    "id": "3507fe39-568f-493d-a49b-4ea54f30073e",
+    "backgroundColor": "#9e69af"
+   },
+   {
+    "id": "4a7e72f5-ae7a-4e68-a0c6-e5a1a3c6c604",
+    "backgroundColor": "#7cb342"
+   },
+   {
+    "id": "53591d72-465c-4072-a747-963cfb59ed6c",
     "backgroundColor": "#e4c441"
    },
    {
-    "id": "df7492f8-1e33-413a-8c0b-1e7d07a7bdf1",
-    "backgroundColor": "#8e24aa"
-   },
-   {
-    "id": "ea3f569e-cedf-4143-8e48-9eb326f1464e",
+    "id": "57bf8e99-2632-4e1d-a1d6-87e8c90dfda9",
     "backgroundColor": "#f4511e"
    },
    {
-    "id": "f5c1467b-0f23-4c45-b507-b658129b8c77",
+    "id": "68423baf-e892-44df-8a0d-7d38f407f7c6",
+    "backgroundColor": "#b39ddb"
+   },
+   {
+    "id": "699e193e-a903-48cc-8ed5-ff6ac97059c5",
+    "backgroundColor": "#795548"
+   },
+   {
+    "id": "6e75cca6-158d-4319-81dc-eb2041337646",
+    "backgroundColor": "#a79b8e"
+   },
+   {
+    "id": "6f5699b8-1b03-48bc-993c-40dcd0c31596",
+    "backgroundColor": "#33b679"
+   },
+   {
+    "id": "8d2a9e24-bbb3-46e2-ab26-33a5434037de",
+    "backgroundColor": "#d81b60"
+   },
+   {
+    "id": "99072d4d-b383-444b-aae3-e6f65784587f",
+    "backgroundColor": "#039be5"
+   },
+   {
+    "id": "aad2ae61-422c-4e4e-8dd3-cfa4513e80b5",
+    "backgroundColor": "#009688"
+   },
+   {
+    "id": "ae271899-f06c-4324-8521-38eddefb4c4e",
+    "backgroundColor": "#4285f4"
+   },
+   {
+    "id": "bc5512ca-0c84-479a-bff5-1d6b3dbd7ccb",
+    "backgroundColor": "#7986cb"
+   },
+   {
+    "id": "c93e8917-971c-42a9-a10d-f07734e17ca0",
+    "backgroundColor": "#e67c73"
+   },
+   {
+    "id": "cb2f878b-f050-453c-a3ff-76236454675c",
+    "backgroundColor": "#f6bf26"
+   },
+   {
+    "id": "de1be1ab-9214-4642-8508-0f8dbd7c883d",
+    "backgroundColor": "#d50000"
+   },
+   {
+    "id": "e2396899-7f55-4705-8471-d31953223eef",
     "backgroundColor": "#3f51b5"
    },
    {
-    "id": "f7b4a926-4ea3-4ab5-b483-afe0c95099ec",
-    "backgroundColor": "#009688"
+    "id": "e45f270d-3d70-4697-992c-79edc01263cb",
+    "backgroundColor": "#0b8043"
+   },
+   {
+    "id": "e5470b77-e1f5-4be6-afb8-86989b6d1bc5",
+    "backgroundColor": "#f09300"
+   },
+   {
+    "id": "e597873e-34fc-4269-8a5c-a50cf8a68d46",
+    "backgroundColor": "#616161"
+   },
+   {
+    "id": "e87b9039-c178-4143-80b7-b4aa01645567",
+    "backgroundColor": "#8e24aa"
+   },
+   {
+    "id": "f638ec45-3f8e-4372-a6c8-fbfebecfff1b",
+    "backgroundColor": "#ad1457"
    }
   ]
  }

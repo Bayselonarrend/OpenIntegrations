@@ -1,8 +1,8 @@
 ﻿{
  "logs": [
-  "[2026-12-15 12:57:30.561] Connecting to FTP...",
-  "[2026-12-15 12:57:30.588] Connected to FTP",
-  "[2026-12-15 12:57:31.196] Closing FTP connection"
+  "[2026-12-15 15:36:35.848] Connecting to FTP...",
+  "[2026-12-15 15:36:35.896] Connected to FTP",
+  "[2026-12-15 15:36:36.506] Closing FTP connection"
  ],
  "result": true,
  "returned": 3,

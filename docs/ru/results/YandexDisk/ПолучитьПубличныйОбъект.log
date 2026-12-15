@@ -1,24 +1,24 @@
 ﻿{
  "path": "/",
  "type": "file",
- "name": "5db6e098-5732-4467-8385-2c69da0e5d4d.png",
- "created": "2026-12-15T09:26:41+00:00",
- "modified": "2026-12-15T09:26:41+00:00",
+ "name": "f67dab19-a926-457c-8223-17967521659b.png",
+ "created": "2026-12-15T12:10:52+00:00",
+ "modified": "2026-12-15T12:10:52+00:00",
  "size": 2114023,
  "mime_type": "multipart",
  "md5": "9e0176f87f6565a22f78e0f9b39a4d78",
  "sha256": "89f8eb42a35208a17c85036e17237b0aa0657e1841efa6171dc5acbc0dea9e18",
  "public_key": "***",
- "public_url": "https://yadi.sk/d/yGOcwZ9SyNYKFw",
+ "public_url": "https://yadi.sk/d/xYNB8tno6pE4OQ",
  "media_type": "image",
- "resource_id": "1573541518:38ee286cc667fbbacfc13797b9b94983958e4a293acb5790c4870ad0d3b96b27",
- "revision": 1797326839074111,
+ "resource_id": "1573541518:ab54c83bec9e5c0bd6198c57655175e02961a9384da81b7261194920345e0cbc",
+ "revision": 1797336690965665,
  "comment_ids": {
-  "public_resource": "1573541518:38ee286cc667fbbacfc13797b9b94983958e4a293acb5790c4870ad0d3b96b27",
-  "private_resource": "1573541518:38ee286cc667fbbacfc13797b9b94983958e4a293acb5790c4870ad0d3b96b27"
+  "public_resource": "1573541518:ab54c83bec9e5c0bd6198c57655175e02961a9384da81b7261194920345e0cbc",
+  "private_resource": "1573541518:ab54c83bec9e5c0bd6198c57655175e02961a9384da81b7261194920345e0cbc"
  },
  "exif": {},
  "antivirus_status": "clean",
- "file": "https://downloader.disk.yandex.ru/disk/aab8d7b026dc0aa48b2f37ca5ddb1ac71f50f14d67045dccbd982c0c15373a93/6b214039/gwThwhLBKYvLhQCNnqAHiqFm2d07ieP0KDOchnHI5oy206N88zczb0lC9gT6qkOqIr5xpmCIvbMJsqbqkstKJQ%3D%3D?uid=0&filename=5db6e098-5732-4467-8385-2c69da0e5d4d.png&disposition=attachment&hash=&limit=0&content_type=multipart&owner_uid=0&fsize=2114023&hid=03d7263840468e281bd0b238a26e7d0d&media_type=image&tknv=v3&is_direct_zip_experiment=1&etag=9e0176f87f6565a22f78e0f9b39a4d78",
+ "file": "https://downloader.disk.yandex.ru/disk/ff769ecd92def9ccf5a488ce92c41b3557d1f05d1ff17f394a75b459636cf47d/6b2166b5/gwThwhLBKYvLhQCNnqAHiqFm2d07ieP0KDOchnHI5oy206N88zczb0lC9gT6qkOqIr5xpmCIvbMJsqbqkstKJQ%3D%3D?uid=0&filename=f67dab19-a926-457c-8223-17967521659b.png&disposition=attachment&hash=&limit=0&content_type=multipart&owner_uid=0&fsize=2114023&hid=03d7263840468e281bd0b238a26e7d0d&media_type=image&tknv=v3&is_direct_zip_experiment=1&etag=9e0176f87f6565a22f78e0f9b39a4d78",
  "views_count": 0
 }
