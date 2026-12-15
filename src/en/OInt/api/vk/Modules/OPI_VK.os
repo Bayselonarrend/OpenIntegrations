@@ -142,6 +142,8 @@ Function CreatePost(Val Text
     For Each PostImage In ImageArray Do
 
         // !IRPSkip
+        // !IRPSkip
+        // !IRPSkip
         PostPhoto = GetImageMap(PostImage, Parameters_, "Post");
 
         PhotoOwner = OPI_Tools.GetOr(PostPhoto, "owner_id", Undefined);
@@ -197,8 +199,8 @@ Function CreateCompositePost(Val Text
         Attachments.Add(LinkUnderPost);
     EndIf;
 
-    OPI_Tools.AddField("message"    , Text                 , "String", Parameters_);
-    OPI_Tools.AddField("attachments", StrConcat(Attachments, ",")    , "String", Parameters_);
+    OPI_Tools.AddField("message"    , Text                  , "String", Parameters_);
+    OPI_Tools.AddField("attachments", StrConcat(Attachments , ",")    , "String", Parameters_);
 
     Parameters_.Insert("mark_as_ads", ?(Advertisement, 1, 0));
 
@@ -273,10 +275,11 @@ Function CreatePoll(Val Question, Val AnswersArray, Val Image = "", Val Text = "
 
     If ValueIsFilled(Image) Then
 
-        // !IRPSkip
-        // !IRPSkip
         OPI_TypeConversion.GetBinaryData(Image);
 
+        // !IRPSkip
+        // !IRPSkip
+        // !IRPSkip
         PostPhoto = GetImageMap(Image, PostParameters, "Post");
 
         PhotoOwner = OPI_Tools.GetOr(PostPhoto, "owner_id", Undefined);
@@ -490,8 +493,6 @@ Function UploadPhotoToServer(Val Image, Val Parameters = "", Val View = "Post") 
     UploadWay   = GetPhotoUploadWay(View);
     Parameters_ = GetStandardParameters(Parameters);
 
-    // !IRPSkip
-    // !IRPSkip
     OPI_TypeConversion.GetBinaryData(Image);
 
     ServerAddress = ExecuteAPIMethod(UploadWay.UploadURL, Parameters_);
@@ -513,6 +514,8 @@ Function UploadPhotoToServer(Val Image, Val Parameters = "", Val View = "Post") 
 
         OPI_Tools.Pause(N);
 
+        // !IRPSkip
+        // !IRPSkip
         Response = OPI_HTTPRequests.PostMultipart(UploadURL, , Files);
 
         If TypeOf(Response) <> Type("Map") Then
@@ -823,8 +826,8 @@ Function CreateAdvertisingCampaign(Val AccountID, Val Name, Val Parameters = "")
     Data.Add(Campaign);
 
     Parameters_ = GetStandardParameters(Parameters);
-    Parameters_.Insert("account_id", AccountID);
-    Parameters_.Insert("data"      , Data);
+    Parameters_.Insert("account_id" , AccountID);
+    Parameters_.Insert("data"       , Data);
 
     Return ExecuteAPIMethod("ads.createCampaigns", Parameters_);
 
@@ -916,8 +919,8 @@ Function PauseAdvertising(Val AccountID, Val AdID, Val Parameters = "") Export
     Data.Add(Ad);
 
     Parameters_ = GetStandardParameters(Parameters);
-    Parameters_.Insert("account_id", AccountID);
-    Parameters_.Insert("data"      , Data);
+    Parameters_.Insert("account_id" , AccountID);
+    Parameters_.Insert("data"       , Data);
 
     Return ExecuteAPIMethod("ads.updateAds", Parameters_);
 
@@ -1935,6 +1938,8 @@ Function FillProductRequestFields(Val ProductDescription, Parameters)
     If ValueIsFilled(MainPhoto) Then
 
         // !IRPSkip
+        // !IRPSkip
+        // !IRPSkip
         PhotoID = GetImageID(MainPhoto, Parameters, "Product");
 
         If TypeOf(PhotoID) <> Type("String") Then
@@ -1953,6 +1958,8 @@ Function FillProductRequestFields(Val ProductDescription, Parameters)
 
         For Each Photo In AdditionalPhotos Do
 
+            // !IRPSkip
+            // !IRPSkip
             // !IRPSkip
             PhotoID = GetImageID(Photo, Parameters, "Product");
 
@@ -2023,6 +2030,8 @@ Function ProductManagement(Val ProductDescription, Val ProductID = "", Val Selec
 
     Parameters_ = GetStandardParameters(Parameters);
 
+    // !IRPSkip
+    // !IRPSkip
     // !IRPSkip
     // !IRPSkip
     Error = FillProductRequestFields(ProductDescription, Parameters_);
@@ -2107,6 +2116,8 @@ Function AddImageParameter(Val Image, Val SelectionID, Parameters)
 
     If ValueIsFilled(Image) Then
 
+        // !IRPSkip
+        // !IRPSkip
         // !IRPSkip
         PhotoID = GetImageID(Image, Parameters, "Product");
 
