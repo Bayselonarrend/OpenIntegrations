@@ -33,14 +33,14 @@
 
 Function GetHashSum() Export
 
-    LastBuildHash  = "7F3562FF8E89691F8345DB8A98360897241DFF711BA3FB07DA520D586A381751";
+    LastBuildHash  = "9B1B33F4879F8C265796B028CC88B90D1DD895F97E881012B6B2458CE18F43CB";
     Return LastBuildHash;
 
 EndFunction
 
 Function GetBranch() Export
 
-    LastBuildBranch = "alpaca/139";
+    LastBuildBranch = "main";
     Return LastBuildBranch;
 
 EndFunction
