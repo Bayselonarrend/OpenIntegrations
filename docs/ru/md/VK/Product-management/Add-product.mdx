@@ -29,7 +29,7 @@ import Admonition from '@theme/Admonition';
 <div className="return-value-note">
   <div className="return-value-note__title">Возвращаемое значение</div>
   <div className="return-value-note__value">
-  Соответствие Из КлючИЗначение - сериализованный JSON ответа от VK
+  Соответствие Из КлючИЗначение - сериализованный JSON ответа от VK. Если фото товара загрузить не удалось, возвращается ответ сервера загрузки
   </div>
 </div>
   
@@ -48,6 +48,10 @@ import Admonition from '@theme/Admonition';
   </TabItem>
 </Tabs>
 
+:::tip
+Методы в документации API: [market.add](https://dev.vk.ru/ru/method/market.add), [market.addToAlbum](https://dev.vk.ru/ru/method/market.addToAlbum)
+:::
+<br/>
 
 
 ```bsl title="Пример использования для 1С:Предприятие/OneScript"
@@ -109,7 +113,7 @@ import Admonition from '@theme/Admonition';
 ```json title="Результат"
 {
  "response": {
-  "market_item_id": 14133946
+  "market_item_id": 14139589
  }
 }
 ```

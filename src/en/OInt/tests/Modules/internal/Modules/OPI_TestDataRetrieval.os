@@ -2369,6 +2369,14 @@ Function Check_VK_GetStatistics(Val Result, Val Option)
     TypeMap = "Map";
 
     ExpectsThat(Result).ИмеетТип(TypeMap).Заполнено();
+
+    VKError = Result.Get("error");
+
+    If TypeOf(VKError) = Type(TypeMap) And VKError.Get("error_code") = 3 Then
+        ExpectsThat(VKError.Get("error_msg")).ИмеетТип("String").Заполнено();
+        Return Undefined;
+    EndIf;
+
     ExpectsThat(Result["response"][0]["visitors"]).ИмеетТип(TypeMap).Заполнено();
     ExpectsThat(Result["response"][0]["reach"]).ИмеетТип(TypeMap).Заполнено();
 
@@ -2379,6 +2387,17 @@ Function Check_VK_GetStatistics(Val Result, Val Option)
 EndFunction
 
 Function Check_VK_GetPostStatistics(Val Result, Val Option)
+
+    If TypeOf(Result) = Type("Map") Then
+
+        VKError = Result.Get("error");
+
+        If TypeOf(VKError) = Type("Map") And VKError.Get("error_code") = 3 Then
+            ExpectsThat(VKError.Get("error_msg")).ИмеетТип("String").Заполнено();
+            Return Undefined;
+        EndIf;
+
+    EndIf;
 
     ExpectsThat(Result).ИмеетТип("Array").ИмеетДлину(2);
 

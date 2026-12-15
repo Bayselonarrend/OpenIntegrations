@@ -10,7 +10,7 @@ import TabItem from '@theme/TabItem';
 import Admonition from '@theme/Admonition';
 
 # Получить статистику по постам
- Получает статистику в разрезе постов
+ Получает статистику в разрезе постов. Посты запрашиваются порциями, не более 30 за запрос
 
 
 
@@ -28,7 +28,7 @@ import Admonition from '@theme/Admonition';
 <div className="return-value-note">
   <div className="return-value-note__title">Возвращаемое значение</div>
   <div className="return-value-note__value">
-  Массив из Произвольный -  Массив данных статистики по постам
+  Массив из Соответствие - данные статистики по постам. Если VK вернул ошибку, возвращается его ответ
   </div>
 </div>
   
@@ -47,6 +47,10 @@ import Admonition from '@theme/Admonition';
   </TabItem>
 </Tabs>
 
+:::tip
+Метод в документации API: [stats.getPostReach](https://dev.vk.ru/ru/method/stats.getPostReach)
+:::
+<br/>
 
 
 ```bsl title="Пример использования для 1С:Предприятие/OneScript"

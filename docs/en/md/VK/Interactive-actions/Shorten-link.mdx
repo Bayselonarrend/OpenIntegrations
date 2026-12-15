@@ -28,7 +28,7 @@ import Admonition from '@theme/Admonition';
 <div className="return-value-note">
   <div className="return-value-note__title">Returns</div>
   <div className="return-value-note__value">
- String - Shortened URL
+ String - Shortened URL. If VK did not return the link (for example, due to an error), its response is returned
   </div>
 </div>
   
@@ -47,6 +47,10 @@ import Admonition from '@theme/Admonition';
   </TabItem>
 </Tabs>
 
+:::tip
+Method at API documentation: [utils.getShortLink](https://dev.vk.ru/ru/method/utils.getShortLink)
+:::
+<br/>
 
 
 ```bsl title="1C:Enterprise/OneScript code example"

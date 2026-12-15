@@ -27,7 +27,7 @@ import Admonition from '@theme/Admonition';
 <div className="return-value-note">
   <div className="return-value-note__title">Returns</div>
   <div className="return-value-note__value">
- Map Of KeyAndValue - serialized JSON response from VK
+ Array of Map - product properties. If VK returned an error, its response is returned
   </div>
 </div>
   
@@ -46,6 +46,10 @@ import Admonition from '@theme/Admonition';
   </TabItem>
 </Tabs>
 
+:::tip
+Method at API documentation: [market.getProperties](https://dev.vk.ru/ru/method/market.getProperties)
+:::
+<br/>
 
 
 ```bsl title="1C:Enterprise/OneScript code example"

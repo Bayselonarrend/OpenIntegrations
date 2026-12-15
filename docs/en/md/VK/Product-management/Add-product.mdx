@@ -29,7 +29,7 @@ import Admonition from '@theme/Admonition';
 <div className="return-value-note">
   <div className="return-value-note__title">Returns</div>
   <div className="return-value-note__value">
- Map Of KeyAndValue - serialized JSON response from VK
+ Map Of KeyAndValue - serialized JSON of the VK response. If the product photo failed to upload, the upload server response is returned
   </div>
 </div>
   
@@ -48,6 +48,10 @@ import Admonition from '@theme/Admonition';
   </TabItem>
 </Tabs>
 
+:::tip
+Methods in the API documentation: [market.add](https://dev.vk.ru/ru/method/market.add), [market.addToAlbum](https://dev.vk.ru/ru/method/market.addToAlbum)
+:::
+<br/>
 
 
 ```bsl title="1C:Enterprise/OneScript code example"
@@ -109,7 +113,7 @@ import Admonition from '@theme/Admonition';
 ```json title="Result"
 {
  "response": {
-  "market_item_id": 14113822
+  "market_item_id": 14136606
  }
 }
 ```

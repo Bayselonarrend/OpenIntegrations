@@ -34829,7 +34829,7 @@
    "module": "OPI_VK",
    "method": "СоздатьСсылкуПолученияТокена",
    "title": "Создать ссылку получения токена",
-   "description": "Получение ссылки для интерактивного получения токена (access_token), который необходим для дальнейших действий",
+   "description": "Получение ссылки для интерактивного получения токена (access_token), который необходим для дальнейших действий. После разрешения доступа токен передается в адресе страницы, открытой для перенаправления",
    "section": "Авторизация",
    "path": "/docs/VK/Authorization/Create-token-retrieval-link",
    "url": "https://openintegrations.dev/docs/VK/Authorization/Create-token-retrieval-link",
@@ -34851,7 +34851,7 @@
    "module": "OPI_VK",
    "method": "ПолучитьПараметрыАвторизации",
    "title": "Получить параметры авторизации",
-   "description": "Получает структуру параметров авторизации",
+   "description": "Получает структуру параметров авторизации. Ее можно передать в метод Параметры любого метода библиотеки",
    "section": "Авторизация",
    "path": "/docs/VK/Authorization/Get-auth-parameters",
    "url": "https://openintegrations.dev/docs/VK/Authorization/Get-auth-parameters",
@@ -34887,7 +34887,7 @@
    "module": "OPI_VK",
    "method": "СоздатьПост",
    "title": "Создать пост",
-   "description": "Создает пост с картинками",
+   "description": "Создает пост с картинками. Картинки загружаются на сервер VK и прикрепляются к записи. Если загрузка картинки не удалась, возвращает ответ сервера загрузки",
    "section": "РаботаСГруппой",
    "path": "/docs/VK/Community-management/Create-post",
    "url": "https://openintegrations.dev/docs/VK/Community-management/Create-post",
@@ -34904,14 +34904,14 @@
      "name": "МассивКартинок",
      "cli": "--pictures",
      "types": "Массив из Строка, ДвоичныеДанные",
-     "description": "Массив картинок",
+     "description": "Массив картинок или одна картинка: путь, URL или двоичные данные",
      "required": true
     },
     {
      "name": "Реклама",
      "cli": "--ad",
      "types": "Булево",
-     "description": "Признак \"\"Это реклама\"\"",
+     "description": "Признак \"Это реклама\"",
      "required": false
     },
     {
@@ -34930,14 +34930,14 @@
     }
    ],
    "example": "```bsl title=\"Пример использования для 1С:Предприятие/OneScript\"\n    Параметры = ПолучитьПараметрыВК();\n    Текст     = \"Пост из автотеста\";\n    URL       = \"https://github.com/Bayselonarrend/OpenIntegrations\";\n\n    Картинка  = \"https://releases.openintegrations.dev/test_data/picture.jpg\";  // URL, Путь или Двоичные данные\n    Картинка2 = \"https://releases.openintegrations.dev/test_data/picture2.jpg\"; // URL, Путь или Двоичные данные\n\n    ИВФ = OPI_ПолучениеДанныхТестов.ПолучитьФайлИзИнтернета(Картинка2, \"png\");\n\n    МассивКартинок = Новый Массив;\n    МассивКартинок.Добавить(Картинка);\n    МассивКартинок.Добавить(ИВФ);\n\n    Результат = OPI_VK.СоздатьПост(Текст, МассивКартинок, Истина, URL, Параметры);\n\n    Результат = OPI_VK.СоздатьПост(Текст, Картинка, Ложь, , Параметры);\n```",
-   "result": "```json title=\"Результат\"\n{\n \"response\": {\n  \"post_id\": 14473\n }\n}\n```"
+   "result": "```json title=\"Результат\"\n{\n \"response\": {\n  \"post_id\": 14539\n }\n}\n```"
   },
   {
    "library": "VK",
    "module": "OPI_VK",
    "method": "СоздатьСоставнойПост",
    "title": "Создать составной пост",
-   "description": "Создает пост на основе массива идентификаторов объектов (картинок, видео и др.)",
+   "description": "Создает пост на основе массива идентификаторов объектов (картинок, видео и др.). Ссылка под записью добавляется отдельным вложением",
    "section": "РаботаСГруппой",
    "path": "/docs/VK/Community-management/Create-composite-post",
    "url": "https://openintegrations.dev/docs/VK/Community-management/Create-composite-post",
@@ -34961,7 +34961,7 @@
      "name": "Реклама",
      "cli": "--ad",
      "types": "Булево",
-     "description": "Признак \"\"Это реклама\"\"",
+     "description": "Признак \"Это реклама\"",
      "required": false
     },
     {
@@ -34980,7 +34980,7 @@
     }
    ],
    "example": "```bsl title=\"Пример использования для 1С:Предприятие/OneScript\"\n    Параметры = ПолучитьПараметрыВК();\n    Текст     = \"Пост из автотеста\";\n    URL       = \"https://github.com/Bayselonarrend/OpenIntegrations\";\n\n    Картинка = \"https://releases.openintegrations.dev/test_data/picture.jpg\"; // URL, Путь или Двоичные данные\n    Видео    = \"https://releases.openintegrations.dev/test_data/video.mp4\";   // URL, Путь или Двоичные данные\n\n    ИВФ = OPI_ПолучениеДанныхТестов.ПолучитьФайлИзИнтернета(Картинка, \"png\");\n\n    ОтветКартинки = OPI_VK.ЗагрузитьФотоНаСервер(ИВФ, Параметры);\n\n    ЗагрузкаКартинки = ОтветКартинки[\"response\"][0];\n    ЗагрузкаВидео    = OPI_VK.ЗагрузитьВидеоНаСервер(Видео, \"Новое видео\", , , Параметры);\n\n    ВладелецКартинки = OPI_Инструменты.ЧислоВСтроку(ЗагрузкаКартинки[\"owner_id\"]);\n    ВладелецВидео    = OPI_Инструменты.ЧислоВСтроку(ЗагрузкаВидео[\"owner_id\"]);\n\n    IDКартинки = OPI_Инструменты.ЧислоВСтроку(ЗагрузкаКартинки[\"id\"]);\n    IDВидео    = OPI_Инструменты.ЧислоВСтроку(ЗагрузкаВидео[\"video_id\"]);\n\n    МассивВложений = Новый Массив;\n    МассивВложений.Добавить(\"photo\" + ВладелецКартинки + \"_\" + IDКартинки);\n    МассивВложений.Добавить(\"video\" + ВладелецВидео + \"_\" + IDВидео);\n\n    Результат = OPI_VK.СоздатьСоставнойПост(Текст, МассивВложений, Ложь, URL, Параметры);\n```",
-   "result": "```json title=\"Результат\"\n{\n \"response\": {\n  \"post_id\": 14476\n }\n}\n```"
+   "result": "```json title=\"Результат\"\n{\n \"response\": {\n  \"post_id\": 14503\n }\n}\n```"
   },
   {
    "library": "VK",
@@ -35016,7 +35016,7 @@
    "module": "OPI_VK",
    "method": "СоздатьОпрос",
    "title": "Создать опрос",
-   "description": "Создает опрос с вариантами ответа",
+   "description": "Создает опрос с вариантами ответа и публикует его постом. Картинка, если передана, загружается на стену и прикрепляется к посту",
    "section": "РаботаСГруппой",
    "path": "/docs/VK/Community-management/Create-poll",
    "url": "https://openintegrations.dev/docs/VK/Community-management/Create-poll",
@@ -35040,14 +35040,14 @@
      "name": "Картинка",
      "cli": "--picture",
      "types": "Строка, ДвоичныеДанные",
-     "description": "Картинка опроса. Обязательна, если нет текста",
+     "description": "Картинка поста с опросом",
      "required": false
     },
     {
      "name": "Текст",
      "cli": "--text",
      "types": "Строка",
-     "description": "Текст поста. Обязателен, если нет картинки",
+     "description": "Текст поста",
      "required": false
     },
     {
@@ -35059,14 +35059,14 @@
     }
    ],
    "example": "```bsl title=\"Пример использования для 1С:Предприятие/OneScript\"\n    Параметры = ПолучитьПараметрыВК();\n    Вопрос    = \"Какой ваш любимый цвет?\";\n\n    МассивВариантов = Новый Массив;\n    МассивВариантов.Добавить(\"Красный\");\n    МассивВариантов.Добавить(\"Желтый\");\n    МассивВариантов.Добавить(\"Зеленый\");\n\n    Результат = OPI_VK.СоздатьОпрос(Вопрос, МассивВариантов, , \"Текст поста\", Параметры);\n\n    // С картинкой\n\n    Картинка = \"https://releases.openintegrations.dev/test_data/picture.jpg\";  // URL, Путь к файлу или Двоичные данные\n\n    Результат = OPI_VK.СоздатьОпрос(Вопрос, МассивВариантов, Картинка, , Параметры);\n```",
-   "result": "```json title=\"Результат\"\n{\n \"response\": {\n  \"post_id\": 14478\n }\n}\n```"
+   "result": "```json title=\"Результат\"\n{\n \"response\": {\n  \"post_id\": 14505\n }\n}\n```"
   },
   {
    "library": "VK",
    "module": "OPI_VK",
    "method": "СоздатьАльбом",
    "title": "Создать альбом",
-   "description": "Создает альбом для хранения картинок",
+   "description": "Создает альбом для хранения картинок. Загружать картинки в альбом могут только администраторы сообщества",
    "section": "РаботаСГруппой",
    "path": "/docs/VK/Community-management/Create-album",
    "url": "https://openintegrations.dev/docs/VK/Community-management/Create-album",
@@ -35095,7 +35095,7 @@
     }
    ],
    "example": "```bsl title=\"Пример использования для 1С:Предприятие/OneScript\"\n    Параметры = ПолучитьПараметрыВК();\n    Имя       = \"Альбом из автотеста\";\n    Описание  = \"Новый альбом из автотеста\";\n\n    Результат = OPI_VK.СоздатьАльбом(Имя, Описание, Параметры);\n```",
-   "result": "```json title=\"Результат\"\n{\n \"response\": {\n  \"id\": 314201037,\n  \"owner_id\": -218861756,\n  \"size\": 0,\n  \"title\": \"Альбом из автотеста\",\n  \"feed_disabled\": 0,\n  \"feed_has_pinned\": 0,\n  \"can_upload\": 1,\n  \"comments_disabled\": 0,\n  \"created\": 1797228237,\n  \"description\": \"Новый альбом из автотеста\",\n  \"thumb_id\": 0,\n  \"updated\": 1797228237,\n  \"upload_by_admins_only\": 1\n }\n}\n```"
+   "result": "```json title=\"Результат\"\n{\n \"response\": {\n  \"id\": 314204991,\n  \"owner_id\": -218861756,\n  \"size\": 0,\n  \"title\": \"Альбом из автотеста\",\n  \"feed_disabled\": 0,\n  \"feed_has_pinned\": 0,\n  \"can_upload\": 1,\n  \"comments_disabled\": 0,\n  \"created\": 1797259347,\n  \"description\": \"Новый альбом из автотеста\",\n  \"thumb_id\": 0,\n  \"updated\": 1797259347,\n  \"upload_by_admins_only\": 1\n }\n}\n```"
   },
   {
    "library": "VK",
@@ -35160,7 +35160,7 @@
     }
    ],
    "example": "```bsl title=\"Пример использования для 1С:Предприятие/OneScript\"\n    Параметры = ПолучитьПараметрыВК();\n    URL       = \"https://github.com/Bayselonarrend/OpenIntegrations\";\n\n    Картинка = \"https://releases.openintegrations.dev/test_data/picture.jpg\"; // URL, Путь к файлу или Двоичные данные\n    ИВФ      = OPI_ПолучениеДанныхТестов.ПолучитьФайлИзИнтернета(Картинка, \"png\");\n    Картинка = Новый ДвоичныеДанные(ИВФ);\n\n    Результат = OPI_VK.СоздатьИсторию(Картинка, URL, Параметры);\n```",
-   "result": "```json title=\"Результат\"\n{\n \"response\": {\n  \"count\": 1,\n  \"groups\": [],\n  \"items\": [\n   {\n    \"access_key\": \"***\",\n    \"answers_count\": 0,\n    \"can_ask\": 0,\n    \"can_ask_anonymous\": 0,\n    \"can_comment\": 1,\n    \"can_hide\": 1,\n    \"can_like\": true,\n    \"can_reply\": 1,\n    \"can_see\": 1,\n    \"can_share\": 1,\n    \"can_use_in_narrative\": true,\n    \"date\": 1797228257,\n    \"expires_at\": 1797314657,\n    \"id\": 456241942,\n    \"is_ads\": false,\n    \"likes_count\": 0,\n    \"link\": {\n     \"text\": \"Ещё\",\n     \"url\": \"https://github.com/Bayselonarrend/OpenIntegrations\"\n    },\n    \"narratives_count\": 0,\n    \"no_sound\": false,\n    \"owner_id\": -218861756,\n    \"photo\": {\n     \"album_id\": -81,\n     \"date\": 0,\n     \"has_tags\": false,\n     \"id\": 457266312,\n     \"owner_id\": -218861756,\n     \"sizes\": [\n      {\n       \"height\": 453,\n       \"type\": \"x\",\n       \"url\": \"https://sun9-84.userapi.com/s/v1/ig2/8996iTVhHEGLU_ubOkHHFYM9arFF1vJMIpyXl8SWDM_tS2SeXyXUPVi0pNRtpvp8dgtZ8q2bFohWrEZRlkc9l4AKCytwQw.jpg?quality=95&size=604x453\",\n       \"width\": \"***\"\n      },\n      {\n       \"height\": 605,\n       \"type\": \"y\",\n       \"url\": \"https://sun9-84.userapi.com/s/v1/ig2/b5oQZW-JGJYxBE1MrrgZ8FiIoEdniDiuiTDIFydIpl65ukSzh8BNIPSwM5waZjHCtdBEdoWlh-H8vsD26x84Mj8chSP6Tw.jpg?quality=95&size=807x605\",\n       \"width\": \"***\"\n      },\n      {\n       \"height\": 960,\n       \"type\": \"z\",\n       \"url\": \"https://sun9-84.userapi.com/s/v1/ig2/ZgJ3TOm1lrbY0z5d4aTV8OGtc0zFiAo3o0g2ti_97hRzpA6aBmMCOiLDjpkpfCxNXxAsH_2GlKuiMQnrfcOLMkl83lURvg.jpg?quality=95&size=1280x960\",\n       \"width\": \"***\"\n      },\n      {\n       \"height\": 1920,\n       \"type\": \"w\",\n       \"url\": \"https://sun9-84.userapi.com/s/v1/ig2/FFwfN1iBZ5_crpRwT3hUdR_uM9uUwSVrUWF_kyMKFqmYGs4mHf3K1-ftm_Rql8HIvyPY11KhXMBNwBByg8-Fe4MDlEttVg.jpg?quality=95&size=2560x1920\",\n       \"width\": \"***\"\n      }\n     ],\n     \"text\": \"\"\n    },\n    \"preloading_enabled\": true,\n    \"reaction_set_id\": \"story_reactions\",\n    \"replies\": {\n     \"count\": 0,\n     \"new\": 0\n    },\n    \"track_code\": \"story_json/eyJvd25lcl9pZCI6LTIxODg2MTc1Niwic3RvcnlfaWQiOjQ1NjI0MTk0Miwidmlld2VyX2lkIjo2NTc4NDY3NTZ9\",\n    \"type\": \"photo\",\n    \"views\": 0\n   }\n  ],\n  \"profiles\": []\n }\n}\n```"
+   "result": "```json title=\"Результат\"\n{\n \"response\": {\n  \"count\": 1,\n  \"groups\": [],\n  \"items\": [\n   {\n    \"access_key\": \"***\",\n    \"answers_count\": 0,\n    \"can_ask\": 0,\n    \"can_ask_anonymous\": 0,\n    \"can_comment\": 1,\n    \"can_hide\": 1,\n    \"can_like\": true,\n    \"can_reply\": 1,\n    \"can_see\": 1,\n    \"can_share\": 1,\n    \"can_use_in_narrative\": true,\n    \"date\": 1797311430,\n    \"expires_at\": 1797397830,\n    \"id\": 456241956,\n    \"is_ads\": false,\n    \"likes_count\": 0,\n    \"link\": {\n     \"text\": \"Ещё\",\n     \"url\": \"https://github.com/Bayselonarrend/OpenIntegrations\"\n    },\n    \"narratives_count\": 0,\n    \"no_sound\": false,\n    \"owner_id\": -218861756,\n    \"photo\": {\n     \"album_id\": -81,\n     \"date\": 0,\n     \"has_tags\": false,\n     \"id\": 457266418,\n     \"owner_id\": -218861756,\n     \"sizes\": [\n      {\n       \"height\": 453,\n       \"type\": \"x\",\n       \"url\": \"https://sun9-84.vkuserphoto.ru/s/v1/ig2/8996iTVhHEGLU_ubOkHHFYM9arFF1vJMIpyXl8SWDM_tS2SeXyXUPVi0pNRtpvp8dgtZ8q2bFohWrEZRlkc9l4AKCytwQw.jpg?quality=95&size=604x453\",\n       \"width\": \"***\"\n      },\n      {\n       \"height\": 605,\n       \"type\": \"y\",\n       \"url\": \"https://sun9-84.vkuserphoto.ru/s/v1/ig2/b5oQZW-JGJYxBE1MrrgZ8FiIoEdniDiuiTDIFydIpl65ukSzh8BNIPSwM5waZjHCtdBEdoWlh-H8vsD26x84Mj8chSP6Tw.jpg?quality=95&size=807x605\",\n       \"width\": \"***\"\n      },\n      {\n       \"height\": 960,\n       \"type\": \"z\",\n       \"url\": \"https://sun9-84.vkuserphoto.ru/s/v1/ig2/ZgJ3TOm1lrbY0z5d4aTV8OGtc0zFiAo3o0g2ti_97hRzpA6aBmMCOiLDjpkpfCxNXxAsH_2GlKuiMQnrfcOLMkl83lURvg.jpg?quality=95&size=1280x960\",\n       \"width\": \"***\"\n      },\n      {\n       \"height\": 1920,\n       \"type\": \"w\",\n       \"url\": \"https://sun9-84.vkuserphoto.ru/s/v1/ig2/FFwfN1iBZ5_crpRwT3hUdR_uM9uUwSVrUWF_kyMKFqmYGs4mHf3K1-ftm_Rql8HIvyPY11KhXMBNwBByg8-Fe4MDlEttVg.jpg?quality=95&size=2560x1920\",\n       \"width\": \"***\"\n      }\n     ],\n     \"text\": \"\"\n    },\n    \"preloading_enabled\": true,\n    \"reaction_set_id\": \"story_reactions\",\n    \"replies\": {\n     \"count\": 0,\n     \"new\": 0\n    },\n    \"track_code\": \"story_json/eyJvd25lcl9pZCI6LTIxODg2MTc1Niwic3RvcnlfaWQiOjQ1NjI0MTk1Niwidmlld2VyX2lkIjo2NTc4NDY3NTZ9\",\n    \"type\": \"photo\",\n    \"views\": 0\n   }\n  ],\n  \"profiles\": []\n }\n}\n```"
   },
   {
    "library": "VK",
@@ -35203,7 +35203,7 @@
     }
    ],
    "example": "```bsl title=\"Пример использования для 1С:Предприятие/OneScript\"\n    Параметры        = ПолучитьПараметрыВК();\n    ОписаниеКартинки = \"Картинка автотест\";\n    ИДАльбома        = \"310586206\";\n\n    Картинка = \"https://releases.openintegrations.dev/test_data/picture.jpg\";       // URL, Путь к файлу или Двоичные данные\n\n    Результат = OPI_VK.СохранитьКартинкуВАльбом(ИДАльбома, Картинка, ОписаниеКартинки, Параметры);\n```",
-   "result": "```json title=\"Результат\"\n{\n \"response\": [\n  {\n   \"album_id\": 314201037,\n   \"date\": 1797228240,\n   \"id\": 457266311,\n   \"owner_id\": -218861756,\n   \"sizes\": [\n    {\n     \"height\": 54,\n     \"type\": \"s\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=72x0\"\n    },\n    {\n     \"height\": 120,\n     \"type\": \"m\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=160x0\"\n    },\n    {\n     \"height\": 480,\n     \"type\": \"x\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=640x0\"\n    },\n    {\n     \"height\": 810,\n     \"type\": \"y\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=1080x0\"\n    },\n    {\n     \"height\": 960,\n     \"type\": \"z\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=1280x0\"\n    },\n    {\n     \"height\": 1920,\n     \"type\": \"w\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=2560x0\"\n    },\n    {\n     \"height\": 81,\n     \"type\": \"o\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=108x0\"\n    },\n    {\n     \"height\": 180,\n     \"type\": \"p\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=240x0\"\n    },\n    {\n     \"height\": 270,\n     \"type\": \"q\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=360x0\"\n    },\n    {\n     \"height\": 405,\n     \"type\": \"r\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=540x0\"\n    },\n    {\n     \"height\": 1920,\n     \"type\": \"base\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdN"
+   "result": "```json title=\"Результат\"\n{\n \"response\": [\n  {\n   \"album_id\": 314204991,\n   \"date\": 1797259351,\n   \"id\": 457266352,\n   \"owner_id\": -218861756,\n   \"sizes\": [\n    {\n     \"height\": 54,\n     \"type\": \"s\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=72x0\"\n    },\n    {\n     \"height\": 120,\n     \"type\": \"m\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=160x0\"\n    },\n    {\n     \"height\": 480,\n     \"type\": \"x\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=640x0\"\n    },\n    {\n     \"height\": 810,\n     \"type\": \"y\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=1080x0\"\n    },\n    {\n     \"height\": 960,\n     \"type\": \"z\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=1280x0\"\n    },\n    {\n     \"height\": 1920,\n     \"type\": \"w\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=2560x0\"\n    },\n    {\n     \"height\": 81,\n     \"type\": \"o\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=108x0\"\n    },\n    {\n     \"height\": 180,\n     \"type\": \"p\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=240x0\"\n    },\n    {\n     \"height\": 270,\n     \"type\": \"q\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=360x0\"\n    },\n    {\n     \"height\": 405,\n     \"type\": \"r\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=540x0\"\n    },\n    {\n     \"height\": 1920,\n     \"type\": \"base\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdN"
   },
   {
    "library": "VK",
@@ -35282,14 +35282,14 @@
     }
    ],
    "example": "```bsl title=\"Пример использования для 1С:Предприятие/OneScript\"\n    Параметры = ПолучитьПараметрыВК();\n\n    Видео        = \"https://releases.openintegrations.dev/test_data/video.mp4\"; // URL, Двоичные данные или Путь к файлу\n    Наименование = \"Новое видео\";\n    Описание     = \"Описание видео\";\n\n    Результат = OPI_VK.ЗагрузитьВидеоНаСервер(Видео, Наименование, Описание, , Параметры);\n```",
-   "result": "```json title=\"Результат\"\n{\n \"video_hash\": \"596937894c6d435c72\",\n \"size\": 1137878,\n \"direct_link\": \"https://vkvd303.okcdn.ru/?expires=1797487655459&srcIp=139.100.219.195&pr=40&srcAg=UNKNOWN&ms=185.180.203.178&type=4&sig=ZlHyvmr_Dq4&ct=27&urls=95.163.35.148&clientType=13&appId=512000384397&zs=12&id=20662739798762\",\n \"owner_id\": -218861756,\n \"video_id\": 456241709\n}\n```"
+   "result": "```json title=\"Результат\"\n{\n \"video_hash\": \"0542e220b95d6155e0\",\n \"size\": 1137878,\n \"direct_link\": \"https://vkvd612.okcdn.ru/?expires=1797518750679&srcIp=139.100.219.195&pr=40&srcAg=UNKNOWN&ms=185.226.55.249&type=4&sig=mdJtUWxgbSg&ct=27&urls=95.163.35.164&clientType=13&appId=512000384397&zs=12&id=19357554379344\",\n \"owner_id\": -218861756,\n \"video_id\": 456241714\n}\n```"
   },
   {
    "library": "VK",
    "module": "OPI_VK",
    "method": "ЗагрузитьФотоНаСервер",
    "title": "Загрузить фото на сервер",
-   "description": "Загружает фото на сервер для его дальнейшего использования",
+   "description": "Загружает фото на сервер для его дальнейшего использования и сохраняет его методами VK",
    "section": "РаботаСГруппой",
    "path": "/docs/VK/Community-management/Upload-photo-to-server",
    "url": "https://openintegrations.dev/docs/VK/Community-management/Upload-photo-to-server",
@@ -35313,19 +35313,19 @@
      "name": "Вид",
      "cli": "--type",
      "types": "Строка",
-     "description": "Вид загрузки (Пост, Товар, История, Опрос, Прочее)",
+     "description": "Вид загрузки: Пост, Товар, История, Опрос или Прочее",
      "required": false
     }
    ],
    "example": "```bsl title=\"Пример использования для 1С:Предприятие/OneScript\"\n    Параметры = ПолучитьПараметрыВК();\n\n    Картинка = \"https://releases.openintegrations.dev/test_data/picture.jpg\"; // URL, Двоичные данные или Путь к файлу\n    Вид      = \"Пост\";\n\n    Результат = OPI_VK.ЗагрузитьФотоНаСервер(Картинка, Параметры, Вид);\n```",
-   "result": "```json title=\"Результат\"\n{\n \"response\": [\n  {\n   \"album_id\": -14,\n   \"date\": 1797228252,\n   \"id\": 457251611,\n   \"owner_id\": 657846756,\n   \"access_key\": \"***\",\n   \"sizes\": [\n    {\n     \"height\": 54,\n     \"type\": \"s\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=72x0\"\n    },\n    {\n     \"height\": 120,\n     \"type\": \"m\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=160x0\"\n    },\n    {\n     \"height\": 480,\n     \"type\": \"x\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=640x0\"\n    },\n    {\n     \"height\": 810,\n     \"type\": \"y\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=1080x0\"\n    },\n    {\n     \"height\": 960,\n     \"type\": \"z\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=1280x0\"\n    },\n    {\n     \"height\": 1920,\n     \"type\": \"w\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=2560x0\"\n    },\n    {\n     \"height\": 81,\n     \"type\": \"o\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=108x0\"\n    },\n    {\n     \"height\": 180,\n     \"type\": \"p\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=240x0\"\n    },\n    {\n     \"height\": 270,\n     \"type\": \"q\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=360x0\"\n    },\n    {\n     \"height\": 405,\n     \"type\": \"r\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=540x0\"\n    },\n    {\n     \"height\": 1920,\n     \"type\": \"base\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQE"
+   "result": "```json title=\"Результат\"\n{\n \"response\": [\n  {\n   \"album_id\": -14,\n   \"date\": 1797259362,\n   \"id\": 457251629,\n   \"owner_id\": 657846756,\n   \"access_key\": \"***\",\n   \"sizes\": [\n    {\n     \"height\": 54,\n     \"type\": \"s\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=72x0\"\n    },\n    {\n     \"height\": 120,\n     \"type\": \"m\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=160x0\"\n    },\n    {\n     \"height\": 480,\n     \"type\": \"x\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=640x0\"\n    },\n    {\n     \"height\": 810,\n     \"type\": \"y\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=1080x0\"\n    },\n    {\n     \"height\": 960,\n     \"type\": \"z\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=1280x0\"\n    },\n    {\n     \"height\": 1920,\n     \"type\": \"w\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=2560x0\"\n    },\n    {\n     \"height\": 81,\n     \"type\": \"o\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=108x0\"\n    },\n    {\n     \"height\": 180,\n     \"type\": \"p\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=240x0\"\n    },\n    {\n     \"height\": 270,\n     \"type\": \"q\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=360x0\"\n    },\n    {\n     \"height\": 405,\n     \"type\": \"r\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQEmA1B4gsTImrFiNTdNtd6cFazDTc1ay6yUckCcWXD4B.jpg?quality=96&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=540x0\"\n    },\n    {\n     \"height\": 1920,\n     \"type\": \"base\",\n     \"width\": \"***\",\n     \"url\": \"https://sun9-38.userapi.com/s/v1/ig2/A0JdYbr6lxHvLdC6DlrNoC3y2qa-W-TIyotYztuH9zRhQE"
   },
   {
    "library": "VK",
    "module": "OPI_VK",
    "method": "СделатьРепост",
    "title": "Сделать репост",
-   "description": "Делает репост записи",
+   "description": "Делает репост записи. Если ID стены не передан, запись ищется на стене группы из параметров",
    "section": "ИнтерактивныеДействия",
    "path": "/docs/VK/Interactive-actions/Make-repost",
    "url": "https://openintegrations.dev/docs/VK/Interactive-actions/Make-repost",
@@ -35368,7 +35368,7 @@
     }
    ],
    "example": "```bsl title=\"Пример использования для 1С:Предприятие/OneScript\"\n    Параметры = ПолучитьПараметрыВК();\n    IDПоста   = 2571;\n    IDСтены   = -218704372;\n\n    Результат = OPI_VK.СделатьРепост(IDПоста, IDСтены, , , Параметры);\n```",
-   "result": "```json title=\"Результат\"\n{\n \"response\": {\n  \"success\": 1,\n  \"post_id\": 14480,\n  \"reposts_count\": 3,\n  \"likes_count\": 10,\n  \"wall_repost_count\": 1,\n  \"mail_repost_count\": 2,\n  \"badges\": {\n   \"type\": 11,\n   \"id\": 2571,\n   \"owner_id\": -218704372\n  }\n }\n}\n```"
+   "result": "```json title=\"Результат\"\n{\n \"response\": {\n  \"success\": 1,\n  \"post_id\": 14507,\n  \"reposts_count\": 3,\n  \"likes_count\": 10,\n  \"wall_repost_count\": 1,\n  \"mail_repost_count\": 2,\n  \"badges\": {\n   \"type\": 11,\n   \"id\": 2571,\n   \"owner_id\": -218704372\n  }\n }\n}\n```"
   },
   {
    "library": "VK",
@@ -35418,14 +35418,14 @@
     }
    ],
    "example": "```bsl title=\"Пример использования для 1С:Предприятие/OneScript\"\n    Параметры = ПолучитьПараметрыВК();\n\n    Текст          = \"Сообщение из автотеста\";\n    IDПользователя = \"657846756\";\n    Communitytoken = \"vk1.a.phxjN1ZbTM9Lt-4F_i8d-LvqA9mOQH20qMstHTeytoRzDphTXA7aKpd57CJTn56Apn1ZHKPOpcrLDca43LFrKijMAtOYMwD4spRCAAuh...\";\n\n    МассивКнопок = Новый Массив;\n    МассивКнопок.Добавить(\"Button 1\");\n    МассивКнопок.Добавить(\"Button 2\");\n\n    Клавиатура = OPI_VK.СформироватьКлавиатуру(МассивКнопок);\n    Результат  = OPI_VK.НаписатьСообщение(Текст, IDПользователя, Communitytoken, Клавиатура, Параметры);\n```",
-   "result": "```json title=\"Результат\"\n{\n \"response\": 1864\n}\n```"
+   "result": "```json title=\"Результат\"\n{\n \"response\": 1867\n}\n```"
   },
   {
    "library": "VK",
    "module": "OPI_VK",
    "method": "НаписатьКомментарий",
    "title": "Написать комментарий",
-   "description": "Создает комментарий под выбранной записью",
+   "description": "Создает комментарий под выбранной записью от имени сообщества",
    "section": "ИнтерактивныеДействия",
    "path": "/docs/VK/Interactive-actions/Write-comment",
    "url": "https://openintegrations.dev/docs/VK/Interactive-actions/Write-comment",
@@ -35461,7 +35461,7 @@
     }
    ],
    "example": "```bsl title=\"Пример использования для 1С:Предприятие/OneScript\"\n    Параметры = ПолучитьПараметрыВК();\n    Текст     = \"Новый комментарий\";\n    IDПоста   = \"10422\";\n    IDСтены   = Параметры[\"owner_id\"];\n\n    Результат = OPI_VK.НаписатьКомментарий(IDПоста, IDСтены, Текст, Параметры);\n```",
-   "result": "```json title=\"Результат\"\n{\n \"response\": {\n  \"comment_id\": 14481,\n  \"parents_stack\": []\n }\n}\n```"
+   "result": "```json title=\"Результат\"\n{\n \"response\": {\n  \"comment_id\": 14508,\n  \"parents_stack\": []\n }\n}\n```"
   },
   {
    "library": "VK",
@@ -35497,7 +35497,7 @@
    "module": "OPI_VK",
    "method": "ПолучитьСтатистику",
    "title": "Получить статистику",
-   "description": "Получает общую статистику приложения за период",
+   "description": "Получает статистику приложения за период. stats.get принимает один объект, поэтому идентификаторы сообщества из запроса убираются",
    "section": "Статистика",
    "path": "/docs/VK/Statistics/Get-statistics",
    "url": "https://openintegrations.dev/docs/VK/Statistics/Get-statistics",
@@ -35533,7 +35533,7 @@
    "module": "OPI_VK",
    "method": "ПолучитьСтатистикуПостов",
    "title": "Получить статистику по постам",
-   "description": "Получает статистику в разрезе постов",
+   "description": "Получает статистику в разрезе постов. Посты запрашиваются порциями, не более 30 за запрос",
    "section": "Статистика",
    "path": "/docs/VK/Statistics/Get-post-statistics",
    "url": "https://openintegrations.dev/docs/VK/Statistics/Get-post-statistics",
@@ -35562,7 +35562,7 @@
    "module": "OPI_VK",
    "method": "СоздатьРекламнуюКампанию",
    "title": "Создать рекламную кампанию",
-   "description": "Создает кампанию в выбранном рекламном кабинете",
+   "description": "Создает кампанию в выбранном рекламном кабинете на два года вперед",
    "section": "РаботаСРекламнымКабинетом",
    "path": "/docs/VK/Ad-account-management/Create-advertising-campaign",
    "url": "https://openintegrations.dev/docs/VK/Ad-account-management/Create-advertising-campaign",
@@ -35713,7 +35713,7 @@
    "module": "OPI_VK",
    "method": "ПолучитьСписокКатегорийТоваров",
    "title": "Получить список категорий товаров",
-   "description": "Получает список ID товарных категорий для указания при создании товара",
+   "description": "Получает список ID товарных категорий для указания при создании товара. VK возвращает дерево категорий, метод собирает его в соответствие",
    "section": "РаботаСТоварами",
    "path": "/docs/VK/Product-management/Get-product-category-list",
    "url": "https://openintegrations.dev/docs/VK/Product-management/Get-product-category-list",
@@ -35786,7 +35786,7 @@
     }
    ],
    "example": "```bsl title=\"Пример использования для 1С:Предприятие/OneScript\"\n    Параметры = ПолучитьПараметрыВК();\n\n    Товар1 = \"12115893\";\n    Товар2 = \"12115894\";\n\n    МассивТоваров = Новый Массив;\n    МассивТоваров.Добавить(Товар1);\n    МассивТоваров.Добавить(Товар2);\n\n    Результат = OPI_VK.ПолучитьТоварыПоИД(МассивТоваров, Параметры);\n```",
-   "result": "```json title=\"Результат\"\n{\n \"response\": {\n  \"count\": 2,\n  \"items\": [\n   {\n    \"availability\": 0,\n    \"category\": {\n     \"inner_type\": \"market_market_category_old\",\n     \"id\": 20173,\n     \"name\": \"Батарейки\",\n     \"section\": {\n      \"id\": 10016,\n      \"name\": \"Канцелярские товары\"\n     }\n    },\n    \"description\": \"Описание товара\",\n    \"id\": 14133957,\n    \"owner_id\": -218861756,\n    \"price\": {\n     \"amount\": \"100\",\n     \"currency\": {\n      \"id\": 643,\n      \"name\": \"RUB\",\n      \"title\": \"₽\"\n     },\n     \"text\": \"1 ₽\",\n     \"discount_rate\": -93,\n     \"old_amount\": \"1500\",\n     \"old_amount_text\": \"15 ₽\"\n    },\n    \"title\": \"Тестовый товар (со свойством)\",\n    \"other_items\": [\n     {\n      \"title\": \"Другие товары сообщества\",\n      \"view_type\": 1,\n      \"item_ids\": [\n       \"-218861756_14113822\",\n       \"-218861756_14113785\",\n       \"-218861756_14113396\",\n       \"-218861756_14113196\",\n       \"-218861756_14099026\",\n       \"-218861756_14097315\",\n       \"-218861756_14097071\",\n       \"-218861756_14095954\",\n       \"-218861756_14095749\",\n       \"-218861756_14094457\"\n      ],\n      \"referrer_item_type\": \"other_goods\"\n     }\n    ],\n    \"dimensions\": {\n     \"width\": \"***\",\n     \"height\": 30,\n     \"length\": 40\n    },\n    \"weight\": 100,\n    \"albums_ids\": [],\n    \"photos\": [\n     {\n      \"album_id\": -53,\n      \"date\": 1797228391,\n      \"id\": 2085,\n      \"owner_id\": -218861756,\n      \"access_key\": \"***\",\n      \"sizes\": [\n       {\n        \"height\": 54,\n        \"type\": \"s\",\n        \"width\": \"***\",\n        \"url\": \"https://sun9-84.userapi.com/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=72x0\"\n       },\n       {\n        \"height\": 120,\n        \"type\": \"m\",\n        \"width\": \"***\",\n        \"url\": \"https://sun9-84.userapi.com/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=160x0\"\n       },\n       {\n        \"height\": 480,\n        \"type\": \"x\",\n        \"width\": \"***\",\n        \"url\": \"https://sun9-84.userapi.com/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=640x0\"\n       },\n       {\n        \"height\": 810,\n        \"type\": \"y\",\n        \"width\": \"***\",\n        \"url\": \"https://sun9-84.userapi.com/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=1080x0\"\n       },\n       {\n        \"height\": 960,\n        \"type\": \"z\",\n        \"width\": \"***\",\n        \"url\": \"https://sun9-84.userapi.com/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=1280x0\"\n       },\n       {\n        \"height\": 1920,\n        \"type\": \"w\",\n        \"width\": \"***\",\n        \"url\": \"https://sun9-84.userapi.com/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=2560x0\"\n       },\n       {\n        \"height\": 81,\n        \"type\": \"o\",\n        \"width\": \"***\",\n        \"url\": \"https://sun9-84.userapi.com/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?qu"
+   "result": "```json title=\"Результат\"\n{\n \"response\": {\n  \"count\": 2,\n  \"items\": [\n   {\n    \"availability\": 0,\n    \"category\": {\n     \"inner_type\": \"market_market_category_old\",\n     \"id\": 20173,\n     \"name\": \"Батарейки\",\n     \"section\": {\n      \"id\": 10016,\n      \"name\": \"Канцелярские товары\"\n     }\n    },\n    \"description\": \"Описание товара\",\n    \"id\": 14136596,\n    \"owner_id\": -218861756,\n    \"price\": {\n     \"amount\": \"100\",\n     \"currency\": {\n      \"id\": 643,\n      \"name\": \"RUB\",\n      \"title\": \"₽\"\n     },\n     \"text\": \"1 ₽\",\n     \"discount_rate\": -93,\n     \"old_amount\": \"1500\",\n     \"old_amount_text\": \"15 ₽\"\n    },\n    \"title\": \"Тестовый товар (со свойством)\",\n    \"other_items\": [\n     {\n      \"title\": \"Другие товары сообщества\",\n      \"view_type\": 1,\n      \"item_ids\": [\n       \"-218861756_14113822\",\n       \"-218861756_14113785\",\n       \"-218861756_14113396\",\n       \"-218861756_14113196\",\n       \"-218861756_14099026\",\n       \"-218861756_14097315\",\n       \"-218861756_14097071\",\n       \"-218861756_14095954\",\n       \"-218861756_14095749\",\n       \"-218861756_14094457\"\n      ],\n      \"referrer_item_type\": \"other_goods\"\n     }\n    ],\n    \"dimensions\": {\n     \"width\": \"***\",\n     \"height\": 30,\n     \"length\": 40\n    },\n    \"weight\": 100,\n    \"albums_ids\": [],\n    \"photos\": [\n     {\n      \"album_id\": -53,\n      \"date\": 1797259488,\n      \"id\": 2103,\n      \"owner_id\": -218861756,\n      \"access_key\": \"***\",\n      \"sizes\": [\n       {\n        \"height\": 54,\n        \"type\": \"s\",\n        \"width\": \"***\",\n        \"url\": \"https://sun9-84.userapi.com/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=72x0\"\n       },\n       {\n        \"height\": 120,\n        \"type\": \"m\",\n        \"width\": \"***\",\n        \"url\": \"https://sun9-84.userapi.com/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=160x0\"\n       },\n       {\n        \"height\": 480,\n        \"type\": \"x\",\n        \"width\": \"***\",\n        \"url\": \"https://sun9-84.userapi.com/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=640x0\"\n       },\n       {\n        \"height\": 810,\n        \"type\": \"y\",\n        \"width\": \"***\",\n        \"url\": \"https://sun9-84.userapi.com/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=1080x0\"\n       },\n       {\n        \"height\": 960,\n        \"type\": \"z\",\n        \"width\": \"***\",\n        \"url\": \"https://sun9-84.userapi.com/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=1280x0\"\n       },\n       {\n        \"height\": 1920,\n        \"type\": \"w\",\n        \"width\": \"***\",\n        \"url\": \"https://sun9-84.userapi.com/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=2560x0\"\n       },\n       {\n        \"height\": 81,\n        \"type\": \"o\",\n        \"width\": \"***\",\n        \"url\": \"https://sun9-84.userapi.com/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?qu"
   },
   {
    "library": "VK",
@@ -35822,7 +35822,7 @@
     }
    ],
    "example": "```bsl title=\"Пример использования для 1С:Предприятие/OneScript\"\n    Параметры = ПолучитьПараметрыВК();\n\n    Картинка1 = \"https://releases.openintegrations.dev/test_data/picture.jpg\";  // URL, Двоичные или Путь к файлу\n    Картинка2 = \"https://releases.openintegrations.dev/test_data/picture2.jpg\"; // URL, Двоичные или Путь к файлу\n    Подборка  = \"144\";\n\n    МассивКартинок = Новый Массив;\n    МассивКартинок.Добавить(Картинка1);\n    МассивКартинок.Добавить(Картинка2);\n\n    ОписаниеТовара = Новый Соответствие;\n    ОписаниеТовара.Вставить(\"Имя\"               , \"Тестовый товар\");\n    ОписаниеТовара.Вставить(\"Описание\"          , \"Описание товара\");\n    ОписаниеТовара.Вставить(\"Категория\"         , \"20173\");\n    ОписаниеТовара.Вставить(\"Цена\"              , 1);\n    ОписаниеТовара.Вставить(\"СтараяЦена\"        , 15);\n    ОписаниеТовара.Вставить(\"ОсновноеФото\"      , Картинка1);\n    ОписаниеТовара.Вставить(\"URL\"               , \"https://github.com/Bayselonarrend/OpenIntegrations\");\n    ОписаниеТовара.Вставить(\"ДополнительныеФото\", МассивКартинок);\n    ОписаниеТовара.Вставить(\"ГлавныйВГруппе\"    , Истина);\n    ОписаниеТовара.Вставить(\"Ширина\"            , 20);\n    ОписаниеТовара.Вставить(\"Высота\"            , 30);\n    ОписаниеТовара.Вставить(\"Глубина\"           , 40);\n    ОписаниеТовара.Вставить(\"Вес\"               , 100);\n    ОписаниеТовара.Вставить(\"SKU\"               , \"12345\");\n    ОписаниеТовара.Вставить(\"ДоступныйОстаток\"  , \"10\");\n\n    Результат = OPI_VK.ДобавитьТовар(ОписаниеТовара, Подборка, Параметры);\n```",
-   "result": "```json title=\"Результат\"\n{\n \"response\": {\n  \"market_item_id\": 14133946\n }\n}\n```"
+   "result": "```json title=\"Результат\"\n{\n \"response\": {\n  \"market_item_id\": 14139589\n }\n}\n```"
   },
   {
    "library": "VK",
@@ -35930,7 +35930,7 @@
     }
    ],
    "example": "```bsl title=\"Пример использования для 1С:Предприятие/OneScript\"\n    Параметры = ПолучитьПараметрыВК();\n\n    Товар1 = \"12115893\";\n    Товар2 = \"12115894\";\n\n    МассивТоваров = Новый Массив;\n    МассивТоваров.Добавить(Товар1);\n    МассивТоваров.Добавить(Товар2);\n\n    Результат = OPI_VK.СгруппироватьТовары(МассивТоваров, , Параметры);\n```",
-   "result": "```json title=\"Результат\"\n{\n \"response\": {\n  \"item_group_id\": 490058\n }\n}\n```"
+   "result": "```json title=\"Результат\"\n{\n \"response\": {\n  \"item_group_id\": 490060\n }\n}\n```"
   },
   {
    "library": "VK",
@@ -35947,7 +35947,7 @@
      "name": "Пустая",
      "cli": "--empty",
      "types": "Булево",
-     "description": "Истина > структура с пустыми значениями, Ложь > в значениях будут описания полей",
+     "description": "Истина > структура с пустыми значениями, Ложь > в значениях будут примеры заполнения",
      "required": false
     }
    ],
@@ -36003,7 +36003,7 @@
     }
    ],
    "example": "```bsl title=\"Пример использования для 1С:Предприятие/OneScript\"\n    Параметры = ПолучитьПараметрыВК();\n    Подборка  = \"144\";\n\n    Результат = OPI_VK.ПолучитьПодборкиПоИД(Подборка, Параметры);\n```",
-   "result": "```json title=\"Результат\"\n{\n \"response\": {\n  \"count\": 1,\n  \"items\": [\n   {\n    \"id\": 108,\n    \"owner_id\": -218861756,\n    \"title\": \"Измененная подборка\",\n    \"count\": 0,\n    \"updated_time\": 1797228323,\n    \"is_main\": false,\n    \"is_hidden\": false,\n    \"photo\": {\n     \"album_id\": -53,\n     \"date\": 1797228323,\n     \"id\": 457266314,\n     \"owner_id\": -218861756,\n     \"sizes\": [\n      {\n       \"height\": 54,\n       \"type\": \"s\",\n       \"width\": \"***\",\n       \"url\": \"https://sun9-84.userapi.com/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=72x0\"\n      },\n      {\n       \"height\": 120,\n       \"type\": \"m\",\n       \"width\": \"***\",\n       \"url\": \"https://sun9-84.userapi.com/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=160x0\"\n      },\n      {\n       \"height\": 480,\n       \"type\": \"x\",\n       \"width\": \"***\",\n       \"url\": \"https://sun9-84.userapi.com/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=640x0\"\n      },\n      {\n       \"height\": 810,\n       \"type\": \"y\",\n       \"width\": \"***\",\n       \"url\": \"https://sun9-84.userapi.com/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=1080x0\"\n      },\n      {\n       \"height\": 960,\n       \"type\": \"z\",\n       \"width\": \"***\",\n       \"url\": \"https://sun9-84.userapi.com/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=1280x0\"\n      },\n      {\n       \"height\": 1920,\n       \"type\": \"w\",\n       \"width\": \"***\",\n       \"url\": \"https://sun9-84.userapi.com/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=2560x0\"\n      },\n      {\n       \"height\": 81,\n       \"type\": \"o\",\n       \"width\": \"***\",\n       \"url\": \"https://sun9-84.userapi.com/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=108x0\"\n      },\n      {\n       \"height\": 180,\n       \"type\": \"p\",\n       \"width\": \"***\",\n       \"url\": \"https://sun9-84.userapi.com/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=240x0\"\n      },\n      {\n       \"height\": 270,\n       \"type\": \"q\",\n       \"width\": \"***\",\n       \"url\": \"https://sun9-84.userapi.com/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=360x0\"\n      },\n      {\n       \"height\": 405,\n       \"type\": \"r\",\n       \"width\": \"***\",\n       \"url\": \"https://sun9-84.userapi.com/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqe"
+   "result": "```json title=\"Результат\"\n{\n \"response\": {\n  \"count\": 1,\n  \"items\": [\n   {\n    \"id\": 110,\n    \"owner_id\": -218861756,\n    \"title\": \"Измененная подборка\",\n    \"count\": 0,\n    \"updated_time\": 1797311529,\n    \"is_main\": false,\n    \"is_hidden\": false,\n    \"photo\": {\n     \"album_id\": -53,\n     \"date\": 1797311529,\n     \"id\": 457266428,\n     \"owner_id\": -218861756,\n     \"sizes\": [\n      {\n       \"height\": 54,\n       \"type\": \"s\",\n       \"width\": \"***\",\n       \"url\": \"https://sun9-84.vkuserphoto.ru/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=72x0\"\n      },\n      {\n       \"height\": 120,\n       \"type\": \"m\",\n       \"width\": \"***\",\n       \"url\": \"https://sun9-84.vkuserphoto.ru/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=160x0\"\n      },\n      {\n       \"height\": 480,\n       \"type\": \"x\",\n       \"width\": \"***\",\n       \"url\": \"https://sun9-84.vkuserphoto.ru/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=640x0\"\n      },\n      {\n       \"height\": 810,\n       \"type\": \"y\",\n       \"width\": \"***\",\n       \"url\": \"https://sun9-84.vkuserphoto.ru/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=1080x0\"\n      },\n      {\n       \"height\": 960,\n       \"type\": \"z\",\n       \"width\": \"***\",\n       \"url\": \"https://sun9-84.vkuserphoto.ru/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=1280x0\"\n      },\n      {\n       \"height\": 1920,\n       \"type\": \"w\",\n       \"width\": \"***\",\n       \"url\": \"https://sun9-84.vkuserphoto.ru/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=2560x0\"\n      },\n      {\n       \"height\": 81,\n       \"type\": \"o\",\n       \"width\": \"***\",\n       \"url\": \"https://sun9-84.vkuserphoto.ru/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=108x0\"\n      },\n      {\n       \"height\": 180,\n       \"type\": \"p\",\n       \"width\": \"***\",\n       \"url\": \"https://sun9-84.vkuserphoto.ru/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=240x0\"\n      },\n      {\n       \"height\": 270,\n       \"type\": \"q\",\n       \"width\": \"***\",\n       \"url\": \"https://sun9-84.vkuserphoto.ru/s/v1/ig2/DV8dSfv4NW9ycGcCnOfVv1r-qs3dlkskGNH_J8yqeGPwBlH3WE6eptDx7GDAt6uVwTLWDgqRxuKkcTnGXeOFgfKlvNdG0w.jpg?quality=95&as=32x24,48x36,72x54,108x81,160x120,240x180,360x270,480x360,540x405,640x480,720x540,1080x810,1280x960,1440x1080,2560x1920&from=bu&cs=360x0\"\n      },\n      {\n       \"height\": 405,\n       \"type\": \"r\",\n       \"width\": \"***\",\n       \"url\": \"https://sun9-84.vkuserphoto.ru/s/v1/ig2/DV8dSfv4NW9"
   },
   {
    "library": "VK",
@@ -36053,7 +36053,7 @@
     }
    ],
    "example": "```bsl title=\"Пример использования для 1С:Предприятие/OneScript\"\n    Параметры = ПолучитьПараметрыВК();\n\n    Название = \"Тестовая подборка\";\n    Картинка = \"https://releases.openintegrations.dev/test_data/picture.jpg\";\n    Основная = Истина;\n    Скрытая  = Ложь;\n\n    Результат = OPI_VK.СоздатьПодборкуТоваров(Название, Картинка, Основная, Скрытая, Параметры);\n```",
-   "result": "```json title=\"Результат\"\n{\n \"response\": {\n  \"market_album_id\": 108,\n  \"albums_count\": 56\n }\n}\n```"
+   "result": "```json title=\"Результат\"\n{\n \"response\": {\n  \"market_album_id\": 110,\n  \"albums_count\": 56\n }\n}\n```"
   },
   {
    "library": "VK",
@@ -36262,7 +36262,7 @@
     }
    ],
    "example": "```bsl title=\"Пример использования для 1С:Предприятие/OneScript\"\n    Параметры = ПолучитьПараметрыВК();\n\n    Название = \"Цвет\";\n\n    Результат = OPI_VK.СоздатьСвойствоТовара(Название, Параметры);\n```",
-   "result": "```json title=\"Результат\"\n{\n \"response\": {\n  \"property_id\": 5947\n }\n}\n```"
+   "result": "```json title=\"Результат\"\n{\n \"response\": {\n  \"property_id\": 5949\n }\n}\n```"
   },
   {
    "library": "VK",
@@ -36363,7 +36363,7 @@
     }
    ],
    "example": "```bsl title=\"Пример использования для 1С:Предприятие/OneScript\"\n    Параметры = ПолучитьПараметрыВК();\n\n    Свойство        = \"4862\";\n    МассивВариантов = Новый Массив;\n    МассивВариантов.Добавить(\"Желтый\");\n    МассивВариантов.Добавить(\"Синий\");\n    МассивВариантов.Добавить(\"Красный\");\n\n    Для Каждого Значение Из МассивВариантов Цикл\n\n        Результат = OPI_VK.ДобавитьВариантСвойстваТовара(Значение, Свойство, Параметры);\n\n    КонецЦикла;\n```",
-   "result": "```json title=\"Результат\"\n{\n \"response\": {\n  \"variant_id\": 11504\n }\n}\n```"
+   "result": "```json title=\"Результат\"\n{\n \"response\": {\n  \"variant_id\": 11510\n }\n}\n```"
   },
   {
    "library": "VK",

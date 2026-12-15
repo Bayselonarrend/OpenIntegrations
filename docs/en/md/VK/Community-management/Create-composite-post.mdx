@@ -10,7 +10,7 @@ import TabItem from '@theme/TabItem';
 import Admonition from '@theme/Admonition';
 
 # Create composite post
- Creates a post based on an array of object identifiers (images, videos, etc..)
+ Creates a post based on an array of object IDs (images, videos, etc.). The link under the post is added as a separate attachment
 
 
 
@@ -23,7 +23,7 @@ import Admonition from '@theme/Admonition';
   |-|-|-|-|-|
   | Text | --text | String | &#x2714; | Post text |
   | Objects | --objects | Array of String | &#x2714; | Array of identifiers like photo123_123 |
-  | Advertisement | --ad | Boolean | &#x2716; | Sign ""This is an ad"" |
+  | Advertisement | --ad | Boolean | &#x2716; | Attribute "Is advertisement" |
   | LinkUnderPost | --url | String | &#x2716; | Link (URL) under the post |
   | Parameters | --auth | Structure Of String | &#x2716; | Authorization parameters. See GetAuthParameters |
 
@@ -50,6 +50,10 @@ import Admonition from '@theme/Admonition';
   </TabItem>
 </Tabs>
 
+:::tip
+Method at API documentation: [wall.post](https://dev.vk.ru/ru/method/wall.post)
+:::
+<br/>
 
 
 ```bsl title="1C:Enterprise/OneScript code example"
@@ -114,7 +118,7 @@ import Admonition from '@theme/Admonition';
 ```json title="Result"
 {
  "response": {
-  "post_id": 14456
+  "post_id": 14514
  }
 }
 ```

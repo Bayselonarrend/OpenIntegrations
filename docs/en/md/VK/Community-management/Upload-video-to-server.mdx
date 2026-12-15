@@ -31,7 +31,7 @@ import Admonition from '@theme/Admonition';
 <div className="return-value-note">
   <div className="return-value-note__title">Returns</div>
   <div className="return-value-note__value">
- Map Of KeyAndValue - serialized JSON response from VK
+ Map Of KeyAndValue - VK upload server response with video_id, video_hash, owner_id and other fields.
   </div>
 </div>
   
@@ -51,6 +51,8 @@ import Admonition from '@theme/Admonition';
 </Tabs>
 
 :::tip
+Method at API documentation: [video.save](https://dev.vk.ru/ru/method/video.save)
+
 Parameters with Binary data type can also accept file paths on disk and URLs
 :::
 <br/>
@@ -97,10 +99,10 @@ Parameters with Binary data type can also accept file paths on disk and URLs
 
 ```json title="Result"
 {
- "video_hash": "2f275a01c973be689d",
+ "video_hash": "8dd67076db41e157b3",
  "size": 1137878,
- "direct_link": "https://vkvd272.okcdn.ru/?expires=1797125246665&srcIp=195.238.127.188&pr=40&srcAg=UNKNOWN&ms=176.112.172.181&type=4&sig=HParbeW_niA&ct=27&urls=178.237.29.139&clientType=13&appId=512000384397&zs=43&id=21147510049306",
+ "direct_link": "https://vkvd294.okcdn.ru/?expires=1797519163130&srcIp=139.100.219.195&pr=40&srcAg=UNKNOWN&ms=176.112.172.197&type=4&sig=Fwah73md_Dk&ct=27&urls=185.226.55.146&clientType=13&appId=512000384397&zs=12&id=22306287127135",
  "owner_id": -218861756,
- "video_id": 456241705
+ "video_id": 456241716
 }
 ```

@@ -10,7 +10,7 @@ import TabItem from '@theme/TabItem';
 import Admonition from '@theme/Admonition';
 
 # Create post
- Creates a post with images
+Creates a post with images. Images are uploaded to the VK server and attached to the post. If the image upload failed, returns the upload server response
 
 
 
@@ -22,8 +22,8 @@ import Admonition from '@theme/Admonition';
   | Parameter | CLI option | Type | Required | Description |
   |-|-|-|-|-|
   | Text | --text | String | &#x2714; | Post text |
-  | ImageArray | --pictures | Array of String, BinaryData | &#x2714; | Array of images |
-  | Advertisement | --ad | Boolean | &#x2716; | Sign ""This is an ad"" |
+  | ImageArray | --pictures | Array of String, BinaryData | &#x2714; | Array of images or a single image: path, URL or binary data |
+  | Advertisement | --ad | Boolean | &#x2716; | Attribute "Is advertisement" |
   | LinkUnderPost | --url | String | &#x2716; | Link (URL) under the post |
   | Parameters | --auth | Structure Of String | &#x2716; | Authorization parameters. See GetAuthParameters |
 
@@ -51,6 +51,8 @@ import Admonition from '@theme/Admonition';
 </Tabs>
 
 :::tip
+Methods in the API documentation: [photos.getWallUploadServer](https://dev.vk.ru/ru/method/photos.getWallUploadServer), [photos.saveWallPhoto](https://dev.vk.ru/ru/method/photos.saveWallPhoto), [wall.post](https://dev.vk.ru/ru/method/wall.post)
+
 Parameters with Binary data type can also accept file paths on disk and URLs
 :::
 <br/>
@@ -109,7 +111,7 @@ Parameters with Binary data type can also accept file paths on disk and URLs
 ```json title="Result"
 {
  "response": {
-  "post_id": 14453
+  "post_id": 14511
  }
 }
 ```

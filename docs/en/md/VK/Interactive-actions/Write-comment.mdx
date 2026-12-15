@@ -10,7 +10,7 @@ import TabItem from '@theme/TabItem';
 import Admonition from '@theme/Admonition';
 
 # Write a comment
- Creates a comment under the selected record
+ Creates a comment under the selected post on behalf of the community
 
 
 
@@ -49,6 +49,10 @@ import Admonition from '@theme/Admonition';
   </TabItem>
 </Tabs>
 
+:::tip
+Method at API documentation: [wall.createComment](https://dev.vk.ru/ru/method/wall.createComment)
+:::
+<br/>
 
 
 ```bsl title="1C:Enterprise/OneScript code example"
@@ -92,7 +96,7 @@ import Admonition from '@theme/Admonition';
 ```json title="Result"
 {
  "response": {
-  "comment_id": 14461,
+  "comment_id": 14519,
   "parents_stack": []
  }
 }

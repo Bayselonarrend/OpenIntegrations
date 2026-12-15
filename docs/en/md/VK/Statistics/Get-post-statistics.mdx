@@ -10,7 +10,7 @@ import TabItem from '@theme/TabItem';
 import Admonition from '@theme/Admonition';
 
 # Get post statistics
- Gets statistics in terms of posts
+ Gets statistics per post. Posts are requested in batches, no more than 30 per request
 
 
 
@@ -28,7 +28,7 @@ import Admonition from '@theme/Admonition';
 <div className="return-value-note">
   <div className="return-value-note__title">Returns</div>
   <div className="return-value-note__value">
- Array of Arbitrary - Array of post statistics data
+ Array of Map - post statistics data. If VK returned an error, its response is returned
   </div>
 </div>
   
@@ -47,6 +47,10 @@ import Admonition from '@theme/Admonition';
   </TabItem>
 </Tabs>
 
+:::tip
+Method at API documentation: [stats.getPostReach](https://dev.vk.ru/ru/method/stats.getPostReach)
+:::
+<br/>
 
 
 ```bsl title="1C:Enterprise/OneScript code example"

@@ -30,8 +30,8 @@
 // SOFTWARE.
 
 // https://github.com/Bayselonarrend/OpenIntegrations
-// If you don't know where to start, you should find the GetStandardParameters method()
-// and read comments
+// If you do not know where to start, find the GetStandardParameters method()
+// and read its description
 
 // BSLLS:NumberOfOptionalParams-off
 // BSLLS:LatinAndCyrillicSymbolInWord-off
@@ -61,7 +61,7 @@
 
 // Create token retrieval link
 // Getting a link for interactive token retrieval (access_token), which is necessary
-// for further actions
+// for further actions. After access is granted, the token is passed in the address of the page opened for redirection
 //
 // Parameters:
 // app_id - String, Number - app_id from application settings - app
@@ -72,15 +72,15 @@ Function CreateTokenRetrievalLink(Val App_id) Export
 
     OPI_TypeConversion.GetLine(App_id);
 
-    // access_token will need to be taken from the parameter in the browser address bar
     Return "https://oauth.vk.com/authorize?client_id=" + App_id
         + "&scope=offline,wall,groups,photos,stats,stories,ads,market,video"
-        + "&v=5.131&response_type=token&redirect_uri=https://api.vk.com/blank.html";
+        + "&v=" + APIVersion()
+        + "&response_type=token&redirect_uri=https://api.vk.com/blank.html";
 
 EndFunction
 
 // Get auth parameters
-// Gets the structure of authorization parameters
+// Gets the authorization parameters structure. It can be passed to the Parameters of any library method
 //
 // Parameters:
 // GroupID   - String, Number - Group ID   - group
@@ -88,21 +88,23 @@ EndFunction
 // AuthToken - String         - Auth token - token
 //
 // Returns:
-// Structure - Get auth parameters
+// Structure - Request parameters with the access_token, from_group, group_id, owner_id, v and app_id keys
 Function GetAuthParameters(Val GroupID, Val AppID, Val AuthToken) Export
 
     String_ = "String";
 
     OPI_TypeConversion.GetLine(GroupID);
+    OPI_TypeConversion.GetLine(AppID);
+    OPI_TypeConversion.GetLine(AuthToken);
 
     AuthParameters = New Structure;
 
-    OPI_Tools.AddField("v"            , "5.131"       , String_, AuthParameters);
-    OPI_Tools.AddField("from_group"   , "1"           , String_, AuthParameters);
-    OPI_Tools.AddField("group_id"     , GroupID       , String_, AuthParameters);
-    OPI_Tools.AddField("owner_id"     , "-" + GroupID , String_, AuthParameters);
-    OPI_Tools.AddField("app_id"       , AppID         , String_, AuthParameters);
-    OPI_Tools.AddField("access_token" , AuthToken     , String_, AuthParameters);
+    OPI_Tools.AddField("v"           , APIVersion()  , String_, AuthParameters);
+    OPI_Tools.AddField("from_group"  , "1"           , String_, AuthParameters);
+    OPI_Tools.AddField("group_id"    , GroupID       , String_, AuthParameters);
+    OPI_Tools.AddField("owner_id"    , "-" + GroupID , String_, AuthParameters);
+    OPI_Tools.AddField("app_id"      , AppID         , String_, AuthParameters);
+    OPI_Tools.AddField("access_token", AuthToken     , String_, AuthParameters);
 
     Return AuthParameters;
 
@@ -113,14 +115,18 @@ EndFunction
 #Region CommunityManagement
 
 // Create post
-// Creates a post with images
+// Creates a post with images. Images are uploaded to the VK server and attached to the post.
+// If the image upload failed, returns the upload server response
+//
+// Note:
+// Methods in the API documentation: [photos.getWallUploadServer](@dev.vk.ru/ru/method/photos.getWallUploadServer), [photos.saveWallPhoto](@dev.vk.ru/ru/method/photos.saveWallPhoto), [wall.post](@dev.vk.ru/ru/method/wall.post)
 //
 // Parameters:
-// Text          - String                      - Post text                                       - text
-// ImageArray    - Array of String, BinaryData - Array of images                                 - pictures
-// Advertisement - Boolean                     - Sign ""This is an ad""                          - ad
-// LinkUnderPost - String                      - Link (URL) under the post                       - url
-// Parameters    - Structure Of String         - Authorization parameters. See GetAuthParameters - auth
+// Text          - String                      - Post text                                                   - text
+// ImageArray    - Array of String, BinaryData - Array of images or a single image: path, URL or binary data - pictures
+// Advertisement - Boolean                     - Attribute "Is advertisement"                                - ad
+// LinkUnderPost - String                      - Link (URL) under the post                                   - url
+// Parameters    - Structure Of String         - Authorization parameters. See GetAuthParameters             - auth
 //
 // Returns:
 // Map Of KeyAndValue - serialized JSON response from VK
@@ -138,38 +144,35 @@ Function CreatePost(Val Text
     For Each PostImage In ImageArray Do
 
         // !IRPSkip
-        Parameters_ = GetStandardParameters(Parameters);
-        ResponseMap = GetImageMap(PostImage, Parameters_, "Post");
+        PostPhoto = GetImageMap(PostImage, Parameters_, "Post");
 
-        OwnerId  = ResponseMap.Get("owner_id");
-        ObjectId = ResponseMap.Get("id");
+        PhotoOwner = OPI_Tools.GetOr(PostPhoto, "owner_id", Undefined);
+        PhotoID    = OPI_Tools.GetOr(PostPhoto, "id", Undefined);
 
-        If Not ValueIsFilled(OwnerId) Or Not ValueIsFilled(ObjectId) Then
-            Return ResponseMap;
+        If PhotoOwner = Undefined Or PhotoID = Undefined Then
+            Return PostPhoto;
         EndIf;
 
-        OwnerId  = OPI_Tools.NumberToString(OwnerId);
-        ObjectId = OPI_Tools.NumberToString(ObjectId);
-
-        PhotoID = "photo" + OwnerId + "_" + ObjectId;
-
-        AttachmentsArray.Add(PhotoID);
+        AttachmentsArray.Add(StrTemplate("photo%1_%2"
+            , OPI_Tools.NumberToString(PhotoOwner)
+            , OPI_Tools.NumberToString(PhotoID)));
 
     EndDo;
 
-    Response = CreateCompositePost(Text, AttachmentsArray, Advertisement, LinkUnderPost, Parameters);
-
-    Return Response;
+    Return CreateCompositePost(Text, AttachmentsArray, Advertisement, LinkUnderPost, Parameters);
 
 EndFunction
 
 // Create composite post
-// Creates a post based on an array of object identifiers (images, videos, etc..)
+// Creates a post based on an array of object IDs (images, videos, etc.). The link under the post is added as a separate attachment
+//
+// Note:
+// Method at API documentation: [wall.post](@dev.vk.ru/ru/method/wall.post)
 //
 // Parameters:
 // Text          - String              - Post text                                       - text
 // Objects       - Array of String     - Array of identifiers like photo123_123          - objects
-// Advertisement - Boolean             - Sign ""This is an ad""                          - ad
+// Advertisement - Boolean             - Attribute "Is advertisement"                    - ad
 // LinkUnderPost - String              - Link (URL) under the post                       - url
 // Parameters    - Structure Of String - Authorization parameters. See GetAuthParameters - auth
 //
@@ -185,24 +188,31 @@ Function CreateCompositePost(Val Text
     OPI_TypeConversion.GetBoolean(Advertisement);
     OPI_TypeConversion.GetArray(Objects);
 
-    Parameters_       = GetStandardParameters(Parameters);
-    AttachmentsString = StrConcat(Objects, ",");
-    AttachmentsString = AttachmentsString + LinkUnderPost;
-    AdsNumber         = ?(Advertisement, 1, 0);
+    Parameters_ = GetStandardParameters(Parameters);
+    Attachments = New Array;
 
-    OPI_Tools.AddField("message"       , Text             , "String" , Parameters_);
-    OPI_Tools.AddField("attachments"   , AttachmentsString, "String" , Parameters_);
-    OPI_Tools.AddField("mark_as_ads"   , AdsNumber        , "Number" , Parameters_);
-    OPI_Tools.AddField("close_comments", AdsNumber        , "Number" , Parameters_);
+    For Each Object In Objects Do
+        Attachments.Add(OPI_Tools.NumberToString(Object));
+    EndDo;
 
-    Response = OPI_HTTPRequests.Get("api.vk.com/method/wall.post", Parameters_);
+    If ValueIsFilled(LinkUnderPost) Then
+        Attachments.Add(LinkUnderPost);
+    EndIf;
 
-    Return Response;
+    OPI_Tools.AddField("message"    , Text                 , "String", Parameters_);
+    OPI_Tools.AddField("attachments", StrConcat(Attachments, ",")    , "String", Parameters_);
+
+    Parameters_.Insert("mark_as_ads", ?(Advertisement, 1, 0));
+
+    Return ExecuteAPIMethod("wall.post", Parameters_);
 
 EndFunction
 
 // Delete post
 // Deletes a post by ID
+//
+// Note:
+// Method at API documentation: [wall.delete](@dev.vk.ru/ru/method/wall.delete)
 //
 // Parameters:
 // PostID     - String, Number      - Post ID                                         - post
@@ -215,103 +225,87 @@ Function DeletePost(Val PostID, Val Parameters = "") Export
     Parameters_ = GetStandardParameters(Parameters);
     OPI_Tools.AddField("post_id", PostID, "String", Parameters_);
 
-    Response = OPI_HTTPRequests.Get("api.vk.com/method/wall.delete", Parameters_);
-
-    Return Response;
+    Return ExecuteAPIMethod("wall.delete", Parameters_);
 
 EndFunction
 
 // Create poll
-// Creates a poll with answer options
+// Creates a poll with answer options and publishes it as a post. The image, if passed, is uploaded to the wall and attached to the post
+//
+// Note:
+// Methods in the API documentation: [polls.create](@dev.vk.ru/ru/method/polls.create), [wall.post](@dev.vk.ru/ru/method/wall.post)
 //
 // Parameters:
 // Question     - String              - Poll question                                   - question
 // AnswersArray - Array of String     - Array of answer options                         - options
-// Image        - String, BinaryData  - Poll image. Required if there is no text        - picture
-// Text         - String              - Post text. Required if there is no picture      - text
+// Image        - String, BinaryData  - Post image with poll                            - picture
+// Text         - String              - Post text                                       - text
 // Parameters   - Structure Of String - Authorization parameters. See GetAuthParameters - auth
 //
 // Returns:
-// Map Of KeyAndValue - serialized JSON response from VK
+// Map Of KeyAndValue - serialized JSON of the VK response to publishing a post with a poll
 Function CreatePoll(Val Question, Val AnswersArray, Val Image = "", Val Text = "", Val Parameters = "") Export
 
     OPI_TypeConversion.GetLine(Question);
     OPI_TypeConversion.GetLine(Text);
-    OPI_TypeConversion.GetCollection(AnswersArray);
+    OPI_TypeConversion.GetArray(AnswersArray);
 
-    Parameters_ = GetStandardParameters(Parameters);
-    Response_   = "response";
+    PollParameters = GetStandardParameters(Parameters);
 
-    Parameters_.Insert("is_anonymous", 1);
-    Parameters_.Insert("is_multiple" , 0);
+    PollParameters.Insert("question"    , Question);
+    PollParameters.Insert("is_anonymous", 1);
+    PollParameters.Insert("is_multiple" , 0);
+    PollParameters.Insert("add_answers" , OPI_Tools.JSONString(AnswersArray, , False));
 
-    Answers = StrConcat(AnswersArray, """,""");
-    Answers = "[""" + Answers + """]";
+    Poll = ExecuteAPIMethod("polls.create", PollParameters);
 
-    Parameters_.Insert("add_answers", Answers);
-    Parameters_.Insert("question"   , Question);
+    PollOwner = OPI_Tools.GetOr(Poll, "response.owner_id", Undefined);
+    PollID    = OPI_Tools.GetOr(Poll, "response.id", Undefined);
 
-    Poll = OPI_HTTPRequests.Get("api.vk.com/method/polls.create", Parameters_);
-    Body = OPI_AdvancedCall.NormalizeIntermediateResult(Poll);
-
-    PollMap = Body.Get(Response_);
-
-    If Not ValueIsFilled(PollMap) Then
+    If PollOwner = Undefined Or PollID = Undefined Then
         Return Poll;
     EndIf;
-
-    OwnerId  = PollMap.Get("owner_id");
-    ObjectId = PollMap.Get("id");
-
-    If Not ValueIsFilled(OwnerId) Or Not ValueIsFilled(ObjectId) Then
-        Return Poll;
-    EndIf;
-
-    OPI_TypeConversion.GetLine(OwnerId);
-    OPI_TypeConversion.GetLine(ObjectId);
 
     AttachmentsArray = New Array;
+    AttachmentsArray.Add(StrTemplate("poll%1_%2"
+        , OPI_Tools.NumberToString(PollOwner)
+        , OPI_Tools.NumberToString(PollID)));
 
-    PollID = StrTemplate("poll%1_%2", OwnerId, ObjectId);
-    AttachmentsArray.Add(PollID);
+    PostParameters = GetStandardParameters(Parameters);
 
     If ValueIsFilled(Image) Then
 
+        // !IRPSkip
+        // !IRPSkip
         OPI_TypeConversion.GetBinaryData(Image);
 
-        // !IRPSkip
-        ResponseMap = GetImageMap(Image, Parameters_, "Post");
+        PostPhoto = GetImageMap(Image, PostParameters, "Post");
 
-        OwnerId  = ResponseMap.Get("owner_id");
-        ObjectId = ResponseMap.Get("id");
+        PhotoOwner = OPI_Tools.GetOr(PostPhoto, "owner_id", Undefined);
+        PhotoID    = OPI_Tools.GetOr(PostPhoto, "id", Undefined);
 
-        If Not ValueIsFilled(OwnerId) Or Not ValueIsFilled(ObjectId) Then
-            Return ResponseMap;
+        If PhotoOwner = Undefined Or PhotoID = Undefined Then
+            Return PostPhoto;
         EndIf;
 
-        OwnerId  = OPI_Tools.NumberToString(OwnerId);
-        ObjectId = OPI_Tools.NumberToString(ObjectId);
-
-        PhotoID = "photo" + OwnerId + "_" + ObjectId;
-
-        AttachmentsArray.Add(PhotoID);
+        AttachmentsArray.Add(StrTemplate("photo%1_%2"
+            , OPI_Tools.NumberToString(PhotoOwner)
+            , OPI_Tools.NumberToString(PhotoID)));
 
     EndIf;
 
-    If ValueIsFilled(Text) Then
-        Parameters_.Insert("message", Text);
-    EndIf;
+    OPI_Tools.AddField("message", Text, "String", PostParameters);
+    PostParameters.Insert("attachments", StrConcat(AttachmentsArray, ","));
 
-    Parameters_.Insert("attachments", StrConcat(AttachmentsArray, ","));
-
-    Response = OPI_HTTPRequests.Get("api.vk.com/method/wall.post", Parameters_);
-
-    Return Response;
+    Return ExecuteAPIMethod("wall.post", PostParameters);
 
 EndFunction
 
 // Create album
-// Creates an album to store images
+// Creates an album for storing images. Only community administrators can upload images to the album
+//
+// Note:
+// Method at API documentation: [photos.createAlbum](@dev.vk.ru/ru/method/photos.createAlbum)
 //
 // Parameters:
 // Name        - String              - Album name                                      - title
@@ -331,14 +325,15 @@ Function CreateAlbum(Val Name, Val Description = "", Val Parameters = "") Export
     Parameters_.Insert("description"          , Description);
     Parameters_.Insert("upload_by_admins_only", 1);
 
-    Response = OPI_HTTPRequests.Get("api.vk.com/method/photos.createAlbum", Parameters_);
-
-    Return Response;
+    Return ExecuteAPIMethod("photos.createAlbum", Parameters_);
 
 EndFunction
 
 // Delete album
 // Deletes a previously created album
+//
+// Note:
+// Method at API documentation: [photos.deleteAlbum](@dev.vk.ru/ru/method/photos.deleteAlbum)
 //
 // Parameters:
 // AlbumID    - String, Number      - Album ID                                        - album
@@ -351,16 +346,17 @@ Function DeleteAlbum(Val AlbumID, Val Parameters = "") Export
     OPI_TypeConversion.GetLine(AlbumID);
 
     Parameters_ = GetStandardParameters(Parameters);
-    Parameters_.Insert("album_id", OPI_Tools.NumberToString(AlbumID));
+    Parameters_.Insert("album_id", AlbumID);
 
-    Response = OPI_HTTPRequests.Get("api.vk.com/method/photos.deleteAlbum", Parameters_);
-
-    Return Response;
+    Return ExecuteAPIMethod("photos.deleteAlbum", Parameters_);
 
 EndFunction
 
 // Create story
 // Creates a story from an image
+//
+// Note:
+// Methods in the API documentation: [stories.getPhotoUploadServer](@dev.vk.ru/ru/method/stories.getPhotoUploadServer), [stories.save](@dev.vk.ru/ru/method/stories.save)
 //
 // Parameters:
 // Image      - String, BinaryData  - Story background                                - picture
@@ -374,17 +370,20 @@ Function CreateStory(Val Image, Val URL = "", Val Parameters = "") Export
     OPI_TypeConversion.GetLine(URL);
 
     Parameters_ = GetStandardParameters(Parameters);
+
     Parameters_.Insert("link_text"  , "more");
     Parameters_.Insert("link_url"   , URL);
     Parameters_.Insert("add_to_news", "1");
 
-    Response = UploadPhotoToServer(Image, Parameters_, "Story");
-    Return Response;
+    Return UploadPhotoToServer(Image, Parameters_, "Story");
 
 EndFunction
 
 // Save image to album
 // Saves an image to the community album
+//
+// Note:
+// Methods in the API documentation: [photos.getUploadServer](@dev.vk.ru/ru/method/photos.getUploadServer), [photos.save](@dev.vk.ru/ru/method/photos.save)
 //
 // Parameters:
 // AlbumID     - String, Number      - Album ID                                        - album
@@ -404,12 +403,15 @@ Function SaveImageToAlbum(Val AlbumID, Val Image, Val Description = "", Val Para
     Parameters_.Insert("album_id", AlbumID);
     Parameters_.Insert("caption" , Description);
 
-    Return UploadPhotoToServer(Image, Parameters_, "Album");
+    Return UploadPhotoToServer(Image, Parameters_, "Miscellaneous");
 
 EndFunction
 
 // Delete image
 // Deletes an image from the album
+//
+// Note:
+// Method at API documentation: [photos.delete](@dev.vk.ru/ru/method/photos.delete)
 //
 // Parameters:
 // ImageID    - String, Number      - Image ID                                        - pictureid
@@ -424,14 +426,15 @@ Function DeleteImage(Val ImageID, Val Parameters = "") Export
     Parameters_ = GetStandardParameters(Parameters);
     Parameters_.Insert("photo_id", ImageID);
 
-    Response = OPI_HTTPRequests.Get("api.vk.com/method/photos.delete", Parameters_);
-
-    Return Response;
+    Return ExecuteAPIMethod("photos.delete", Parameters_);
 
 EndFunction
 
 // Upload video to server
 // Uploads video to the group for further use
+//
+// Note:
+// Method at API documentation: [video.save](@dev.vk.ru/ru/method/video.save)
 //
 // Parameters:
 // Video       - String, BinaryData  - Video file                                      - file
@@ -441,137 +444,106 @@ EndFunction
 // Parameters  - Structure Of String - Authorization parameters. See GetAuthParameters - auth
 //
 // Returns:
-// Map Of KeyAndValue - serialized JSON response from VK
+// Map Of KeyAndValue - VK upload server response with video_id, video_hash, owner_id and other fields.
 Function UploadVideoToServer(Val Video
     , Val Name
     , Val Description = ""
     , Val Album = ""
     , Val Parameters = "") Export
 
-    String_    = "String";
-    Parameters = GetStandardParameters(Parameters);
+    String_     = "String";
+    Parameters_ = GetStandardParameters(Parameters);
 
-    OPI_Tools.AddField("name"       , Name        , String_, Parameters);
-    OPI_Tools.AddField("description", Description , String_, Parameters);
-    OPI_Tools.AddField("album_id"   , Album       , String_, Parameters);
+    OPI_Tools.AddField("name"       , Name        , String_, Parameters_);
+    OPI_Tools.AddField("description", Description , String_, Parameters_);
+    OPI_Tools.AddField("album_id"   , Album       , String_, Parameters_);
 
-    Response = OPI_HTTPRequests.Get("api.vk.com/method/video.save", Parameters);
-    Body     = OPI_AdvancedCall.NormalizeIntermediateResult(Response);
+    Response = ExecuteAPIMethod("video.save", Parameters_);
 
-    Result = Body["response"];
+    UploadURL = OPI_Tools.GetOr(Response, "response.upload_url", Undefined);
 
-    If Not ValueIsFilled(Result) Then
+    If UploadURL = Undefined Then
         Return Response;
     EndIf;
 
-    URL = Result["upload_url"];
+    // !IRPSkip
+    OPI_TypeConversion.GetBinaryData(Video);
 
-    If Not ValueIsFilled(URL) Then
-        Return Response;
-    EndIf;
+    Files = New Map;
+    Files.Insert("video_file|video.mp4", Video);
 
-    FileMapping = New Map;
-    OPI_Tools.AddField("video_file.mp4", Video, "BinaryData", FileMapping);
-
-    DataSize = FileMapping["video_file.mp4"].Size();
-    DataSize = OPI_Tools.NumberToString(DataSize);
-
-    Response = OPI_HTTPRequests.PostMultipart(URL, , FileMapping, "video/mp4");
-
-    Return Response;
+    Return OPI_HTTPRequests.PostMultipart(UploadURL, , Files, "video/mp4");
 
 EndFunction
 
 // Upload photo to server
-// Uploads photo to server for further use
+// Uploads a photo to the server for further use and saves it with VK methods
 //
 // Parameters:
-// Image      - String, BinaryData  - Image file                                      - file
-// Parameters - Structure Of String - Authorization parameters. See GetAuthParameters - auth
-// View       - String              - Upload type (Post, Product, Story, Poll, Other) - type
+// Image      - String, BinaryData  - Image file                                               - file
+// Parameters - Structure Of String - Authorization parameters. See GetAuthParameters          - auth
+// View       - String              - Upload type: Post, Product, Story, Poll or Miscellaneous - type
 //
 // Returns:
-// Map Of KeyAndValue - serialized JSON response from VK
+// Map Of KeyAndValue - serialized JSON of the VK response. For the Post type it is an array of photos, for the Product type - photo_id, for the Story type - list of stories.
+// If the upload server did not accept the file, its text response is returned
 Function UploadPhotoToServer(Val Image, Val Parameters = "", Val View = "Post") Export
 
-    Parameters = GetStandardParameters(Parameters);
-    Method     = DetermineImageUploadMethod(View);
-    Files      = New Map;
+    UploadWay   = GetPhotoUploadWay(View);
+    Parameters_ = GetStandardParameters(Parameters);
 
-    Response_ = "response";
-    URL       = "api.vk.com/method/";
-    Upload    = URL + Method["Upload"];
-    Save      = URL + Method["Save"];
+    // !IRPSkip
+    // !IRPSkip
+    OPI_TypeConversion.GetBinaryData(Image);
 
-    If TypeOf(Image) = Type("String") Then
-        ImageKey     = StrReplace(Image, ".", "___");
-        OPI_TypeConversion.GetBinaryData(Image);
-    Else
-        ImageKey     = "image___jpeg";
+    ServerAddress = ExecuteAPIMethod(UploadWay.UploadURL, Parameters_);
+
+    UploadURL = OPI_Tools.GetOr(ServerAddress, "response.upload_url", Undefined);
+
+    If UploadURL = Undefined Then
+        Return ServerAddress;
     EndIf;
 
-    If View      = "Story" Then
-        ImageKey = "file|" + ImageKey;
-    EndIf;
+    Files = New Map;
+    Files.Insert(UploadWay.FileField + "|image.jpg", Image);
 
-    Files.Insert(ImageKey, Image);
-
-    Response = OPI_HTTPRequests.Get(Upload, Parameters);
-    Body     = OPI_AdvancedCall.NormalizeIntermediateResult(Response);
-    Result   = Body[Response_];
-
-    If ValueIsFilled(Result) Then
-
-        URL = Result["upload_url"];
-
-        If Not ValueIsFilled(URL) Then
-            Return Response;
-        EndIf;
-
-    Else
-        Return Response;
-    EndIf;
-
-    Parameters.Insert("upload_url", URL);
-
-    Success = False;
+    SaveParameters = New Structure;
+    Uploaded       = False;
+    Response       = Undefined;
 
     For N = 0 To 4 Do
 
         OPI_Tools.Pause(N);
 
-        SendingParameters = ?(View = "Story", New Structure, Parameters);
+        Response = OPI_HTTPRequests.PostMultipart(UploadURL, , Files);
 
-        Response = OPI_HTTPRequests.PostMultipart(URL, SendingParameters, Files);
-        Body     = OPI_AdvancedCall.NormalizeIntermediateResult(Response);
-
-        If TypeOf(Body) <> Type("Map") Then
+        If TypeOf(Response) <> Type("Map") Then
             Continue;
         EndIf;
 
-        Success = FillPhotoUploadParameters(Method, Body, Parameters);
+        Uploaded = FillPhotoSavingParameters(UploadWay, Response, SaveParameters);
 
-        If Not Success Then
-            Continue;
-        Else
+        If Uploaded Then
             Break;
         EndIf;
 
     EndDo;
 
-    If Success Then
-        Response = OPI_HTTPRequests.Get(Save, Parameters);
-    EndIf;
+    If Not Uploaded Then
 
-    If TypeOf(Response) = Type("BinaryData") Then
+        If TypeOf(Response) = Type("BinaryData") Then
+            Response        = GetStringFromBinaryData(Response);
+        EndIf;
 
-        ErrorMap = New Map;
-        ErrorMap.Insert("error", GetStringFromBinaryData(Response));
-        Return ErrorMap;
+        Return Response;
 
     EndIf;
 
-    Return Response;
+    For Each Parameter In Parameters_ Do
+        SaveParameters.Insert(Parameter.Key, Parameter.Value);
+    EndDo;
+
+    Return ExecuteAPIMethod(UploadWay.Save, SaveParameters);
 
 EndFunction
 
@@ -580,7 +552,10 @@ EndFunction
 #Region InteractiveActions
 
 // Make repost
-// Reposts the record
+// Reposts a post. If the wall ID is not passed, the post is searched on the group wall from the parameters
+//
+// Note:
+// Method at API documentation: [wall.repost](@dev.vk.ru/ru/method/wall.repost)
 //
 // Parameters:
 // PostID      - String, Number      - Post ID                                         - post
@@ -597,32 +572,30 @@ Function MakeRepost(Val PostID
     , Val Advertising = False
     , Val Parameters = "") Export
 
-    Parameters_ = GetStandardParameters(Parameters);
-    GroupId     = Parameters_["group_id"];
-
-    OPI_TypeConversion.GetLine(GroupId);
     OPI_TypeConversion.GetLine(PostID);
     OPI_TypeConversion.GetLine(WallID);
     OPI_TypeConversion.GetLine(TargetWall);
     OPI_TypeConversion.GetBoolean(Advertising);
 
-    Source      = ?(ValueIsFilled(WallID), WallID, GroupId);
-    Receiver    = ?(ValueIsFilled(TargetWall), TargetWall, GroupId);
-    ObjectField = StrTemplate("wall%1_%2", Source, PostID);
+    Parameters_ = GetStandardParameters(Parameters);
+    GroupID     = OPI_Tools.NumberToString(Parameters_["group_id"]);
 
-    Parameters_.Insert("object"   , ObjectField);
-    Parameters_.Insert("group_id" , StrReplace(Receiver, "-", ""));
+    PostOwner = ?(ValueIsFilled(WallID), WallID, "-" + GroupID);
+    Receiver  = ?(ValueIsFilled(TargetWall), TargetWall, GroupID);
 
-    Parameters_.Insert("mark_as_ads" , ?(Advertising, 1, 0));
+    Parameters_.Insert("object"     , StrTemplate("wall%1_%2", PostOwner, PostID));
+    Parameters_.Insert("group_id"   , StrReplace(Receiver    , "-"      , ""));
+    Parameters_.Insert("mark_as_ads", ?(Advertising          , 1        , 0));
 
-    Response = OPI_HTTPRequests.Get("api.vk.com/method/wall.repost", Parameters_);
-
-    Return Response;
+    Return ExecuteAPIMethod("wall.repost", Parameters_);
 
 EndFunction
 
 // Write a message
 // Write a message to a user in the community's dialog
+//
+// Note:
+// Method at API documentation: [messages.send](@dev.vk.ru/ru/method/messages.send)
 //
 // Parameters:
 // Text           - String              - Message text                                                    - text
@@ -645,26 +618,27 @@ Function WriteMessage(Val Text
     OPI_TypeConversion.GetCollection(Keyboard);
 
     Parameters_ = GetStandardParameters(Parameters);
-    Parameters_.Insert("access_token", Communitytoken);
 
-    Parameters_.Insert("user_id"    , UserID);
-    Parameters_.Insert("peer_id"    , UserID);
-    Parameters_.Insert("parse_mode" , "Markdown");
-    Parameters_.Insert("random_id"  , 0);
-    Parameters_.Insert("message"    , Text);
+    Parameters_.Insert("access_token", Communitytoken);
+    Parameters_.Insert("user_id"     , UserID);
+    Parameters_.Insert("peer_id"     , UserID);
+    Parameters_.Insert("parse_mode"  , "Markdown");
+    Parameters_.Insert("random_id"   , 0);
+    Parameters_.Insert("message"     , Text);
 
     If ValueIsFilled(Keyboard) Then
         Parameters_.Insert("keyboard", Keyboard);
     EndIf;
 
-    Response = OPI_HTTPRequests.Get("api.vk.com/method/messages.send", Parameters_);
-
-    Return Response;
+    Return ExecuteAPIMethod("messages.send", Parameters_);
 
 EndFunction
 
 // Write a comment
-// Creates a comment under the selected record
+// Creates a comment under the selected post on behalf of the community
+//
+// Note:
+// Method at API documentation: [wall.createComment](@dev.vk.ru/ru/method/wall.createComment)
 //
 // Parameters:
 // PostID     - String, Number      - ID of the target post                           - post
@@ -676,61 +650,51 @@ EndFunction
 // Map Of KeyAndValue - serialized JSON response from VK
 Function WriteComment(Val PostID, Val WallID, Val Text, Val Parameters = "") Export
 
-    Parameters_ = GetStandardParameters(Parameters);
-    GroupId     = Parameters_["group_id"];
-
-    OPI_TypeConversion.GetLine(GroupId);
     OPI_TypeConversion.GetLine(PostID);
     OPI_TypeConversion.GetLine(WallID);
     OPI_TypeConversion.GetLine(Text);
 
+    Parameters_ = GetStandardParameters(Parameters);
+    GroupID     = OPI_Tools.NumberToString(Parameters_["group_id"]);
+
+    Parameters_.Delete("group_id");
     Parameters_.Insert("owner_id"   , WallID);
-    Parameters_.Insert("from_group" , GroupId);
+    Parameters_.Insert("from_group" , GroupID);
     Parameters_.Insert("post_id"    , PostID);
     Parameters_.Insert("message"    , Text);
 
-    Parameters_.Delete("group_id");
-
-    Response = OPI_HTTPRequests.Get("api.vk.com/method/wall.createComment", Parameters_);
-
-    Return Response;
+    Return ExecuteAPIMethod("wall.createComment", Parameters_);
 
 EndFunction
 
 // Shorten link
 // Creates a shortened URL from a regular one
 //
+// Note:
+// Method at API documentation: [utils.getShortLink](@dev.vk.ru/ru/method/utils.getShortLink)
+//
 // Parameters:
 // URL        - String              - URL for shortening                              - url
 // Parameters - Structure Of String - Authorization parameters. See GetAuthParameters - auth
 //
 // Returns:
-// String - Shortened URL
+// String - Shortened URL. If VK did not return the link (for example, due to an error), its response is returned
 Function ShortenLink(Val URL, Val Parameters = "") Export
 
     OPI_TypeConversion.GetLine(URL);
 
-    Response_   = "response";
-    Parameters_ = New Structure;
     Parameters_ = GetStandardParameters(Parameters);
     Parameters_.Insert("url", URL);
 
-    Response = OPI_HTTPRequests.Get("https://api.vk.com/method/utils.getShortLink", Parameters_);
-    Result   = Response[Response_];
+    Response = ExecuteAPIMethod("utils.getShortLink", Parameters_);
 
-    If ValueIsFilled(Result) Then
+    ShortURL = OPI_Tools.GetOr(Response, "response.short_url", Undefined);
 
-        URL = Result["short_url"];
-
-        If ValueIsFilled(URL) Then
-            Return URL;
-        Else
-            Return Response;
-        EndIf;
-
-    Else
+    If ShortURL = Undefined Then
         Return Response;
     EndIf;
+
+    Return ShortURL;
 
 EndFunction
 
@@ -739,7 +703,10 @@ EndFunction
 #Region Statistics
 
 // Get statistics
-// Gets the overall application statistics for a period
+// Gets application statistics for a period. stats.get accepts a single object, so community IDs are removed from the request
+//
+// Note:
+// Method at API documentation: [stats.get](@dev.vk.ru/ru/method/stats.get)
 //
 // Parameters:
 // StartDate  - Date                - Start date of the period                        - datefrom
@@ -755,81 +722,66 @@ Function GetStatistics(Val StartDate, Val EndDate, Val Parameters = "") Export
 
     Parameters_ = GetStandardParameters(Parameters);
 
-    // stats.get accepts one object. With group_id, and together with app_id,
-    // VK responds with error 10 for any period. Application statistics with only app_id
-    // returns visitors and reach, including the current day.
     Parameters_.Delete("group_id");
     Parameters_.Delete("from_group");
     Parameters_.Delete("owner_id");
 
-    StartDate = OPI_Tools.UNIXTime(StartDate);
-    EndDate   = OPI_Tools.UNIXTime(EndDate);
-
-    Parameters_.Insert("timestamp_from", StartDate);
-    Parameters_.Insert("timestamp_to"  , EndDate);
+    Parameters_.Insert("timestamp_from", OPI_Tools.UNIXTime(StartDate));
+    Parameters_.Insert("timestamp_to"  , OPI_Tools.UNIXTime(EndDate));
     Parameters_.Insert("stats_groups"  , "visitors,reach,activity");
 
-    Response = OPI_HTTPRequests.Get("api.vk.com/method/stats.get", Parameters_);
-
-    Return Response;
+    Return ExecuteAPIMethod("stats.get", Parameters_);
 
 EndFunction
 
 // Get post statistics
-// Gets statistics in terms of posts
+// Gets statistics per post. Posts are requested in batches, no more than 30 per request
+//
+// Note:
+// Method at API documentation: [stats.getPostReach](@dev.vk.ru/ru/method/stats.getPostReach)
 //
 // Parameters:
 // PostIDsArray - Array of string, number - Array of post IDs                               - posts
 // Parameters   - Structure Of String     - Authorization parameters. See GetAuthParameters - auth
 //
 // Returns:
-// Array of Arbitrary - Array of post statistics data
+// Array of Map - post statistics data. If VK returned an error, its response is returned
 Function GetPostStatistics(Val PostIDsArray, Val Parameters = "") Export
 
-    OPI_TypeConversion.GetCollection(PostIDsArray);
+    OPI_TypeConversion.GetArray(PostIDsArray);
 
     Parameters_  = GetStandardParameters(Parameters);
     AnswersArray = New Array;
-    SetsArray    = New Array;
     MaximumPosts = 30;
-    Response_    = "response";
+    TotalPosts   = PostIDsArray.Count();
+    Index        = 0;
 
-    For Each Post In PostIDsArray Do
+    While Index < TotalPosts Do
 
-        SetsArray.Add(OPI_Tools.NumberToString(Post));
+        EndOfSet  = Min(Index + MaximumPosts, TotalPosts);
+        SetsArray = New Array;
 
-        If SetsArray.Count() = MaximumPosts Then
+        For N = Index To EndOfSet - 1 Do
+            SetsArray.Add(OPI_Tools.NumberToString(PostIDsArray[N]));
+        EndDo;
 
-            NumbersString = StrConcat(SetsArray, ",");
-            Parameters_.Insert("post_ids", NumbersString);
+        Parameters_.Insert("post_ids", StrConcat(SetsArray, ","));
 
-            Statistics = OPI_HTTPRequests.Get("api.vk.com/method/stats.getPostReach", Parameters_);
-            Body       = OPI_AdvancedCall.NormalizeIntermediateResult(Statistics);
+        Response = ExecuteAPIMethod("stats.getPostReach", Parameters_);
 
-            StatisticsArray = Body[Response_];
+        StatisticsArray = OPI_Tools.GetOr(Response, "response", Undefined);
 
-            For Each StatisticsItem In StatisticsArray Do
-                AnswersArray.Add(StatisticsItem);
-            EndDo;
-
-            SetsArray = New Array;
-
+        If TypeOf(StatisticsArray) <> Type("Array") Then
+            Return Response;
         EndIf;
 
-    EndDo;
-
-    NumbersString = StrConcat(SetsArray, ",");
-    Parameters_.Insert("post_ids", NumbersString);
-
-    Statistics      = OPI_HTTPRequests.Get("api.vk.com/method/stats.getPostReach", Parameters_);
-    Body            = OPI_AdvancedCall.NormalizeIntermediateResult(Statistics);
-    StatisticsArray = Body[Response_];
-
-    If TypeOf(StatisticsArray) = Type("Array") Then
         For Each StatisticsItem In StatisticsArray Do
             AnswersArray.Add(StatisticsItem);
         EndDo;
-    EndIf;
+
+        Index = EndOfSet;
+
+    EndDo;
 
     Return AnswersArray;
 
@@ -840,7 +792,10 @@ EndFunction
 #Region AdAccountManagement
 
 // Create advertising campaign
-// Creates a campaign in the selected advertising account
+// Creates a campaign in the selected ad account two years ahead
+//
+// Note:
+// Method at API documentation: [ads.createCampaigns](@dev.vk.ru/ru/method/ads.createCampaigns)
 //
 // Parameters:
 // AccountID  - String, Number      - Advertising account ID                          - cabinet
@@ -854,37 +809,34 @@ Function CreateAdvertisingCampaign(Val AccountID, Val Name, Val Parameters = "")
     OPI_TypeConversion.GetLine(AccountID);
     OPI_TypeConversion.GetLine(Name);
 
-    CurrentDate = OPI_Tools.GetCurrentDate();
-    EndDate     = AddMonth(CurrentDate, 24);
+    StartDate = OPI_Tools.GetCurrentDate();
+    EndDate   = AddMonth(StartDate, 24);
+
+    Campaign = New Structure;
+    Campaign.Insert("type"      , "promoted_posts");
+    Campaign.Insert("name"      , Name);
+    Campaign.Insert("day_limit" , 0);
+    Campaign.Insert("all_limit" , 0);
+    Campaign.Insert("start_time", OPI_Tools.UNIXTime(StartDate));
+    Campaign.Insert("stop_time" , OPI_Tools.UNIXTime(EndDate));
+    Campaign.Insert("status"    , 1);
+
+    Data = New Array;
+    Data.Add(Campaign);
 
     Parameters_ = GetStandardParameters(Parameters);
     Parameters_.Insert("account_id", AccountID);
+    Parameters_.Insert("data"      , Data);
 
-    StructuresArray = New Array;
-    StartDate       = OPI_Tools.UNIXTime(CurrentDate);
-    EndDate         = OPI_Tools.UNIXTime(EndDate);
-
-    CampaignStructure = New Structure;
-    CampaignStructure.Insert("type"       , "promoted_posts");
-    CampaignStructure.Insert("name"       , Name);
-    CampaignStructure.Insert("day_limit"  , 0);
-    CampaignStructure.Insert("all_limit"  , 0);
-    CampaignStructure.Insert("start_time" , StartDate);
-    CampaignStructure.Insert("stop_time"  , EndDate);
-    CampaignStructure.Insert("status"     , 1);
-
-    StructuresArray.Add(CampaignStructure);
-
-    Parameters_.Insert("data", StructuresArray);
-
-    Response = OPI_HTTPRequests.Get("api.vk.com/method/ads.createCampaigns", Parameters_);
-
-    Return Response;
+    Return ExecuteAPIMethod("ads.createCampaigns", Parameters_);
 
 EndFunction
 
 // Create advertising post
 // Creates an advertising post based on a post
+//
+// Note:
+// Method at API documentation: [ads.createAds](@dev.vk.ru/ru/method/ads.createAds)
 //
 // Parameters:
 // CampaignNumber - String, Number      - Advertising campaign ID                         - campaign
@@ -903,50 +855,48 @@ Function CreateAd(Val CampaignNumber
     , Val AccountID
     , Val Parameters = "") Export
 
-    Parameters_ = GetStandardParameters(Parameters);
-    GroupId     = Parameters_["group_id"];
-
-    OPI_TypeConversion.GetLine(GroupId);
     OPI_TypeConversion.GetLine(CampaignNumber);
     OPI_TypeConversion.GetLine(DailyLimit);
     OPI_TypeConversion.GetLine(CategoryNumber);
     OPI_TypeConversion.GetLine(PostID);
     OPI_TypeConversion.GetLine(AccountID);
 
-    Link = "https://vk.com/wall-" + GroupId + "_" + PostID;
+    Parameters_ = GetStandardParameters(Parameters);
+    GroupID     = OPI_Tools.NumberToString(Parameters_["group_id"]);
 
-    StructuresArray   = New Array;
-    CampaignStructure = New Structure;
-    CampaignStructure.Insert("campaign_id"              , CampaignNumber);
-    CampaignStructure.Insert("ad_format"                , 9);
-    CampaignStructure.Insert("conversion_event_id"      , 1);
-    CampaignStructure.Insert("autobidding"              , 1);
-    CampaignStructure.Insert("cost_type"                , 3);
-    CampaignStructure.Insert("goal_type"                , 2);
-    CampaignStructure.Insert("ad_platform"              , "all");
-    CampaignStructure.Insert("publisher_platforms"      , "vk");
-    CampaignStructure.Insert("publisher_platforms_auto" , "1");
-    CampaignStructure.Insert("day_limit"                , DailyLimit);
-    CampaignStructure.Insert("all_limit"                , "0");
-    CampaignStructure.Insert("category1_id"             , CategoryNumber);
-    CampaignStructure.Insert("age_restriction"          , 0);
-    CampaignStructure.Insert("status"                   , 1);
-    CampaignStructure.Insert("name"                     , "Ad");
-    CampaignStructure.Insert("link_url"                 , Link);
+    Ad = New Structure;
+    Ad.Insert("campaign_id"             , CampaignNumber);
+    Ad.Insert("ad_format"               , 9);
+    Ad.Insert("conversion_event_id"     , 1);
+    Ad.Insert("autobidding"             , 1);
+    Ad.Insert("cost_type"               , 3);
+    Ad.Insert("goal_type"               , 2);
+    Ad.Insert("ad_platform"             , "all");
+    Ad.Insert("publisher_platforms"     , "vk");
+    Ad.Insert("publisher_platforms_auto", "1");
+    Ad.Insert("day_limit"               , DailyLimit);
+    Ad.Insert("all_limit"               , "0");
+    Ad.Insert("category1_id"            , CategoryNumber);
+    Ad.Insert("age_restriction"         , 0);
+    Ad.Insert("status"                  , 1);
+    Ad.Insert("name"                    , "Ad");
+    Ad.Insert("link_url"                , "https://vk.com/wall-" + GroupID + "_" + PostID);
 
-    StructuresArray.Add(CampaignStructure);
+    Data = New Array;
+    Data.Add(Ad);
 
-    Parameters_.Insert("data"       , StructuresArray);
+    Parameters_.Insert("data"       , Data);
     Parameters_.Insert("account_id" , AccountID);
 
-    Response = OPI_HTTPRequests.Get("api.vk.com/method/ads.createAds", Parameters_);
-
-    Return Response;
+    Return ExecuteAPIMethod("ads.createAds", Parameters_);
 
 EndFunction
 
 // Pause advertising post
 // Pauses the display of the advertising post
+//
+// Note:
+// Method at API documentation: [ads.updateAds](@dev.vk.ru/ru/method/ads.updateAds)
 //
 // Parameters:
 // AccountID  - String, Number      - Advertising account ID                          - cabinet
@@ -960,30 +910,26 @@ Function PauseAdvertising(Val AccountID, Val AdID, Val Parameters = "") Export
     OPI_TypeConversion.GetLine(AccountID);
     OPI_TypeConversion.GetLine(AdID);
 
+    Ad = New Structure;
+    Ad.Insert("ad_id" , AdID);
+    Ad.Insert("status", 0);
+
+    Data = New Array;
+    Data.Add(Ad);
+
     Parameters_ = GetStandardParameters(Parameters);
-
     Parameters_.Insert("account_id", AccountID);
+    Parameters_.Insert("data"      , Data);
 
-    StructuresArray   = New Array;
-    CampaignStructure = New Structure;
-
-    CampaignStructure.Insert("ad_id"  , AdID);
-    CampaignStructure.Insert("status" , 0);
-
-    StructuresArray.Add(CampaignStructure);
-
-    OPI_TypeConversion.GetLine(StructuresArray, True);
-
-    Parameters_.Insert("data", StructuresArray);
-
-    Response = OPI_HTTPRequests.Get("api.vk.com/method/ads.updateAds", Parameters_);
-
-    Return Response;
+    Return ExecuteAPIMethod("ads.updateAds", Parameters_);
 
 EndFunction
 
 // Get a list of advertising categories
 // Gets a list of advertising category IDs for creating an advertising post
+//
+// Note:
+// Method at API documentation: [ads.getCategories](@dev.vk.ru/ru/method/ads.getCategories)
 //
 // Parameters:
 // Parameters - Structure Of String - Authorization parameters. See GetAuthParameters - auth
@@ -993,9 +939,8 @@ EndFunction
 Function GetAdvertisingCategoryList(Val Parameters = "") Export
 
     Parameters_ = GetStandardParameters(Parameters);
-    Response    = OPI_HTTPRequests.Get("api.vk.com/method/ads.getCategories", Parameters_);
 
-    Return Response;
+    Return ExecuteAPIMethod("ads.getCategories", Parameters_);
 
 EndFunction
 
@@ -1004,57 +949,30 @@ EndFunction
 #Region ProductManagement
 
 // Get a list of product categories
-// Gets a list of product category IDs to specify when creating a product
+// Gets the list of product category IDs to specify when creating a product. VK returns a category tree, the method collects it into a map
+//
+// Note:
+// Method at API documentation: [market.getCategories](@dev.vk.ru/ru/method/market.getCategories)
 //
 // Parameters:
 // Parameters - Structure Of String - Authorization parameters. See GetAuthParameters - auth
 //
 // Returns:
-// Map Of String - Key - ID, Value - Name
+// Map Of String - Key - Category ID, Value - Name. If VK returned an error, its response is returned
 Function GetProductCategoryList(Val Parameters = "") Export
 
-    Response_   = "response";
     Parameters_ = GetStandardParameters(Parameters);
 
-    Response = OPI_HTTPRequests.Get("api.vk.com/method/market.getCategories", Parameters_);
-    Body     = OPI_AdvancedCall.NormalizeIntermediateResult(Response);
-    Result   = Body[Response_];
+    Response = ExecuteAPIMethod("market.getCategories", Parameters_);
 
-    If ValueIsFilled(Result) Then
+    Categories = OPI_Tools.GetOr(Response, "response.items", Undefined);
 
-        Count = Result["count"];
-
-        If Not ValueIsFilled(Count) Then
-            Return Response;
-        EndIf;
-
-    Else
-        Return Response;
-    EndIf;
-
-    Parameters_.Insert("count", Count);
-
-    Response = OPI_HTTPRequests.Get("api.vk.com/method/market.getCategories", Parameters_);
-    Body     = OPI_AdvancedCall.NormalizeIntermediateResult(Response);
-    Result   = Body[Response_];
-
-    If ValueIsFilled(Result) Then
-
-        Categories = Result["items"];
-
-        If Not ValueIsFilled(Categories) Then
-            Return Response;
-        EndIf;
-
-    Else
+    If TypeOf(Categories) <> Type("Array") Then
         Return Response;
     EndIf;
 
     CategoryMap = New Map;
-
-    For Each Category In Categories Do
-        CategoryMap.Insert(Category["id"], Category["name"]);
-    EndDo;
+    AddProductCategories(Categories, CategoryMap);
 
     Return CategoryMap;
 
@@ -1063,17 +981,21 @@ EndFunction
 // Get product list
 // Gets the community's product list
 //
+// Note:
+// Method at API documentation: [market.get](@dev.vk.ru/ru/method/market.get)
+//
 // Parameters:
 // Selection  - String, Number      - Selection ID, if filtering is needed            - sel
 // Parameters - Structure Of String - Authorization parameters. See GetAuthParameters - auth
 //
 // Returns:
-// Map Of KeyAndValue - Array of product maps
+// Array of Map - community products. If VK returned an error, its response is returned
 Function GetProductList(Val Selection = "", Val Parameters = "") Export
 
     OPI_TypeConversion.GetLine(Selection);
 
     Parameters_ = GetStandardParameters(Parameters);
+
     Parameters_.Insert("count"        , 200);
     Parameters_.Insert("extended"     , 1);
     Parameters_.Insert("with_disabled", 1);
@@ -1082,15 +1004,15 @@ Function GetProductList(Val Selection = "", Val Parameters = "") Export
         Parameters_.Insert("album_id", Selection);
     EndIf;
 
-    ProductsArray = New Array;
-    GetProductListRecursively(ProductsArray, Parameters_);
-
-    Return ProductsArray;
+    Return GetListByPages("market.get", Parameters_, 200);
 
 EndFunction
 
 // Get products by ID
 // Gets information about products by array of IDs
+//
+// Note:
+// Method at API documentation: [market.getById](@dev.vk.ru/ru/method/market.getById)
 //
 // Parameters:
 // Products   - String, Array of String - Array of product IDs                            - items
@@ -1100,37 +1022,28 @@ EndFunction
 // Map Of KeyAndValue - serialized JSON response from VK
 Function GetProductsByID(Val Products, Val Parameters = "") Export
 
-    OPI_TypeConversion.GetCollection(Products);
+    OPI_TypeConversion.GetArray(Products);
 
-    ItemsStringsArray = New Array;
-    Parameters_       = GetStandardParameters(Parameters);
-    ProductsString    = "";
-    OwnerID           = Parameters_["owner_id"];
-
-    OPI_TypeConversion.GetLine(OwnerID);
+    Parameters_ = GetStandardParameters(Parameters);
+    OwnerID     = OPI_Tools.NumberToString(Parameters_["owner_id"]);
+    ProductsID  = New Array;
 
     For Each Product In Products Do
-
-        CurrentProduct = OPI_Tools.NumberToString(Product);
-        CurrentProduct = OwnerID + "_" + CurrentProduct;
-
-        ItemsStringsArray.Add(CurrentProduct);
-
+        ProductsID.Add(OwnerID + "_" + OPI_Tools.NumberToString(Product));
     EndDo;
 
-    ProductsString = StrConcat(ItemsStringsArray, ",");
-
-    Parameters_.Insert("item_ids", ProductsString);
+    Parameters_.Insert("item_ids", StrConcat(ProductsID, ","));
     Parameters_.Insert("extended", 1);
 
-    Response = OPI_HTTPRequests.Get("api.vk.com/method/market.getById", Parameters_);
-
-    Return Response;
+    Return ExecuteAPIMethod("market.getById", Parameters_);
 
 EndFunction
 
 // Add product
 // Adds a new product to the community's catalog
+//
+// Note:
+// Methods in the API documentation: [market.add](@dev.vk.ru/ru/method/market.add), [market.addToAlbum](@dev.vk.ru/ru/method/market.addToAlbum)
 //
 // Parameters:
 // ProductDescription - Map Of KeyAndValue  - Product description. See GetProductDescription  - product
@@ -1138,7 +1051,7 @@ EndFunction
 // Parameters         - Structure Of String - Authorization parameters. See GetAuthParameters - auth
 //
 // Returns:
-// Map Of KeyAndValue - serialized JSON response from VK
+// Map Of KeyAndValue - serialized JSON of the VK response. If the product photo failed to upload, the upload server response is returned
 Function AddProduct(Val ProductDescription, Val Selection = "", Val Parameters = "") Export
 
     Return ProductManagement(ProductDescription, , Selection, Parameters);
@@ -1147,6 +1060,9 @@ EndFunction
 
 // Edit product
 // Edits a previously created product
+//
+// Note:
+// Method at API documentation: [market.edit](@dev.vk.ru/ru/method/market.edit)
 //
 // Parameters:
 // Product            - Number, String      - Identifier of the product being edited          - item
@@ -1165,6 +1081,9 @@ EndFunction
 // Delete product
 // Deletes a previously created product
 //
+// Note:
+// Method at API documentation: [market.delete](@dev.vk.ru/ru/method/market.delete)
+//
 // Parameters:
 // Product    - String, Number      - Product ID                                      - item
 // Parameters - Structure Of String - Authorization parameters. See GetAuthParameters - auth
@@ -1178,14 +1097,15 @@ Function DeleteProduct(Val Product, Val Parameters = "") Export
     Parameters_ = GetStandardParameters(Parameters);
     Parameters_.Insert("item_id", Product);
 
-    Response = OPI_HTTPRequests.Get("api.vk.com/method/market.delete", Parameters_);
-
-    Return Response;
+    Return ExecuteAPIMethod("market.delete", Parameters_);
 
 EndFunction
 
 // Group products
 // Groups products based on similar sets of properties
+//
+// Note:
+// Method at API documentation: [market.groupItems](@dev.vk.ru/ru/method/market.groupItems)
 //
 // Parameters:
 // ProductsArray - Array Of String     - Array of product IDs                            - items
@@ -1197,26 +1117,22 @@ EndFunction
 Function GroupProducts(Val ProductsArray, Val ExistingGroup = "", Val Parameters = "") Export
 
     OPI_TypeConversion.GetLine(ExistingGroup);
-    OPI_TypeConversion.GetCollection(ProductsArray);
+    OPI_TypeConversion.GetArray(ProductsArray);
 
-    Parameters_      = GetStandardParameters(Parameters);
-    ArrayOfProducts_ = New Array;
+    ProductsID = New Array;
 
     For Each Product In ProductsArray Do
-        ArrayOfProducts_.Add(OPI_Tools.NumberToString(Product));
+        ProductsID.Add(OPI_Tools.NumberToString(Product));
     EndDo;
 
-    Products = StrConcat(ArrayOfProducts_, ",");
-
-    Parameters_.Insert("item_ids", Products);
+    Parameters_ = GetStandardParameters(Parameters);
+    Parameters_.Insert("item_ids", StrConcat(ProductsID, ","));
 
     If ValueIsFilled(ExistingGroup) Then
         Parameters_.Insert("item_group_id", ExistingGroup);
     EndIf;
 
-    Response = OPI_HTTPRequests.Get("api.vk.com/method/market.groupItems", Parameters_);
-
-    Return Response;
+    Return ExecuteAPIMethod("market.groupItems", Parameters_);
 
 EndFunction
 
@@ -1224,28 +1140,29 @@ EndFunction
 // Gets the description template for creating a product
 //
 // Parameters:
-// Clear - Boolean - True > structure with empty valuse, False > field descriptions at values - empty
+// Clear - Boolean - True > structure with empty values, False > values contain filling examples - empty
 //
 // Returns:
-// Map Of KeyAndValue - Fields map
+// Map Of KeyAndValue - Product description with the fields: Name, Description, Category (see GetProductCategoryList), Price,
+// OldPrice, MainPhoto, URL, AdditionalPhotos, PropertyValues, MainInGroup, Width, Height, Depth, Weight, SKU, AvailableStock
 Function GetProductDescription(Val Clear = False) Export
 
-    Product = New Map();
-    Product.Insert("Name"             , "New product"); // Product name
-    Product.Insert("Description"      , "Product description"); // Product description
-    Product.Insert("Category"         , "20173"); // See GetProductCategoryList()
-    Product.Insert("Price"            , 1); // Price.
-    Product.Insert("OldPrice"         , Undefined); // For reflection change price
-    Product.Insert("MainPhoto"        , Undefined); // BD or path to main. photo
-    Product.Insert("URL"              , Undefined); // Link to page store
-    Product.Insert("AdditionalPhotos" , New Array); // Array paths or BD for add. photo
-    Product.Insert("PropertyValues"   , New Array); // Values properties (variants). Maximum 2
-    Product.Insert("MainInGroup"      , False); // Make main in of its group
-    Product.Insert("Width"            , Undefined); // In millimeters
-    Product.Insert("Height"           , Undefined); // In millimeters
-    Product.Insert("Depth"            , Undefined); // In millimeters
-    Product.Insert("Weight"           , Undefined); // In grams
-    Product.Insert("SKU"              , Undefined); // Article
+    Product = New Map;
+    Product.Insert("Name"             , "New product");
+    Product.Insert("Description"      , "Product description");
+    Product.Insert("Category"         , "20173");
+    Product.Insert("Price"            , 1);
+    Product.Insert("OldPrice"         , Undefined);
+    Product.Insert("MainPhoto"        , Undefined);
+    Product.Insert("URL"              , Undefined);
+    Product.Insert("AdditionalPhotos" , New Array);
+    Product.Insert("PropertyValues"   , New Array);
+    Product.Insert("MainInGroup"      , False);
+    Product.Insert("Width"            , Undefined);
+    Product.Insert("Height"           , Undefined);
+    Product.Insert("Depth"            , Undefined);
+    Product.Insert("Weight"           , Undefined);
+    Product.Insert("SKU"              , Undefined);
     Product.Insert("AvailableBalance" , 1);
 
     If Clear Then
@@ -1265,25 +1182,28 @@ EndFunction
 // Get selection list
 // Gets the list of product selections
 //
+// Note:
+// Method at API documentation: [market.getAlbums](@dev.vk.ru/ru/method/market.getAlbums)
+//
 // Parameters:
 // Parameters - Structure Of String - Authorization parameters. See GetAuthParameters - auth
 //
 // Returns:
-// Map Of KeyAndValue - Array of selection maps
+// Array of Map - product selections. If VK returned an error, its response is returned
 Function GetSelectionList(Val Parameters = "") Export
 
     Parameters_ = GetStandardParameters(Parameters);
     Parameters_.Insert("count", 100);
 
-    ArrayOfAlbums = New Array;
-    GetAlbumListRecursively(ArrayOfAlbums, Parameters_);
-
-    Return ArrayOfAlbums;
+    Return GetListByPages("market.getAlbums", Parameters_, 100);
 
 EndFunction
 
 // Get selections by ID
 // Gets the list of selections by array of IDs
+//
+// Note:
+// Method at API documentation: [market.getAlbumById](@dev.vk.ru/ru/method/market.getAlbumById)
 //
 // Parameters:
 // Selections - String, Array of String - Selection IDs                                   - sels
@@ -1293,28 +1213,26 @@ EndFunction
 // Map Of KeyAndValue - serialized JSON response from VK
 Function GetSelectionsByID(Val Selections, Val Parameters = "") Export
 
-    OPI_TypeConversion.GetCollection(Selections);
+    OPI_TypeConversion.GetArray(Selections);
 
-    Parameters_      = GetStandardParameters(Parameters);
-    Selections_      = New Array;
-    SelectionsString = "";
+    SelectionsID = New Array;
 
     For Each Selection In Selections Do
-        Selections_.Add(OPI_Tools.NumberToString(Selection));
+        SelectionsID.Add(OPI_Tools.NumberToString(Selection));
     EndDo;
 
-    SelectionsString = StrConcat(Selections_, ",");
+    Parameters_ = GetStandardParameters(Parameters);
+    Parameters_.Insert("album_ids", StrConcat(SelectionsID, ","));
 
-    Parameters_.Insert("album_ids", SelectionsString);
-
-    Response = OPI_HTTPRequests.Get("api.vk.com/method/market.getAlbumById", Parameters_);
-
-    Return Response;
+    Return ExecuteAPIMethod("market.getAlbumById", Parameters_);
 
 EndFunction
 
 // Create product selection
 // Creates an empty product selection
+//
+// Note:
+// Method at API documentation: [market.addAlbum](@dev.vk.ru/ru/method/market.addAlbum)
 //
 // Parameters:
 // Name       - String              - Selection name                                  - title
@@ -1337,6 +1255,9 @@ EndFunction
 
 // Edit product selection
 // Edits the properties of a product selection
+//
+// Note:
+// Method at API documentation: [market.editAlbum](@dev.vk.ru/ru/method/market.editAlbum)
 //
 // Parameters:
 // Name       - String              - New selection name                              - title
@@ -1362,6 +1283,9 @@ EndFunction
 // Add product to selection
 // Adds a product to the selection
 //
+// Note:
+// Method at API documentation: [market.addToAlbum](@dev.vk.ru/ru/method/market.addToAlbum)
+//
 // Parameters:
 // ProductsArray - Array of string, number - Array of products or product                    - items
 // Selection     - String                  - Selection ID                                    - sel
@@ -1371,29 +1295,28 @@ EndFunction
 // Map Of KeyAndValue - serialized JSON response from VK
 Function AddProductToCollection(Val ProductsArray, Val Selection, Val Parameters = "") Export
 
-    OPI_TypeConversion.GetCollection(ProductsArray);
+    OPI_TypeConversion.GetArray(ProductsArray);
     OPI_TypeConversion.GetLine(Selection);
 
-    Parameters_      = GetStandardParameters(Parameters);
-    ArrayOfProducts_ = New Array;
+    ProductsID = New Array;
 
     For Each Product In ProductsArray Do
-        ArrayOfProducts_.Add(OPI_Tools.NumberToString(Product));
+        ProductsID.Add(OPI_Tools.NumberToString(Product));
     EndDo;
 
-    ProductList = StrConcat(ArrayOfProducts_, ",");
-
-    Parameters_.Insert("item_ids" , ProductList);
+    Parameters_ = GetStandardParameters(Parameters);
+    Parameters_.Insert("item_ids" , StrConcat(ProductsID, ","));
     Parameters_.Insert("album_ids", Selection);
 
-    Response = OPI_HTTPRequests.Get("api.vk.com/method/market.addToAlbum", Parameters_);
-
-    Return Response;
+    Return ExecuteAPIMethod("market.addToAlbum", Parameters_);
 
 EndFunction
 
 // Remove product from selection
 // Removes a previously added product from the selection
+//
+// Note:
+// Method at API documentation: [market.removeFromAlbum](@dev.vk.ru/ru/method/market.removeFromAlbum)
 //
 // Parameters:
 // Product    - String              - Product ID                                      - item
@@ -1408,18 +1331,18 @@ Function RemoveProductFromSelection(Val Product, Val Selection, Val Parameters =
     OPI_TypeConversion.GetLine(Selection);
 
     Parameters_ = GetStandardParameters(Parameters);
-
     Parameters_.Insert("item_id"  , Product);
     Parameters_.Insert("album_ids", Selection);
 
-    Response = OPI_HTTPRequests.Get("api.vk.com/method/market.removeFromAlbum", Parameters_);
-
-    Return Response;
+    Return ExecuteAPIMethod("market.removeFromAlbum", Parameters_);
 
 EndFunction
 
 // Delete selection
 // Deletes the selection by ID
+//
+// Note:
+// Method at API documentation: [market.deleteAlbum](@dev.vk.ru/ru/method/market.deleteAlbum)
 //
 // Parameters:
 // Selection  - String              - Selection ID                                    - sel
@@ -1434,9 +1357,7 @@ Function DeleteSelection(Val Selection, Val Parameters = "") Export
     Parameters_ = GetStandardParameters(Parameters);
     Parameters_.Insert("album_id", Selection);
 
-    Response = OPI_HTTPRequests.Get("api.vk.com/method/market.deleteAlbum", Parameters_);
-
-    Return Response;
+    Return ExecuteAPIMethod("market.deleteAlbum", Parameters_);
 
 EndFunction
 
@@ -1447,18 +1368,25 @@ EndFunction
 // Get property list
 // Gets the list of properties of group products
 //
+// Note:
+// Method at API documentation: [market.getProperties](@dev.vk.ru/ru/method/market.getProperties)
+//
 // Parameters:
 // Parameters - Structure Of String - Authorization parameters. See GetAuthParameters - auth
 //
 // Returns:
-// Map Of KeyAndValue - serialized JSON response from VK
+// Array of Map - product properties. If VK returned an error, its response is returned
 Function GetPropertyList(Val Parameters = "") Export
 
-    Response_   = "response";
     Parameters_ = GetStandardParameters(Parameters);
 
-    Response   = OPI_HTTPRequests.Get("api.vk.com/method/market.getProperties", Parameters_);
-    Properties = Response[Response_]["items"];
+    Response = ExecuteAPIMethod("market.getProperties", Parameters_);
+
+    Properties = OPI_Tools.GetOr(Response, "response.items", Undefined);
+
+    If TypeOf(Properties) <> Type("Array") Then
+        Return Response;
+    EndIf;
 
     Return Properties;
 
@@ -1466,6 +1394,9 @@ EndFunction
 
 // Create product property
 // Creates a new property for use in products
+//
+// Note:
+// Method at API documentation: [market.addProperty](@dev.vk.ru/ru/method/market.addProperty)
 //
 // Parameters:
 // Name       - String              - Property name                                   - title
@@ -1480,14 +1411,15 @@ Function CreateProductProperty(Val Name, Val Parameters = "") Export
     Parameters_ = GetStandardParameters(Parameters);
     Parameters_.Insert("title", Name);
 
-    Response = OPI_HTTPRequests.Get("api.vk.com/method/market.addProperty", Parameters_);
-
-    Return Response;
+    Return ExecuteAPIMethod("market.addProperty", Parameters_);
 
 EndFunction
 
 // Edit product property
 // Edits the existing product property
+//
+// Note:
+// Method at API documentation: [market.editProperty](@dev.vk.ru/ru/method/market.editProperty)
 //
 // Parameters:
 // Name       - String              - New name                                        - title
@@ -1506,14 +1438,15 @@ Function EditProductProperty(Val Name, Val Property, Val Parameters = "") Export
     Parameters_.Insert("property_id", Property);
     Parameters_.Insert("type"       , "text");
 
-    Response = OPI_HTTPRequests.Get("api.vk.com/method/market.editProperty", Parameters_);
-
-    Return Response;
+    Return ExecuteAPIMethod("market.editProperty", Parameters_);
 
 EndFunction
 
 // Delete product property
 // Deletes the existing product property
+//
+// Note:
+// Method at API documentation: [market.deleteProperty](@dev.vk.ru/ru/method/market.deleteProperty)
 //
 // Parameters:
 // Property   - String, Number      - Property ID                                     - prop
@@ -1528,14 +1461,15 @@ Function DeleteProductProperty(Val Property, Val Parameters = "") Export
     Parameters_ = GetStandardParameters(Parameters);
     Parameters_.Insert("property_id", Property);
 
-    Response = OPI_HTTPRequests.Get("api.vk.com/method/market.deleteProperty", Parameters_);
-
-    Return Response;
+    Return ExecuteAPIMethod("market.deleteProperty", Parameters_);
 
 EndFunction
 
 // Add product property variant
 // Adds a variant for an existing property
+//
+// Note:
+// Method at API documentation: [market.addPropertyVariant](@dev.vk.ru/ru/method/market.addPropertyVariant)
 //
 // Parameters:
 // Value      - String              - Property value                                  - value
@@ -1553,14 +1487,15 @@ Function AddProductPropertyVariant(Val Value, Val Property, Val Parameters = "")
     Parameters_.Insert("property_id", Property);
     Parameters_.Insert("title"      , Value);
 
-    Response = OPI_HTTPRequests.Get("api.vk.com/method/market.addPropertyVariant", Parameters_);
-
-    Return Response;
+    Return ExecuteAPIMethod("market.addPropertyVariant", Parameters_);
 
 EndFunction
 
 // Edit product property variant
 // Edits the value of an existing product property variant
+//
+// Note:
+// Method at API documentation: [market.editPropertyVariant](@dev.vk.ru/ru/method/market.editPropertyVariant)
 //
 // Parameters:
 // Value      - String              - New property value                              - value
@@ -1581,14 +1516,15 @@ Function EditProductPropertyVariant(Val Value, Val Property, Val Option, Val Par
     Parameters_.Insert("variant_id" , Option);
     Parameters_.Insert("title"      , Value);
 
-    Response = OPI_HTTPRequests.Get("api.vk.com/method/market.editPropertyVariant", Parameters_);
-
-    Return Response;
+    Return ExecuteAPIMethod("market.editPropertyVariant", Parameters_);
 
 EndFunction
 
 // Delete product property variant
 // Deletes the previously created product property variant
+//
+// Note:
+// Method at API documentation: [market.deletePropertyVariant](@dev.vk.ru/ru/method/market.deletePropertyVariant)
 //
 // Parameters:
 // Option     - String, Number      - Variant ID                                      - option
@@ -1603,9 +1539,7 @@ Function DeleteProductPropertyVariant(Val Option, Val Parameters = "") Export
     Parameters_ = GetStandardParameters(Parameters);
     Parameters_.Insert("variant_id", Option);
 
-    Response = OPI_HTTPRequests.Get("api.vk.com/method/market.deletePropertyVariant", Parameters_);
-
-    Return Response;
+    Return ExecuteAPIMethod("market.deletePropertyVariant", Parameters_);
 
 EndFunction
 
@@ -1616,20 +1550,20 @@ EndFunction
 // Get order list
 // Returns the community's order list
 //
+// Note:
+// Method at API documentation: [market.getGroupOrders](@dev.vk.ru/ru/method/market.getGroupOrders)
+//
 // Parameters:
 // Parameters - Structure Of String - Authorization parameters. See GetAuthParameters - auth
 //
 // Returns:
-// Map Of KeyAndValue - serialized JSON response from VK
+// Array of Map - community orders. If VK returned an error, its response is returned
 Function GetOrderList(Val Parameters = "") Export
 
-    Parameters = GetStandardParameters(Parameters);
-    Parameters.Insert("count", 50);
+    Parameters_ = GetStandardParameters(Parameters);
+    Parameters_.Insert("count", 50);
 
-    ArrayOfOrders = New Array;
-    GetOrderListRecursively(ArrayOfOrders, Parameters);
-
-    Return ArrayOfOrders;
+    Return GetListByPages("market.getGroupOrders", Parameters_, 50);
 
 EndFunction
 
@@ -1647,7 +1581,7 @@ EndFunction
 // String - Keyboard JSON
 Function FormKeyboard(Val ButtonArray) Export
 
-    OPI_TypeConversion.GetCollection(ButtonArray);
+    OPI_TypeConversion.GetArray(ButtonArray);
 
     Keyboard      = New Structure;
     KeyboardArray = New Array;
@@ -1681,27 +1615,56 @@ EndFunction
 
 #Region Private
 
-Function GetStandardParameters(Val Parameters = "")
+// API version
+// Returns the VK API version that is used in all requests and in the token retrieval link
+//
+// Returns:
+// String - VK API version
+Function APIVersion()
 
-    // Here is a collection of data definitions for working with the VK API
-    // You can override them by passing them as a parameter
-    // Matching fields will be overwritten with the parameter of the function
+    Return "5.199";
+
+EndFunction
+
+// Execute API method
+// Sends a request to the VK method and returns the parsed response JSON, including a response with a VK error
+//
+// Parameters:
+// MethodName - String - VK method name, for example wall.post
+// Parameters - Structure - Request parameters. See GetStandardParameters
+//
+// Returns:
+// Map Of KeyAndValue - serialized JSON response from VK
+Function ExecuteAPIMethod(Val MethodName, Val Parameters)
+
+    Response = OPI_HTTPRequests.Get("api.vk.ru/method/" + MethodName, Parameters);
+
+    Return OPI_AdvancedCall.NormalizeIntermediateResult(Response);
+
+EndFunction
+
+// Get default request parameters
+// Returns a new structure with the VK request parameters. Keys of the passed structure overwrite the default values,
+// the passed structure itself does not change
+//
+// Parameters:
+// Parameters - Structure, Map, String - Parameters obtained from GetAuthParameters, JSON or file path
+//
+// Returns:
+// Structure - access_token - token that can be obtained in the browser via the link from CreateTokenRetrievalLink;
+// from_group - actions are performed on behalf of the group; owner_id - Group ID with "-" at the beginning;
+// v - API version; app_id - ID of the application created in the developer console; group_id - owner_id without "-";
+// as well as all passed keys
+Function GetStandardParameters(Val Parameters = "")
 
     Parameters_ = New Structure;
 
-    // access_token - can be obtained in the browser via the URL from the CreateTokenRetrievalLink function()
-    // from_group - actions will be performed on behalf of the group
-    // owner_id - group ID with "-" at the beginning. Can be found in the settings of the VK group or in its URL if not set
-    // set your
-    // app_id - application ID that needs to be created in the profile on the developer page
-    // group_id - owner_id, but without "-"
-
-    Parameters_.Insert("access_token" , "");
-    Parameters_.Insert("from_group"   , "1");
-    Parameters_.Insert("owner_id"     , "");
-    Parameters_.Insert("v"            , "5.131");
-    Parameters_.Insert("app_id"       , "");
-    Parameters_.Insert("group_id"     , "");
+    Parameters_.Insert("access_token", "");
+    Parameters_.Insert("from_group"  , "1");
+    Parameters_.Insert("owner_id"    , "");
+    Parameters_.Insert("v"           , APIVersion());
+    Parameters_.Insert("app_id"      , "");
+    Parameters_.Insert("group_id"    , "");
 
     OPI_TypeConversion.GetCollection(Parameters);
 
@@ -1715,139 +1678,344 @@ Function GetStandardParameters(Val Parameters = "")
 
 EndFunction
 
-Function GetImageID(Val Image, Val Parameters, Val View)
+// Get list by pages
+// Calls the VK method with an offset until all objects from response.items are received
+//
+// Parameters:
+// MethodName - String - VK method name
+// Parameters - Structure - Request parameters. The offset is added to this structure
+// MaxCount - Number - How many objects a single request returns (the count parameter)
+//
+// Returns:
+// Array - All objects from response.items. If VK returned an error, its response is returned
+Function GetListByPages(Val MethodName, Parameters, Val MaxCount)
 
-    Response_ = "response";
-    Response  = UploadPhotoToServer(Image, Parameters, View);
-    Body      = OPI_AdvancedCall.NormalizeIntermediateResult(Response);
-    Result    = Body[Response_];
+    List   = New Array;
+    Offset = 0;
 
-    If ValueIsFilled(Result) Then
+    While True Do
 
-        PhotoID = Result["photo_id"];
+        Parameters.Insert("offset", Offset);
 
-        If Not ValueIsFilled(PhotoID) Then
+        Response = ExecuteAPIMethod(MethodName, Parameters);
+
+        Items = OPI_Tools.GetOr(Response, "response.items", Undefined);
+
+        If TypeOf(Items) <> Type("Array") Then
             Return Response;
         EndIf;
 
-    Else
-        Return Response;
-    EndIf;
+        For Each Element In Items Do
+            List.Add(Element);
+        EndDo;
 
-    PhotoID = OPI_Tools.NumberToString(PhotoID);
-    Return PhotoID;
-
-EndFunction
-
-Function GetImageMap(Val Image, Val Parameters, Val View)
-
-    Response      = UploadPhotoToServer(Image, Parameters, View);
-    Body          = OPI_AdvancedCall.NormalizeIntermediateResult(Response);
-    ResponseArray = Body.Get("response");
-
-    If Not ValueIsFilled(ResponseArray) Or Not TypeOf(ResponseArray) = Type("Array") Then
-        Return Response;
-    Else
-        If ResponseArray.Count()                                     = 0 Then
-            Return Response;
-        Else
-            ResponseMap                                              = ResponseArray[0];
-        EndIf;
-    EndIf;
-
-    Return ResponseMap;
-
-EndFunction
-
-Function GetSelectionArray(Val Selections, Val Parameters = "")
-
-    Selections = GetSelectionsByID(Selections, Parameters);
-    Body       = OPI_AdvancedCall.NormalizeIntermediateResult(Selections);
-    Result     = Body["response"];
-
-    If ValueIsFilled(Result) Then
-
-        SelectionArray = Result["items"];
-
-        If Not ValueIsFilled(SelectionArray) Then
-            Return Selections;
+        If Items.Count() < MaxCount Then
+            Break;
         EndIf;
 
-    Else
-        Return Selections;
-    EndIf;
+        Offset = Offset + MaxCount;
 
-    Return SelectionArray;
+    EndDo;
+
+    Return List;
 
 EndFunction
 
-Function DetermineImageUploadMethod(Val View)
-
-    MethodMap = New Map;
-    Upload    = "Upload";
-    Save      = "Save";
-    Way       = "Way";
-    Photo     = "Photo";
+// Get photo upload way
+// Determines the VK methods, the file field in multipart and the saving method by the upload type
+//
+// Parameters:
+// View - String - Post, Product, Story, Poll or Miscellaneous
+//
+// Returns:
+// Structure - UploadAddress, Saving, FileField, PhotoField, Way
+Function GetPhotoUploadWay(Val View)
 
     If View = "Post" Then
 
-        MethodMap.Insert(Upload , "photos.getWallUploadServer");
-        MethodMap.Insert(Save   , "photos.saveWallPhoto");
-        MethodMap.Insert(Photo  , "photo");
-        MethodMap.Insert(Way    , 1);
+        UploadMethod = "photos.getWallUploadServer";
+        SaveMethod   = "photos.saveWallPhoto";
+        FileField    = "photo";
+        PhotoField   = "photo";
+        Way          = "ResponseFields";
 
     ElsIf View = "Product" Then
 
-        MethodMap.Insert(Upload , "market.getProductPhotoUploadServer");
-        MethodMap.Insert(Save   , "market.saveProductPhoto");
-        MethodMap.Insert(Way    , 2);
+        UploadMethod = "market.getProductPhotoUploadServer";
+        SaveMethod   = "market.saveProductPhoto";
+        FileField    = "file";
+        PhotoField   = "";
+        Way          = "FullResponse";
 
     ElsIf View = "Story" Then
 
-        MethodMap.Insert(Upload , "stories.getPhotoUploadServer");
-        MethodMap.Insert(Save   , "stories.save");
-        MethodMap.Insert(Way    , 3);
+        UploadMethod = "stories.getPhotoUploadServer";
+        SaveMethod   = "stories.save";
+        FileField    = "file";
+        PhotoField   = "";
+        Way          = "UploadResult";
 
     ElsIf View = "Poll" Then
 
-        MethodMap.Insert(Upload , "polls.getPhotoUploadServer");
-        MethodMap.Insert(Save   , "polls.savePhoto");
-        MethodMap.Insert(Photo  , "photo");
-        MethodMap.Insert(Way    , 1);
+        UploadMethod = "polls.getPhotoUploadServer";
+        SaveMethod   = "polls.savePhoto";
+        FileField    = "file";
+        PhotoField   = "photo";
+        Way          = "ResponseFields";
+
+    ElsIf View = "Miscellaneous" Then
+
+        UploadMethod = "photos.getUploadServer";
+        SaveMethod   = "photos.save";
+        FileField    = "file1";
+        PhotoField   = "photos_list";
+        Way          = "ResponseFields";
 
     Else
 
-        MethodMap.Insert(Upload , "photos.getUploadServer");
-        MethodMap.Insert(Save   , "photos.save");
-        MethodMap.Insert(Photo  , "photos_list");
-        MethodMap.Insert(Way    , 1);
+        Raise StrTemplate("Unknown photo upload type: %1. Allowed values: Post, Product, Story, Poll, Miscellaneous", View);
 
     EndIf;
 
-    Return MethodMap;
+    Return New Structure("UploadAddress, Saving, FileField, PhotoField, Way"
+        , UploadMethod
+        , SaveMethod
+        , FileField
+        , PhotoField
+        , Way);
 
 EndFunction
 
+// Fills photo saving parameters
+// Transfers the upload server response to the photo saving method parameters
+//
+// Parameters:
+// UploadWay - Structure - See GetPhotoUploadWay
+// Response - Map - Upload server response
+// SaveParameters - Structure - Save method parameters to which the fields are added
+//
+// Returns:
+// Boolean - True if the response contains all the data for saving
+Function FillPhotoSavingParameters(Val UploadWay, Val Response, SaveParameters)
+
+    Way = UploadWay.Way;
+
+    If Way = "ResponseFields" Then
+
+        PhotoField = UploadWay.PhotoField;
+
+        If Not ValueIsFilled(Response["hash"]) Or Not ValueIsFilled(Response[PhotoField]) Then
+            Return False;
+        EndIf;
+
+        SaveParameters.Insert("hash"     , Response["hash"]);
+        SaveParameters.Insert(PhotoField , Response[PhotoField]);
+
+        Host = Response["server"];
+
+        If ValueIsFilled(Host) Then
+            SaveParameters.Insert("server", OPI_Tools.NumberToString(Host));
+        EndIf;
+
+        Album = Response["aid"];
+
+        If ValueIsFilled(Album) Then
+            SaveParameters.Insert("aid", OPI_Tools.NumberToString(Album));
+        EndIf;
+
+    ElsIf Way = "FullResponse" Then
+
+        If Not ValueIsFilled(Response["album_id"]) Or Not ValueIsFilled(Response["meta"]) Then
+            Return False;
+        EndIf;
+
+        SaveParameters.Insert("upload_response", OPI_Tools.JSONString(Response, , False));
+
+    Else
+
+        UploadResult = OPI_Tools.GetOr(Response, "response.upload_result", Undefined);
+
+        If UploadResult = Undefined Then
+            Return False;
+        EndIf;
+
+        SaveParameters.Insert("upload_results", UploadResult);
+
+    EndIf;
+
+    Return True;
+
+EndFunction
+
+// Get image ID
+// Uploads a photo and returns the ID of the saved photo
+//
+// Parameters:
+// Image - String, BinaryData - Image file
+// Parameters - Structure - Request parameters
+// View - String - Upload type. See UploadPhotoToServer
+//
+// Returns:
+// String - Photo ID. If the photo failed to upload, the VK or upload server response is returned
+Function GetImageID(Val Image, Val Parameters, Val View)
+
+    Response = UploadPhotoToServer(Image, Parameters, View);
+
+    PhotoID = OPI_Tools.GetOr(Response, "response.photo_id", Undefined);
+
+    If PhotoID = Undefined Then
+        Return Response;
+    EndIf;
+
+    Return OPI_Tools.NumberToString(PhotoID);
+
+EndFunction
+
+// Get image map
+// Uploads a photo to the wall and returns the first photo from the response
+//
+// Parameters:
+// Image - String, BinaryData - Image file
+// Parameters - Structure - Request parameters
+// View - String - Upload type. See UploadPhotoToServer
+//
+// Returns:
+// Map Of KeyAndValue - Photo with the id, owner_id and other fields. If the photo failed to upload, the VK or upload server response is returned
+Function GetImageMap(Val Image, Val Parameters, Val View)
+
+    Response = UploadPhotoToServer(Image, Parameters, View);
+
+    Photos = OPI_Tools.GetOr(Response, "response", Undefined);
+
+    If TypeOf(Photos) <> Type("Array") Or Photos.Count() = 0 Then
+        Return Response;
+    EndIf;
+
+    Return Photos[0];
+
+EndFunction
+
+// Get product parameters map
+// Returns a map of the Russian product description field names to the parameters of the market.add and market.edit methods
+//
+// Returns:
+// Map Of String - Key - product description field, Value - VK method parameter
 Function GetProductParameterMapping()
 
-    Fields = New Map();
-    Fields.Insert("Name"             , "name");
-    Fields.Insert("Description"      , "description");
-    Fields.Insert("Category"         , "category_id");
-    Fields.Insert("Price"            , "price");
-    Fields.Insert("OldPrice"         , "old_price");
-    Fields.Insert("URL"              , "url");
-    Fields.Insert("MainInGroup"      , "is_main_variant");
-    Fields.Insert("Width"            , "dimension_width");
-    Fields.Insert("Height"           , "dimension_height");
-    Fields.Insert("Depth"            , "dimension_length");
-    Fields.Insert("Weight"           , "weight");
-    Fields.Insert("SKU"              , "sku");
-    Fields.Insert("AvailableBalance" , "stock_amount");
+    Fields = New Map;
+    Fields.Insert("Name"            , "name");
+    Fields.Insert("Description"     , "description");
+    Fields.Insert("Category"        , "category_id");
+    Fields.Insert("Price"           , "price");
+    Fields.Insert("OldPrice"        , "old_price");
+    Fields.Insert("URL"             , "url");
+    Fields.Insert("MainInGroup"     , "is_main_variant");
+    Fields.Insert("Width"           , "dimension_width");
+    Fields.Insert("Height"          , "dimension_height");
+    Fields.Insert("Depth"           , "dimension_length");
+    Fields.Insert("Weight"          , "weight");
+    Fields.Insert("SKU"             , "sku");
+    Fields.Insert("AvailableBalance", "stock_amount");
 
     Return Fields;
 
 EndFunction
+
+// Fills product request parameters
+// Uploads the product photo and transfers the product description fields to the method parameters
+//
+// Parameters:
+// ProductDescription - Map, Structure - Product description. See GetProductDescription
+// Parameters - Structure - Request parameters to which the fields are added
+//
+// Returns:
+// Undefined - Photos are uploaded, the request can be sent. Otherwise, the VK or upload server error response is returned
+Function FillProductRequestFields(Val ProductDescription, Parameters)
+
+    MainPhoto = OPI_Tools.GetOr(ProductDescription, "MainPhoto", Undefined);
+
+    If ValueIsFilled(MainPhoto) Then
+
+        // !IRPSkip
+        PhotoID = GetImageID(MainPhoto, Parameters, "Product");
+
+        If TypeOf(PhotoID) <> Type("String") Then
+            Return PhotoID;
+        EndIf;
+
+        Parameters.Insert("main_photo_id", PhotoID);
+
+    EndIf;
+
+    AdditionalPhotos = OPI_Tools.GetOr(ProductDescription, "AdditionalPhotos", Undefined);
+
+    If TypeOf(AdditionalPhotos) = Type("Array") And AdditionalPhotos.Count() > 0 Then
+
+        PhotosID = New Array;
+
+        For Each Photo In AdditionalPhotos Do
+
+            // !IRPSkip
+            PhotoID = GetImageID(Photo, Parameters, "Product");
+
+            If TypeOf(PhotoID) <> Type("String") Then
+                Return PhotoID;
+            EndIf;
+
+            PhotosID.Add(PhotoID);
+
+        EndDo;
+
+        Parameters.Insert("photo_ids", StrConcat(PhotosID, ","));
+
+    EndIf;
+
+    PropertyValues = OPI_Tools.GetOr(ProductDescription, "PropertyValues", Undefined);
+
+    If ValueIsFilled(PropertyValues) Then
+        Parameters.Insert("variant_ids", OPI_Tools.NumberToString(PropertyValues));
+    EndIf;
+
+    For Each Field In GetProductParameterMapping() Do
+
+        Value = OPI_Tools.GetOr(ProductDescription, Field.Key, Undefined);
+
+        If Value <> Undefined Then
+            Parameters.Insert(Field.Value, Value);
+        EndIf;
+
+    EndDo;
+
+    Return Undefined;
+
+EndFunction
+
+// Adds product categories
+// Traverses the category tree and adds each category to the "ID map - name"
+//
+// Parameters:
+// Categories - Array - Items of response.items or subcategories
+// CategoryMap - Map - Map to fill
+Procedure AddProductCategories(Val Categories, CategoryMap)
+
+    For Each Category In Categories Do
+
+        CategoryID = OPI_Tools.GetOr(Category, "id", Undefined);
+        Name       = OPI_Tools.GetOr(Category, "name", Undefined);
+
+        If CategoryID <> Undefined And Name <> Undefined Then
+            CategoryMap.Insert(CategoryID, Name);
+        EndIf;
+
+        NestedCategories = OPI_Tools.GetOr(Category, "subcategories", Undefined);
+
+        If TypeOf(NestedCategories) = Type("Array") Then
+            AddProductCategories(NestedCategories, CategoryMap);
+        EndIf;
+
+    EndDo;
+
+EndProcedure
 
 Function ProductManagement(Val ProductDescription, Val ProductID = "", Val Selection = "", Val Parameters = "")
 
@@ -1856,40 +2024,35 @@ Function ProductManagement(Val ProductDescription, Val ProductID = "", Val Selec
     OPI_TypeConversion.GetCollection(ProductDescription);
 
     Parameters_ = GetStandardParameters(Parameters);
-    Parameters_.Insert("v", "5.199");
-
-    Response_ = "response";
 
     // !IRPSkip
-    FillProductRequestFields(ProductDescription, Parameters_);
+    // !IRPSkip
+    Error = FillProductRequestFields(ProductDescription, Parameters_);
+
+    If Error <> Undefined Then
+        Return Error;
+    EndIf;
 
     If ValueIsFilled(ProductID) Then
         Parameters_.Insert("item_id", ProductID);
-        Method = "edit";
+        Method = "market.edit";
     Else
-        Method = "add";
+        Method = "market.add";
     EndIf;
 
-    Response = OPI_HTTPRequests.Get("api.vk.com/method/market." + Method, Parameters_);
-    Body     = OPI_AdvancedCall.NormalizeIntermediateResult(Response);
-    Result   = Body[Response_];
+    Response = ExecuteAPIMethod(Method, Parameters_);
 
-    If Not ValueIsFilled(ProductID) And ValueIsFilled(Result) Then
-
-        ProductID = Result["market_item_id"];
-
-        If Not ValueIsFilled(ProductID) Then
-            Return Response;
-        EndIf;
-
-    Else
+    If ValueIsFilled(ProductID) Or Not ValueIsFilled(Selection) Then
         Return Response;
     EndIf;
 
-    If ValueIsFilled(Selection) And ValueIsFilled(ProductID) Then
-        // !IRPSkip
-        AddProductToCollection(ProductID, Selection, Parameters_);
+    CreatedProductID = OPI_Tools.GetOr(Response, "response.market_item_id", Undefined);
+
+    If CreatedProductID = Undefined Then
+        Return Response;
     EndIf;
+
+    AddProductToCollection(CreatedProductID, Selection, Parameters);
 
     Return Response;
 
@@ -1907,61 +2070,69 @@ Function SelectionManagement(Val Name
     OPI_TypeConversion.GetBoolean(Main);
     OPI_TypeConversion.GetBoolean(Hidden);
 
-    // !IRPSkip
     Parameters_ = GetStandardParameters(Parameters);
-    Response = AddImageParameter(Image, SelectionID, Parameters_);
 
-    If ValueIsFilled(Response) Then
-        Return Response;
+    // !IRPSkip
+    // !IRPSkip
+    Error = AddImageParameter(Image, SelectionID, Parameters_);
+
+    If Error <> "" Then
+        Return Error;
     EndIf;
 
-    Parameters_.Insert("title"      , Name);
-    Parameters_.Insert("main_album" , ?(Main   , 1, 0));
-    Parameters_.Insert("is_hidden"  , ?(Hidden , 1, 0));
+    Parameters_.Insert("title"     , Name);
+    Parameters_.Insert("main_album", ?(Main   , 1, 0));
+    Parameters_.Insert("is_hidden" , ?(Hidden , 1, 0));
 
     If ValueIsFilled(SelectionID) Then
         Parameters_.Insert("album_id", SelectionID);
-        Method = "editAlbum";
+        Method = "market.editAlbum";
     Else
-        Method = "addAlbum";
+        Method = "market.addAlbum";
     EndIf;
 
-    Response = OPI_HTTPRequests.Get("api.vk.com/method/market." + Method, Parameters_);
-
-    Return Response;
+    Return ExecuteAPIMethod(Method, Parameters_);
 
 EndFunction
 
+// Adds a selection image parameter
+// Uploads a new selection image or takes the image of the existing selection and adds photo_id to the parameters
+//
+// Parameters:
+// Image - String, BinaryData - New selection image. If empty, the image is taken from the existing selection
+// SelectionID - String - Existing selection ID
+// Parameters - Structure - Request parameters to which photo_id is added
+//
+// Returns:
+// String - Empty string if photo_id is added or not needed. Otherwise, the VK or upload server error response is returned
 Function AddImageParameter(Val Image, Val SelectionID, Parameters)
-
-    PhotoID_ = "photo_id";
 
     If ValueIsFilled(Image) Then
 
         // !IRPSkip
         PhotoID = GetImageID(Image, Parameters, "Product");
 
-        If Not TypeOf(PhotoID) = Type("String") Then
+        If TypeOf(PhotoID) <> Type("String") Then
             Return PhotoID;
         EndIf;
 
-        Parameters.Insert(PhotoID_, PhotoID);
+        Parameters.Insert("photo_id", PhotoID);
 
-    Else
+    ElsIf ValueIsFilled(SelectionID) Then
 
-        If ValueIsFilled(SelectionID) Then
+        // !IRPSkip
+        Selections = GetSelectionArray(SelectionID, Parameters);
 
-            // !IRPSkip
-            Selections = GetSelectionArray(SelectionID, Parameters);
+        If TypeOf(Selections) <> Type("Array") Then
+            Return Selections;
+        EndIf;
 
-            If Not TypeOf(Selections) = Type("Array") Then
-                Return Selections;
-            EndIf;
+        If Selections.Count() > 0 Then
 
-            If Not Selections.Count() = 0 Then
-                PhotoID               = Selections[0]["photo"]["id"];
-                OPI_TypeConversion.GetLine(PhotoID);
-                Parameters.Insert(PhotoID_, PhotoID);
+            PhotoID = OPI_Tools.GetOr(Selections[0], "photo.id", Undefined);
+
+            If PhotoID <> Undefined Then
+                Parameters.Insert("photo_id", OPI_Tools.NumberToString(PhotoID));
             EndIf;
 
         EndIf;
@@ -1972,250 +2143,28 @@ Function AddImageParameter(Val Image, Val SelectionID, Parameters)
 
 EndFunction
 
-Function FillPhotoUploadParameters(Val Method, Val Response, Parameters)
+// Get array of selections
+// Returns an array of selections from the market.getAlbumById response
+//
+// Parameters:
+// Selections - String, Array - Selection IDs
+// Parameters - Structure - Request parameters
+//
+// Returns:
+// Array of Map - selections. If VK returned an error, its response is returned
+Function GetSelectionArray(Val Selections, Val Parameters = "")
 
-    Response_      = "response";
-    Way            = Method["Way"];
-    StandardMethod = 1;
-    NewMethod      = 2;
+    Response = GetSelectionsByID(Selections, Parameters);
 
-    If Way = StandardMethod Then
+    SelectionArray = OPI_Tools.GetOr(Response, "response.items", Undefined);
 
-        Result = FillParametersStandardWay(Method, Response, Parameters);
-
-        If Result <> Undefined Then
-            Return Result;
-        EndIf;
-
-    ElsIf Way = NewMethod Then
-
-        If Not ValueIsFilled(Response["album_id"]) Or Not ValueIsFilled(Response["meta"]) Then
-            Return False;
-        EndIf;
-
-        Parameters.Insert("upload_response", OPI_Tools.JSONString(Response, , False));
-
-    Else
-
-        UploadResponse = Response[Response_];
-
-        If Not ValueIsFilled(UploadResponse) Then
-            Return False;
-        EndIf;
-
-        UploadResult = UploadResponse["upload_result"];
-
-        If Not ValueIsFilled(UploadResult) Then
-            Return False;
-        EndIf;
-
-        Parameters.Insert("upload_results", UploadResult);
-
+    If TypeOf(SelectionArray) <> Type("Array") Then
+        Return Response;
     EndIf;
 
-    Return True;
+    Return SelectionArray;
 
 EndFunction
-
-Function FillParametersStandardWay(Val Method, Val Response, Parameters)
-
-    Hash  = "hash";
-    Serv  = "server";
-    Aid   = "aid";
-    Photo = Method["Photo"];
-
-    PhotoID = Response[Photo];
-
-    If Not ValueIsFilled(PhotoID) Then
-        Return False;
-    EndIf;
-
-    Parameters.Insert(Hash , Response[Hash]);
-    Parameters.Insert(Photo, Response[Photo]);
-
-    PhotoServer = Response.Get(Serv);
-
-    If ValueIsFilled(PhotoServer) Then
-        PhotoServer = OPI_Tools.NumberToString(PhotoServer);
-        Parameters.Insert(Serv, PhotoServer);
-    EndIf;
-
-    Identifier = Response.Get(Aid);
-
-    If ValueIsFilled(Identifier) Then
-        Identifier = OPI_Tools.NumberToString(Identifier);
-        Parameters.Insert(Aid , Identifier);
-    EndIf;
-
-    Return Undefined;
-
-EndFunction
-
-Procedure FillProductRequestFields(Val ProductDescription, Parameters)
-
-    Response_       = "response";
-    MainPhoto       = ProductDescription["MainPhoto"];
-    AdditionalPhoto = ProductDescription["AdditionalPhotos"];
-    Properties      = ProductDescription["PropertyValues"];
-
-    If ValueIsFilled(MainPhoto) Then
-
-        Response = UploadPhotoToServer(MainPhoto, Parameters, "Product");
-        Response = OPI_AdvancedCall.NormalizeIntermediateResult(Response);
-        Result   = Response[Response_];
-
-        If ValueIsFilled(Result) Then
-
-            PhotoID = Result["photo_id"];
-
-            If Not ValueIsFilled(PhotoID) Then
-                Return;
-            EndIf;
-
-        Else
-            Return;
-        EndIf;
-
-        PhotoID = OPI_Tools.NumberToString(PhotoID);
-        Parameters.Insert("main_photo_id", PhotoID);
-
-    EndIf;
-
-    If TypeOf(Properties) = Type("Array") Then
-
-        Properties_ = New Array;
-
-        For Each Property In Properties Do
-            Properties_.Add(OPI_Tools.NumberToString(Property));
-        EndDo;
-
-        Properties = StrConcat(Properties_, ",");
-
-    EndIf;
-
-    If ValueIsFilled(Properties) Then
-        Parameters.Insert("variant_ids", OPI_Tools.NumberToString(Properties));
-    EndIf;
-
-    AddAdditionalProductPhotos(AdditionalPhoto, Parameters);
-
-    For Each Field In GetProductParameterMapping() Do
-
-        Value = ProductDescription[Field.Key];
-
-        If Value <> Undefined Then
-            Parameters.Insert(Field.Value, ProductDescription[Field.Key]);
-        EndIf;
-
-    EndDo;
-
-EndProcedure
-
-Procedure AddAdditionalProductPhotos(Val PhotoArray, Parameters)
-
-    If TypeOf(PhotoArray) = Type("Array") Then
-        If PhotoArray.Count() > 0 Then
-
-            PhotoString = "";
-
-            For Each Photo In PhotoArray Do
-
-                PhotoID = GetImageID(Photo, Parameters, "Product");
-
-                If Not TypeOf(PhotoID) = Type("String") Then
-                    Return;
-                EndIf;
-
-                PhotoString = PhotoString + PhotoID + ",";
-
-            EndDo;
-
-            PhotoString = Left(PhotoString, StrLen(PhotoString) - 1);
-            Parameters.Insert("photo_ids", PhotoString);
-        EndIf;
-    EndIf;
-
-EndProcedure
-
-Procedure GetProductListRecursively(ProductsArray, Parameters, Shift = 0)
-
-    MaxInRequest = 200;
-    Response     = OPI_HTTPRequests.Get("api.vk.com/method/market.get", Parameters);
-    Response     = OPI_AdvancedCall.NormalizeIntermediateResult(Response);
-    Products     = Response["response"]["items"];
-
-    If Products.Count() = 0 Then
-        Return;
-    EndIf;
-
-    For Each Product In Products Do
-        ProductsArray.Add(Product);
-    EndDo;
-
-    Shift = Shift + MaxInRequest;
-    Parameters.Insert("offset", Shift);
-    GetProductListRecursively(ProductsArray, Parameters, Shift);
-
-EndProcedure
-
-Procedure GetAlbumListRecursively(ArrayOfAlbums, Parameters, Shift = 0)
-
-    Response_    = "response";
-    MaxInRequest = 100;
-    Response     = OPI_HTTPRequests.Get("api.vk.com/method/market.getAlbums", Parameters);
-    Response     = OPI_AdvancedCall.NormalizeIntermediateResult(Response);
-    Albums       = Response[Response_]["items"];
-
-    If Albums.Count() = 0 Then
-        Return;
-    EndIf;
-
-    For Each Album In Albums Do
-        ArrayOfAlbums.Add(Album);
-    EndDo;
-
-    Shift = Shift + MaxInRequest;
-    Parameters.Insert("offset", Shift);
-    GetAlbumListRecursively(ArrayOfAlbums, Parameters, Shift);
-
-EndProcedure
-
-Procedure GetOrderListRecursively(ArrayOfOrders, Parameters, Shift = 0)
-
-    Response_    = "response";
-    MaxInRequest = 50;
-    Response     = OPI_HTTPRequests.Get("api.vk.com/method/market.getGroupOrders", Parameters);
-    Response     = OPI_AdvancedCall.NormalizeIntermediateResult(Response);
-
-    If TypeOf(Response) <> Type("Map") Then
-        Return;
-    EndIf;
-
-    Result = Response[Response_];
-
-    If TypeOf(Result) <> Type("Map") Then
-        Return;
-    EndIf;
-
-    Orders = Result["items"];
-
-    If TypeOf(Orders) <> Type("Array") Or Orders.Count() = 0 Then
-        Return;
-    EndIf;
-
-    For Each Order In Orders Do
-        ArrayOfOrders.Add(Order);
-    EndDo;
-
-    If Orders.Count() < MaxInRequest Then
-        Return;
-    EndIf;
-
-    Shift = Shift + MaxInRequest;
-    Parameters.Insert("offset", Shift);
-    GetOrderListRecursively(ArrayOfOrders, Parameters, Shift);
-
-EndProcedure
 
 #EndRegion
 
