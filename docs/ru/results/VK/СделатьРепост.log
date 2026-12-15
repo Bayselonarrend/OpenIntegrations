@@ -1,11 +1,21 @@
 ﻿{
  "response": {
   "success": 1,
-  "post_id": 14507,
+  "post_id": 14569,
   "reposts_count": 3,
   "likes_count": 10,
   "wall_repost_count": 1,
   "mail_repost_count": 2,
+  "reactions": {
+   "count": 10,
+   "items": [
+    {
+     "id": 0,
+     "count": 10
+    }
+   ],
+   "user_reaction": 0
+  },
   "badges": {
    "type": 11,
    "id": 2571,
