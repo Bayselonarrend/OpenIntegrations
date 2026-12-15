@@ -140,9 +140,7 @@
 	КонецЕсли;
 	
 	Если ЗагружатьАртефакты Тогда
-
-		Обработчик = Новый DraftMethods(ДанныеПроекта);
-		
+	
 		CommonTools.СообщитьПроцесс("Upload to GitHub, YandexDisk and S3");
 		
 		ПолеТокенаYD  = ДанныеПроекта.ПолучитьЗначениеНастройки("sourcecraft.diskTokenField");
