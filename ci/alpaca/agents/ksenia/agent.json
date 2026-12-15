@@ -5,13 +5,22 @@
   "gender": "female",
   "email": "ksenia.alpaca@openintegrations.dev",
   "credential": "gitksenia",
-  "models": [
-    { "model": "kimi-code/k3.1-pro", "provider": ["acpRegistry_kimi_code"], "thinking": "thinking" },
-    { "model": "glm-5.4", "provider": ["acpRegistry_glm_agent"], "thinking": "thought_level" },
-    { "model": "grok-4.7", "provider": ["cursor", "grok"], "thinking": "reasoning_effort" },
-    { "model": "qwen4-max(qwen-subscription)", "provider": ["acpRegistry_qwen_code"] },
-    { "model": "cline-pass/deepseek-v4-pro", "provider": ["acpRegistry_cline"] }
-  ],
+  "models": {
+    "hard": [
+      { "model": "kimi-code/k3.1-pro", "provider": ["acpRegistry_kimi_code"], "thinking": "thinking" },
+      { "model": "glm-5.4", "provider": ["acpRegistry_glm_agent"], "thinking": "thought_level" },
+      { "model": "grok-4.7", "provider": ["cursor", "grok"], "thinking": "reasoning_effort" },
+      { "model": "qwen4-max(qwen-subscription)", "provider": ["acpRegistry_qwen_code"] },
+      { "model": "cline-pass/deepseek-v4-pro", "provider": ["acpRegistry_cline"] }
+    ],
+    "easy": [
+      { "model": "kimi-code/kimi-for-coding", "provider": ["acpRegistry_kimi_code"] },
+      { "model": "glm-5.3-flash", "provider": ["acpRegistry_glm_agent"], "thinking": "thought_level" },
+      { "model": "composer-2.5", "provider": ["cursor", "grok"] },
+      { "model": "qwen3.8-flash(qwen-subscription)", "provider": ["acpRegistry_qwen_code"], "thinking": "reasoning_effort" },
+      { "model": "cline-pass/deepseek-v4.1-flash", "provider": ["acpRegistry_cline"] }
+    ]
+  },
   "thinking": "high",
   "role": "analyst",
   "approve": true,

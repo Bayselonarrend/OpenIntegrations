@@ -11,8 +11,10 @@ if A.env("PATH") == "" then A.die("PATH is empty") end
 
 local agent = A.agent(A.env("ALPACA_AGENT"))
 local mode = A.trim(A.read(A.out .. "/mode.txt") or ""):lower()
--- Mechanical modes decide little: low reasoning there saves tokens.
-local mechanical = { ["translate-dict"] = true, ["pick-tests"] = true, ["explain-build"] = true }
+-- Mechanical modes use the cheaper model set with low reasoning.
+local easyModes = { ["translate-dict"] = true, ["pick-tests"] = true, ["explain-build"] = true }
+local level = easyModes[mode] and "easy" or "hard"
+local models = (agent.models or {})[level] or {}
 
 -- Cline reads its MCP servers from its own file, never from the ACP session, so it
 -- gets this file with exactly the servers of the agent (prepare-mcp.lua writes it).
@@ -113,7 +115,7 @@ end
 -- A session that dies before the first print leaves the job a bare exit code.
 -- Name the agent, mode and model count up front so a silent stop is debuggable.
 print("run-t3: agent " .. agent.id .. ", mode " .. (mode ~= "" and mode or "session")
-    .. ", models " .. tostring(#(agent.models or {})))
+    .. ", level " .. level .. ", models " .. tostring(#models))
 local project = A.trim(A.read(A.out .. "/t3-project.txt") or "")
 if project ~= "" then
     local servers = table.concat(T.project_servers(project), ", ")
@@ -122,7 +124,7 @@ end
 io.stdout:flush()
 
 local function try_models()
-    for _, want in ipairs(agent.models or {}) do
+    for _, want in ipairs(models) do
         local instance = T.instance(want.provider)
         if instance and cline_provider(instance) and not A.isfile(clineFile) then
             print("Model skipped: missing Cline MCP settings for " .. want.model)
@@ -140,7 +142,7 @@ local function try_models()
             end
             local options = billing_options(instance, want.model)
             if want.thinking and want.thinking ~= "" and agent.thinking and agent.thinking ~= "" then
-                local effort = mechanical[mode] and "low" or agent.thinking
+                local effort = easyModes[mode] and "low" or agent.thinking
                 if effort == "medium" and tostring(want.model):match("^kimi%-code/") then effort = "high" end
                 options[#options + 1] = { id = want.thinking, value = effort }
             end
