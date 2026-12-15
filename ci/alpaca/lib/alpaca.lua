@@ -466,14 +466,10 @@ end
 function A.hide_overlay()
     local gitdir = A.git_dir()
     if not gitdir then return end
-    local paths = {
-        "ci/alpaca",
-        "src/addins/sync-addins.bat",
-        "src/addins/sync-addins.sh",
-        "src/addins/publish-addins.lua",
-    }
+    local paths = { "ci/alpaca" }
     local treeArgs = { "git", "ls-tree", "-r", "--name-only", "origin/main", "--" }
     local listArgs = { "git", "ls-files", "--" }
+    for _, path in ipairs(A.tooling()) do paths[#paths + 1] = path end
     for _, path in ipairs(paths) do
         treeArgs[#treeArgs + 1] = path
         listArgs[#listArgs + 1] = path
@@ -510,6 +506,58 @@ function A.hide_overlay()
     for _, pattern in ipairs(patterns) do kept[#kept + 1] = pattern end
     kept[#kept + 1] = "# end alpaca overlay"
     A.write(file, table.concat(kept, "\n") .. "\n")
+end
+
+-- Files outside ci/alpaca that the job runs from main while the workspace is on
+-- the issue branch: the add-in tooling and the conversion script of the MCP
+-- convert_ru_os. The branch keeps its copy from the day it was cut, and a fix on
+-- main must reach the job without a merge (AlpacaWork #131: the entry point of
+-- ConvertRu.os was fixed on main, the branch still had the broken one).
+function A.tooling()
+    return {
+        "src/addins/sync-addins.bat",
+        "src/addins/sync-addins.sh",
+        "src/addins/publish-addins.lua",
+        "ci/os/ConvertRu.os",
+    }
+end
+
+-- Puts main's copies of A.tooling() into the working tree and hides them from git
+-- with the skip-worktree bit. A file the branch does not track stays untracked and
+-- is excluded by A.hide_overlay. Returns the git exit code, 0 when all is done.
+function A.overlay_tooling()
+    local paths = A.tooling()
+    for _, path in ipairs(paths) do
+        local marked, code = A.capture({ "git", "ls-files", "-v", "--", path })
+        if code ~= 0 then return code end
+        for _, line in ipairs(A.lines(marked)) do
+            if line:sub(1, 2) == "S " then
+                code = A.run({ "git", "update-index", "--no-skip-worktree", "--", line:sub(3) })
+                if code ~= 0 then return code end
+            end
+        end
+    end
+    local checkoutArgs = { "git", "checkout", "-f", "origin/main", "--" }
+    local resetArgs = { "git", "reset", "-q", "HEAD", "--" }
+    local listArgs = { "git", "ls-files", "--" }
+    for _, path in ipairs(paths) do
+        checkoutArgs[#checkoutArgs + 1] = path
+        resetArgs[#resetArgs + 1] = path
+        listArgs[#listArgs + 1] = path
+    end
+    local code = A.run(checkoutArgs)
+    if code ~= 0 then return code end
+    code = A.run(resetArgs)
+    if code ~= 0 then return code end
+    local tracked, trackedCode = A.capture(listArgs)
+    if trackedCode ~= 0 then return trackedCode end
+    for _, file in ipairs(A.lines(tracked)) do
+        if file ~= "" then
+            code = A.run({ "git", "update-index", "--skip-worktree", "--", file })
+            if code ~= 0 then return code end
+        end
+    end
+    return 0
 end
 
 -- A killed fetch --depth or --deepen leaves this file, and the next fetch stops.

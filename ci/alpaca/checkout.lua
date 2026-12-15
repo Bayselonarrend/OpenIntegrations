@@ -66,19 +66,9 @@ for _, file in ipairs(A.lines(listed)) do
     end
 end
 
-local tooling = {
-    "src/addins/sync-addins.bat",
-    "src/addins/sync-addins.sh",
-    "src/addins/publish-addins.lua",
-}
-clear_skip("src/addins/sync-addins.bat")
-clear_skip("src/addins/sync-addins.sh")
-clear_skip("src/addins/publish-addins.lua")
-git({ "git", "checkout", "-f", "origin/main", "--", tooling[1], tooling[2], tooling[3] })
-git({ "git", "reset", "-q", "HEAD", "--", tooling[1], tooling[2], tooling[3] })
-for _, file in ipairs(tooling) do
-    git({ "git", "update-index", "--skip-worktree", "--", file })
-end
+-- Add-in tooling and the conversion script of the MCP methods run from main too.
+local overlay = A.overlay_tooling()
+if overlay ~= 0 then os.exit(overlay) end
 A.hide_overlay()
 
 A.rmtree(A.out)

@@ -41,24 +41,7 @@ for _, file in ipairs(A.lines(files)) do
     end
 end
 
-local tooling = {
-    "src/addins/sync-addins.bat",
-    "src/addins/sync-addins.sh",
-    "src/addins/publish-addins.lua",
-}
-for _, path in ipairs(tooling) do
-    local marked, markedCode = A.capture({ "git", "ls-files", "-v", "--", path })
-    if markedCode ~= 0 then os.exit(markedCode) end
-    for _, line in ipairs(A.lines(marked)) do
-        if line:sub(1, 2) == "S " then
-            git({ "git", "update-index", "--no-skip-worktree", "--", line:sub(3) })
-        end
-    end
-end
-git({ "git", "checkout", "-f", "origin/main", "--", tooling[1], tooling[2], tooling[3] })
-git({ "git", "reset", "-q", "HEAD", "--", tooling[1], tooling[2], tooling[3] })
-for _, file in ipairs(tooling) do
-    git({ "git", "update-index", "--skip-worktree", "--", file })
-end
+local overlay = A.overlay_tooling()
+if overlay ~= 0 then os.exit(overlay) end
 A.hide_overlay()
 os.exit(0)
