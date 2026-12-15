@@ -91,10 +91,13 @@ end
 local title = "Alpaca " .. agent.id .. " " .. (mode ~= "" and mode or "session")
     .. " #" .. A.env("ALPACA_ISSUE") .. " cycle " .. A.env("ALPACA_CYCLE")
 
--- The models go in the order of agent.json. One that cannot run now counts as absent:
--- the provider is switched off in T3 Code, or the session failed before it did anything.
+-- The models go in the order of agent.json. A provider that is switched off or cannot
+-- start is skipped. A session that failed after doing work also falls through after
+-- its cancellation retries, but its files and session decisions are left intact.
 -- A `cancelled` run gets up to two more turns on the same thread: the provider stream
 -- sometimes drops mid-turn, and the next turn continues from what is already done.
+-- Cline can also return stopReason=cancelled after MCP calls or file changes, so an
+-- unchanged tree is not a reason to abandon the session's context.
 local before = trace()
 local code = 1
 local used = nil
@@ -145,17 +148,21 @@ local function try_models()
                 print("Cline billing pinned: provider=" .. (pass and "cline-pass" or "cline") .. " for " .. want.model)
             end
             local tries = 0
-            while code == 1 and result and result.status == "cancelled" and trace() == before and tries < 2 do
+            while code == 1 and result and result.status == "cancelled" and tries < 2 do
                 tries = tries + 1
                 print("The session was cancelled, continuing the same thread (" .. tries .. ")")
                 code, result = T.resume(result.threadId, "The run was interrupted. Continue the task from where it stopped.")
             end
             io.stdout:flush()
-            if code ~= 1 or trace() ~= before then return end
+            if code ~= 1 then return end
             if result and result.threadId then
                 print(T.show(result.threadId, 4))
             end
-            print("Model skipped: " .. want.model .. " failed before it did anything")
+            if trace() ~= before then
+                print("Model stopped after doing work: " .. want.model)
+            else
+                print("Model skipped: " .. want.model .. " failed before it did anything")
+            end
         end
         io.stdout:flush()
     end
