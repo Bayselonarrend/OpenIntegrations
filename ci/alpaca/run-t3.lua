@@ -21,6 +21,24 @@ local function cline_provider(instance)
     return instance == "acpRegistry_cline" or instance:match("^acpRegistry_cline_") ~= nil
 end
 
+-- Cline reads MCP only from CLINE_MCP_SETTINGS_PATH in its own process env and
+-- ignores the mcpServers of the ACP session. T3 Code reuses a live Cline process
+-- (and its --cline-hub-daemon) across sessions (ProviderSessionManager.releaseIfStillIdle),
+-- so a process started before this job wrote the variable keeps the old environment:
+-- the alpaca MCP never starts and `say` is unavailable (AlpacaPipelines #119).
+-- Kill the live Cline processes AFTER prepare_environment wrote the variable, so T3
+-- Code respawns them with the environment that carries CLINE_MCP_SETTINGS_PATH.
+local function cline_respawn(instance)
+    if not cline_provider(instance) then return end
+    if A.windows then
+        A.exec("taskkill /F /IM cline.exe >nul 2>&1")
+    else
+        A.exec("pkill -f 'cline.*--acp' >/dev/null 2>&1; pkill -f 'cline-hub-daemon' >/dev/null 2>&1")
+    end
+    -- Give T3 Code a moment to notice the process died before the session starts.
+    A.sleep(2)
+end
+
 -- Cline starts a session on its usage-billing provider; only the `cline-pass/...`
 -- model slug moves it to the subscription, and the agent pays per token otherwise.
 -- Pin the option the same way the model is pinned, so a session never bills.
@@ -73,13 +91,25 @@ end
 local title = "Alpaca " .. agent.id .. " " .. (mode ~= "" and mode or "session")
     .. " #" .. A.env("ALPACA_ISSUE") .. " cycle " .. A.env("ALPACA_CYCLE")
 
--- The models go in the order of agent.json. One that cannot run now counts as absent:
--- the provider is switched off in T3 Code, or the session failed before it did anything.
+-- The models go in the order of agent.json. A provider that is switched off or cannot
+-- start is skipped. A session that failed after doing work also falls through after
+-- its cancellation retries, but its files and session decisions are left intact.
 -- A `cancelled` run gets up to two more turns on the same thread: the provider stream
 -- sometimes drops mid-turn, and the next turn continues from what is already done.
+-- Cline can also return stopReason=cancelled after MCP calls or file changes, so an
+-- unchanged tree is not a reason to abandon the session's context.
+-- A provider also stops a turn at its request limit and keeps the thread with its
+-- tool results ("send a message to continue"): the same two turns finish the task
+-- or at least the decision the agent had already taken (AlpacaWork #129).
 local before = trace()
 local code = 1
 local used = nil
+local function turn_limit(result)
+    local err = tostring(result and result.error or "")
+    return err:find("request limit", 1, true) ~= nil
+        or err:find("turn limit", 1, true) ~= nil
+        or err:find("send a message to continue", 1, true) ~= nil
+end
 -- A session that dies before the first print leaves the job a bare exit code.
 -- Name the agent, mode and model count up front so a silent stop is debuggable.
 print("run-t3: agent " .. agent.id .. ", mode " .. (mode ~= "" and mode or "session")
@@ -101,6 +131,13 @@ local function try_models()
         else
             local path = A.abspath(dir .. "/deny") .. (A.windows and ";" or ":") .. A.env("PATH")
             T.prepare_environment(instance, path, cline_provider(instance) and clineFile or nil)
+            if cline_provider(instance) then
+                -- Confirm the variable actually reached settings.json before relying on it.
+                local seen = T.provider_env(instance, "CLINE_MCP_SETTINGS_PATH")
+                print("Cline MCP settings path in provider env: " .. (seen ~= "" and seen or "(MISSING)"))
+                -- Respawn the live Cline process so it picks up that environment.
+                cline_respawn(instance)
+            end
             local options = billing_options(instance, want.model)
             if want.thinking and want.thinking ~= "" and agent.thinking and agent.thinking ~= "" then
                 local effort = mechanical[mode] and "low" or agent.thinking
@@ -122,17 +159,27 @@ local function try_models()
                 print("Cline billing pinned: provider=" .. (pass and "cline-pass" or "cline") .. " for " .. want.model)
             end
             local tries = 0
-            while code == 1 and result and result.status == "cancelled" and trace() == before and tries < 2 do
+            while code == 1 and result and tries < 2
+                and (result.status == "cancelled" or turn_limit(result)) do
                 tries = tries + 1
-                print("The session was cancelled, continuing the same thread (" .. tries .. ")")
-                code, result = T.resume(result.threadId, "The run was interrupted. Continue the task from where it stopped.")
+                if result.status == "cancelled" then
+                    print("The session was cancelled, continuing the same thread (" .. tries .. ")")
+                    code, result = T.resume(result.threadId, "The run was interrupted. Continue the task from where it stopped.")
+                else
+                    print("The session hit the provider's request limit, continuing the same thread (" .. tries .. ")")
+                    code, result = T.resume(result.threadId, "The turn stopped at the provider's request limit. Continue from where it stopped. If the task is already done, answer briefly and finish.")
+                end
             end
             io.stdout:flush()
-            if code ~= 1 or trace() ~= before then return end
+            if code ~= 1 then return end
             if result and result.threadId then
                 print(T.show(result.threadId, 4))
             end
-            print("Model skipped: " .. want.model .. " failed before it did anything")
+            if trace() ~= before then
+                print("Model stopped after doing work: " .. want.model)
+            else
+                print("Model skipped: " .. want.model .. " failed before it did anything")
+            end
         end
         io.stdout:flush()
     end

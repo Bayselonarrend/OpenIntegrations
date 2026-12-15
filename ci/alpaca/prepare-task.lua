@@ -189,6 +189,15 @@ local function sb_bytes()
     for _, line in ipairs(sb) do total = total + #line + 1 end
     return total
 end
+-- The mode comes first. Behind the rules block a session took the pick-tests task
+-- for a code edit and rewrote the module before it reached test_job (AlpacaWork #129).
+sb[#sb + 1] = "# Режим сессии: " .. mode
+sb[#sb + 1] = ""
+local modePrompt = A.trim(A.read(promptPath) or "")
+if minimal then
+    sb[#sb + 1] = modePrompt
+    sb[#sb + 1] = ""
+end
 local skill = A.read(A.norm(A.root .. "/../../.agents/skills/alpaca/SKILL.md")) or ""
 if skill:sub(1, 3) == "---" then
     local close = skill:find("\n---", 4, true)
@@ -203,8 +212,10 @@ if A.trim(skill) ~= "" then
 end
 sb[#sb + 1] = A.trim(A.read(agentPrompt) or "")
 sb[#sb + 1] = ""
-sb[#sb + 1] = A.trim(A.read(promptPath) or "")
-sb[#sb + 1] = ""
+if not minimal then
+    sb[#sb + 1] = modePrompt
+    sb[#sb + 1] = ""
+end
 sb[#sb + 1] = "Reason: " .. A.env("ALPACA_REASON")
 sb[#sb + 1] = "Cycle: " .. A.env("ALPACA_CYCLE") .. " of " .. A.env("ALPACA_MAX")
 sb[#sb + 1] = "Branch: " .. A.env("ALPACA_BRANCH")
@@ -258,8 +269,27 @@ end
 local threads_bytes = sb_bytes()
 if mode ~= "translate-dict" then
     sb[#sb + 1] = "## Diff against origin/main"
-    sb[#sb + 1] = A.limit(stat, 150)
-    sb[#sb + 1] = A.limit(names, 200)
+    if mode == "pick-tests" then
+        -- Generated documentation is most of a branch diff and pushed the source
+        -- files out of the limit; the pick needs the source files.
+        local function without_docs(text)
+            local kept, omitted = {}, 0
+            for _, line in ipairs(A.lines(text)) do
+                if line:match("^docs/") then omitted = omitted + 1 else kept[#kept + 1] = line end
+            end
+            return table.concat(kept, "\n"), omitted
+        end
+        local statKept, statOmitted = without_docs(stat)
+        local namesKept, namesOmitted = without_docs(names)
+        sb[#sb + 1] = A.limit(statKept, 150)
+        sb[#sb + 1] = A.limit(namesKept, 200)
+        if statOmitted + namesOmitted > 0 then
+            sb[#sb + 1] = "(docs/ files omitted: " .. namesOmitted .. ")"
+        end
+    else
+        sb[#sb + 1] = A.limit(stat, 150)
+        sb[#sb + 1] = A.limit(names, 200)
+    end
 end
 local diff_bytes = sb_bytes()
 

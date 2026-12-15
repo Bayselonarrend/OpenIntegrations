@@ -70,6 +70,21 @@ function A.run(args)
     return A.exec(A.argv(args))
 end
 
+-- BigFloppa and the publish step move the issue branch on origin while the job
+-- runs, so a push from the workspace is rejected as non-fast-forward. The commit
+-- touches one agent file, so one rebase onto the fresh remote settles it.
+function A.push_branch(branch)
+    local pushed = A.run({ "git", "push", "origin", "HEAD:" .. branch })
+    if pushed == 0 then return 0 end
+    A.clear_shallow_lock()
+    if A.run({ "git", "fetch", "origin", branch }) ~= 0 then return pushed end
+    if A.run({ "git", "rebase", "FETCH_HEAD" }) ~= 0 then
+        A.run({ "git", "rebase", "--abort" })
+        return pushed
+    end
+    return A.run({ "git", "push", "origin", "HEAD:" .. branch })
+end
+
 function A.trim(s)
     return (tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", ""))
 end
