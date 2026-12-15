@@ -98,9 +98,18 @@ local title = "Alpaca " .. agent.id .. " " .. (mode ~= "" and mode or "session")
 -- sometimes drops mid-turn, and the next turn continues from what is already done.
 -- Cline can also return stopReason=cancelled after MCP calls or file changes, so an
 -- unchanged tree is not a reason to abandon the session's context.
+-- A provider also stops a turn at its request limit and keeps the thread with its
+-- tool results ("send a message to continue"): the same two turns finish the task
+-- or at least the decision the agent had already taken (AlpacaWork #129).
 local before = trace()
 local code = 1
 local used = nil
+local function turn_limit(result)
+    local err = tostring(result and result.error or "")
+    return err:find("request limit", 1, true) ~= nil
+        or err:find("turn limit", 1, true) ~= nil
+        or err:find("send a message to continue", 1, true) ~= nil
+end
 -- A session that dies before the first print leaves the job a bare exit code.
 -- Name the agent, mode and model count up front so a silent stop is debuggable.
 print("run-t3: agent " .. agent.id .. ", mode " .. (mode ~= "" and mode or "session")
@@ -148,10 +157,16 @@ local function try_models()
                 print("Cline billing pinned: provider=" .. (pass and "cline-pass" or "cline") .. " for " .. want.model)
             end
             local tries = 0
-            while code == 1 and result and result.status == "cancelled" and tries < 2 do
+            while code == 1 and result and tries < 2
+                and (result.status == "cancelled" or turn_limit(result)) do
                 tries = tries + 1
-                print("The session was cancelled, continuing the same thread (" .. tries .. ")")
-                code, result = T.resume(result.threadId, "The run was interrupted. Continue the task from where it stopped.")
+                if result.status == "cancelled" then
+                    print("The session was cancelled, continuing the same thread (" .. tries .. ")")
+                    code, result = T.resume(result.threadId, "The run was interrupted. Continue the task from where it stopped.")
+                else
+                    print("The session hit the provider's request limit, continuing the same thread (" .. tries .. ")")
+                    code, result = T.resume(result.threadId, "The turn stopped at the provider's request limit. Continue from where it stopped. If the task is already done, answer briefly and finish.")
+                end
             end
             io.stdout:flush()
             if code ~= 1 then return end

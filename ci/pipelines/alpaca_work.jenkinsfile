@@ -569,19 +569,21 @@ pipeline {
             }
             steps {
                 script {
-                    def picked = 1
+                    // The recorded decision counts even when the session's last turn failed.
+                    // Without one (every model out of quota, a request limit) the full run
+                    // keeps the cycle going instead of stopping until someone is called.
+                    def picked = 0
                     try {
                         picked = alpacaSession('pick-tests')
                     } catch (err) {
                         echo "Test pick failed: ${err}"
                         picked = 1
                     }
-                    if (picked != 0 || !fileExists('ci/alpaca/out/test-job.txt')) {
-                        def why = picked != 0 ? "Сессия агента в T3 Code завершилась с кодом ${picked}." : "Файл задания не записан."
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nНе удалось выбрать тестовое задание. ${why} Новый цикл не запущен.\n\n@NikitaTheAlpaca\n"
-                        alpacaPost()
-                        currentBuild.description = 'no test job'
-                        return
+                    def pickNote = ''
+                    if (!fileExists('ci/alpaca/out/test-job.txt')) {
+                        writeFile file: 'ci/alpaca/out/test-job.txt', text: 'OPITest/OpiFullTest/OpiOsWinRu\n'
+                        pickNote = "\n\nЗадание тестов не выбрано: сессия агента в T3 Code завершилась с кодом ${picked}. Запускаю полный прогон."
+                        echo "No test job picked (exit ${picked}), running the full OneScript suite"
                     }
                     def jobs = readFile('ci/alpaca/out/test-job.txt')
                         .replace('\uFEFF', '')
@@ -595,7 +597,7 @@ pipeline {
                         currentBuild.description = 'tests not required'
                         return
                     }
-                    alpacaSay('Начинаю прогон тестов, RU и EN.')
+                    alpacaSay('Начинаю прогон тестов, RU и EN.' + pickNote)
                     def run = alpacaLib().runTestJobs(jobs, env.ALPACA_BRANCH, env.ALPACA_ADDINS)
                     def summaryFile = run.summaryFile
                     def links = run.links

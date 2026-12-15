@@ -56,7 +56,7 @@ local code = A.with_identity(agent, function()
     return A.run({ "git", "commit", "-F", msgFile })
 end)
 if code ~= 0 then os.exit(code) end
-local pushed = A.run({ "git", "push", "origin", "HEAD:" .. target })
+local pushed = A.push_branch(target)
 if pushed ~= 0 then os.exit(pushed) end
 print("PUSHED")
 os.exit(0)
