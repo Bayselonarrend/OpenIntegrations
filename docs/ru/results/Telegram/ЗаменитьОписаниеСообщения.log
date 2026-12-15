@@ -1,7 +1,7 @@
 ﻿{
  "ok": true,
  "result": {
-  "message_id": 25147,
+  "message_id": 25165,
   "from": {
    "id": 6129457865,
    "is_bot": true,
@@ -15,40 +15,40 @@
    "username": "bayselonarrend",
    "type": "private"
   },
-  "date": 1797228217,
-  "edit_date": 1797228238,
+  "date": 1797326423,
+  "edit_date": 1797326456,
   "photo": [
    {
-    "file_id": "AgACAgIAAxkDAAJiO2sfhrlHI-woflcDpWhOlqoj8BzBAAIFImsbbj4AAUkp-YCgVkrOegEAAwIAA3MAAz0E",
-    "file_unique_id": "AQADBSJrG24-AAFJeA",
+    "file_id": "AgACAgIAAxkDAAJiTWshBlfwq3XXbA77rHeLSUuArzDfAAIdJmsb8w8ISTV3wzI41OC_AQADAgADcwADPQQ",
+    "file_unique_id": "AQADHSZrG_MPCEl4",
     "file_size": 1569,
     "width": "***",
     "height": 67
    },
    {
-    "file_id": "AgACAgIAAxkDAAJiO2sfhrlHI-woflcDpWhOlqoj8BzBAAIFImsbbj4AAUkp-YCgVkrOegEAAwIAA20AAz0E",
-    "file_unique_id": "AQADBSJrG24-AAFJcg",
+    "file_id": "AgACAgIAAxkDAAJiTWshBlfwq3XXbA77rHeLSUuArzDfAAIdJmsb8w8ISTV3wzI41OC_AQADAgADbQADPQQ",
+    "file_unique_id": "AQADHSZrG_MPCEly",
     "file_size": 21511,
     "width": "***",
     "height": 240
    },
    {
-    "file_id": "AgACAgIAAxkDAAJiO2sfhrlHI-woflcDpWhOlqoj8BzBAAIFImsbbj4AAUkp-YCgVkrOegEAAwIAA3gAAz0E",
-    "file_unique_id": "AQADBSJrG24-AAFJfQ",
+    "file_id": "AgACAgIAAxkDAAJiTWshBlfwq3XXbA77rHeLSUuArzDfAAIdJmsb8w8ISTV3wzI41OC_AQADAgADeAADPQQ",
+    "file_unique_id": "AQADHSZrG_MPCEl9",
     "file_size": 98652,
     "width": "***",
     "height": 600
    },
    {
-    "file_id": "AgACAgIAAxkDAAJiO2sfhrlHI-woflcDpWhOlqoj8BzBAAIFImsbbj4AAUkp-YCgVkrOegEAAwIAA3kAAz0E",
-    "file_unique_id": "AQADBSJrG24-AAFJfg",
+    "file_id": "AgACAgIAAxkDAAJiTWshBlfwq3XXbA77rHeLSUuArzDfAAIdJmsb8w8ISTV3wzI41OC_AQADAgADeQADPQQ",
+    "file_unique_id": "AQADHSZrG_MPCEl-",
     "file_size": 217083,
     "width": "***",
     "height": 960
    },
    {
-    "file_id": "AgACAgIAAxkDAAJiO2sfhrlHI-woflcDpWhOlqoj8BzBAAIFImsbbj4AAUkp-YCgVkrOegEAAwIAA3cAAz0E",
-    "file_unique_id": "AQADBSJrG24-AAFJfA",
+    "file_id": "AgACAgIAAxkDAAJiTWshBlfwq3XXbA77rHeLSUuArzDfAAIdJmsb8w8ISTV3wzI41OC_AQADAgADdwADPQQ",
+    "file_unique_id": "AQADHSZrG_MPCEl8",
     "file_size": 645868,
     "width": "***",
     "height": 1920

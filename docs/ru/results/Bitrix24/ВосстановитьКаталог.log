@@ -1,29 +1,29 @@
 ﻿{
  "result": {
-  "ID": "66774",
+  "ID": "66828",
   "NAME": "Новый каталог",
   "CODE": null,
   "STORAGE_ID": "3",
   "TYPE": "folder",
-  "REAL_OBJECT_ID": "66774",
+  "REAL_OBJECT_ID": "66828",
   "PARENT_ID": "3",
   "DELETED_TYPE": "0",
-  "CREATE_TIME": "2026-12-14T09:14:14+03:00",
-  "UPDATE_TIME": "2026-12-14T09:15:39+03:00",
-  "DELETE_TIME": "2026-12-14T09:15:37+03:00",
+  "CREATE_TIME": "2026-12-15T12:33:31+03:00",
+  "UPDATE_TIME": "2026-12-15T12:34:00+03:00",
+  "DELETE_TIME": "2026-12-15T12:33:58+03:00",
   "CREATED_BY": "1",
   "UPDATED_BY": "1",
   "DELETED_BY": "1",
   "DETAIL_URL": "https://b24-ar17wx.bitrix24.by/docs/path/Новый каталог"
  },
  "time": {
-  "start": 1797228940,
-  "finish": 1797228940.41817,
-  "duration": 0.418169975280762,
+  "start": 1797327241,
+  "finish": 1797327241.46007,
+  "duration": 0.460066080093384,
   "processing": 0,
-  "date_start": "2026-12-14T09:15:40+03:00",
-  "date_finish": "2026-12-14T09:15:40+03:00",
-  "operating_reset_at": 1797229500,
+  "date_start": "2026-12-15T12:34:01+03:00",
+  "date_finish": "2026-12-15T12:34:01+03:00",
+  "operating_reset_at": 1797327840,
   "operating": 0
  }
 }

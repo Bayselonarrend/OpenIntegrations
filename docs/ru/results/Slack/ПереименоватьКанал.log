@@ -1,15 +1,15 @@
 ﻿{
  "ok": true,
  "channel": {
-  "id": "C0CS7AGN16J",
-  "created": 1797228560,
+  "id": "C0CS90EL8Q7",
+  "created": 1797326889,
   "creator": "U06UG1CAYH2",
   "is_org_shared": false,
   "is_im": false,
   "context_team_id": "T06UD92BS3C",
-  "updated": 1797228569855,
-  "name": "testconv1e56ab5c-f09e-4c91-ba61-bacef920a572",
-  "name_normalized": "testconv1e56ab5c-f09e-4c91-ba61-bacef920a572",
+  "updated": 1797326899457,
+  "name": "testconvf90c8ce2-1f1e-40f7-b34d-930b65caca0b",
+  "name_normalized": "testconvf90c8ce2-1f1e-40f7-b34d-930b65caca0b",
   "is_channel": true,
   "is_group": false,
   "is_mpim": false,
@@ -25,22 +25,22 @@
   "purpose": {
    "value": "Тестовая цель",
    "creator": "U06UG1CAYH2",
-   "last_set": 1797228562
+   "last_set": 1797326891
   },
   "topic": {
    "value": "Тестовая тема",
    "creator": "U06UG1CAYH2",
-   "last_set": 1797228561
+   "last_set": 1797326890
   },
   "shared_team_ids": [
    "T06UD92BS3C"
   ],
   "pending_connected_team_ids": [],
   "is_member": true,
-  "last_read": "1797228564.223329",
+  "last_read": "1797326893.536119",
   "properties": {},
   "previous_names": [
-   "testconv27e915fc-e60b-446c-b20e-ddc6e050bd59"
+   "testconvb03b304d-6bd8-414a-b9fb-53dcb5866fb5"
   ]
  }
 }
