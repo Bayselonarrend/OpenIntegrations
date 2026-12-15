@@ -3,17 +3,17 @@
   "count": 1,
   "items": [
    {
-    "id": 116,
+    "id": 119,
     "owner_id": -218861756,
     "title": "EditedCollection",
     "count": 0,
-    "updated_time": 1797329300,
+    "updated_time": 1797338649,
     "is_main": false,
     "is_hidden": false,
     "photo": {
      "album_id": -53,
-     "date": 1797329299,
-     "id": 457266556,
+     "date": 1797338649,
+     "id": 457266609,
      "owner_id": -218861756,
      "sizes": [
       {

@@ -3,13 +3,13 @@
   "task": true
  },
  "time": {
-  "start": 1797330026,
-  "finish": 1797330026.42516,
-  "duration": 0.425157070159912,
+  "start": 1797338993,
+  "finish": 1797338993.91524,
+  "duration": 0.915242910385132,
   "processing": 0,
-  "date_start": "2026-12-15T13:20:26+03:00",
-  "date_finish": "2026-12-15T13:20:26+03:00",
-  "operating_reset_at": 1797330600,
-  "operating": 0.392314195632935
+  "date_start": "2026-12-15T15:49:53+03:00",
+  "date_finish": "2026-12-15T15:49:53+03:00",
+  "operating_reset_at": 1797339540,
+  "operating": 0.35734486579895
  }
 }

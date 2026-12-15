@@ -1,15 +1,15 @@
 ﻿{
  "ok": true,
  "channel": {
-  "id": "C0CTK6F8XQQ",
-  "created": 1797329522,
+  "id": "C0CSASLM40P",
+  "created": 1797338937,
   "creator": "U06UG1CAYH2",
   "is_org_shared": false,
   "is_im": false,
   "context_team_id": "T06UD92BS3C",
-  "updated": 1797329531752,
-  "name": "testconvd1bce854-6376-489b-bacd-ed242c5fc118",
-  "name_normalized": "testconvd1bce854-6376-489b-bacd-ed242c5fc118",
+  "updated": 1797338945719,
+  "name": "testconvd912e957-d6c8-4efb-ac22-3bb96821a4b1",
+  "name_normalized": "testconvd912e957-d6c8-4efb-ac22-3bb96821a4b1",
   "is_channel": true,
   "is_group": false,
   "is_mpim": false,
@@ -25,22 +25,22 @@
   "purpose": {
    "value": "TestGoal",
    "creator": "U06UG1CAYH2",
-   "last_set": 1797329524
+   "last_set": 1797338939
   },
   "topic": {
    "value": "TestTopic",
    "creator": "U06UG1CAYH2",
-   "last_set": 1797329523
+   "last_set": 1797338938
   },
   "shared_team_ids": [
    "T06UD92BS3C"
   ],
   "pending_connected_team_ids": [],
   "is_member": true,
-  "last_read": "1797329526.077619",
+  "last_read": "1797338941.108839",
   "properties": {},
   "previous_names": [
-   "testconv5fad9666-3eb6-46a1-9e1e-d43b7534afcb"
+   "testconvaefdf5b4-ebde-4e7b-90ff-9d61e44ed94c"
   ]
  }
 }
