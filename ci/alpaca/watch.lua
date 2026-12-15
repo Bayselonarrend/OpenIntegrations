@@ -196,7 +196,9 @@ local function fresh_items()
             local number = tonumber(row.number)
             local pull = type(row.pull_request) == "table" and row.pull_request ~= A.json.null
             if not pull then
-                list[#list + 1] = { issue = number, pull = 0 }
+                if not tostring(row.body or ""):find("<!-- release-state", 1, true) then
+                    list[#list + 1] = { issue = number, pull = 0 }
+                end
             else
                 local raw, code = A.capture({
                     "gh", "pr", "view", tostring(number), "--repo", A.repo,
@@ -236,7 +238,7 @@ for _, agent in ipairs(A.agents()) do
                 "repo:" .. A.repo,
                 "mentions:" .. agent.login,
                 "is:open",
-                "--limit", "30", "--json", "number",
+                "--limit", "30", "--json", "number,body",
             }, "gh search issues")
             if type(hits) ~= "table" or hits[1] == nil then
                 print("agent=" .. agent.id .. " has no open mentions")
@@ -245,12 +247,15 @@ for _, agent in ipairs(A.agents()) do
                     if woke then break end
                     local number = tonumber(hit.number)
                     local issueNumber, pullNumber = number, 0
-                    local skip = false
-                    local raw, code = A.capture({
-                        "gh", "pr", "view", tostring(number), "--repo", A.repo,
-                        "--json", "number,headRefName,state",
-                    })
-                    if code == 0 and A.trim(raw) ~= "" then
+                    local skip = tostring(hit.body or ""):find("<!-- release-state", 1, true) ~= nil
+                    local raw, code = "", 1
+                    if not skip then
+                        raw, code = A.capture({
+                            "gh", "pr", "view", tostring(number), "--repo", A.repo,
+                            "--json", "number,headRefName,state",
+                        })
+                    end
+                    if not skip and code == 0 and A.trim(raw) ~= "" then
                         local pr = A.decode(raw, "gh pr view")
                         if not A.ieq(pr.state, "OPEN") then
                             skip = true

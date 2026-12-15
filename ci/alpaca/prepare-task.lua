@@ -340,9 +340,17 @@ end
 
 if mode == "release" then
     local step = A.read(A.out .. "/release-step.md")
+    local state = A.read(A.out .. "/release-state.json")
+    local latest = A.capture({ "git", "log", "-1", "--format=%H %s" })
+    local latestStat = A.capture({ "git", "diff", "--stat", "HEAD^", "HEAD" })
     sb[#sb + 1] = ""
     sb[#sb + 1] = "## Current release step"
     sb[#sb + 1] = step or "step unavailable"
+    sb[#sb + 1] = "## Release state"
+    sb[#sb + 1] = state or "state unavailable"
+    sb[#sb + 1] = "## Latest commit"
+    sb[#sb + 1] = latest
+    sb[#sb + 1] = A.limit(latestStat, 150)
 end
 
 local task = table.concat(sb, "\n") .. "\n"

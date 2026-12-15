@@ -11,12 +11,9 @@ def lua(Map opts = [:], String scriptPath) {
 // Folder display name: Alpaca | Ксения. Jenkins rejects "|" in an item name.
 // Pipeline from SCM, branch */main, credentials gitalpaca.
 // Script path: ci/pipelines/alpaca_release.jenkinsfile
-// gh and git inside the build use gitksenia. Polina's comments and approve use gitpolina.
-// Create the job once by hand. A build with VERSION=x.y.z opens two draft PRs.
-// A build without VERSION continues the open release. Cron polls for the owner's answer.
+// VERSION=x.y.z opens a release issue. An empty VERSION continues the active release.
+// The release branch and PR are created only after builds, tests and docs approval.
 
-// Jenkins checkout fetches with depth 1 before any later script can run.
-// A leftover shallow.lock from a killed deepen blocks that fetch.
 def alpacaClearShallowLock() {
     if (fileExists('ci/alpaca/clear-shallow-lock.lua')) {
         lua('ci/alpaca/clear-shallow-lock.lua')
@@ -49,7 +46,7 @@ def alpacaGhStatus(String scriptPath, String args = '') {
 }
 
 def alpacaPost() {
-    def status = alpacaGhStatus('ci/alpaca/comment-pr.lua', 'ci/alpaca/out/comment.md pr')
+    def status = alpacaGhStatus('ci/alpaca/comment-pr.lua', 'ci/alpaca/out/comment.md issue')
     if (status != 0) {
         error "Comment failed with ${status}"
     }
@@ -73,7 +70,7 @@ def alpacaLog(String jobName, int number, int count) {
     return alpacaLib().readLog(jobName, number, count)
 }
 
-def alpacaReleaseSession(String agentId) {
+def alpacaReleaseSession(String agentId, String codeBranch) {
     env.ALPACA_AGENT = agentId
     env.ALPACA_CREDENTIAL = alpacaCredential(agentId)
     lua('ci/alpaca/clear-outputs.lua')
@@ -83,10 +80,36 @@ def alpacaReleaseSession(String agentId) {
         error "Could not prepare the release task: ${prepared}"
     }
     def status = lua(args: 'ci/alpaca/out/task.md', returnStatus: true, 'ci/alpaca/run-t3.lua')
-    if (agentId != 'ksenia') {
+    if (agentId != 'ksenia' || !codeBranch.startsWith('release/')) {
         lua('ci/alpaca/restore-tree.lua')
     }
     return status
+}
+
+def alpacaBlock(String failedJob, String summary) {
+    def who = 'NikitaTheAlpaca'
+    if (fileExists('ci/alpaca/out/release-onfail.txt')) {
+        def line = readFile('ci/alpaca/out/release-onfail.txt').replace('\uFEFF', '').split(/\r?\n/).find { it.trim() }
+        if (line) {
+            who = line.trim()
+        }
+    }
+    writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nШаг не прошёл: ${failedJob}.\n\n${summary}\n@bayselonarrend @${who}\n"
+    env.ALPACA_CREDENTIAL = 'gitksenia'
+    alpacaPost()
+    withCredentials([gitUsernamePassword(credentialsId: 'gitksenia', gitToolName: 'Default')]) {
+        alpacaGhStatus('ci/alpaca/release-run.lua', 'block')
+    }
+}
+
+def alpacaDone() {
+    env.ALPACA_CREDENTIAL = 'gitksenia'
+    withCredentials([gitUsernamePassword(credentialsId: 'gitksenia', gitToolName: 'Default')]) {
+        def advanced = alpacaGhStatus('ci/alpaca/release-run.lua', 'done')
+        if (advanced != 0) {
+            error "Could not advance the checklist: ${advanced}"
+        }
+    }
 }
 
 pipeline {
@@ -141,6 +164,10 @@ pipeline {
                         if (opened != 0) {
                             error "Could not open release ${version}: ${opened}"
                         }
+                        def issueLines = alpacaLines('ci/alpaca/out/release-issue.txt')
+                        if (issueLines) {
+                            env.ALPACA_ISSUE = issueLines[0]
+                        }
                         def marker = fileExists('ci/alpaca/out/release-open.txt') ? readFile('ci/alpaca/out/release-open.txt').trim() : ''
                         if (marker == 'open') {
                             alpacaPost()
@@ -166,24 +193,28 @@ pipeline {
                             error 'Release action is missing'
                         }
                         def action = actionLines[0]
+                        def issueLines = alpacaLines('ci/alpaca/out/release-issue.txt')
                         def branchLines = alpacaLines('ci/alpaca/out/release-branch.txt')
-                        def prLines = alpacaLines('ci/alpaca/out/release-prs.txt')
-                        def codeBranch = branchLines ? branchLines[0] : ''
+                        def codeBranch = branchLines ? branchLines[0] : 'main'
                         def addinsBranch = branchLines.size() > 1 ? branchLines[1] : 'addins'
                         env.ALPACA_BRANCH = codeBranch
-                        if (prLines) {
-                            env.ALPACA_ISSUE = prLines[0]
-                            writeFile file: 'ci/alpaca/out/pr.txt', text: prLines[0] + '\n'
+                        if (issueLines) {
+                            env.ALPACA_ISSUE = issueLines[0]
                         }
 
-                        if (action == 'ask' || action == 'finished') {
+                        if (action == 'ask' || action == 'finished' || action == 'cancelled') {
                             env.ALPACA_CREDENTIAL = 'gitksenia'
                             alpacaPost()
+                            if (action == 'finished' || action == 'cancelled') {
+                                withCredentials([gitUsernamePassword(credentialsId: 'gitksenia', gitToolName: 'Default')]) {
+                                    alpacaGhStatus('ci/alpaca/release-run.lua', 'close')
+                                }
+                            }
                             currentBuild.description = action
                             break
                         }
 
-                        if (action == 'jenkins' || action == 'tests') {
+                        if (action == 'jenkins' || action == 'tests' || action == 'publish') {
                             def summary = ''
                             def failed = false
                             def failedJob = ''
@@ -197,12 +228,35 @@ pipeline {
                                     summary += "invalid: ${jobName}\n"
                                     break
                                 }
-                                def params = [
-                                    [$class: 'StringParameterValue', name: 'BRANCH', value: codeBranch],
-                                    [$class: 'StringParameterValue', name: 'ADDINS_BRANCH', value: addinsBranch]
-                                ]
-                                if (extra.contains('UPLOAD_ARTIFACTS=false')) {
-                                    params << [$class: 'BooleanParameterValue', name: 'UPLOAD_ARTIFACTS', value: false]
+                                if (action == 'publish' && jobName != 'Publish') {
+                                    failed = true
+                                    failedJob = jobName
+                                    summary += "invalid publish job: ${jobName}\n"
+                                    break
+                                }
+                                def params = []
+                                if (action == 'publish') {
+                                    params << [$class: 'BooleanParameterValue', name: 'CONFIRM_RUN', value: true]
+                                } else {
+                                    params = [
+                                        [$class: 'StringParameterValue', name: 'BRANCH', value: codeBranch],
+                                        [$class: 'StringParameterValue', name: 'ADDINS_BRANCH', value: addinsBranch]
+                                    ]
+                                    for (flag in (extra ? extra.split(',') : [])) {
+                                        def pair = flag.split('=', 2)
+                                        def name = pair.length > 0 ? pair[0] : ''
+                                        def value = pair.length > 1 ? pair[1] : ''
+                                        if (!(name in ['UPLOAD_ARTIFACTS', 'REBUILD_ADDINS', 'SKIP_DB_UPDATE']) || !(value in ['true', 'false'])) {
+                                            failed = true
+                                            failedJob = jobName
+                                            summary += "invalid flag: ${flag}\n"
+                                            break
+                                        }
+                                        params << [$class: 'BooleanParameterValue', name: name, value: value == 'true']
+                                    }
+                                }
+                                if (failed) {
+                                    break
                                 }
                                 try {
                                     def run = build job: jobName, wait: true, propagate: false, parameters: params
@@ -210,7 +264,7 @@ pipeline {
                                     summary += "${jobName} ${result} ${run.absoluteUrl}\n"
                                     if (result != 'SUCCESS') {
                                         summary += alpacaLog(jobName, run.number as int, 40) + '\n'
-                                        if (action == 'jenkins') {
+                                        if (action != 'tests') {
                                             failed = true
                                             failedJob = jobName
                                             break
@@ -225,42 +279,50 @@ pipeline {
                             }
                             writeFile file: 'ci/alpaca/out/tests-summary.md', text: summary
                             if (failed) {
-                                def who = 'NikitaTheAlpaca'
-                                if (fileExists('ci/alpaca/out/release-onfail.txt')) {
-                                    def line = readFile('ci/alpaca/out/release-onfail.txt').replace('\uFEFF', '').split(/\r?\n/).find { it.trim() }
-                                    if (line) {
-                                        who = line.trim()
-                                    }
-                                }
-                                writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nШаг не прошёл: ${failedJob}.\n\n${summary}\n@bayselonarrend @${who}\n"
-                                env.ALPACA_CREDENTIAL = 'gitksenia'
-                                alpacaPost()
-                                withCredentials([gitUsernamePassword(credentialsId: 'gitksenia', gitToolName: 'Default')]) {
-                                    alpacaGhStatus('ci/alpaca/release-run.lua', 'block')
-                                }
+                                alpacaBlock(failedJob, summary)
                                 currentBuild.description = "blocked ${failedJob}"
                                 break
                             }
-                            withCredentials([gitUsernamePassword(credentialsId: 'gitksenia', gitToolName: 'Default')]) {
-                                def advanced = alpacaGhStatus('ci/alpaca/release-run.lua', 'done')
-                                if (advanced != 0) {
-                                    error "Could not advance the checklist: ${advanced}"
-                                }
-                            }
+                            alpacaDone()
                             continue
                         }
 
-                        if (action == 'agent') {
+                        if (action == 'open' || action == 'merge') {
+                            def command = action == 'open' ? 'open-pr' : 'merge'
+                            def completed = 1
+                            withCredentials([gitUsernamePassword(credentialsId: 'gitksenia', gitToolName: 'Default')]) {
+                                completed = alpacaGhStatus('ci/alpaca/release-run.lua', command)
+                            }
+                            if (completed != 0) {
+                                alpacaBlock(command, "release-run.lua ${command} failed with ${completed}\n")
+                                currentBuild.description = "blocked ${command}"
+                                break
+                            }
+                            alpacaPost()
+                            alpacaDone()
+                            continue
+                        }
+
+                        if (action == 'agent' || action == 'gate') {
                             def agentId = actionLines.size() > 1 ? actionLines[1] : 'ksenia'
-                            def ran = alpacaReleaseSession(agentId)
-                            if (ran != 0 || !fileExists('ci/alpaca/out/comment.md')) {
-                                writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nШаг релиза не записался. Сессия агента в T3 Code завершилась с кодом ${ran}.\n\n@bayselonarrend @NikitaTheAlpaca\n"
-                                env.ALPACA_CREDENTIAL = 'gitksenia'
-                                alpacaPost()
-                                withCredentials([gitUsernamePassword(credentialsId: 'gitksenia', gitToolName: 'Default')]) {
-                                    alpacaGhStatus('ci/alpaca/release-run.lua', 'block')
+                            def ran = alpacaReleaseSession(agentId, codeBranch)
+                            def verdict = ''
+                            if (fileExists('ci/alpaca/out/verdict.txt')) {
+                                def line = readFile('ci/alpaca/out/verdict.txt').replace('\uFEFF', '').split(/\r?\n/).find { it.trim() }
+                                if (line) {
+                                    verdict = line.trim().toLowerCase()
                                 }
-                                currentBuild.description = "session ${agentId} failed"
+                            }
+                            def missing = ran != 0 || !fileExists('ci/alpaca/out/comment.md')
+                            def rejected = action == 'gate' && !(verdict in ['approve', 'accept'])
+                            if (missing || rejected) {
+                                if (!fileExists('ci/alpaca/out/comment.md')) {
+                                    writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nШаг релиза не записался. Сессия ${agentId} завершилась с кодом ${ran}, подтверждение: ${verdict ?: 'нет'}.\n"
+                                }
+                                env.ALPACA_CREDENTIAL = alpacaCredential(agentId)
+                                alpacaPost()
+                                alpacaBlock(agentId, "Сессия завершилась с кодом ${ran}; подтверждение: ${verdict ?: 'нет'}.\n")
+                                currentBuild.description = "gate ${agentId} failed"
                                 break
                             }
                             if (agentId == 'polina') {
@@ -269,7 +331,7 @@ pipeline {
                                     writeFile file: 'ci/alpaca/out/comment.md', text: said + '\n@bayselonarrend\n'
                                 }
                             }
-                            if (agentId == 'ksenia') {
+                            if (agentId == 'ksenia' && codeBranch.startsWith('release/')) {
                                 def committed = 1
                                 withCredentials([
                                     gitUsernamePassword(credentialsId: 'gitksenia', gitToolName: 'Default'),
@@ -283,68 +345,7 @@ pipeline {
                             }
                             env.ALPACA_CREDENTIAL = alpacaCredential(agentId)
                             alpacaPost()
-                            env.ALPACA_CREDENTIAL = 'gitksenia'
-                            withCredentials([gitUsernamePassword(credentialsId: 'gitksenia', gitToolName: 'Default')]) {
-                                def advanced = alpacaGhStatus('ci/alpaca/release-run.lua', 'done')
-                                if (advanced != 0) {
-                                    error "Could not advance the checklist: ${advanced}"
-                                }
-                            }
-                            continue
-                        }
-
-                        if (action == 'approve') {
-                            def agents = []
-                            for (int i = 1; i < actionLines.size(); i++) {
-                                agents << actionLines[i]
-                            }
-                            if (agents.isEmpty()) {
-                                agents = ['ksenia', 'polina']
-                            }
-                            for (int i = 0; i < agents.size(); i++) {
-                                def agentId = agents[i]
-                                def ran = alpacaReleaseSession(agentId)
-                                def verdict = ''
-                                if (fileExists('ci/alpaca/out/verdict.txt')) {
-                                    def line = readFile('ci/alpaca/out/verdict.txt').replace('\uFEFF', '').split(/\r?\n/).find { it.trim() }
-                                    if (line) {
-                                        verdict = line.trim().toLowerCase()
-                                    }
-                                }
-                                if (ran != 0 || !(verdict in ['approve', 'accept'])) {
-                                    writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\n${agentId} не поставил approve.\n\n@bayselonarrend\n"
-                                    env.ALPACA_CREDENTIAL = 'gitksenia'
-                                    alpacaPost()
-                                    withCredentials([gitUsernamePassword(credentialsId: 'gitksenia', gitToolName: 'Default')]) {
-                                        alpacaGhStatus('ci/alpaca/release-run.lua', 'block')
-                                    }
-                                    currentBuild.description = "approve ${agentId} missing"
-                                    return
-                                }
-                                env.ALPACA_CREDENTIAL = alpacaCredential(agentId)
-                                for (int p = 0; p < prLines.size(); p++) {
-                                    writeFile file: 'ci/alpaca/out/pr.txt', text: prLines[p] + '\n'
-                                    def approved = alpacaGhStatus('ci/alpaca/approve-pr.lua')
-                                    if (approved != 0) {
-                                        error "Approve failed for ${agentId} on PR ${prLines[p]}: ${approved}"
-                                    }
-                                }
-                            }
-                            env.ALPACA_CREDENTIAL = 'gitksenia'
-                            withCredentials([gitUsernamePassword(credentialsId: 'gitksenia', gitToolName: 'Default')]) {
-                                def advanced = alpacaGhStatus('ci/alpaca/release-run.lua', 'done')
-                                if (advanced != 0) {
-                                    error "Could not finish the checklist: ${advanced}"
-                                }
-                            }
-                            withCredentials([usernamePassword(credentialsId: 'gitksenia', usernameVariable: 'ALPACA_GH_USER', passwordVariable: 'GH_TOKEN')]) {
-                                for (int p = 0; p < prLines.size(); p++) {
-                                    def ready = lua(args: prLines[p], returnStatus: true, 'ci/alpaca/release-ready.lua')
-                                    if (ready != 0 && ready != 2) {
-                                        echo "Could not mark PR ${prLines[p]} ready: ${ready}"
-                                    }
-                                }
-                            }
+                            alpacaDone()
                             continue
                         }
 

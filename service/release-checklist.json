@@ -1,98 +1,146 @@
 {
-  "note": "Шаги релиза по порядку. Новый пункт — новый объект в steps, промпты агентов для этого не менять. kind: jenkins (одно задание или jobs), tests (прогоны, сводку потом пишет Полина), agent (сессия агента в T3 Code), ask (упомянуть login и ждать его ответ Ксении), approve (одобрение PR). onFail — логин, кого звать вместе с владельцем, если jenkins-шаг упал. Melezh в релиз не входит.",
+  "note": "Полный выпуск релиза. Состояние и подтверждения хранятся в release issue. kind: jenkins (задание с BRANCH/ADDINS_BRANCH), tests (все Full tests), publish (корневой Publish с CONFIRM_RUN=true), agent (сессия с комментарием), gate (сессия, которая должна вызвать approve), ask (ждать ответ login с упоминанием replyTo), open (создать release-ветку и PR), merge (проверить releaseSha и влить PR). branch: main или release; ADDINS_BRANCH всегда addins. onFail — кого звать вместе с владельцем при ошибке. Melezh в релиз не входит.",
   "steps": [
     {
-      "id": "main-build",
-      "title": "Основная сборка проекта",
-      "kind": "jenkins",
-      "job": "OpiBuild/OpiMain",
-      "onFail": "NikitaTheAlpaca"
-    },
-    {
-      "id": "sonar",
-      "title": "Анализ SonarQube и правка замечаний",
-      "kind": "jenkins",
-      "job": "OpiBuild/OpiSonar",
-      "onFail": "VitalyTheAlpaca"
-    },
-    {
-      "id": "full-build",
-      "title": "Полное обновление и сборка",
+      "id": "initial-build",
+      "title": "Основная сборка с обновлением баз, артефактами и компонентами",
       "kind": "jenkins",
       "job": "BigFloppa",
-      "flags": ["UPLOAD_ARTIFACTS=false"],
+      "branch": "main",
+      "flags": ["UPLOAD_ARTIFACTS=true", "REBUILD_ADDINS=true", "SKIP_DB_UPDATE=false"],
       "onFail": "NikitaTheAlpaca"
-    },
-    {
-      "id": "addins",
-      "title": "Обновить компоненты на клиенте",
-      "kind": "ask",
-      "login": "NikitaTheAlpaca",
-      "instruction": "Обнови компоненты для этой версии на ветке addins из состояния релиза. Когда сделаешь, напиши в этот PR @KseniaTheAlpaca. Если шаг сделать нельзя, напиши @bayselonarrend и Ксению не упоминай как завершение."
     },
     {
       "id": "tests",
-      "title": "Прогон всех вариантов тестов",
+      "title": "Все варианты полного тестирования",
       "kind": "tests",
+      "branch": "main",
+      "pinHead": "testedSha",
       "onFail": "NikitaTheAlpaca",
       "jobs": [
         "OPITest/OpiFullTest/Opi1cWinRu",
-        "OPITest/OpiFullTest/OpiCliWinRu",
-        "OPITest/OpiFullTest/OpiOsWinRu",
         "OPITest/OpiFullTest/Opi1cWinEn",
+        "OPITest/OpiFullTest/Opi1cfWinRu",
+        "OPITest/OpiFullTest/Opi1cfWinEn",
+        "OPITest/OpiFullTest/OpiCliWinRu",
+        "OPITest/OpiFullTest/OpiCliWinEn",
         "OPITest/OpiFullTest/OpiCliDebRu",
-        "OPITest/OpiFullTest/OpiOsRpmEn",
-        "OPITest/OpiFullTest/OpiCliRpmEn",
-        "OPITest/OpiFullTest/OpiOsWinEn",
         "OPITest/OpiFullTest/OpiCliDebEn",
+        "OPITest/OpiFullTest/OpiCliRpmRu",
+        "OPITest/OpiFullTest/OpiCliRpmEn",
+        "OPITest/OpiFullTest/OpiOsWinRu",
+        "OPITest/OpiFullTest/OpiOsWinEn",
         "OPITest/OpiFullTest/OpiOsDebRu",
         "OPITest/OpiFullTest/OpiOsDebEn",
-        "OPITest/OpiFullTest/OpiCliRpmRu",
         "OPITest/OpiFullTest/OpiOsRpmRu",
-        "OPITest/OpiFullTest/OpiCliWinEn"
+        "OPITest/OpiFullTest/OpiOsRpmEn"
       ]
     },
     {
       "id": "summary",
-      "title": "Сводка падений",
+      "title": "Сводка полного прогона",
       "kind": "agent",
       "agent": "polina",
-      "instruction": "Опубликуй сводку прогона через say. Таблица: задание, результат, что упало, одна строка ошибки. Упомяни @bayselonarrend. Ксению в этом комментарии не зови: она продолжит после подтверждения владельца. Консоль Jenkins не копируй."
+      "instruction": "Опубликуй через say сводку всех 16 прогонов: задание, результат, что упало, одна строка ошибки. Упомяни @bayselonarrend. Если все прогоны успешны, напиши это явно. Консоль Jenkins не копируй."
     },
     {
-      "id": "confirm",
-      "title": "Подтверждение владельца",
+      "id": "tests-confirm",
+      "title": "Подтверждение результатов тестирования владельцем",
       "kind": "ask",
       "login": "bayselonarrend",
-      "instruction": "Прогон закончен, сводка выше. Если можно продолжать релиз, напиши комментарий с @KseniaTheAlpaca. Если нет, напиши, что остановить."
+      "replyTo": "PolinaTheAlpaca",
+      "instruction": "Сводка полного прогона находится выше. Если можно продолжать релиз, напиши комментарий с @PolinaTheAlpaca. Для остановки напиши «стоп» и упомяни Полину."
     },
     {
       "id": "docs-rebuild",
-      "title": "Повторная сборка, обновление данных для документации",
+      "title": "Обновление данных документации",
       "kind": "jenkins",
       "job": "OpiBuild/OpiMain",
+      "branch": "main",
       "onFail": "NikitaTheAlpaca"
     },
     {
+      "id": "docs-review",
+      "title": "Проверка обновлённой документации Ксенией",
+      "kind": "gate",
+      "agent": "ksenia",
+      "branch": "main",
+      "instruction": "Проверь результат последней основной сборки на main: главные и стартовые страницы, страницы изменённых библиотек, RU/EN-полноту и отсутствие очевидных ошибок генерации. Используй текущий шаг, историю коммитов и файлы документации. Если документация готова к релизу, вызови approve с кратким выводом. Если есть проблема, отправь say с конкретным замечанием и не вызывай approve."
+    },
+    {
       "id": "docs-test",
-      "title": "Тестовый деплой документации",
+      "title": "Тестовый деплой документации RU и EN",
       "kind": "jenkins",
+      "branch": "main",
       "jobs": ["OpiDocs/OpiDocsTestRu", "OpiDocs/OpiDocsTestEn"],
       "onFail": "NikitaTheAlpaca"
     },
     {
-      "id": "readme",
-      "title": "Значок новой библиотеки в README",
-      "kind": "agent",
-      "agent": "ksenia",
-      "instruction": "Если в этом релизе есть новая библиотека, добавь её значок в README.md и README_ENG.md. Если новой библиотеки нет, файлы не меняй. Итог напиши через say и упомяни, есть значок или нет."
+      "id": "docs-confirm",
+      "title": "Подтверждение тестовой документации владельцем",
+      "kind": "ask",
+      "login": "bayselonarrend",
+      "replyTo": "NikitaTheAlpaca",
+      "instruction": "Тестовые сайты документации обновлены. Если их можно использовать для релиза, напиши комментарий с @NikitaTheAlpaca. Для остановки напиши «стоп» и упомяни Никиту."
     },
     {
-      "id": "approve",
-      "title": "Одобрение PR",
-      "kind": "approve",
-      "agents": ["ksenia", "polina"],
-      "instruction": "Чеклист пройден. Поставь approve через MCP. Коротко напиши, почему релизные PR можно принимать. Публикацию релиза не запускай и не обещай."
+      "id": "release-open",
+      "title": "Создание релизной ветки и PR Ксенией",
+      "kind": "open",
+      "branch": "main",
+      "onFail": "NikitaTheAlpaca"
+    },
+    {
+      "id": "release-content",
+      "title": "Релизные заметки и материалы новой библиотеки",
+      "kind": "agent",
+      "agent": "ksenia",
+      "branch": "release",
+      "pinHeadAfter": "releaseSha",
+      "instruction": "Проверь первый элемент service/releases.json: версия, оба summary, оба текста каждого changes, иконки и обложка. Если в релизе есть новая библиотека, добавь её значок в README.md и README_ENG.md и проверь её главные страницы в docs/ru/md/Instructions и docs/en/md/Instructions; при необходимости обнови стартовые страницы обоих языков. Код и сгенерированные страницы методов не меняй. Запиши сообщение через commit_message и отправь итог через say. Если для исправления нужен код библиотеки, не меняй его и опиши проблему."
+    },
+    {
+      "id": "content-confirm",
+      "title": "Подтверждение содержимого релиза владельцем",
+      "kind": "ask",
+      "login": "bayselonarrend",
+      "replyTo": "KseniaTheAlpaca",
+      "branch": "release",
+      "instruction": "Релизный PR подготовлен. Если его содержимое можно выпускать, напиши комментарий с @KseniaTheAlpaca. Для остановки напиши «стоп» и упомяни Ксению."
+    },
+    {
+      "id": "release-build",
+      "title": "Финальная сборка и загрузка артефактов релизной ветки",
+      "kind": "jenkins",
+      "job": "OpiBuild/OpiRelease",
+      "branch": "release",
+      "flags": ["UPLOAD_ARTIFACTS=true"],
+      "expectHead": "releaseSha",
+      "onFail": "NikitaTheAlpaca"
+    },
+    {
+      "id": "release-merge",
+      "title": "Слияние релизного PR с main",
+      "kind": "merge",
+      "branch": "main",
+      "onFail": "NikitaTheAlpaca"
+    },
+    {
+      "id": "publish",
+      "title": "Смена тегов черновиков и публикация всех результатов",
+      "kind": "publish",
+      "job": "Publish",
+      "branch": "main",
+      "expectHead": "mergedSha",
+      "onFail": "NikitaTheAlpaca"
+    },
+    {
+      "id": "verify",
+      "title": "Проверка опубликованного релиза",
+      "kind": "gate",
+      "agent": "nikita",
+      "branch": "main",
+      "instruction": "Проверь завершение Publish и его downstream-заданий, опубликованные GitHub и SourceCraft релизы версии из текущего состояния, наличие артефактов, результаты загрузки Yandex Disk и S3 в логах, OPM, SourceForge, боевые сайты RU/EN и соответствие stable merge-коммиту релиза. Не запускай задания и ничего не публикуй. Если все проверки прошли, вызови approve с краткой сводкой. Иначе отправь say с конкретной неудачной проверкой и не вызывай approve."
     }
   ]
 }

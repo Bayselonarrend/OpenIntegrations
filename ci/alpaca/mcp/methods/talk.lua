@@ -94,7 +94,7 @@ local say_tool = {
 
 local approve_tool = {
     name = "approve",
-    description = "Ставит в очередь одобрение PR: тот же текст уйдёт как review APPROVE. Задание отправит его после сессии, если этому агенту разрешён approve.",
+    description = "Ставит в очередь одобрение: review APPROVE в обычном PR или подтверждение текущего шага в release gate. Задание отправит его после сессии, если агенту разрешён approve.",
     inputSchema = schema({
         text = { type = "string", description = "текст одобрения" },
     }, { "text" }),
@@ -106,7 +106,8 @@ local approve_tool = {
         end
         local agent, err = caller()
         if not agent then return nil, err end
-        if agent.approve ~= true then return nil, "этому агенту approve не разрешён" end
+        local releaseGate = mode == "release" and agent.id == "nikita"
+        if agent.approve ~= true and not releaseGate then return nil, "этому агенту approve не разрешён" end
         local text, extra = text_of(args.text)
         if not text then return nil, extra end
         local verdict = "approve"
