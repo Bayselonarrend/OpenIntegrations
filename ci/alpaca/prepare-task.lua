@@ -218,11 +218,11 @@ if not minimal then
         sb[#sb + 1] = A.trim(issueObj.body)
     end
     sb[#sb + 1] = ""
-    append_thread(sb, "Issue comments", issueObj.comments, "createdAt", 24000)
+    append_thread(sb, "Issue comments", issueObj.comments, "createdAt", 12000)
     if prObj then
-        append_thread(sb, "PR comments", prObj.comments, "createdAt", 24000)
-        append_thread(sb, "PR reviews", prObj.reviews, "submittedAt", 12000)
-        append_thread(sb, "PR line comments", review_comments(prText), "created_at", 12000)
+        append_thread(sb, "PR comments", prObj.comments, "createdAt", 12000)
+        append_thread(sb, "PR reviews", prObj.reviews, "submittedAt", 6000)
+        append_thread(sb, "PR line comments", review_comments(prText), "created_at", 6000)
     end
 elseif mode == "pick-tests" then
     -- Only the latest directive: the pick must honor a direct request to run tests.

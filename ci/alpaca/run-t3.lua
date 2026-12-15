@@ -103,7 +103,9 @@ local function try_models()
             T.prepare_environment(instance, path, cline_provider(instance) and clineFile or nil)
             local options = billing_options(instance, want.model)
             if want.thinking and want.thinking ~= "" and agent.thinking and agent.thinking ~= "" then
-                options[#options + 1] = { id = want.thinking, value = mechanical[mode] and "low" or agent.thinking }
+                local effort = mechanical[mode] and "low" or agent.thinking
+                if effort == "medium" and tostring(want.model):match("^kimi%-code/") then effort = "high" end
+                options[#options + 1] = { id = want.thinking, value = effort }
             end
             local result
             code, result = T.run({
