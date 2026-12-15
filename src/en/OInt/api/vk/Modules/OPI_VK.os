@@ -517,6 +517,7 @@ Function UploadPhotoToServer(Val Image, Val Parameters = "", Val View = "Post") 
         // !IRPSkip
         // !IRPSkip
         Response = OPI_HTTPRequests.PostMultipart(UploadURL, , Files);
+        Response = OPI_AdvancedCall.NormalizeIntermediateResult(Response);
 
         If TypeOf(Response) <> Type("Map") Then
             Continue;
@@ -2002,7 +2003,7 @@ EndFunction
 // Traverses the category tree and adds each category to the "ID map - name"
 //
 // Parameters:
-// Categories - Array - Items of response.items or subcategories
+// Categories - Array - Items response.items, children or subcategories
 // CategoryMap - Map - Map to fill
 Procedure AddProductCategories(Val Categories, CategoryMap)
 
@@ -2015,7 +2016,11 @@ Procedure AddProductCategories(Val Categories, CategoryMap)
             CategoryMap.Insert(CategoryID, Name);
         EndIf;
 
-        NestedCategories = OPI_Tools.GetOr(Category, "subcategories", Undefined);
+        NestedCategories = OPI_Tools.GetOr(Category, "children", Undefined);
+
+        If TypeOf(NestedCategories) <> Type("Array") Then
+            NestedCategories = OPI_Tools.GetOr(Category, "subcategories", Undefined);
+        EndIf;
 
         If TypeOf(NestedCategories) = Type("Array") Then
             AddProductCategories(NestedCategories, CategoryMap);
