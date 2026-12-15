@@ -86,8 +86,8 @@
             {
                 "lib": "VK",
                 "icon": "media/VK.png",
-                "description_ru": "Рефакторинг библиотеки: единая точка запроса `ВыполнитьМетодAPI`, версия API 5.199, хост `api.vk.ru`, исправлены дефекты формирования вложений, репоста, статистики постов, загрузки фото и шапки методов #139",
-                "description_en": "Library refactoring: single request point `ExecuteAPIMethod`, API version 5.199, host `api.vk.ru`, fixed attachment formation, repost, post statistics, photo upload and method header defects #139"
+                "description_ru": "Библиотека переведена на VK API 5.199: список категорий товаров включает вложенные категории; исправлены формирование вложений, репост, статистика постов и загрузка фото. `СоздатьСоставнойПост` больше не закрывает комментарии при отметке поста как рекламного #139",
+                "description_en": "The library now uses VK API 5.199: the product category list includes nested categories; attachment formation, reposts, post statistics and photo upload have been fixed. `CreateCompositePost` no longer closes comments when marking a post as an ad #139"
             },
             {
                 "lib": "GRPC",

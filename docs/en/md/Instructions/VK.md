@@ -24,7 +24,7 @@ Most functions in this library serve to perform various operations when administ
 4. Generate a URL for obtaining the application token using the `CreateTokenRetrievalLink` function or manually. The URL has the following structure:
 
 ```
-https://oauth.vk.com/authorize?client_id= + Application ID from step 2 + &scope=offline,wall,groups,photos,stats,stories,ads&v=5.131&response_type=token&redirect_uri=https://api.vk.com/blank.html
+https://oauth.vk.com/authorize?client_id= + Application ID from step 2 + &scope=offline,wall,groups,photos,stats,stories,ads&v=5.199&response_type=token&redirect_uri=https://api.vk.com/blank.html
 ```
 
 
