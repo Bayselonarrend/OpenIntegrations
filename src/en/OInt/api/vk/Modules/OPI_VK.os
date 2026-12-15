@@ -1778,12 +1778,15 @@ Function GetPhotoUploadWay(Val View)
 
     EndIf;
 
-    Return New Structure("UploadAddress, Saving, FileField, PhotoField, Way"
-        , UploadMethod
-        , SaveMethod
-        , FileField
-        , PhotoField
-        , Way);
+    UploadWay = New Structure;
+
+    UploadWay.Insert("UploadURL"  , UploadMethod);
+    UploadWay.Insert("Save"       , SaveMethod);
+    UploadWay.Insert("FileField"  , FileField);
+    UploadWay.Insert("PhotoField" , PhotoField);
+    UploadWay.Insert("Way"        , Way);
+
+    Return UploadWay;
 
 EndFunction
 
