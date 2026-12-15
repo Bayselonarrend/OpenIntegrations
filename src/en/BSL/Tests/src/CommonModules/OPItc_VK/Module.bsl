@@ -307,6 +307,20 @@ Procedure VKAPI_UploadVideo() Export
 
 EndProcedure
 
+Procedure VKAPI_ExtendedCheck() Export
+
+    OPI_TestDataRetrieval.SetCLITestFlag(True);
+
+    If OPI_TestDataRetrieval.IsCLITest() Then
+        Message("CLI SKIP");
+        Return;
+    EndIf;
+
+    TestParameters = OPI_TestDataRetrieval.GetTestData();
+    VK_Extended_UploadPhotoToServerInvalidType(TestParameters);
+
+EndProcedure
+
 #EndRegion // VK
 
 #EndRegion // RunnableTests
@@ -1470,6 +1484,31 @@ EndProcedure
 
 #EndRegion // VK
 
+#Region ExtendedCheck
+
+Procedure VK_Extended_UploadPhotoToServerInvalidType(FunctionParameters)
+
+    Parameters = GetVKParameters();
+
+    Image = FunctionParameters["Picture"]; // URL, Binary data or File path
+    View  = "Album";
+
+    ErrorText = "";
+
+    Try
+        OPI_VK.UploadPhotoToServer(Image, Parameters, View);
+    Except
+        ErrorText = ErrorDescription();
+    EndTry;
+
+    // END
+
+    OPI_TestDataRetrieval.ProcessCLI(ErrorText, "VK", "Extended_UploadPhotoToServerInvalidType");
+
+EndProcedure
+
+#EndRegion // ExtendedCheck
+
 #EndRegion // AtomicTests
 
 #EndRegion // Private
@@ -1551,6 +1590,10 @@ EndProcedure
 
 Procedure ВК_ЗагрузитьВидео() Export
     VKAPI_UploadVideo();
+EndProcedure
+
+Procedure ВК_РасширеннаяПроверка() Export
+    VKAPI_ExtendedCheck();
 EndProcedure
 
 #EndRegion

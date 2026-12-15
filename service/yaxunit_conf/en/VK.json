@@ -27,7 +27,8 @@
 "OPIt_VK.VKAPI_GetSelectionList",
 "OPIt_VK.VKAPI_GetPropertyList",
 "OPIt_VK.VKAPI_GetOrderList",
-"OPIt_VK.VKAPI_UploadVideo"
+"OPIt_VK.VKAPI_UploadVideo",
+"OPIt_VK.VKAPI_ExtendedCheck"
     ]
   },
   "settings": {
