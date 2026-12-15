@@ -84,6 +84,12 @@
                 "description_en": "`GetStatistics` requests application statistics: `stats.get` is called with `app_id` and without `group_id`. A request with `group_id` returns an internal server error, and so does sending both identifiers #132"
             },
             {
+                "lib": "VK",
+                "icon": "media/VK.png",
+                "description_ru": "Библиотека переведена на VK API 5.199: список категорий товаров включает вложенные категории; исправлены формирование вложений, репост, статистика постов и загрузка фото. `СоздатьСоставнойПост` больше не закрывает комментарии при отметке поста как рекламного #139",
+                "description_en": "The library now uses VK API 5.199: the product category list includes nested categories; attachment formation, reposts, post statistics and photo upload have been fixed. `CreateCompositePost` no longer closes comments when marking a post as an ad #139"
+            },
+            {
                 "lib": "GRPC",
                 "icon": "media/GRPC.png",
                 "description_ru": "В параметрах соединения можно задать User-Agent канала",

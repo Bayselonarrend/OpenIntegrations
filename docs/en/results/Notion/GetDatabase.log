@@ -1,9 +1,9 @@
 ﻿{
  "object": "database",
- "id": "43282aa7-fc4e-8114-ac06-cd97ece7f63f",
+ "id": "43782aa7-fc4e-8177-a051-f9d3e9a37017",
  "cover": null,
  "icon": null,
- "created_time": "2026-12-10T01:27:00.000Z",
+ "created_time": "2026-12-15T12:48:00.000Z",
  "created_by": {
   "object": "user",
   "id": "8b07422e-eeea-40d1-8d5e-c784211825b0"
@@ -12,7 +12,7 @@
   "object": "user",
   "id": "8b07422e-eeea-40d1-8d5e-c784211825b0"
  },
- "last_edited_time": "2026-12-10T01:27:00.000Z",
+ "last_edited_time": "2026-12-15T12:48:00.000Z",
  "title": [
   {
    "type": "text",
@@ -54,64 +54,8 @@
  "is_inline": false,
  "database_type": null,
  "properties": {
-  "User": {
-   "id": "%3B%3DU%5E",
-   "name": "User",
-   "description": null,
-   "type": "people",
-   "people": {}
-  },
-  "Status": {
-   "id": "%3F%5BUe",
-   "name": "Status",
-   "description": null,
-   "type": "select",
-   "select": {
-    "options": [
-     {
-      "id": "230dbd79-0052-49f6-91dd-5790e8b34fbd",
-      "name": "New",
-      "color": "green",
-      "description": null
-     },
-     {
-      "id": "f2c24c2d-4881-49e4-afba-ddd3a1745e52",
-      "name": "InProgress",
-      "color": "yellow",
-      "description": null
-     },
-     {
-      "id": "ff53db6c-f662-4489-9f90-9684376072d6",
-      "name": "Remote",
-      "color": "red",
-      "description": null
-     }
-    ]
-   }
-  },
-  "Description": {
-   "id": "%3FpFO",
-   "name": "Description",
-   "description": null,
-   "type": "rich_text",
-   "rich_text": {}
-  },
-  "Email": {
-   "id": "FLMd",
-   "name": "Email",
-   "description": null,
-   "type": "rich_text",
-   "rich_text": {}
-  },
-  "Phone": {
-   "id": "QB%40a",
-   "name": "Phone",
-   "description": null,
-   "type": "phone_number",
-   "phone_number": {}
-  },
   "Number": {
-   "id": "R%7BVI",
+   "id": "WySV",
    "name": "Number",
    "description": null,
    "type": "number",
@@ -120,25 +64,81 @@
    }
   },
   "CreationDate": {
-   "id": "UIi%5D",
+   "id": "Y%5DZo",
    "name": "CreationDate",
    "description": null,
    "type": "date",
    "date": {}
   },
-  "Active": {
-   "id": "peKx",
-   "name": "Active",
+  "Phone": {
+   "id": "%5B%7DoC",
+   "name": "Phone",
    "description": null,
-   "type": "checkbox",
-   "checkbox": {}
+   "type": "phone_number",
+   "phone_number": {}
+  },
+  "User": {
+   "id": "%5DAaX",
+   "name": "User",
+   "description": null,
+   "type": "people",
+   "people": {}
+  },
+  "Description": {
+   "id": "eY%3FY",
+   "name": "Description",
+   "description": null,
+   "type": "rich_text",
+   "rich_text": {}
+  },
+  "Email": {
+   "id": "gG%5Eo",
+   "name": "Email",
+   "description": null,
+   "type": "rich_text",
+   "rich_text": {}
+  },
+  "Status": {
+   "id": "hhF%3B",
+   "name": "Status",
+   "description": null,
+   "type": "select",
+   "select": {
+    "options": [
+     {
+      "id": "f3623656-cefe-4b7e-baa9-889d1afd97b1",
+      "name": "New",
+      "color": "green",
+      "description": null
+     },
+     {
+      "id": "8f89899c-e010-4c52-a879-adda9725fca5",
+      "name": "InProgress",
+      "color": "yellow",
+      "description": null
+     },
+     {
+      "id": "d3dde705-a450-4e05-8eda-0a0ec7664ef9",
+      "name": "Remote",
+      "color": "red",
+      "description": null
+     }
+    ]
+   }
   },
   "Image": {
-   "id": "%7D%3Ffh",
+   "id": "zuou",
    "name": "Image",
    "description": null,
    "type": "files",
    "files": {}
+  },
+  "Active": {
+   "id": "%7Dvne",
+   "name": "Active",
+   "description": null,
+   "type": "checkbox",
+   "checkbox": {}
   },
   "Name": {
    "id": "title",
@@ -152,9 +152,9 @@
   "type": "page_id",
   "page_id": "5dd94c34-fab0-4bff-986b-7511c0779f77"
  },
- "url": "https://app.notion.com/p/43282aa7fc4e8114ac06cd97ece7f63f",
+ "url": "https://app.notion.com/p/43782aa7fc4e8177a051f9d3e9a37017",
  "public_url": null,
  "in_trash": false,
  "archived": false,
- "request_id": "6a9314d3-a4c8-4501-b9c8-c79736a0a200"
+ "request_id": "f57f24eb-3cb7-4deb-962a-9d9eff460041"
 }

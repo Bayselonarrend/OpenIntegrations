@@ -10,7 +10,7 @@
  "iconLink": "https://drive-thirdparty.googleusercontent.com/16/type/application/vnd.google-apps.folder",
  "shared": false,
  "lastModifyingUser": {
-  "displayName": "Антон Титовец",
+  "displayName": "Anton Titovets",
   "kind": "drive#user",
   "me": true,
   "permissionId": "07468399490707249352",
@@ -19,7 +19,7 @@
  },
  "owners": [
   {
-   "displayName": "Антон Титовец",
+   "displayName": "Anton Titovets",
    "kind": "drive#user",
    "me": true,
    "permissionId": "07468399490707249352",
@@ -32,7 +32,7 @@
  "permissions": [
   {
    "id": "07468399490707249352",
-   "displayName": "Антон Титовец",
+   "displayName": "Anton Titovets",
    "type": "user",
    "kind": "drive#permission",
    "photoLink": "https://lh3.googleusercontent.com/a/ACg8ocKYttNv2CZ-cTTuE90Zmht_PwnGc0YnjM1IUllXsTVORfZFVPU=s64",

@@ -10,7 +10,7 @@ import TabItem from '@theme/TabItem';
 import Admonition from '@theme/Admonition';
 
 # Сделать репост
- Делает репост записи
+ Делает репост записи. Если ID стены не передан, запись ищется на стене группы из параметров
 
 
 
@@ -50,6 +50,10 @@ import Admonition from '@theme/Admonition';
   </TabItem>
 </Tabs>
 
+:::tip
+Метод в документации API: [wall.repost](https://dev.vk.ru/ru/method/wall.repost)
+:::
+<br/>
 
 
 ```bsl title="Пример использования для 1С:Предприятие/OneScript"
@@ -91,11 +95,21 @@ import Admonition from '@theme/Admonition';
 {
  "response": {
   "success": 1,
-  "post_id": 14469,
+  "post_id": 14638,
   "reposts_count": 3,
   "likes_count": 10,
   "wall_repost_count": 1,
   "mail_repost_count": 2,
+  "reactions": {
+   "count": 10,
+   "items": [
+    {
+     "id": 0,
+     "count": 10
+    }
+   ],
+   "user_reaction": 0
+  },
   "badges": {
    "type": 11,
    "id": 2571,

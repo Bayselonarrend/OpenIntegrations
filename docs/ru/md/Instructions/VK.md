@@ -24,7 +24,7 @@ import LibraryIntro from '@site/src/components/LibraryIntro';
 4. Сформируйте URL для получения токена приложения при помощи функции `СоздатьСсылкуПолученияТокена` или вручную. URL имеет следующую структуру:
 
 ```
-https://oauth.vk.com/authorize?client_id= + ID приложения из п.2 + &scope=offline,wall,groups,photos,stats,stories,ads&v=5.131&response_type=token&redirect_uri=https://api.vk.com/blank.html
+https://oauth.vk.com/authorize?client_id= + ID приложения из п.2 + &scope=offline,wall,groups,photos,stats,stories,ads&v=5.199&response_type=token&redirect_uri=https://api.vk.com/blank.html
 ```
 
 5. Перейдите по созданной ссылке в браузере и авторизуйтесь со своим аккаунтом VK

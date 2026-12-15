@@ -21,13 +21,14 @@ import Admonition from '@theme/Admonition';
 
   | Parameter | CLI option | Type | Required | Description |
   |-|-|-|-|-|
-  | Clear | --empty | Boolean | &#x2716; | True > structure with empty valuse, False > field descriptions at values |
+  | Clear | --empty | Boolean | &#x2716; | True > structure with empty values, False > values contain filling examples |
 
 
 <div className="return-value-note">
   <div className="return-value-note__title">Returns</div>
   <div className="return-value-note__value">
- Map Of KeyAndValue - Fields map
+ Map Of KeyAndValue - Product description with the fields: Name, Description, Category (see GetProductCategoryList), Price,
+
   </div>
 </div>
   
@@ -36,10 +37,6 @@ import Admonition from '@theme/Admonition';
 
   | Parameter | Description |
   |---|---|
-  | proxy | `InternetProxy` or a structure with fields `Protocol`, `Host`, `Port`, `User`, `Password`, `UseOSAuthentication` |
-  | timeout | Request execution timeout |
-  | adv_response | Formats the response as a complete HTTP structure with fields `code`, `body`, and `headers` |
-  | retries | Number of HTTP request send attempts on `5**` status codes or internal client errors |
   | dontwait | Creates a background job and returns its data (for 1C and OneScript only) |
 
 

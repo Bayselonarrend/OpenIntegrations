@@ -1,8 +1,8 @@
 ﻿{
- "uuid": "2b863f8e-27f6-4d13-ba6f-62f67d39d327",
+ "uuid": "cbba994e-3f2b-4a79-b817-ce92ea2719a6",
  "active": true,
  "loaded": true,
- "id": 260,
+ "id": 263,
  "userId": "test",
  "email": "test@example.com",
  "fullName": "Test User",
@@ -10,7 +10,7 @@
  "userRole": "USER",
  "photoLoaded": true,
  "metadata": {
-  "last_login": 1797229760449
+  "last_login": 1797337865031
  },
  "assignedProjects": {
   "test": {
@@ -19,7 +19,7 @@
    "entryType": "INTERNAL"
   },
   "test_personal": {
-   "projectId": 517,
+   "projectId": 523,
    "projectRole": "PROJECT_MANAGER",
    "entryType": "PERSONAL"
   }

@@ -10,7 +10,7 @@ import TabItem from '@theme/TabItem';
 import Admonition from '@theme/Admonition';
 
 # Создать опрос
- Создает опрос с вариантами ответа
+ Создает опрос с вариантами ответа и публикует его постом. Картинка, если передана, загружается на стену и прикрепляется к посту
 
 
 
@@ -23,15 +23,15 @@ import Admonition from '@theme/Admonition';
   |-|-|-|-|-|
   | Вопрос | --question | Строка | &#x2714; | Вопрос опроса |
   | МассивОтветов | --options | Массив из Строка | &#x2714; | Массив вариантов ответа |
-  | Картинка | --picture | Строка, ДвоичныеДанные | &#x2716; | Картинка опроса. Обязательна, если нет текста |
-  | Текст | --text | Строка | &#x2716; | Текст поста. Обязателен, если нет картинки |
+  | Картинка | --picture | Строка, ДвоичныеДанные | &#x2716; | Картинка поста с опросом |
+  | Текст | --text | Строка | &#x2716; | Текст поста |
   | Параметры | --auth | Структура из Строка | &#x2716; | Параметры авторизации. См. [`ПолучитьПараметрыАвторизации`](/docs/VK/Authorization/Get-auth-parameters) |
 
 
 <div className="return-value-note">
   <div className="return-value-note__title">Возвращаемое значение</div>
   <div className="return-value-note__value">
-  Соответствие Из КлючИЗначение - сериализованный JSON ответа от VK
+  Соответствие Из КлючИЗначение - сериализованный JSON ответа от VK на публикацию поста с опросом
   </div>
 </div>
   
@@ -51,6 +51,8 @@ import Admonition from '@theme/Admonition';
 </Tabs>
 
 :::tip
+Методы в документации API: [polls.create](https://dev.vk.ru/ru/method/polls.create), [wall.post](https://dev.vk.ru/ru/method/wall.post)
+
 Параметры с типом данных Двоичные данные могут принимать также пути к файлам на диске и URL
 :::
 <br/>
@@ -106,7 +108,7 @@ import Admonition from '@theme/Admonition';
 ```json title="Результат"
 {
  "response": {
-  "post_id": 14467
+  "post_id": 14650
  }
 }
 ```

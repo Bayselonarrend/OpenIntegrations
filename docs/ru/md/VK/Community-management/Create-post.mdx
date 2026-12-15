@@ -10,7 +10,7 @@ import TabItem from '@theme/TabItem';
 import Admonition from '@theme/Admonition';
 
 # Создать пост
- Создает пост с картинками
+Создает пост с картинками. Картинки загружаются на сервер VK и прикрепляются к записи. Если загрузка картинки не удалась, возвращает ответ сервера загрузки
 
 
 
@@ -22,8 +22,8 @@ import Admonition from '@theme/Admonition';
   | Параметр | CLI опция | Тип | Обяз. | Назначение |
   |-|-|-|-|-|
   | Текст | --text | Строка | &#x2714; | Текст поста |
-  | МассивКартинок | --pictures | Массив из Строка, ДвоичныеДанные | &#x2714; | Массив картинок |
-  | Реклама | --ad | Булево | &#x2716; | Признак ""Это реклама"" |
+  | МассивКартинок | --pictures | Массив из Строка, ДвоичныеДанные | &#x2714; | Массив картинок или одна картинка: путь, URL или двоичные данные |
+  | Реклама | --ad | Булево | &#x2716; | Признак "Это реклама" |
   | СсылкаПодЗаписью | --url | Строка | &#x2716; | Ссылка (URL) под записью |
   | Параметры | --auth | Структура из Строка | &#x2716; | Параметры авторизации. См. [`ПолучитьПараметрыАвторизации`](/docs/VK/Authorization/Get-auth-parameters) |
 
@@ -51,6 +51,8 @@ import Admonition from '@theme/Admonition';
 </Tabs>
 
 :::tip
+Методы в документации API: [photos.getWallUploadServer](https://dev.vk.ru/ru/method/photos.getWallUploadServer), [photos.saveWallPhoto](https://dev.vk.ru/ru/method/photos.saveWallPhoto), [wall.post](https://dev.vk.ru/ru/method/wall.post)
+
 Параметры с типом данных Двоичные данные могут принимать также пути к файлам на диске и URL
 :::
 <br/>
@@ -109,7 +111,7 @@ import Admonition from '@theme/Admonition';
 ```json title="Результат"
 {
  "response": {
-  "post_id": 14464
+  "post_id": 14632
  }
 }
 ```

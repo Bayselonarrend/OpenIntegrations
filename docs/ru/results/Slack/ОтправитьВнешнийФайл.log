@@ -1,9 +1,9 @@
 ﻿{
  "ok": true,
  "file": {
-  "id": "F0CS947TBKL",
-  "created": 1797228595,
-  "timestamp": 1797228595,
+  "id": "F0CSKNC620K",
+  "created": 1797336897,
+  "timestamp": 1797336897,
   "mimetype": "application/vnd.slack-remote",
   "filetype": "remote",
   "pretty_type": "Remote",
@@ -21,18 +21,18 @@
   "name": "Novyj_fajl",
   "title": "Новый файл",
   "is_modified_by_ai": false,
-  "external_id": "0839ff1f-d554-4415-8889-745c3f52753d",
+  "external_id": "d03d2c1e-40ce-4e18-9759-344f03af151e",
   "external_url": "https://releases.openintegrations.dev/test_data/document.docx",
   "url_private": "https://releases.openintegrations.dev/test_data/document.docx",
   "media_display_type": "unknown",
-  "permalink": "https://openintegrationsgroup.slack.com/files/U06UG1CAYH2/F0CS947TBKL/novyj_fajl",
+  "permalink": "https://openintegrationsgroup.slack.com/files/U06UG1CAYH2/F0CSKNC620K/novyj_fajl",
   "comments_count": 0,
   "is_starred": false,
   "shares": {
    "public": {
     "C06UFNUTKUL": [
      {
-      "ts": "1797228597.335699",
+      "ts": "1797336899.255539",
       "channel_name": "slack-api-librarry",
       "team_id": "T06UD92BS3C",
       "share_user_id": "U06UG1CAYH2",

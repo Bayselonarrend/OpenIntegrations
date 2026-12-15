@@ -224,6 +224,7 @@ pipeline {
 'VKAPI_GetPropertyList',
 'VKAPI_GetOrderList',
 'VKAPI_UploadVideo',
+'VKAPI_ExtendedCheck',
 					])
 				}
 			}

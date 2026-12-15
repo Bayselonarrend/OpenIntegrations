@@ -239,6 +239,7 @@ Function GetTestTable(Val TestModule = "") Export
     NewTest(ArrayOfTests, TestModule, "VKAPI_GetPropertyList"               , "Get property list"               , VKontakte);
     NewTest(ArrayOfTests, TestModule, "VKAPI_GetOrderList"                  , "Get order list"                  , VKontakte);
     NewTest(ArrayOfTests, TestModule, "VKAPI_UploadVideo"                   , "Upload video"                    , VKontakte);
+    NewTest(ArrayOfTests, TestModule, "VKAPI_ExtendedCheck"                 , "Extended check"                  , VKontakte);
     NewTest(ArrayOfTests, TestModule, "YDisk_Authorization"                 , "Authorization"                   , YDisk);
     NewTest(ArrayOfTests, TestModule, "YDisk_GetDiskInfo"                   , "Get disk information"            , YDisk);
     NewTest(ArrayOfTests, TestModule, "YDisk_CreateFolder"                  , "Create folder"                   , YDisk);
@@ -2163,6 +2164,7 @@ Function Check_VK_CreateTokenRetrievalLink(Val Result, Val Option)
 
     ExpectsThat(Result).ИмеетТип("String");
     ExpectsThat(StrStartWith(Result, "https://oauth.vk.com")).Равно(True);
+    ExpectsThat(StrFind(Result     , "&v=5.199&") > 0).Равно(True);
 
     Return Result;
 
@@ -2170,9 +2172,11 @@ EndFunction
 
 Function Check_VK_CreatePost(Val Result, Val Option, Parameters = "")
 
+    ExpectsThat(Result).ИмеетТип("Map").Заполнено();
+    ExpectsThat(Result["response"]).ИмеетТип("Map");
+
     PostID = Result["response"]["post_id"];
 
-    ExpectsThat(Result).ИмеетТип("Map").Заполнено();
     ExpectsThat(PostID).ИмеетТип("Number").Заполнено();
 
     If Option = "Path" Then
@@ -2348,6 +2352,8 @@ EndFunction
 Function Check_VK_MakeRepost(Val Result, Val Option, Parameters = "")
 
     ExpectsThat(Result).ИмеетТип("Map").Заполнено();
+    ExpectsThat(Result["response"]).ИмеетТип("Map");
+
     ExpectsThat(Result["response"]["success"]).ИмеетТип("Number").Равно(1);
     ExpectsThat(Result["response"]["wall_repost_count"]).ИмеетТип("Number");
 
@@ -2375,6 +2381,14 @@ Function Check_VK_GetStatistics(Val Result, Val Option)
     TypeMap = "Map";
 
     ExpectsThat(Result).ИмеетТип(TypeMap).Заполнено();
+
+    VKError = Result.Get("error");
+
+    If TypeOf(VKError) = Type(TypeMap) And VKError.Get("error_code") = 3 Then
+        ExpectsThat(VKError.Get("error_msg")).ИмеетТип("String").Заполнено();
+        Return Undefined;
+    EndIf;
+
     ExpectsThat(Result["response"][0]["visitors"]).ИмеетТип(TypeMap).Заполнено();
     ExpectsThat(Result["response"][0]["reach"]).ИмеетТип(TypeMap).Заполнено();
 
@@ -2385,6 +2399,17 @@ Function Check_VK_GetStatistics(Val Result, Val Option)
 EndFunction
 
 Function Check_VK_GetPostStatistics(Val Result, Val Option)
+
+    If TypeOf(Result) = Type("Map") Then
+
+        VKError = Result.Get("error");
+
+        If TypeOf(VKError) = Type("Map") And VKError.Get("error_code") = 3 Then
+            ExpectsThat(VKError.Get("error_msg")).ИмеетТип("String").Заполнено();
+            Return Undefined;
+        EndIf;
+
+    EndIf;
 
     ExpectsThat(Result).ИмеетТип("Array").ИмеетДлину(2);
 
@@ -2448,6 +2473,10 @@ EndFunction
 Function Check_VK_GetProductCategoryList(Val Result, Val Option)
 
     ExpectsThat(Result).ИмеетТип("Map").Заполнено();
+
+    For Each Category In Result Do
+        ExpectsThat(Category.Value).ИмеетТип("String").Заполнено();
+    EndDo;
 
     Return Result;
 
@@ -2753,9 +2782,18 @@ Function Check_VK_GetProductDescription(Val Result, Val Option)
 
 EndFunction
 
+Function Check_VK_Extended_UploadPhotoToServerInvalidType(Val Result, Val Option)
+
+    ExpectsThat(Result).ИмеетТип("String").Заполнено();
+    ExpectsThat(StrFind(Result, "Unknown photo upload type") > 0).Равно(True);
+
+    Return Result;
+
+EndFunction
+
 Function Check_VK_GetAuthParameters(Val Result, Val Option)
 
-    ExpectsThat(Result["v"]).Заполнено();
+    ExpectsThat(Result["v"]).Равно("5.199");
     ExpectsThat(Result["from_group"]).Заполнено();
     ExpectsThat(Result["group_id"]).Заполнено();
     ExpectsThat(Result["owner_id"]).Заполнено();

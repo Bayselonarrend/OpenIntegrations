@@ -1,21 +1,21 @@
 ﻿{
- "path": "disk:/5a2f421a-c220-48f0-ad71-bcb24b89f4b7.png",
+ "path": "disk:/ba1fe020-efa1-4935-a0f3-5cce6e6b8701.png",
  "type": "file",
- "name": "5a2f421a-c220-48f0-ad71-bcb24b89f4b7.png",
- "created": "2026-12-10T01:26:20+00:00",
- "modified": "2026-12-10T01:26:20+00:00",
+ "name": "ba1fe020-efa1-4935-a0f3-5cce6e6b8701.png",
+ "created": "2026-12-15T12:46:59+00:00",
+ "modified": "2026-12-15T12:46:59+00:00",
  "size": 2114023,
  "mime_type": "multipart",
  "md5": "9e0176f87f6565a22f78e0f9b39a4d78",
  "sha256": "89f8eb42a35208a17c85036e17237b0aa0657e1841efa6171dc5acbc0dea9e18",
  "media_type": "image",
- "resource_id": "1573541518:30feb4498a94fb88e871c0956a176dc342fd56cd69f804457e96384c65e881ed",
- "revision": 1796866026748544,
+ "resource_id": "1573541518:17162a0bbb4770985e8ed7d3c82e8cfe8595742c6b95ead107d642d33a74a2d6",
+ "revision": 1797338860843538,
  "comment_ids": {
-  "public_resource": "1573541518:30feb4498a94fb88e871c0956a176dc342fd56cd69f804457e96384c65e881ed",
-  "private_resource": "1573541518:30feb4498a94fb88e871c0956a176dc342fd56cd69f804457e96384c65e881ed"
+  "public_resource": "1573541518:17162a0bbb4770985e8ed7d3c82e8cfe8595742c6b95ead107d642d33a74a2d6",
+  "private_resource": "1573541518:17162a0bbb4770985e8ed7d3c82e8cfe8595742c6b95ead107d642d33a74a2d6"
  },
  "exif": {},
  "antivirus_status": "clean",
- "file": "https://downloader.disk.yandex.ru/disk/c8e31992474cac9b2f26f6573da96646f4b295bcd577051c405e95c7fcf5e34b/6b1a382b/gwThwhLBKYvLhQCNnqAHigeZ4zJdZrVxKTaURda_2G3_mswjxaAHYX8EEzUW5Eu9yQy1o6jxwKhc40rfDfZOmQ%3D%3D?uid=1573541518&filename=5a2f421a-c220-48f0-ad71-bcb24b89f4b7.png&disposition=attachment&hash=&limit=0&content_type=multipart&owner_uid=1573541518&fsize=2114023&hid=03d7263840468e281bd0b238a26e7d0d&media_type=image&tknv=v3&is_direct_zip_experiment=1&etag=9e0176f87f6565a22f78e0f9b39a4d78"
+ "file": "https://downloader.disk.yandex.ru/disk/5bc579a98d909064ae199928a63c68ae299839850e52f2336d8621bf2c564eee/6b216f2d/gwThwhLBKYvLhQCNnqAHiqFm2d07ieP0KDOchnHI5oy206N88zczb0lC9gT6qkOqIr5xpmCIvbMJsqbqkstKJQ%3D%3D?uid=1573541518&filename=ba1fe020-efa1-4935-a0f3-5cce6e6b8701.png&disposition=attachment&hash=&limit=0&content_type=multipart&owner_uid=1573541518&fsize=2114023&hid=03d7263840468e281bd0b238a26e7d0d&media_type=image&tknv=v3&is_direct_zip_experiment=1&etag=9e0176f87f6565a22f78e0f9b39a4d78"
 }

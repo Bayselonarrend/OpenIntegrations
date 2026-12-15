@@ -2,7 +2,7 @@
  "rows": 4,
  "counters": [
   {
-   "id": 115068431,
+   "id": 115105470,
    "status": "Active",
    "owner_login": "bayselonarrend",
    "code_status": "CS_ERR_UNKNOWN",
@@ -46,7 +46,7 @@
     "ytm": false,
     "ssr": true
    },
-   "create_time": "2026-12-14T09:22:08+03:00",
+   "create_time": "2026-12-15T15:22:30+03:00",
    "time_zone_name": "Europe/Moscow",
    "time_zone_offset": 180,
    "partner_id": 0,

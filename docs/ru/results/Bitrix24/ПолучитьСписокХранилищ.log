@@ -443,15 +443,15 @@
   }
  ],
  "next": 49,
- "total": 2231,
+ "total": 2237,
  "time": {
-  "start": 1797228762,
-  "finish": 1797228762.45146,
-  "duration": 0.451464891433716,
+  "start": 1797336967,
+  "finish": 1797336968.01801,
+  "duration": 1.01800894737244,
   "processing": 0,
-  "date_start": "2026-12-14T09:12:42+03:00",
-  "date_finish": "2026-12-14T09:12:42+03:00",
-  "operating_reset_at": 1797229320,
+  "date_start": "2026-12-15T15:16:07+03:00",
+  "date_finish": "2026-12-15T15:16:08+03:00",
+  "operating_reset_at": 1797337560,
   "operating": 0
  }
 }

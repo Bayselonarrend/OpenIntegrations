@@ -10,7 +10,7 @@ import TabItem from '@theme/TabItem';
 import Admonition from '@theme/Admonition';
 
 # Create album
- Creates an album to store images
+ Creates an album for storing images. Only community administrators can upload images to the album
 
 
 
@@ -48,6 +48,10 @@ import Admonition from '@theme/Admonition';
   </TabItem>
 </Tabs>
 
+:::tip
+Method at API documentation: [photos.createAlbum](https://dev.vk.ru/ru/method/photos.createAlbum)
+:::
+<br/>
 
 
 ```bsl title="1C:Enterprise/OneScript code example"
@@ -88,7 +92,7 @@ import Admonition from '@theme/Admonition';
 ```json title="Result"
 {
  "response": {
-  "id": 314167159,
+  "id": 314212544,
   "owner_id": -218861756,
   "size": 0,
   "title": "AlbumFromAutoTest",
@@ -96,10 +100,10 @@ import Admonition from '@theme/Admonition';
   "feed_has_pinned": 0,
   "can_upload": 1,
   "comments_disabled": 0,
-  "created": 1796865830,
+  "created": 1797329189,
   "description": "NewAlbumFromAutoTest",
   "thumb_id": 0,
-  "updated": 1796865830,
+  "updated": 1797329189,
   "upload_by_admins_only": 1
  }
 }

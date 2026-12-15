@@ -250,7 +250,7 @@
    "nocli": false,
    "name": "CreateTokenRetrievalLink",
    "id": "CREATETOKENRETRIEVALLINK",
-   "description": "Getting a link for interactive token retrieval (access_token), which is necessary\n\n for further actions",
+   "description": "Getting a link for interactive token retrieval (access_token), which is necessary\n\n for further actions. After access is granted, the token is passed in the address of the page opened for redirection",
    "params": [
     {
      "title": "app_id",
@@ -267,7 +267,7 @@
    "nocli": false,
    "name": "GetAuthParameters",
    "id": "GETAUTHPARAMETERS",
-   "description": "Gets the structure of authorization parameters",
+   "description": "Gets the authorization parameters structure. It can be passed to the Parameters of any library method",
    "params": [
     {
      "title": "GroupID",
@@ -300,7 +300,7 @@
    "nocli": false,
    "name": "CreatePost",
    "id": "CREATEPOST",
-   "description": "Creates a post with images",
+   "description": "Creates a post with images. Images are uploaded to the VK server and attached to the post.\n\n If the image upload failed, returns the upload server response",
    "params": [
     {
      "title": "Text",
@@ -314,7 +314,7 @@
      "title": "ImageArray",
      "name": "--pictures",
      "types": "Array of String, BinaryData",
-     "description": "Array of images",
+     "description": "Array of images or a single image: path, URL or binary data",
      "default": null,
      "short": "-p"
     },
@@ -322,7 +322,7 @@
      "title": "Advertisement",
      "name": "--ad",
      "types": "Boolean",
-     "description": "Sign \"\"This is an ad\"\"",
+     "description": "Attribute \"Is advertisement\"",
      "default": "false",
      "short": "-a"
     },
@@ -349,7 +349,7 @@
    "nocli": false,
    "name": "CreateCompositePost",
    "id": "CREATECOMPOSITEPOST",
-   "description": "Creates a post based on an array of object identifiers (images, videos, etc..)",
+   "description": "Creates a post based on an array of object IDs (images, videos, etc.). The link under the post is added as a separate attachment",
    "params": [
     {
      "title": "Text",
@@ -371,7 +371,7 @@
      "title": "Advertisement",
      "name": "--ad",
      "types": "Boolean",
-     "description": "Sign \"\"This is an ad\"\"",
+     "description": "Attribute \"Is advertisement\"",
      "default": "false",
      "short": "-a"
     },
@@ -423,7 +423,7 @@
    "nocli": false,
    "name": "CreatePoll",
    "id": "CREATEPOLL",
-   "description": "Creates a poll with answer options",
+   "description": "Creates a poll with answer options and publishes it as a post. The image, if passed, is uploaded to the wall and attached to the post",
    "params": [
     {
      "title": "Question",
@@ -445,7 +445,7 @@
      "title": "Image",
      "name": "--picture",
      "types": "String, BinaryData",
-     "description": "Poll image. Required if there is no text",
+     "description": "Post image with poll",
      "default": "Empty value",
      "short": "-p"
     },
@@ -453,7 +453,7 @@
      "title": "Text",
      "name": "--text",
      "types": "String",
-     "description": "Post text. Required if there is no picture",
+     "description": "Post text",
      "default": "Empty value",
      "short": "-t"
     },
@@ -472,7 +472,7 @@
    "nocli": false,
    "name": "CreateAlbum",
    "id": "CREATEALBUM",
-   "description": "Creates an album to store images",
+   "description": "Creates an album for storing images. Only community administrators can upload images to the album",
    "params": [
     {
      "title": "Name",
@@ -678,7 +678,7 @@
    "nocli": false,
    "name": "UploadPhotoToServer",
    "id": "UPLOADPHOTOTOSERVER",
-   "description": "Uploads photo to server for further use",
+   "description": "Uploads a photo to the server for further use and saves it with VK methods",
    "params": [
     {
      "title": "Image",
@@ -700,7 +700,7 @@
      "title": "View",
      "name": "--type",
      "types": "String",
-     "description": "Upload type (Post, Product, Story, Poll, Other)",
+     "description": "Upload type: Post, Product, Story, Poll or Miscellaneous",
      "default": "Post",
      "short": "-t"
     }
@@ -711,7 +711,7 @@
    "nocli": false,
    "name": "MakeRepost",
    "id": "MAKEREPOST",
-   "description": "Reposts the record",
+   "description": "Reposts a post. If the wall ID is not passed, the post is searched on the group wall from the parameters",
    "params": [
     {
      "title": "PostID",
@@ -809,7 +809,7 @@
    "nocli": false,
    "name": "WriteComment",
    "id": "WRITECOMMENT",
-   "description": "Creates a comment under the selected record",
+   "description": "Creates a comment under the selected post on behalf of the community",
    "params": [
     {
      "title": "PostID",
@@ -875,7 +875,7 @@
    "nocli": false,
    "name": "GetStatistics",
    "id": "GETSTATISTICS",
-   "description": "Gets the overall application statistics for a period",
+   "description": "Gets application statistics for a period. stats.get accepts a single object, so community IDs are removed from the request",
    "params": [
     {
      "title": "StartDate",
@@ -908,7 +908,7 @@
    "nocli": false,
    "name": "GetPostStatistics",
    "id": "GETPOSTSTATISTICS",
-   "description": "Gets statistics in terms of posts",
+   "description": "Gets statistics per post. Posts are requested in batches, no more than 30 per request",
    "params": [
     {
      "title": "PostIDsArray",
@@ -933,7 +933,7 @@
    "nocli": false,
    "name": "CreateAdvertisingCampaign",
    "id": "CREATEADVERTISINGCAMPAIGN",
-   "description": "Creates a campaign in the selected advertising account",
+   "description": "Creates a campaign in the selected ad account two years ahead",
    "params": [
     {
      "title": "AccountID",
@@ -1073,7 +1073,7 @@
    "nocli": false,
    "name": "GetProductCategoryList",
    "id": "GETPRODUCTCATEGORYLIST",
-   "description": "Gets a list of product category IDs to specify when creating a product",
+   "description": "Gets the list of product category IDs to specify when creating a product. VK returns a category tree, the method collects it into a map",
    "params": [
     {
      "title": "Parameters",
@@ -1278,7 +1278,7 @@
      "title": "Clear",
      "name": "--empty",
      "types": "Boolean",
-     "description": "True > structure with empty valuse, False > field descriptions at values",
+     "description": "True > structure with empty values, False > values contain filling examples",
      "default": "false",
      "short": "-e"
     }

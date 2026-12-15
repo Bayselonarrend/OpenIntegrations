@@ -772,7 +772,7 @@
    0.018326674
   ]
  ],
- "total_duration": 3111113600,
- "load_duration": 3047259200,
+ "total_duration": 2900908700,
+ "load_duration": 2825248400,
  "prompt_eval_count": 20
 }

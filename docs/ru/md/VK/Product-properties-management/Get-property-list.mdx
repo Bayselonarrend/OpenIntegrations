@@ -27,7 +27,7 @@ import Admonition from '@theme/Admonition';
 <div className="return-value-note">
   <div className="return-value-note__title">Возвращаемое значение</div>
   <div className="return-value-note__value">
-  Соответствие Из КлючИЗначение - сериализованный JSON ответа от VK
+  Массив из Соответствие - свойства товаров. Если VK вернул ошибку, возвращается его ответ
   </div>
 </div>
   
@@ -46,6 +46,10 @@ import Admonition from '@theme/Admonition';
   </TabItem>
 </Tabs>
 
+:::tip
+Метод в документации API: [market.getProperties](https://dev.vk.ru/ru/method/market.getProperties)
+:::
+<br/>
 
 
 ```bsl title="Пример использования для 1С:Предприятие/OneScript"
@@ -112,6 +116,44 @@ import Admonition from '@theme/Admonition';
    },
    {
     "id": 11408,
+    "title": "Red"
+   }
+  ]
+ },
+ {
+  "id": 5952,
+  "title": "Color (change.)",
+  "type": "text",
+  "variants": [
+   {
+    "id": 11517,
+    "title": "New variant name"
+   },
+   {
+    "id": 11518,
+    "title": "Blue"
+   },
+   {
+    "id": 11519,
+    "title": "Red"
+   }
+  ]
+ },
+ {
+  "id": 5955,
+  "title": "Color (change.)",
+  "type": "text",
+  "variants": [
+   {
+    "id": 11526,
+    "title": "New variant name"
+   },
+   {
+    "id": 11527,
+    "title": "Blue"
+   },
+   {
+    "id": 11528,
     "title": "Red"
    }
   ]

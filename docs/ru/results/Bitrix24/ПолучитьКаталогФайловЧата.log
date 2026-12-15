@@ -1,15 +1,15 @@
 ﻿{
  "result": {
-  "ID": 66796
+  "ID": 66958
  },
  "time": {
-  "start": 1797229070,
-  "finish": 1797229070.97623,
-  "duration": 0.976231098175049,
+  "start": 1797337203,
+  "finish": 1797337203.71192,
+  "duration": 0.711924076080322,
   "processing": 0,
-  "date_start": "2026-12-14T09:17:50+03:00",
-  "date_finish": "2026-12-14T09:17:50+03:00",
-  "operating_reset_at": 1797229620,
+  "date_start": "2026-12-15T15:20:03+03:00",
+  "date_finish": "2026-12-15T15:20:03+03:00",
+  "operating_reset_at": 1797337800,
   "operating": 0
  }
 }

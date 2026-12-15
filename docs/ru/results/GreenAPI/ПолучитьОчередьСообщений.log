@@ -1,6 +1,167 @@
 ﻿[
  {
-  "messageID": "3EB095B5828C1473E3046F",
+  "messageID": "3EB01D1581E0F1728B414B",
+  "type": "sendMessage",
+  "body": {
+   "chatId": "***",
+   "message": "Новое сообщение",
+   "archive": false,
+   "linkPreview": true,
+   "typingTime": null,
+   "typePreview": "small"
+  }
+ },
+ {
+  "messageID": "3EB0A238069668B5895580",
+  "type": "sendMessage",
+  "body": {
+   "chatId": "***",
+   "message": "Новое сообщение",
+   "quotedMessageId": "3EB01D1581E0F1728B414B",
+   "archive": false,
+   "linkPreview": true,
+   "typingTime": null,
+   "typePreview": "small"
+  }
+ },
+ {
+  "messageID": "3EB0A1C27F263B1A9E3698",
+  "type": "sendFileByUrl",
+  "body": {
+   "chatId": "***",
+   "urlFile": "https://do-mediaout-7107.fra1.digitaloceanspaces.com/7105187566/14f6de96-9e4e-44b2-98ea-72d3702d35cb.jpg",
+   "fileName": "photo.jpg",
+   "caption": "Описание файла",
+   "typingType": "recording",
+   "typingTime": null
+  }
+ },
+ {
+  "messageID": "3EB03D9B7C93B2FE83611A",
+  "type": "sendFileByUrl",
+  "body": {
+   "chatId": "***",
+   "urlFile": "https://do-mediaout-7107.fra1.digitaloceanspaces.com/7105187566/960af19f-b02d-4cc5-80d7-00211642a503.mp4",
+   "fileName": "vid.mp4",
+   "caption": "Описание файла",
+   "quotedMessageId": "3EB0A1C27F263B1A9E3698",
+   "typingType": "recording",
+   "typingTime": null
+  }
+ },
+ {
+  "messageID": "3EB051B3DA3D61D92C1B9C",
+  "type": "sendFileByUrl",
+  "body": {
+   "chatId": "***",
+   "urlFile": "https://releases.openintegrations.dev/test_data/picture.jpg",
+   "fileName": "photo.jpg",
+   "caption": "Описание файла",
+   "typingTime": null,
+   "typingType": "composing"
+  }
+ },
+ {
+  "messageID": "3EB0CADC3A5B685996FA1D",
+  "type": "sendFileByUrl",
+  "body": {
+   "chatId": "***",
+   "urlFile": "https://releases.openintegrations.dev/test_data/video.mp4",
+   "fileName": "vid.mp4",
+   "caption": "Описание файла",
+   "quotedMessageId": "3EB051B3DA3D61D92C1B9C",
+   "typingTime": null,
+   "typingType": "composing"
+  }
+ },
+ {
+  "messageID": "3EB0FCAA4C0586925026A1",
+  "type": "sendPoll",
+  "body": {
+   "chatId": "***",
+   "message": "Какой ваш любимый цвет?",
+   "options": [
+    {
+     "optionName": "Красный"
+    },
+    {
+     "optionName": "Желтый"
+    },
+    {
+     "optionName": "Зеленый"
+    }
+   ],
+   "multipleAnswers": false,
+   "archive": false,
+   "typingTime": null
+  }
+ },
+ {
+  "messageID": "3EB0B4E2045FD2F95E61E4",
+  "type": "sendPoll",
+  "body": {
+   "chatId": "***",
+   "message": "Какой ваш любимый цвет?",
+   "options": [
+    {
+     "optionName": "Красный"
+    },
+    {
+     "optionName": "Желтый"
+    },
+    {
+     "optionName": "Зеленый"
+    }
+   ],
+   "multipleAnswers": true,
+   "quotedMessageId": "3EB0FCAA4C0586925026A1",
+   "archive": false,
+   "typingTime": null
+  }
+ },
+ {
+  "messageID": "3EB0B19D0E039AE3CC63CE",
+  "type": "sendLocation",
+  "body": {
+   "chatId": "***",
+   "latitude": 53.908522,
+   "longitude": 27.574821,
+   "address": "Площадь Победы, Минск",
+   "nameLocation": "пл. Победы",
+   "archive": false,
+   "typingTime": null
+  }
+ },
+ {
+  "messageID": "3EB071E3B3B4987417EA54",
+  "type": "sendLocation",
+  "body": {
+   "chatId": "***",
+   "quotedMessageId": "3EB0B19D0E039AE3CC63CE",
+   "latitude": 53.908522,
+   "longitude": 27.574821,
+   "archive": false,
+   "typingTime": null
+  }
+ },
+ {
+  "messageID": "3EB096BCDA8FED1F957558",
+  "type": "sendContact",
+  "body": {
+   "chatId": "***",
+   "contact": {
+    "phoneContact": "***",
+    "firstName": "Артем",
+    "middleName": "Евпаторийский",
+    "lastName": "Петрович",
+    "company": "Велосипед"
+   },
+   "archive": false,
+   "typingTime": null
+  }
+ },
+ {
+  "messageID": "3EB05A8CEAB533BBC55C73",
   "type": "sendContact",
   "body": {
    "chatId": "***",
@@ -8,31 +169,31 @@
     "phoneContact": "***",
     "company": "Велосипед"
    },
-   "quotedMessageId": "3EB0FBC727716380DEAC49",
+   "quotedMessageId": "3EB096BCDA8FED1F957558",
    "archive": false,
    "typingTime": null
   }
  },
  {
   "messagesIDs": [
-   "3EB0E68D68A51BACA6558C"
+   "3EB065CAB257374324A0E6"
   ],
   "type": "ForwardMessages",
   "body": {
    "chatId": "***",
    "chatIdFrom": "***",
    "messages": [
-    "3EB0EBB073D7796CDD7AF8"
+    "3EB01D1581E0F1728B414B"
    ],
    "typingTime": null
   }
  },
  {
-  "messageID": "3EB0F702B3CC4980AE1349",
+  "messageID": "3EB0929BD95F16641A08AD",
   "type": "editMessage",
   "body": {
    "chatId": "***",
-   "idMessage": "3EB0EBB073D7796CDD7AF8",
+   "idMessage": "3EB01D1581E0F1728B414B",
    "message": "Новый текст сообщения",
    "linkPreview": true,
    "typingTime": null

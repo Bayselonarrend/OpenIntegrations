@@ -65,13 +65,13 @@
   "USER_TYPE": "USER_TYPE"
  },
  "time": {
-  "start": 1796883045,
-  "finish": 1796883045.2845,
-  "duration": 0.284497976303101,
+  "start": 1797339578,
+  "finish": 1797339578.33926,
+  "duration": 0.339257955551147,
   "processing": 0,
-  "date_start": "2026-12-10T09:10:45+03:00",
-  "date_finish": "2026-12-10T09:10:45+03:00",
-  "operating_reset_at": 1796883600,
+  "date_start": "2026-12-15T15:59:38+03:00",
+  "date_finish": "2026-12-15T15:59:38+03:00",
+  "operating_reset_at": 1797340140,
   "operating": 0
  }
 }

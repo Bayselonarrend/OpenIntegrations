@@ -31,7 +31,7 @@ import Admonition from '@theme/Admonition';
 <div className="return-value-note">
   <div className="return-value-note__title">Возвращаемое значение</div>
   <div className="return-value-note__value">
-  Соответствие Из КлючИЗначение - сериализованный JSON ответа от VK
+  Соответствие Из КлючИЗначение - ответ сервера загрузки VK с полями video_id, video_hash, owner_id и др.
   </div>
 </div>
   
@@ -51,6 +51,8 @@ import Admonition from '@theme/Admonition';
 </Tabs>
 
 :::tip
+Метод в документации API: [video.save](https://dev.vk.ru/ru/method/video.save)
+
 Параметры с типом данных Двоичные данные могут принимать также пути к файлам на диске и URL
 :::
 <br/>
@@ -97,10 +99,10 @@ import Admonition from '@theme/Admonition';
 
 ```json title="Результат"
 {
- "video_hash": "b05e5846f2d5a3f3ab",
+ "video_hash": "2204dfeee0af8c07f0",
  "size": 1137878,
- "direct_link": "https://vkvd342.okcdn.ru/?expires=1797448495223&srcIp=139.100.219.195&pr=40&srcAg=UNKNOWN&ms=185.180.203.223&type=4&sig=0gUMLo68p5s&ct=27&urls=178.237.23.143&clientType=13&appId=512000384397&zs=12&id=22204743617182",
+ "direct_link": "https://vkvd438.okcdn.ru/?expires=1797585874646&srcIp=139.100.219.195&pr=40&srcAg=UNKNOWN&ms=178.237.23.168&type=4&sig=ynaL47ysdCc&ct=27&urls=185.180.203.150&clientType=13&appId=512000384397&zs=12&id=21553584802375",
  "owner_id": -218861756,
- "video_id": 456241707
+ "video_id": 456241729
 }
 ```

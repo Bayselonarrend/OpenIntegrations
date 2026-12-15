@@ -10,7 +10,7 @@ import TabItem from '@theme/TabItem';
 import Admonition from '@theme/Admonition';
 
 # Make repost
- Reposts the record
+ Reposts a post. If the wall ID is not passed, the post is searched on the group wall from the parameters
 
 
 
@@ -50,6 +50,10 @@ import Admonition from '@theme/Admonition';
   </TabItem>
 </Tabs>
 
+:::tip
+Method at API documentation: [wall.repost](https://dev.vk.ru/ru/method/wall.repost)
+:::
+<br/>
 
 
 ```bsl title="1C:Enterprise/OneScript code example"
@@ -91,11 +95,21 @@ import Admonition from '@theme/Admonition';
 {
  "response": {
   "success": 1,
-  "post_id": 14460,
+  "post_id": 14645,
   "reposts_count": 3,
   "likes_count": 10,
   "wall_repost_count": 1,
   "mail_repost_count": 2,
+  "reactions": {
+   "count": 10,
+   "items": [
+    {
+     "id": 0,
+     "count": 10
+    }
+   ],
+   "user_reaction": 0
+  },
   "badges": {
    "type": 11,
    "id": 2571,

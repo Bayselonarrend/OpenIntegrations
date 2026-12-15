@@ -1,13 +1,13 @@
 ﻿{
  "result": "away",
  "time": {
-  "start": 1797228975,
-  "finish": 1797228975.685,
-  "duration": 0.685003995895386,
+  "start": 1797337082,
+  "finish": 1797337082.96053,
+  "duration": 0.960531949996948,
   "processing": 0,
-  "date_start": "2026-12-14T09:16:15+03:00",
-  "date_finish": "2026-12-14T09:16:15+03:00",
-  "operating_reset_at": 1797229560,
+  "date_start": "2026-12-15T15:18:02+03:00",
+  "date_finish": "2026-12-15T15:18:02+03:00",
+  "operating_reset_at": 1797337680,
   "operating": 0
  }
 }
