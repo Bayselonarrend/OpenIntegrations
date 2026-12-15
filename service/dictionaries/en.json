@@ -13097,6 +13097,7 @@
 "УстановитьДвоичноеТело: Тело установлено, размер %1": "SetBinaryBody: Body set, size %1",
 "Формирует структуру основных авторизационных данных": "Forms the structure of basic authorization data",
 "цена до скидок; укажите значение 0, если скидок нет": "price before discounts; specify 0 if no discounts are available",
+"Элементы response.items, children или subcategories": "Elements response.items, children or subcategories",
 "Элементы фида. См. ПолучитьСтруктуруЭлементаФидаRSS": "Feed items. See GetFeedItemStructureRSS",
 "ID чата (chatXXX) или пользователя (XXX) для диалога": "Chat ID (as chatXXX) or User ID (as XXX)",
 "Ozon_УстановитьСкидкуНаУцененныйТовар(ПараметрыТеста": "Ozon_SetProductDiscount(TestParameters",
