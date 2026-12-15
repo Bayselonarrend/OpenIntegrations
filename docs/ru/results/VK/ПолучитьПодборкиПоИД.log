@@ -3,17 +3,17 @@
   "count": 1,
   "items": [
    {
-    "id": 111,
+    "id": 112,
     "owner_id": -218861756,
     "title": "Измененная подборка",
     "count": 0,
-    "updated_time": 1797318830,
+    "updated_time": 1797320980,
     "is_main": false,
     "is_hidden": false,
     "photo": {
      "album_id": -53,
-     "date": 1797318830,
-     "id": 457266453,
+     "date": 1797320979,
+     "id": 457266484,
      "owner_id": -218861756,
      "sizes": [
       {
