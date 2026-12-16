@@ -2254,6 +2254,48 @@ Function SplitURL()
 
 EndFunction
 
+Function GetRedirectURL(Val URL)
+
+    If StrStartWith(URL, "http://") Or StrStartWith(URL, "https://") Then
+        Return URL;
+    EndIf;
+
+    Protocol = ?(RequestProtected, "https://", "http://");
+
+    If StrStartWith(URL, "//") Then
+        Return Protocol + URL;
+    EndIf;
+
+    DefaultPort = ?(RequestProtected, 443, 80);
+    Port        = ?(RequestPort = DefaultPort, "", ":" + OPI_Tools.NumberToString(RequestPort));
+    URLBase     = Protocol + RequestDomain + Port;
+
+    If StrStartWith(URL, "/") Then
+        Return URLBase + URL;
+    EndIf;
+
+    If StrStartWith(URL, "#") Then
+        Return URLBase + RequestAdress + URL;
+    EndIf;
+
+    BaseAddress        = RequestAdress;
+    ParametersPosition = StrFind(BaseAddress, "?");
+
+    If ParametersPosition > 0 Then
+        BaseAddress = Left(BaseAddress, ParametersPosition - 1);
+    EndIf;
+
+    If StrStartWith(URL, "?") Then
+        Return URLBase + BaseAddress + URL;
+    EndIf;
+
+    SlashPosition = StrFind(BaseAddress, "/", SearchDirection.FromEnd);
+    BaseDirectory = ?(SlashPosition > 0, Left(BaseAddress, SlashPosition), "/");
+
+    Return URLBase + BaseDirectory + URL;
+
+EndFunction
+
 Function FormRequest()
 
     If Not ValueIsFilled(RequestURL) Then
@@ -2665,7 +2707,7 @@ Function CheckResendNecessity(RedirectCount, ErrorCount)
                     , URL);
 
                 AddLog(LogText);
-                SetURL(URL);
+                SetURL(GetRedirectURL(URL));
                 CreateConnection();
 
                 Request.ResourceAddress = RequestAdress;

@@ -1260,6 +1260,15 @@ Procedure HTTP_ProcessRequest(FunctionParameters)
 
     OPI_TestDataRetrieval.Process(Result, "HTTP", "ProcessRequest");
 
+    URL = FunctionParameters["HTTP_URL"] + "/redirect-to?url=/get";
+
+    Result = OPI_HTTPRequests.NewRequest()
+        .Initialize(URL)
+        .ProcessRequest("GET")
+        .ReturnResponseAsJSONObject();
+
+    OPI_TestDataRetrieval.Process(Result, "HTTP", "ProcessRequest", "Relative redirect");
+
 EndProcedure
 
 Procedure HTTP_ExecuteRequest(FunctionParameters)

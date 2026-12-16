@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-16T02:09:27",
+ "generatedAt": "2026-12-16T08:49:40",
  "s3BaseUrl": "https://releases.openintegrations.dev",
  "githubDownloadBase": "https://github.com/Bayselonarrend/OpenIntegrations/releases/download",
  "githubReleaseBase": "https://github.com/Bayselonarrend/OpenIntegrations/releases/tag",
@@ -70,6 +70,12 @@
      "icon": "media/HTTP.png",
      "description_ru": "Исправлено указание пользовательской кодировки в `Content-Type`",
      "description_en": "Fixed custom encoding specification in `Content-Type`"
+    },
+    {
+     "lib": "HTTP",
+     "icon": "media/HTTP.png",
+     "description_ru": "Исправлена обработка относительных адресов в заголовке `Location` при переадресации",
+     "description_en": "Fixed handling of relative URLs in the `Location` header during redirects"
     },
     {
      "lib": "S3",
