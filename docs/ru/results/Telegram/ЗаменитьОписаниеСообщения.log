@@ -1,7 +1,7 @@
 ﻿{
  "ok": true,
  "result": {
-  "message_id": 25236,
+  "message_id": 25254,
   "from": {
    "id": 6129457865,
    "is_bot": true,
@@ -15,8 +15,8 @@
    "username": "bayselonarrend",
    "type": "private"
   },
-  "date": 1797405827,
-  "edit_date": 1797405849,
+  "date": 1797409885,
+  "edit_date": 1797409909,
   "photo": [
    {
     "file_id": "AgACAgIAAxkDAAJilGsiPINYcmRCNl42Yll-iqnJc6hwAAKxImsbq6MYSfSWiivD3qU7AQADAgADcwADPQQ",

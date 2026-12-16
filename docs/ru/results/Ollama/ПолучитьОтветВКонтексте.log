@@ -1,16 +1,16 @@
 ﻿{
  "model": "tinyllama",
- "created_at": "2026-12-16T07:45:17.850085Z",
+ "created_at": "2026-12-16T08:54:23.273638Z",
  "message": {
   "role": "assistant",
-  "content": "The first version of 1C:Enterprise was released in 2003, though it has since been revised several times with new features and functionalities. It's likely that different versions have been released over time as the system's functionality and capabilities evolved, but generally speaking, the first version is considered to be the most widely used and established release of 1C:Enterprise."
+  "content": "I do not have real-time access to information about when a particular software/application is released. The earliest version of 1c:enterprise that has been released as of my knowledge is version 9, which was released in may 2018. However, the current stable version of 1c:enterprise is version 14, which has just been released for download and testing purposes by its users as of august 2019."
  },
  "done": true,
  "done_reason": "stop",
- "total_duration": 1699003000,
- "load_duration": 100282600,
- "prompt_eval_count": 237,
- "prompt_eval_duration": 428846000,
- "eval_count": 85,
- "eval_duration": 1158610000
+ "total_duration": 1936521700,
+ "load_duration": 72245700,
+ "prompt_eval_count": 324,
+ "prompt_eval_duration": 566156000,
+ "eval_count": 96,
+ "eval_duration": 1288023000
 }
