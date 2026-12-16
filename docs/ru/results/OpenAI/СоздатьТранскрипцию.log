@@ -4,7 +4,7 @@
    "id": 0,
    "start": 0,
    "end": 4160000000,
-   "text": " Attack ships on fire off the shoulder of Orion Bright, as Magnesium.",
+   "text": " Attack ships on fire off the shoulder of Orion Bright, as magnesium.",
    "tokens": [
     50364,
     22477,
@@ -19,13 +19,11 @@
     24271,
     11,
     382,
-    6395,
-    4081,
-    2197,
+    32950,
     13,
     50572
    ]
   }
  ],
- "text": "Attack ships on fire off the shoulder of Orion Bright, as Magnesium."
+ "text": "Attack ships on fire off the shoulder of Orion Bright, as magnesium."
 }

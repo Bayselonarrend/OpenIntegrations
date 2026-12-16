@@ -1,7 +1,7 @@
 ﻿{
  "result": {
   "task": {
-   "id": "12636",
+   "id": "12656",
    "parentId": null,
    "title": "Другой заголовок задачи",
    "description": "Другое описание задачи",
@@ -14,19 +14,19 @@
    "sprintId": null,
    "backlogId": null,
    "createdBy": "1",
-   "createdDate": "2026-12-15T15:14:48+03:00",
+   "createdDate": "2026-12-16T10:29:46+03:00",
    "responsibleId": "2960",
    "changedBy": "1",
-   "changedDate": "2026-12-15T15:15:12+03:00",
+   "changedDate": "2026-12-16T10:30:07+03:00",
    "statusChangedBy": "1",
    "closedBy": "1",
-   "closedDate": "2026-12-15T15:15:12+03:00",
-   "activityDate": "2026-12-15T15:15:12+03:00",
+   "closedDate": "2026-12-16T10:30:07+03:00",
+   "activityDate": "2026-12-16T10:30:08+03:00",
    "dateStart": null,
-   "deadline": "2026-12-16T15:14:00+03:00",
-   "startDatePlan": "2026-12-15T15:14:48+03:00",
-   "endDatePlan": "2026-12-16T00:00:00+03:00",
-   "guid": "{ef561aa6-3974-4d77-9eea-04cfa16ec231}",
+   "deadline": "2026-12-17T10:29:00+03:00",
+   "startDatePlan": "2026-12-16T10:29:46+03:00",
+   "endDatePlan": "2026-12-17T00:00:00+03:00",
+   "guid": "{035f3d2b-2a48-427d-a45f-5eeaeb5d0e93}",
    "xmlId": null,
    "commentsCount": null,
    "serviceCommentsCount": null,
@@ -55,7 +55,7 @@
    "chatId": "***",
    "descriptionInBbcode": "Y",
    "status": "5",
-   "statusChangedDate": "2026-12-15T15:15:12+03:00",
+   "statusChangedDate": "2026-12-16T10:30:07+03:00",
    "durationPlan": null,
    "durationType": "days",
    "favorite": "N",
@@ -136,13 +136,13 @@
   }
  },
  "time": {
-  "start": 1797336912,
-  "finish": 1797336913.0045,
-  "duration": 1.00450396537781,
+  "start": 1797406207,
+  "finish": 1797406208.18574,
+  "duration": 1.18574500083923,
   "processing": 1,
-  "date_start": "2026-12-15T15:15:12+03:00",
-  "date_finish": "2026-12-15T15:15:13+03:00",
-  "operating_reset_at": 1797337500,
-  "operating": 0.185703039169312
+  "date_start": "2026-12-16T10:30:07+03:00",
+  "date_finish": "2026-12-16T10:30:08+03:00",
+  "operating_reset_at": 1797406800,
+  "operating": 0.262223958969116
  }
 }

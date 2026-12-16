@@ -1,8 +1,8 @@
 ﻿{
  "logs": [
-  "[2026-12-15 15:26:37.320] Connecting to LDAP server ldap://127.0.0.1:389",
-  "[2026-12-15 15:26:37.327] Connected to LDAP server",
-  "[2026-12-15 15:26:37.328] Search base='dc=example,dc=org' filter='(objectClass=*)'"
+  "[2026-12-16 10:42:45.813] Connecting to LDAP server ldap://127.0.0.1:389",
+  "[2026-12-16 10:42:45.820] Connected to LDAP server",
+  "[2026-12-16 10:42:45.821] Search base='dc=example,dc=org' filter='(objectClass=*)'"
  ],
  "result": true,
  "returned": 3,

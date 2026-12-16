@@ -1,8 +1,8 @@
 ﻿{
- "id": 593168,
- "uuid": "1051bf67-ce5e-4c30-86e5-983e340025a9",
+ "id": 598733,
+ "uuid": "b16b2103-4b08-4987-a2bb-b074d412c5df",
  "time": "1970-01-21T10:54:18.010Z",
  "message": "Some log 1",
  "level": "INFO",
- "itemId": 604250
+ "itemId": 609933
 }
