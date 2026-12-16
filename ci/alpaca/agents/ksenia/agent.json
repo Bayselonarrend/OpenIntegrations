@@ -14,7 +14,7 @@
       { "model": "cline-pass/deepseek-v4-pro", "provider": ["acpRegistry_cline"] }
     ],
     "easy": [
-      { "model": "kimi-code/kimi-for-coding", "provider": ["acpRegistry_kimi_code"] },
+      { "model": "kimi-code/kimi-for-coding", "provider": ["acpRegistry_kimi_code"], "thinking": "thinking" },
       { "model": "glm-5.3-flash", "provider": ["acpRegistry_glm_agent"], "thinking": "thought_level" },
       { "model": "composer-2.5", "provider": ["cursor", "grok"] },
       { "model": "qwen3.8-flash(qwen-subscription)", "provider": ["acpRegistry_qwen_code"], "thinking": "reasoning_effort" },
