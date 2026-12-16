@@ -1,5 +1,5 @@
 oint dropbox AddUsersToFolder ^
   --token "***" ^
-  --folder "14697469411" ^
+  --folder "14309838465" ^
   --emails "['h5bk6ft62s@privaterelay.appleid.com']" ^
   --readonly true

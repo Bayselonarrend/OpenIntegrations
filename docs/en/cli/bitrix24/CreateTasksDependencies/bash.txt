@@ -1,6 +1,6 @@
 oint bitrix24 CreateTasksDependencies \
   --url "b24-ar17wx.bitrix24.by" \
-  --taskfrom "12198" \
-  --taskto "12196" \
+  --taskfrom "12696" \
+  --taskto "12694" \
   --linktype 2 \
   --token "***"

@@ -1,4 +1,4 @@
 oint cdek GetAvailableDeliveryIntervals ^
   --token "***" ^
-  --uuid "70deecb5-de5f-4c50-9850-eeb6e210bc6e" ^
+  --uuid "332f814f-058d-4b05-af58-0b26f01b10a4" ^
   --testapi "***"

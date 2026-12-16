@@ -1,4 +1,4 @@
 oint gdrive CreateComment \
   --token "***" \
-  --object "1D1Rstx81VC247YBkKe4XoJqKDhW07lvG" \
+  --object "16fJnCEtYNjyA4ujb2bhyWfQ93oFQ_AYl" \
   --text "Comment text"

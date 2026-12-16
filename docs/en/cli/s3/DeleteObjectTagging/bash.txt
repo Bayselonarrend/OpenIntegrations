@@ -2,6 +2,6 @@
 
 oint s3 DeleteObjectTagging \
   --name "picture.jpg" \
-  --bucket "d9cbb690" \
+  --bucket "7d4cb86a" \
   --basic "{'URL':'s3.openintegrations.dev','AccessKey':'***','SecretKey':'***','Region':'BTC','Service':'s3'}" \
-  --dir true
+  --dir false

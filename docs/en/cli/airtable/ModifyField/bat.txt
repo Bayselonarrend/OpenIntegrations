@@ -1,7 +1,7 @@
 oint airtable ModifyField ^
   --token "***" ^
-  --base "appDODR0bY2MwUeMq" ^
-  --table "tblKyRpkhVtDq4Ngu" ^
-  --field "fldzWqDpiJyhDEwCT" ^
-  --title "25a289f8-aa9f-4ea1-9e33-c0f53dd10e04(change.)" ^
+  --base "appz6B8PDymfZnmkE" ^
+  --table "tblDh5LfutWBksy6N" ^
+  --field "fldNLQUqKy9a9Z19r" ^
+  --title "af03a2f0-4dae-4853-98bd-f3c4a9df0c97(change.)" ^
   --description "New description"

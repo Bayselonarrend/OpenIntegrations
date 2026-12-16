@@ -1,5 +1,5 @@
 # JSON data can also be passed as a path to a .json file
 
 oint vk CreateStory \
-  --picture "/tmp/5412nw4t.nuq.png" \
+  --picture "/tmp/hbbtvvmn.nj1.png" \
   --auth "{'access_token':'***','owner_id':'-218861756','app_id':'51694790','group_id':'218861756'}"

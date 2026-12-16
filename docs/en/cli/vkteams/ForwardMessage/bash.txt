@@ -1,6 +1,6 @@
 oint vkteams ForwardMessage \
   --token "***" \
-  --messageid "7664296979966488389" \
+  --messageid "7720008087389631658" \
   --fromid "689203963@chat.agent" \
   --chatid "***" \
   --text "Additional text"

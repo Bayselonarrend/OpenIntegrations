@@ -2,4 +2,4 @@ oint telegram SendVideo \
   --token "***" \
   --chat "***" \
   --text "Строковое значение" \
-  --video "/tmp/ejplftc3.no1"
+  --video "/tmp/rpc00oe4.equ"

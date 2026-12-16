@@ -1,5 +1,5 @@
 oint bitrix24 AttachFileToTopic \
   --url "b24-ar17wx.bitrix24.by" \
-  --task "12198" \
-  --fileid 64942 \
+  --task "12696" \
+  --fileid 67242 \
   --token "***"

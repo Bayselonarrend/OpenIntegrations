@@ -1,4 +1,4 @@
 oint slack SendExternalFile \
   --token "***" \
-  --fileid "F0BJBV40LG2" \
+  --fileid "F0CT922PRTQ" \
   --channels "C06UFNUTKUL"

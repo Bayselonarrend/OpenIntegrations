@@ -1,4 +1,4 @@
 oint gsheets GetCellValues \
   --token "***" \
-  --spreadsheet "1CusvQSWfqxUu-h7SJhYH4Tk6EGpuh0r0JQMzJd_RrWY" \
+  --spreadsheet "1Hhur1Qnq34TYc6-TD2U9qSOpMzZCJo7zc0unx3YzCgY" \
   --sheetname "Sheet2"

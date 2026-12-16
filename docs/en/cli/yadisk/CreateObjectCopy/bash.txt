@@ -1,5 +1,5 @@
 oint yadisk CreateObjectCopy \
   --token "***" \
-  --from "/177c40c8-a45e-431b-9d2b-1385fda9983d.png" \
-  --to "/a4d8a24b-f431-40b3-bd33-5ae1d2df5b14.png" \
+  --from "/8aeccf7e-a5b3-4e97-9700-9c4e4518f39b.png" \
+  --to "/c10037e2-2149-4ff2-9dba-81ef6d23f529.png" \
   --rewrite true

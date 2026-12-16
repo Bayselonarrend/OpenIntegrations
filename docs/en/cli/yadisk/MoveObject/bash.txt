@@ -1,5 +1,5 @@
 oint yadisk MoveObject \
   --token "***" \
-  --from "/627c5c50-129c-40e3-a3f4-c652849fd335.png" \
-  --to "/99551711-d38e-4761-969f-c94024a508ad.png" \
+  --from "/05779883-40c6-4efd-be9d-45e3458e86ca.png" \
+  --to "/bf06171f-1bce-460f-907b-2e61a98c5107.png" \
   --rewrite true

@@ -1,3 +1,3 @@
 oint telegram DownloadFile ^
   --token "***" ^
-  --fileid "CQACAgIAAx0EcNsaZQACe0ZqXQ7QtQFW4MPaKgWZmbqGHda6ewACgK8AAsZm6Up6lUq2jDUIPj0E"
+  --fileid "CQACAgIAAx0EcNsaZQAChPtrIvlarLTcmmkv8lyFkOPC_WCKUAACLrAAApa3GUnkFNMGeYTWxD0E"

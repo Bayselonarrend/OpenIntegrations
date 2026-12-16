@@ -1,4 +1,4 @@
 oint slack KickUserFromChannel ^
   --token "***" ^
-  --channel "C0BJFL9NJKE" ^
+  --channel "C0CT5MJQ3NZ" ^
   --user "U06UABH3APP"

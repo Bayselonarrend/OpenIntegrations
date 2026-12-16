@@ -1,6 +1,6 @@
 oint airtable ModifyTable ^
   --token "***" ^
-  --base "appDODR0bY2MwUeMq" ^
-  --table "tblKyRpkhVtDq4Ngu" ^
+  --base "appz6B8PDymfZnmkE" ^
+  --table "tblDh5LfutWBksy6N" ^
   --title "Test table 2 (change.)" ^
   --description "New table (change.)"

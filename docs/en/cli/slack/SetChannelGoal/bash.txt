@@ -1,4 +1,4 @@
 oint slack SetChannelGoal \
   --token "***" \
-  --channel "C0BJFL9NJKE" \
+  --channel "C0CT5MJQ3NZ" \
   --purpose "TestGoal"

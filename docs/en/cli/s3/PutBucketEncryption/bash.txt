@@ -1,7 +1,7 @@
 # JSON data can also be passed as a path to a .json file
 
 oint s3 PutBucketEncryption \
-  --name "47a63aa6" \
+  --name "e1ed9fdd" \
   --basic "{'URL':'s3.openintegrations.dev','AccessKey':'***','SecretKey':'***','Region':'BTC','Service':'s3'}" \
-  --conf "/tmp/51ngpoix.hbv.xml" \
+  --conf "/tmp/f2ryf5bc.gum.xml" \
   --dir true

@@ -2,5 +2,5 @@
 
 oint ollama PushBlob ^
   --url "https://hut.openintegrations.dev/ollama" ^
-  --data "/tmp/2ghuib2a.skh" ^
+  --data "/tmp/3pulzhmk.m1p" ^
   --headers "{'Authorization':'***'}"

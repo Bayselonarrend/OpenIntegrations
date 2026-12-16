@@ -1,4 +1,4 @@
 oint cdek GetDeliveryCashTransfers ^
   --token "***" ^
-  --date "2026-07-19T17:46:43" ^
+  --date "2026-12-16T20:54:16" ^
   --testapi "***"

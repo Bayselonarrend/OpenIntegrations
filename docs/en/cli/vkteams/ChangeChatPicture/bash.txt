@@ -1,4 +1,4 @@
 oint vkteams ChangeChatPicture \
   --token "***" \
   --chatid "***" \
-  --file "/tmp/el5enml4.dr2"
+  --file "/tmp/4fpmmszj.hqk"

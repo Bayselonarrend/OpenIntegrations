@@ -1,6 +1,6 @@
 oint vkteams SendFile \
   --token "***" \
   --chatid "***" \
-  --file "/tmp/wgxfrp34.0or" \
+  --file "/tmp/l0sgpisu.twh" \
   --text "File caption" \
   --filename "ImportantDocument.docx"

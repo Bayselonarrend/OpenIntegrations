@@ -1,4 +1,4 @@
 oint dropbox RestoreObjectToVersion ^
   --token "***" ^
   --path "/New/pic.png" ^
-  --rev "656fa60d42993bd841553"
+  --rev "662c67a8ef295bd841553"

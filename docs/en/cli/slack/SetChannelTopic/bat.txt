@@ -1,4 +1,4 @@
 oint slack SetChannelTopic ^
   --token "***" ^
-  --channel "C0BJFL9NJKE" ^
+  --channel "C0CT5MJQ3NZ" ^
   --theme "TestTopic"

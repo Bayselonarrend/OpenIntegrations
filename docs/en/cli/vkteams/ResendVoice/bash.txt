@@ -1,4 +1,4 @@
 oint vkteams ResendVoice \
   --token "***" \
   --chatid "***" \
-  --fileid "I000bMmWtmxzHCGK2vW4wS6a5d0e131bd"
+  --fileid "I000bb5FJm1JvNhavNwOht6b22fad91bd"

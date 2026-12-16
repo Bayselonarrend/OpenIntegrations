@@ -1,5 +1,5 @@
 oint telegram ForwardMessage ^
   --token "***" ^
-  --message "31548" ^
+  --message "34033" ^
   --from "@testsichee" ^
   --to "461699897"

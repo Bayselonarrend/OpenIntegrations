@@ -2,5 +2,5 @@ oint telegram SendDocument \
   --token "***" \
   --chat "***" \
   --text "Строковое значение" \
-  --doc "/tmp/221yg4er.mjj" \
+  --doc "/tmp/0hhmvmsz.e44" \
   --filename "customname.docx"

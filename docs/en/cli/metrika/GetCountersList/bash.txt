@@ -2,4 +2,4 @@
 
 oint metrika GetCountersList \
   --token "***" \
-  --filter "{'counter_ids':['110867595']}"
+  --filter "{'counter_ids':['115149606']}"

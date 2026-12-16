@@ -1,4 +1,4 @@
 oint yadisk UploadFileByURL ^
   --token "***" ^
-  --path "/c307c787-5771-458d-b519-7f27984fdaa9.png" ^
+  --path "/32672de2-ff53-4659-8933-148af4e9bd91.png" ^
   --url "https://releases.openintegrations.dev/test_data/picture.jpg"

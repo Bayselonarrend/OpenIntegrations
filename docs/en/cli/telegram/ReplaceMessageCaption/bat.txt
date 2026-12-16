@@ -1,5 +1,5 @@
 oint telegram ReplaceMessageCaption ^
   --token "***" ^
   --chat "***" ^
-  --message "24407" ^
+  --message "25308" ^
   --caption "New picture description"

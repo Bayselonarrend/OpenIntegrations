@@ -1,4 +1,4 @@
 oint cdek DeleteCourierInvitation \
   --token "***" \
-  --uuid "e6eeca16-77e2-4b4c-a8c5-069aeed01584" \
+  --uuid "aef7ab22-30cc-4e64-a4e9-32f82d37b6fb" \
   --testapi "***"

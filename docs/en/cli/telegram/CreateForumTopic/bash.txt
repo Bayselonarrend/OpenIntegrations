@@ -1,5 +1,5 @@
 oint telegram CreateForumTopic \
   --token "***" \
   --forum "-1001971186208" \
-  --title "TestTopic 5519ec63-5dbb-43f8-a10b-ace130813f18" \
+  --title "TestTopic 3ba59cdf-b77b-4420-be0d-80308dbeb7ca" \
   --icon "5357419403325481346"

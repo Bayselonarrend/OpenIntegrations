@@ -1,3 +1,3 @@
 oint slack ArchiveChannel \
   --token "***" \
-  --channel "C0BJFL9NJKE"
+  --channel "C0CT5MJQ3NZ"

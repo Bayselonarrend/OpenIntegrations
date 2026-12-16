@@ -1,6 +1,6 @@
 oint cdek CreatePrealert ^
   --token "***" ^
-  --uuids "6d5ea1f6-1311-4eb4-af9f-8c5ede882512" ^
-  --date "2026-07-20T17:48:46" ^
+  --uuids "ff518112-eb1f-4c21-9202-6e88565bb00e" ^
+  --date "2026-12-17T20:56:46" ^
   --point "NSK27" ^
   --testapi "***"

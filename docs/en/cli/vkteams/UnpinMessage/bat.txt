@@ -1,4 +1,4 @@
 oint vkteams UnpinMessage ^
   --token "***" ^
   --chatid "***" ^
-  --messageid "7664296979966488389"
+  --messageid "7720008087389631658"

@@ -1,4 +1,4 @@
 oint slack InviteUsersToChannel \
   --token "***" \
-  --channel "C0BJFL9NJKE" \
+  --channel "C0CT5MJQ3NZ" \
   --users "U06UABH3APP"
