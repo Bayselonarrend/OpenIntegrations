@@ -1,6 +1,6 @@
 ﻿{
  "result": {
-  "ID": "67084",
+  "ID": "67138",
   "NAME": "Новое имя файла.jpg",
   "CODE": null,
   "STORAGE_ID": "3",
@@ -8,25 +8,25 @@
   "PARENT_ID": "3",
   "DELETED_TYPE": "0",
   "GLOBAL_CONTENT_VERSION": "1",
-  "FILE_ID": "46880",
+  "FILE_ID": "46920",
   "SIZE": "805189",
-  "CREATE_TIME": "2026-12-16T11:40:35+03:00",
-  "UPDATE_TIME": "2026-12-16T11:41:05+03:00",
-  "DELETE_TIME": "2026-12-16T11:41:03+03:00",
+  "CREATE_TIME": "2026-12-16T16:48:35+03:00",
+  "UPDATE_TIME": "2026-12-16T16:49:04+03:00",
+  "DELETE_TIME": "2026-12-16T16:49:02+03:00",
   "CREATED_BY": "1",
   "UPDATED_BY": "1",
   "DELETED_BY": "1",
-  "DOWNLOAD_URL": "https://b24-ar17wx.bitrix24.by/rest/download.json?auth=eb5b226b006e9f06006b12e40000000100000765e8abda362052eb893361723a3a0534&token=disk%7CaWQ9NjcwODQmXz1JZG9OY3FWd3FucHdGZjhIQml3TmZUZmh5ankxb3YxUA%3D%3D%7CImRvd25sb2FkfGRpc2t8YVdROU5qY3dPRFFtWHoxSlpHOU9ZM0ZXZDNGdWNIZEdaamhJUW1sM1RtWlVabWg1YW5reGIzWXhVQT09fGViNWIyMjZiMDA2ZTlmMDYwMDZiMTJlNDAwMDAwMDAxMDAwMDA3NjVlOGFiZGEzNjIwNTJlYjg5MzM2MTcyM2EzYTA1MzQi.Rqo6QdzuiWp0jvnmWaIiiVTptPg6h33TLEUepOWL7jA%3D",
+  "DOWNLOAD_URL": "https://b24-ar17wx.bitrix24.by/rest/download.json?auth=41a4226b006e9f06006b12e400000001000007a36c83c1bbb11f1a8916fbf771393654&token=disk%7CaWQ9NjcxMzgmXz1Qd2JMUVJVUGNqSkRsUGFvbTNHMHJ4SHVjMThOVkx5UA%3D%3D%7CImRvd25sb2FkfGRpc2t8YVdROU5qY3hNemdtWHoxUWQySk1VVkpWVUdOcVNrUnNVR0Z2YlROSE1ISjRTSFZqTVRoT1ZreDVVQT09fDQxYTQyMjZiMDA2ZTlmMDYwMDZiMTJlNDAwMDAwMDAxMDAwMDA3YTM2YzgzYzFiYmIxMWYxYTg5MTZmYmY3NzEzOTM2NTQi.UYL3Ha9DmMTOhTDorCjtxvYq6SGNooF3NM9R5sStVEk%3D",
   "DETAIL_URL": "https://b24-ar17wx.bitrix24.by/docs/file/Новое имя файла.jpg"
  },
  "time": {
-  "start": 1797410466,
-  "finish": 1797410466.62267,
-  "duration": 0.622672080993652,
+  "start": 1797428945,
+  "finish": 1797428945.12592,
+  "duration": 0.125916004180908,
   "processing": 0,
-  "date_start": "2026-12-16T11:41:06+03:00",
-  "date_finish": "2026-12-16T11:41:06+03:00",
-  "operating_reset_at": 1797411060,
+  "date_start": "2026-12-16T16:49:05+03:00",
+  "date_finish": "2026-12-16T16:49:05+03:00",
+  "operating_reset_at": 1797429540,
   "operating": 0
  }
 }

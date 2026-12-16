@@ -1,19 +1,19 @@
 ﻿{
  "records": [
   {
-   "id": "recmt3OnwUBxwqOf3",
-   "createdTime": "2026-12-16T08:38:09.000Z",
+   "id": "recl0PRGUQqWL1WWJ",
+   "createdTime": "2026-12-16T13:46:51.000Z",
    "fields": {
-    "Номер": 10,
-    "Строковое": "Привет\n"
+    "Строковое": "Привет\n",
+    "Номер": 10
    }
   },
   {
-   "id": "recqiCNcGVUB9CsiN",
-   "createdTime": "2026-12-16T08:38:09.000Z",
+   "id": "recTsVKpliXJCH1Pm",
+   "createdTime": "2026-12-16T13:46:51.000Z",
    "fields": {
-    "Номер": 10,
-    "Строковое": "Привет\n"
+    "Строковое": "Привет\n",
+    "Номер": 10
    }
   }
  ]

@@ -1,9 +1,9 @@
 ﻿{
  "object": "database",
- "id": "43882aa7-fc4e-811e-bc59-ebc08aaadab9",
+ "id": "43882aa7-fc4e-81dd-9257-dfd04b52e51f",
  "cover": null,
  "icon": null,
- "created_time": "2026-12-16T08:37:00.000Z",
+ "created_time": "2026-12-16T13:46:00.000Z",
  "created_by": {
   "object": "user",
   "id": "8b07422e-eeea-40d1-8d5e-c784211825b0"
@@ -12,7 +12,7 @@
   "object": "user",
   "id": "8b07422e-eeea-40d1-8d5e-c784211825b0"
  },
- "last_edited_time": "2026-12-16T08:37:00.000Z",
+ "last_edited_time": "2026-12-16T13:46:00.000Z",
  "title": [
   {
    "type": "text",
@@ -54,71 +54,8 @@
  "is_inline": false,
  "database_type": null,
  "properties": {
-  "Телефон": {
-   "id": "TwXI",
-   "name": "Телефон",
-   "description": null,
-   "type": "phone_number",
-   "phone_number": {}
-  },
-  "Описание": {
-   "id": "ZVpG",
-   "name": "Описание",
-   "description": null,
-   "type": "rich_text",
-   "rich_text": {}
-  },
-  "Картинка": {
-   "id": "ZuOY",
-   "name": "Картинка",
-   "description": null,
-   "type": "files",
-   "files": {}
-  },
-  "Пользователь": {
-   "id": "%5E%5Dla",
-   "name": "Пользователь",
-   "description": null,
-   "type": "people",
-   "people": {}
-  },
-  "Дата создания": {
-   "id": "%60%3A%3DH",
-   "name": "Дата создания",
-   "description": null,
-   "type": "date",
-   "date": {}
-  },
-  "Статус": {
-   "id": "aDnR",
-   "name": "Статус",
-   "description": null,
-   "type": "select",
-   "select": {
-    "options": [
-     {
-      "id": "41b9c487-9fe7-4fc7-af7e-0c8f4edfc92f",
-      "name": "Новый",
-      "color": "green",
-      "description": null
-     },
-     {
-      "id": "16d90892-5c3a-4aaf-bdd7-71ca208c22a6",
-      "name": "В работе",
-      "color": "yellow",
-      "description": null
-     },
-     {
-      "id": "77fee804-9c9a-41c0-ada6-8d9043a4a530",
-      "name": "Удаленный",
-      "color": "red",
-      "description": null
-     }
-    ]
-   }
-  },
   "Номер": {
-   "id": "fMfk",
+   "id": "HSq%7B",
    "name": "Номер",
    "description": null,
    "type": "number",
@@ -126,19 +63,82 @@
     "format": "number"
    }
   },
+  "Статус": {
+   "id": "K%5CHD",
+   "name": "Статус",
+   "description": null,
+   "type": "select",
+   "select": {
+    "options": [
+     {
+      "id": "69c9664d-c03b-4f64-badc-6784764fc264",
+      "name": "Новый",
+      "color": "green",
+      "description": null
+     },
+     {
+      "id": "8ba32621-358e-4d31-abd7-7a348d9d736e",
+      "name": "В работе",
+      "color": "yellow",
+      "description": null
+     },
+     {
+      "id": "bcd63a9d-4fac-453d-9f1f-770d55ddf315",
+      "name": "Удаленный",
+      "color": "red",
+      "description": null
+     }
+    ]
+   }
+  },
+  "Картинка": {
+   "id": "XT%60b",
+   "name": "Картинка",
+   "description": null,
+   "type": "files",
+   "files": {}
+  },
+  "Активен": {
+   "id": "%5BSVs",
+   "name": "Активен",
+   "description": null,
+   "type": "checkbox",
+   "checkbox": {}
+  },
+  "Описание": {
+   "id": "bey%7D",
+   "name": "Описание",
+   "description": null,
+   "type": "rich_text",
+   "rich_text": {}
+  },
+  "Пользователь": {
+   "id": "krCn",
+   "name": "Пользователь",
+   "description": null,
+   "type": "people",
+   "people": {}
+  },
+  "Дата создания": {
+   "id": "m%5C%3AB",
+   "name": "Дата создания",
+   "description": null,
+   "type": "date",
+   "date": {}
+  },
   "Почта": {
-   "id": "kI%7DK",
+   "id": "nlxW",
    "name": "Почта",
    "description": null,
    "type": "rich_text",
    "rich_text": {}
   },
-  "Активен": {
-   "id": "tnnl",
-   "name": "Активен",
+  "Телефон": {
+   "id": "rPk%3F",
+   "name": "Телефон",
    "description": null,
-   "type": "checkbox",
-   "checkbox": {}
+   "type": "phone_number",
+   "phone_number": {}
   },
   "Имя": {
    "id": "title",
@@ -152,9 +152,9 @@
   "type": "page_id",
   "page_id": "5dd94c34-fab0-4bff-986b-7511c0779f77"
  },
- "url": "https://app.notion.com/p/43882aa7fc4e811ebc59ebc08aaadab9",
+ "url": "https://app.notion.com/p/43882aa7fc4e81dd9257dfd04b52e51f",
  "public_url": null,
  "in_trash": false,
  "archived": false,
- "request_id": "983a7288-afa4-4b74-853d-593cd78a8478"
+ "request_id": "45f13bee-a06e-4ff0-84e2-457edce361ec"
 }

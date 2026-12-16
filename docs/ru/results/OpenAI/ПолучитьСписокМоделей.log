@@ -2,10 +2,6 @@
  "object": "list",
  "data": [
   {
-   "id": "moondream2-20250414",
-   "object": "model"
-  },
-  {
    "id": "sd-1.5-ggml",
    "object": "model"
   },
@@ -23,6 +19,10 @@
   },
   {
    "id": "bark-cpp-small",
+   "object": "model"
+  },
+  {
+   "id": "moondream2-20250414",
    "object": "model"
   },
   {

@@ -2269,7 +2269,7 @@
    }
   },
   {
-   "ID": "3212",
+   "ID": "3216",
    "NAME": "Новое имя календаря",
    "GAPI_CALENDAR_ID": "***",
    "DESCRIPTION": "Этот календарь был изменен",
@@ -2278,13 +2278,13 @@
    "EXPORT": {
     "ALLOW": true,
     "PATH": "https://b24-ar17wx.bitrix24.by/company/personal/user/1/calendar/",
-    "LINK": "&type=user&owner=1&ncc=1&user=1&sec_id=3212&sign=fde3fbe8a428bb9041167c8f5654049f&bx_hit_hash=I0lsp80jwsCpSzUcPXSuNwJpA8geV2dU"
+    "LINK": "&type=user&owner=1&ncc=1&user=1&sec_id=3216&sign=72835a645537a31649f1e9ccefef56f9&bx_hit_hash=I0lsp80jwsCpSzUcPXSuNwJpA8geV2dU"
    },
    "CAL_TYPE": "user",
    "OWNER_ID": "1",
    "CREATED_BY": "1",
-   "DATE_CREATE": "2026-12-16 11:46:00",
-   "TIMESTAMP_X": "2026-12-16 11:46:00",
+   "DATE_CREATE": "2026-12-16 16:53:00",
+   "TIMESTAMP_X": "2026-12-16 16:53:00",
    "CAL_DAV_CON": null,
    "SYNC_TOKEN": "***",
    "PAGE_TOKEN": "***",
@@ -2305,7 +2305,7 @@
    }
   },
   {
-   "ID": "3214",
+   "ID": "3218",
    "NAME": "Новое имя календаря",
    "GAPI_CALENDAR_ID": "***",
    "DESCRIPTION": "Этот календарь был изменен",
@@ -2314,13 +2314,13 @@
    "EXPORT": {
     "ALLOW": true,
     "PATH": "https://b24-ar17wx.bitrix24.by/company/personal/user/1/calendar/",
-    "LINK": "&type=user&owner=1&ncc=1&user=1&sec_id=3214&sign=c614128cf80cd2b9e0a03f19f4baba16&bx_hit_hash=I0lsp80jwsCpSzUcPXSuNwJpA8geV2dU"
+    "LINK": "&type=user&owner=1&ncc=1&user=1&sec_id=3218&sign=fc580d42d7d5c440e3fd93db0caf73e1&bx_hit_hash=I0lsp80jwsCpSzUcPXSuNwJpA8geV2dU"
    },
    "CAL_TYPE": "user",
    "OWNER_ID": "1",
    "CREATED_BY": "1",
-   "DATE_CREATE": "2026-12-16 11:46:00",
-   "TIMESTAMP_X": "2026-12-16 11:46:00",
+   "DATE_CREATE": "2026-12-16 16:53:00",
+   "TIMESTAMP_X": "2026-12-16 16:53:00",
    "CAL_DAV_CON": null,
    "SYNC_TOKEN": "***",
    "PAGE_TOKEN": "***",
@@ -2342,13 +2342,13 @@
   }
  ],
  "time": {
-  "start": 1797410738,
-  "finish": 1797410738.3645,
-  "duration": 0.364501953125,
+  "start": 1797429211,
+  "finish": 1797429211.53432,
+  "duration": 0.534324884414673,
   "processing": 0,
-  "date_start": "2026-12-16T11:45:38+03:00",
-  "date_finish": "2026-12-16T11:45:38+03:00",
-  "operating_reset_at": 1797411300,
+  "date_start": "2026-12-16T16:53:31+03:00",
+  "date_finish": "2026-12-16T16:53:31+03:00",
+  "operating_reset_at": 1797429780,
   "operating": 0
  }
 }

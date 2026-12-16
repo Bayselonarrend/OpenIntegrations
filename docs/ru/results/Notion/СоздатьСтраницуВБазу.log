@@ -1,8 +1,8 @@
 ﻿{
  "object": "page",
- "id": "43882aa7-fc4e-818c-b3eb-e75f3e5cd4f7",
- "created_time": "2026-12-16T08:37:00.000Z",
- "last_edited_time": "2026-12-16T08:37:00.000Z",
+ "id": "43882aa7-fc4e-8199-9d82-e0222b6f8f8f",
+ "created_time": "2026-12-16T13:46:00.000Z",
+ "last_edited_time": "2026-12-16T13:46:00.000Z",
  "created_by": {
   "object": "user",
   "id": "8b07422e-eeea-40d1-8d5e-c784211825b0"
@@ -15,19 +15,46 @@
  "icon": null,
  "parent": {
   "type": "database_id",
-  "database_id": "43882aa7-fc4e-811e-bc59-ebc08aaadab9"
+  "database_id": "43882aa7-fc4e-81dd-9257-dfd04b52e51f"
  },
  "in_trash": false,
  "is_archived": false,
  "is_locked": false,
  "properties": {
-  "Телефон": {
-   "id": "TwXI",
-   "type": "phone_number",
-   "phone_number": "***"
+  "Номер": {
+   "id": "HSq%7B",
+   "type": "number",
+   "number": 1
+  },
+  "Статус": {
+   "id": "K%5CHD",
+   "type": "select",
+   "select": {
+    "id": "69c9664d-c03b-4f64-badc-6784764fc264",
+    "name": "Новый",
+    "color": "green"
+   }
+  },
+  "Картинка": {
+   "id": "XT%60b",
+   "type": "files",
+   "files": [
+    {
+     "name": "Лого",
+     "type": "external",
+     "external": {
+      "url": "https://releases.openintegrations.dev/test_data/picture.jpg"
+     }
+    }
+   ]
+  },
+  "Активен": {
+   "id": "%5BSVs",
+   "type": "checkbox",
+   "checkbox": true
   },
   "Описание": {
-   "id": "ZVpG",
+   "id": "bey%7D",
    "type": "rich_text",
    "rich_text": [
     {
@@ -49,49 +76,22 @@
     }
    ]
   },
-  "Картинка": {
-   "id": "ZuOY",
-   "type": "files",
-   "files": [
-    {
-     "name": "Лого",
-     "type": "external",
-     "external": {
-      "url": "https://releases.openintegrations.dev/test_data/picture.jpg"
-     }
-    }
-   ]
-  },
   "Пользователь": {
-   "id": "%5E%5Dla",
+   "id": "krCn",
    "type": "people",
    "people": []
   },
   "Дата создания": {
-   "id": "%60%3A%3DH",
+   "id": "m%5C%3AB",
    "type": "date",
    "date": {
-    "start": "2026-12-16T11:37:00.000+00:00",
+    "start": "2026-12-16T04:46:00.000+00:00",
     "end": null,
     "time_zone": null
    }
   },
-  "Статус": {
-   "id": "aDnR",
-   "type": "select",
-   "select": {
-    "id": "41b9c487-9fe7-4fc7-af7e-0c8f4edfc92f",
-    "name": "Новый",
-    "color": "green"
-   }
-  },
-  "Номер": {
-   "id": "fMfk",
-   "type": "number",
-   "number": 1
-  },
   "Почта": {
-   "id": "kI%7DK",
+   "id": "nlxW",
    "type": "rich_text",
    "rich_text": [
     {
@@ -113,10 +113,10 @@
     }
    ]
   },
-  "Активен": {
-   "id": "tnnl",
-   "type": "checkbox",
-   "checkbox": true
+  "Телефон": {
+   "id": "rPk%3F",
+   "type": "phone_number",
+   "phone_number": "***"
   },
   "Имя": {
    "id": "title",
@@ -142,8 +142,8 @@
    ]
   }
  },
- "url": "https://app.notion.com/p/43882aa7fc4e818cb3ebe75f3e5cd4f7",
+ "url": "https://app.notion.com/p/43882aa7fc4e81999d82e0222b6f8f8f",
  "public_url": null,
  "archived": false,
- "request_id": "16c333d3-e170-4539-a500-8068bc445234"
+ "request_id": "46e2f32e-8d1d-473f-9eac-1b6966d1e282"
 }
