@@ -335,7 +335,7 @@ EndFunction
 
 Function ReadUnsignedInteger32FromBuffer(Val Buffer, Val Position)
 
-    Value = Buffer.ReadInt32(Position);
+    Value = Buffer.ReadInt32(Position, ByteOrder.BigEndian);
 
     If Value < 0 Then
         Value = Value + 4294967296;
@@ -347,7 +347,7 @@ EndFunction
 
 Function ReadUnsignedInteger64FromBuffer(Val Buffer, Val Position)
 
-    Value = Buffer.ReadInt64(Position);
+    Value = Buffer.ReadInt64(Position, ByteOrder.BigEndian);
 
     If Value < 0 Then
         Value = Value + 18446744073709551616;
@@ -371,7 +371,11 @@ EndFunction
 
 Function ReadSignedInteger16FromBuffer(Val Buffer, Val Position)
 
-    Value = Buffer.ReadInt16(Position);
+    Value = Buffer.ReadInt16(Position, ByteOrder.BigEndian);
+
+    If Value >= 32768 Then
+        Value = Value - 65536;
+    EndIf;
 
     Return ReadingResult(Value, Position + 2);
 
@@ -379,7 +383,11 @@ EndFunction
 
 Function ReadSignedInteger32FromBuffer(Val Buffer, Val Position)
 
-    Value = Buffer.ReadInt32(Position);
+    Value = Buffer.ReadInt32(Position, ByteOrder.BigEndian);
+
+    If Value >= 2147483648 Then
+        Value = Value - 4294967296;
+    EndIf;
 
     Return ReadingResult(Value, Position + 4);
 
@@ -387,7 +395,11 @@ EndFunction
 
 Function ReadSignedInteger64FromBuffer(Val Buffer, Val Position)
 
-    Value = Buffer.ReadInt64(Position);
+    Value = Buffer.ReadInt64(Position, ByteOrder.BigEndian);
+
+    If Value >= 9223372036854775808 Then
+        Value = Value - 18446744073709551616;
+    EndIf;
 
     Return ReadingResult(Value, Position + 8);
 
@@ -893,21 +905,21 @@ Procedure RecordNegativeIntegerInContext(Val Number, Context)
 
         EnsureContextCapacity(Context, 3);
         Context.Buffer.Set(Context.Position, _int16());
-        Context.Buffer.WriteInt16(Context.Position + 1, Number);
+        Context.Buffer.WriteInt16(Context.Position + 1, Number + 65536);
         Context.Position = Context.Position + 3;
 
     ElsIf Number >= -2147483648 Then
 
         EnsureContextCapacity(Context, 5);
         Context.Buffer.Set(Context.Position, _int32());
-        Context.Buffer.WriteInt32(Context.Position + 1, Number);
+        Context.Buffer.WriteInt32(Context.Position + 1, Number + 4294967296);
         Context.Position = Context.Position + 5;
 
     Else
 
         EnsureContextCapacity(Context, 9);
         Context.Buffer.Set(Context.Position, _int64());
-        Context.Buffer.WriteInt64(Context.Position + 1, Number);
+        Context.Buffer.WriteInt64(Context.Position + 1, Number + 18446744073709551616);
         Context.Position = Context.Position + 9;
 
     EndIf;
