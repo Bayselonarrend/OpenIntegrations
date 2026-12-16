@@ -30,6 +30,12 @@
                 "description_en": "Fixed custom encoding specification in `Content-Type`"
             },
             {
+                "lib": "HTTP",
+                "icon": "media/HTTP.png",
+                "description_ru": "Исправлена обработка относительных адресов в заголовке `Location` при переадресации",
+                "description_en": "Fixed handling of relative URLs in the `Location` header during redirects"
+            },
+            {
                 "lib": "S3",
                 "icon": "media/S3.png",
                 "description_ru": "Исправлена подпись AWS4 для S3 на нестандартном порту (несовпадение `Host` в подписи и в запросе) #105 @Segate-ekb",
