@@ -359,6 +359,7 @@ Procedure SFTP_CreateNewDirectory(FunctionParameters)
     Connection = OPI_TestDataRetrieval.ExecuteTestCLI("sftp", "CreateConnection", Options);
 
     If OPI_SFTP.IsConnector(Connection) Then
+        OPI_SFTP.DeleteDirectory(Connection, "new_dir");
         Options = New Structure;
         Options.Insert("conn", Connection);
         Options.Insert("path", "new_dir");

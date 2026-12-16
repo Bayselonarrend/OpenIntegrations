@@ -324,6 +324,7 @@ Procedure SFTP_CreateNewDirectory(FunctionParameters)
     Connection = OPI_SFTP.CreateConnection(SFTPSettings, ProxySettings);
 
     If OPI_SFTP.IsConnector(Connection) Then
+        OPI_SFTP.DeleteDirectory(Connection, "new_dir");
         Result = OPI_SFTP.CreateNewDirectory(Connection, "new_dir");
     Else
         Result = Connection; // Error of connection
