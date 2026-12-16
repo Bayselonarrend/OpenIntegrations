@@ -300,6 +300,78 @@ Procedure MessagePack_SerializeData()
 
         OPI_TestDataRetrieval.ProcessCLI(Result, "MessagePack", "SerializeData", "Int8");
 
+        Data     = -128;
+        Options = New Structure;
+        Options.Insert("value", Data);
+
+        Result = OPI_TestDataRetrieval.ExecuteTestCLI("msgpack", "SerializeData", Options);
+        Options = New Structure;
+        Options.Insert("data", Result);
+
+        Restored = OPI_TestDataRetrieval.ExecuteTestCLI("msgpack", "DeserializeData", Options);
+
+        OPI_TestDataRetrieval.ProcessCLI(Result, "MessagePack", "SerializeData", "Int8Minimum", Restored, Data);
+
+        Data     = -129;
+        Options = New Structure;
+        Options.Insert("value", Data);
+
+        Result = OPI_TestDataRetrieval.ExecuteTestCLI("msgpack", "SerializeData", Options);
+        Options = New Structure;
+        Options.Insert("data", Result);
+
+        Restored = OPI_TestDataRetrieval.ExecuteTestCLI("msgpack", "DeserializeData", Options);
+
+        OPI_TestDataRetrieval.ProcessCLI(Result, "MessagePack", "SerializeData", "Int16Negative", Restored, Data);
+
+        Data     = -32768;
+        Options = New Structure;
+        Options.Insert("value", Data);
+
+        Result = OPI_TestDataRetrieval.ExecuteTestCLI("msgpack", "SerializeData", Options);
+        Options = New Structure;
+        Options.Insert("data", Result);
+
+        Restored = OPI_TestDataRetrieval.ExecuteTestCLI("msgpack", "DeserializeData", Options);
+
+        OPI_TestDataRetrieval.ProcessCLI(Result, "MessagePack", "SerializeData", "Int16Minimum", Restored, Data);
+
+        Data     = -32769;
+        Options = New Structure;
+        Options.Insert("value", Data);
+
+        Result = OPI_TestDataRetrieval.ExecuteTestCLI("msgpack", "SerializeData", Options);
+        Options = New Structure;
+        Options.Insert("data", Result);
+
+        Restored = OPI_TestDataRetrieval.ExecuteTestCLI("msgpack", "DeserializeData", Options);
+
+        OPI_TestDataRetrieval.ProcessCLI(Result, "MessagePack", "SerializeData", "Int32Negative", Restored, Data);
+
+        Data     = -2147483648;
+        Options = New Structure;
+        Options.Insert("value", Data);
+
+        Result = OPI_TestDataRetrieval.ExecuteTestCLI("msgpack", "SerializeData", Options);
+        Options = New Structure;
+        Options.Insert("data", Result);
+
+        Restored = OPI_TestDataRetrieval.ExecuteTestCLI("msgpack", "DeserializeData", Options);
+
+        OPI_TestDataRetrieval.ProcessCLI(Result, "MessagePack", "SerializeData", "Int32Minimum", Restored, Data);
+
+        Data     = -2147483649;
+        Options = New Structure;
+        Options.Insert("value", Data);
+
+        Result = OPI_TestDataRetrieval.ExecuteTestCLI("msgpack", "SerializeData", Options);
+        Options = New Structure;
+        Options.Insert("data", Result);
+
+        Restored = OPI_TestDataRetrieval.ExecuteTestCLI("msgpack", "DeserializeData", Options);
+
+        OPI_TestDataRetrieval.ProcessCLI(Result, "MessagePack", "SerializeData", "Int64Negative", Restored, Data);
+
         Options = New Structure;
         Options.Insert("value", Истина);
 
@@ -490,6 +562,60 @@ Procedure MessagePack_DeserializeData()
         Result = OPI_TestDataRetrieval.ExecuteTestCLI("msgpack", "DeserializeData", Options);
 
         OPI_TestDataRetrieval.ProcessCLI(Result, "MessagePack", "DeserializeData", "RoundTrip", Original);
+
+        Original = -128;
+        Data     = GetBinaryDataFromHexString("D080");
+        Options = New Structure;
+        Options.Insert("data", Data);
+
+        Result = OPI_TestDataRetrieval.ExecuteTestCLI("msgpack", "DeserializeData", Options);
+
+        OPI_TestDataRetrieval.ProcessCLI(Result, "MessagePack", "DeserializeData", "NegativeInteger", Original);
+
+        Original = -129;
+        Data     = GetBinaryDataFromHexString("D1FF7F");
+        Options = New Structure;
+        Options.Insert("data", Data);
+
+        Result = OPI_TestDataRetrieval.ExecuteTestCLI("msgpack", "DeserializeData", Options);
+
+        OPI_TestDataRetrieval.ProcessCLI(Result, "MessagePack", "DeserializeData", "NegativeInteger", Original);
+
+        Original = -32768;
+        Data     = GetBinaryDataFromHexString("D18000");
+        Options = New Structure;
+        Options.Insert("data", Data);
+
+        Result = OPI_TestDataRetrieval.ExecuteTestCLI("msgpack", "DeserializeData", Options);
+
+        OPI_TestDataRetrieval.ProcessCLI(Result, "MessagePack", "DeserializeData", "NegativeInteger", Original);
+
+        Original = -32769;
+        Data     = GetBinaryDataFromHexString("D2FFFF7FFF");
+        Options = New Structure;
+        Options.Insert("data", Data);
+
+        Result = OPI_TestDataRetrieval.ExecuteTestCLI("msgpack", "DeserializeData", Options);
+
+        OPI_TestDataRetrieval.ProcessCLI(Result, "MessagePack", "DeserializeData", "NegativeInteger", Original);
+
+        Original = -2147483648;
+        Data     = GetBinaryDataFromHexString("D280000000");
+        Options = New Structure;
+        Options.Insert("data", Data);
+
+        Result = OPI_TestDataRetrieval.ExecuteTestCLI("msgpack", "DeserializeData", Options);
+
+        OPI_TestDataRetrieval.ProcessCLI(Result, "MessagePack", "DeserializeData", "NegativeInteger", Original);
+
+        Original = -2147483649;
+        Data     = GetBinaryDataFromHexString("D3FFFFFFFF7FFFFFFF");
+        Options = New Structure;
+        Options.Insert("data", Data);
+
+        Result = OPI_TestDataRetrieval.ExecuteTestCLI("msgpack", "DeserializeData", Options);
+
+        OPI_TestDataRetrieval.ProcessCLI(Result, "MessagePack", "DeserializeData", "NegativeInteger", Original);
 
         Original = "Hello";
         Options = New Structure;

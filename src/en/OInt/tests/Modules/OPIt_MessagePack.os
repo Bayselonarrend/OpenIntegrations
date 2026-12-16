@@ -260,6 +260,42 @@ Procedure MessagePack_SerializeData()
 
         OPI_TestDataRetrieval.Process(Result, "MessagePack", "SerializeData", "Int8");
 
+        Data     = -128;
+        Result   = OPI_MessagePack.SerializeData(Data);
+        Restored = OPI_MessagePack.DeserializeData(Result);
+
+        OPI_TestDataRetrieval.Process(Result, "MessagePack", "SerializeData", "Int8Minimum", Restored, Data);
+
+        Data     = -129;
+        Result   = OPI_MessagePack.SerializeData(Data);
+        Restored = OPI_MessagePack.DeserializeData(Result);
+
+        OPI_TestDataRetrieval.Process(Result, "MessagePack", "SerializeData", "Int16Negative", Restored, Data);
+
+        Data     = -32768;
+        Result   = OPI_MessagePack.SerializeData(Data);
+        Restored = OPI_MessagePack.DeserializeData(Result);
+
+        OPI_TestDataRetrieval.Process(Result, "MessagePack", "SerializeData", "Int16Minimum", Restored, Data);
+
+        Data     = -32769;
+        Result   = OPI_MessagePack.SerializeData(Data);
+        Restored = OPI_MessagePack.DeserializeData(Result);
+
+        OPI_TestDataRetrieval.Process(Result, "MessagePack", "SerializeData", "Int32Negative", Restored, Data);
+
+        Data     = -2147483648;
+        Result   = OPI_MessagePack.SerializeData(Data);
+        Restored = OPI_MessagePack.DeserializeData(Result);
+
+        OPI_TestDataRetrieval.Process(Result, "MessagePack", "SerializeData", "Int32Minimum", Restored, Data);
+
+        Data     = -2147483649;
+        Result   = OPI_MessagePack.SerializeData(Data);
+        Restored = OPI_MessagePack.DeserializeData(Result);
+
+        OPI_TestDataRetrieval.Process(Result, "MessagePack", "SerializeData", "Int64Negative", Restored, Data);
+
         Result = OPI_MessagePack.SerializeData(True);
 
         OPI_TestDataRetrieval.Process(Result, "MessagePack", "SerializeData", "True");
@@ -378,6 +414,42 @@ Procedure MessagePack_DeserializeData()
         Result   = OPI_MessagePack.DeserializeData(Binary);
 
         OPI_TestDataRetrieval.Process(Result, "MessagePack", "DeserializeData", "RoundTrip", Original);
+
+        Original = -128;
+        Data     = GetBinaryDataFromHexString("D080");
+        Result   = OPI_MessagePack.DeserializeData(Data);
+
+        OPI_TestDataRetrieval.Process(Result, "MessagePack", "DeserializeData", "NegativeInteger", Original);
+
+        Original = -129;
+        Data     = GetBinaryDataFromHexString("D1FF7F");
+        Result   = OPI_MessagePack.DeserializeData(Data);
+
+        OPI_TestDataRetrieval.Process(Result, "MessagePack", "DeserializeData", "NegativeInteger", Original);
+
+        Original = -32768;
+        Data     = GetBinaryDataFromHexString("D18000");
+        Result   = OPI_MessagePack.DeserializeData(Data);
+
+        OPI_TestDataRetrieval.Process(Result, "MessagePack", "DeserializeData", "NegativeInteger", Original);
+
+        Original = -32769;
+        Data     = GetBinaryDataFromHexString("D2FFFF7FFF");
+        Result   = OPI_MessagePack.DeserializeData(Data);
+
+        OPI_TestDataRetrieval.Process(Result, "MessagePack", "DeserializeData", "NegativeInteger", Original);
+
+        Original = -2147483648;
+        Data     = GetBinaryDataFromHexString("D280000000");
+        Result   = OPI_MessagePack.DeserializeData(Data);
+
+        OPI_TestDataRetrieval.Process(Result, "MessagePack", "DeserializeData", "NegativeInteger", Original);
+
+        Original = -2147483649;
+        Data     = GetBinaryDataFromHexString("D3FFFFFFFF7FFFFFFF");
+        Result   = OPI_MessagePack.DeserializeData(Data);
+
+        OPI_TestDataRetrieval.Process(Result, "MessagePack", "DeserializeData", "NegativeInteger", Original);
 
         Original = "Hello";
         Binary   = OPI_MessagePack.SerializeData(Original);
