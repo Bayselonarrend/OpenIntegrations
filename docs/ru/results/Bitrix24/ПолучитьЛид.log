@@ -1,6 +1,6 @@
 ﻿{
  "result": {
-  "ID": "4300",
+  "ID": "4304",
   "TITLE": "Мегаклиент",
   "HONORIFIC": null,
   "NAME": "Иван",
@@ -8,7 +8,7 @@
   "LAST_NAME": "Иванов",
   "COMPANY_TITLE": null,
   "COMPANY_ID": null,
-  "CONTACT_ID": "4300",
+  "CONTACT_ID": "4304",
   "IS_RETURN_CUSTOMER": "N",
   "BIRTHDATE": "",
   "SOURCE_ID": null,
@@ -26,15 +26,15 @@
   "ASSIGNED_BY_ID": "1",
   "CREATED_BY_ID": "1",
   "MODIFY_BY_ID": "1",
-  "DATE_CREATE": "2026-12-16T10:35:53+03:00",
-  "DATE_MODIFY": "2026-12-16T10:35:54+03:00",
+  "DATE_CREATE": "2026-12-16T11:45:05+03:00",
+  "DATE_MODIFY": "2026-12-16T11:45:06+03:00",
   "DATE_CLOSED": "2026-12-16T00:00:00+03:00",
   "STATUS_SEMANTIC_ID": "S",
   "OPENED": "Y",
   "ORIGINATOR_ID": "***",
   "ORIGIN_ID": "***",
   "MOVED_BY_ID": "1",
-  "MOVED_TIME": "2026-12-16T10:35:54+03:00",
+  "MOVED_TIME": "2026-12-16T11:45:06+03:00",
   "ADDRESS": "ул. Пушкина, д. 10",
   "ADDRESS_2": null,
   "ADDRESS_CITY": null,
@@ -43,7 +43,7 @@
   "ADDRESS_PROVINCE": null,
   "ADDRESS_COUNTRY": "Россия",
   "ADDRESS_COUNTRY_CODE": null,
-  "ADDRESS_LOC_ADDR_ID": "8604",
+  "ADDRESS_LOC_ADDR_ID": "8612",
   "UTM_SOURCE": null,
   "UTM_MEDIUM": null,
   "UTM_CAMPAIGN": null,
@@ -51,16 +51,16 @@
   "UTM_TERM": null,
   "LAST_COMMUNICATION_TIME": null,
   "LAST_ACTIVITY_BY": "1",
-  "LAST_ACTIVITY_TIME": "2026-12-16T10:35:53+03:00",
+  "LAST_ACTIVITY_TIME": "2026-12-16T11:45:05+03:00",
   "EMAIL": [
    {
-    "ID": "25800",
+    "ID": "25824",
     "VALUE_TYPE": "HOME",
     "VALUE": "yo@example.com",
     "TYPE_ID": "EMAIL"
    },
    {
-    "ID": "25802",
+    "ID": "25826",
     "VALUE_TYPE": "WORK",
     "VALUE": "hi@example.com",
     "TYPE_ID": "EMAIL"
@@ -68,7 +68,7 @@
   ],
   "PHONE": [
    {
-    "ID": "25804",
+    "ID": "25828",
     "VALUE_TYPE": "WORK",
     "VALUE": "88005553535",
     "TYPE_ID": "PHONE"
@@ -76,13 +76,13 @@
   ]
  },
  "time": {
-  "start": 1797406556,
-  "finish": 1797406556.36643,
-  "duration": 0.366430997848511,
+  "start": 1797410708,
+  "finish": 1797410708.9329,
+  "duration": 0.932904005050659,
   "processing": 0,
-  "date_start": "2026-12-16T10:35:56+03:00",
-  "date_finish": "2026-12-16T10:35:56+03:00",
-  "operating_reset_at": 1797407100,
+  "date_start": "2026-12-16T11:45:08+03:00",
+  "date_finish": "2026-12-16T11:45:08+03:00",
+  "operating_reset_at": 1797411300,
   "operating": 0
  }
 }
