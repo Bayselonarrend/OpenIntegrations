@@ -16720,6 +16720,36 @@ Function Check_MessagePack_SerializeData(Val Result, Val Option, Restored = Unde
 
         ExpectsThatMessagePackHex(Hex, "d0df", "a32d3333");
 
+    ElsIf Option = "Int8Minimum" Then
+
+        ExpectsThat(Hex).Равно("d080");
+        CheckNumberMessagePack(Restored, InitialValue);
+
+    ElsIf Option = "Int16Negative" Then
+
+        ExpectsThat(Hex).Равно("d1ff7f");
+        CheckNumberMessagePack(Restored, InitialValue);
+
+    ElsIf Option = "Int16Minimum" Then
+
+        ExpectsThat(Hex).Равно("d18000");
+        CheckNumberMessagePack(Restored, InitialValue);
+
+    ElsIf Option = "Int32Negative" Then
+
+        ExpectsThat(Hex).Равно("d2ffff7fff");
+        CheckNumberMessagePack(Restored, InitialValue);
+
+    ElsIf Option = "Int32Minimum" Then
+
+        ExpectsThat(Hex).Равно("d280000000");
+        CheckNumberMessagePack(Restored, InitialValue);
+
+    ElsIf Option = "Int64Negative" Then
+
+        ExpectsThat(Hex).Равно("d3ffffffff7fffffff");
+        CheckNumberMessagePack(Restored, InitialValue);
+
     ElsIf Option = "Float" Then
 
         CheckNumberMessagePack(Restored, InitialValue);
@@ -16838,6 +16868,10 @@ Function Check_MessagePack_DeserializeData(Val Result, Val Option, ExpectedValue
         ExpectsThat(TypeOf(Result)).Равно(Type("Map"));
         ExpectsThat(Result.Count()).Равно(1);
         ExpectsThat(Result["a"]).Равно(1);
+
+    ElsIf Option = "NegativeInteger" Then
+
+        CheckNumberMessagePack(Result, ExpectedValue);
 
     ElsIf Option = "RoundTrip" Then
 
