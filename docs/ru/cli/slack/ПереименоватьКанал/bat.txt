@@ -1,4 +1,4 @@
 oint slack ПереименоватьКанал ^
   --token "***" ^
-  --channel "C0BJBT74D2A" ^
-  --title "testconvbf7e2583-4fde-4125-a852-7fe8496c4bb9"
+  --channel "C0CT8G2TG30" ^
+  --title "testconvce7c73b1-ca0c-42a5-b8de-bd114bebb045"

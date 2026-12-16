@@ -1,5 +1,5 @@
 oint openai ПолучитьПредставления \
   --url "https://hut.openintegrations.dev/localai/" \
   --token "***" \
-  --model "text-embedding-ada-002" \
+  --model "arcee-ai_afm-4.5b" \
   --input "What is 1C:Enterprise?"

@@ -1,2 +1,2 @@
 oint airtable ПолучитьПолеНомера ^
-  --title "d1f1fe26-5bae-4bf3-99fe-d729cafb6c0c"
+  --title "c116e183-e2fd-4d18-b72f-3b4244030362"

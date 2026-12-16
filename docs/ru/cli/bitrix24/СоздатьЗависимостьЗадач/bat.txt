@@ -1,6 +1,6 @@
 oint bitrix24 СоздатьЗависимостьЗадач ^
   --url "b24-ar17wx.bitrix24.by" ^
-  --taskfrom "12258" ^
-  --taskto "12256" ^
+  --taskfrom "12686" ^
+  --taskto "12684" ^
   --linktype 2 ^
   --token "***"

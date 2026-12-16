@@ -1,0 +1,4 @@
+:: JSON данные также могут быть переданы как путь к файлу .json
+
+oint sftp ОткрытьСоединение ^
+  --set "{'auth_type':'password','host':'127.0.0.1','port':'2222','username':'bayselonarrend','password':'***'}"

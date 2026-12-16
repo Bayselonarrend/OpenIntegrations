@@ -1,5 +1,5 @@
 oint yadisk ПереместитьОбъект \
   --token "***" \
-  --from "/5b3a8f52-b7ad-4a3c-b160-a87475fb9560.png" \
-  --to "/b0cbb093-cf91-45f0-a0fb-028a6bcbdc4d.png" \
+  --from "/896027a7-1128-4a95-91d2-921578272bc9.png" \
+  --to "/ec084e10-c892-4aaa-8fc8-0b2cc6818a61.png" \
   --rewrite true

@@ -1,4 +1,4 @@
 oint clickhouse ПолучитьНастройкиСессии \
-  --id "8eaf95ec-db52-4605-a9ee-72a425c0a544" \
+  --id "5f44c5c6-81c3-4d5b-88c4-60fc74d4ebfa" \
   --check true \
   --timeout 120

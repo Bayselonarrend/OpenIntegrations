@@ -1,3 +1,3 @@
 oint slack СделатьФайлПриватным ^
   --token "***" ^
-  --fileid "F0BJAJRUM0D"
+  --fileid "F0CSV3ZG023"

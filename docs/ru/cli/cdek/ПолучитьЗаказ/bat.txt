@@ -1,4 +1,4 @@
 oint cdek ПолучитьЗаказ ^
   --token "***" ^
-  --uuid "5c089acb-a5ab-4b4d-9e50-8586b6eaab7a" ^
+  --uuid "53297b87-18d2-4b34-be7e-2943ba9287c3" ^
   --testapi "***"

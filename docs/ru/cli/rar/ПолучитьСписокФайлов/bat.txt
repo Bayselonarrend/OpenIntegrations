@@ -1,2 +1,2 @@
 oint rar ПолучитьСписокФайлов ^
-  --src "C:\Users\bayselonarrend\AppData\Local\Temp\kvafzmj0.1r1"
+  --src "/tmp/liyf1sy3.apk"

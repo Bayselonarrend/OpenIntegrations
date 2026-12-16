@@ -2,4 +2,4 @@ oint rportal ПолучитьЛог \
   --url "tests.openintegrations.dev" \
   --token "***" \
   --proj "Test" \
-  --uuid "a657e1ae-4295-4e23-ac1f-2b4cdcfb9f04"
+  --uuid "e066f8b4-508a-4de1-a8a9-34ad397b23f4"

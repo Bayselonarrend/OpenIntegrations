@@ -1,3 +1,3 @@
 oint yadisk ПолучитьОбъект \
   --token "***" \
-  --path "/a5e5cb8a-232a-43c6-9954-8101985e2268.png"
+  --path "/2b0fcf18-6109-40bb-b26e-29bbf8a67a04.png"

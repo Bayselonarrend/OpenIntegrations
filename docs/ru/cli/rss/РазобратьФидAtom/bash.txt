@@ -1,2 +1,2 @@
 oint rss РазобратьФидAtom \
-  --xml "C:\Users\bayselonarrend\AppData\Local\Temp\vhpjwnou.unc.xml"
+  --xml "/tmp/jurnb0z3.y2t.xml"

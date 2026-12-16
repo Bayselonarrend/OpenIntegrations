@@ -2,6 +2,6 @@
 
 oint bitrix24 ИзменитьПользователя ^
   --url "b24-ar17wx.bitrix24.by" ^
-  --userid 4338 ^
-  --fields "{'EMAIL':'93513b0f-d5b6-4978-8ddd-a303387093ae@example.org','NAME':'Олег','LAST_NAME':'Лама','UF_DEPARTMENT':'7'}" ^
+  --userid 4502 ^
+  --fields "{'EMAIL':'f13cd345-f1b4-43d1-b162-354594b21134@example.org','NAME':'Олег','LAST_NAME':'Лама','UF_DEPARTMENT':'7'}" ^
   --token "***"

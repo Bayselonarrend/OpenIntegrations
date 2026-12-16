@@ -1,6 +1,6 @@
 oint cdek СформироватьШтрихкод ^
   --token "***" ^
-  --uuids "5c089acb-a5ab-4b4d-9e50-8586b6eaab7a" ^
+  --uuids "53297b87-18d2-4b34-be7e-2943ba9287c3" ^
   --count 1 ^
   --format "A5" ^
   --testapi "***"

@@ -1,0 +1,4 @@
+:: JSON данные также могут быть переданы как путь к файлу .json
+
+oint clickhouse ОткрытьСоединениеGRPC ^
+  --set "{'address':'http://127.0.0.1:9101','transport':'grpc','auth_type':'basic','user':'bayselonarrend','password':'***'}"

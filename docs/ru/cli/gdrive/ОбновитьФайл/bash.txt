@@ -1,5 +1,5 @@
 oint gdrive ОбновитьФайл \
   --token "***" \
-  --object "1C4aYutlR-nXlHJtDM9XBhXnzn7EJYqHM" \
+  --object "1G0YUNrr7_g621u541-WEKTc1X0MPdO-9" \
   --file "https://releases.openintegrations.dev/test_data/picture2.jpg" \
   --title "Обновленный файл.jpg"

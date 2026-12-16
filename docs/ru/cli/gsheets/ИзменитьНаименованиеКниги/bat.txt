@@ -1,4 +1,4 @@
 oint gsheets ИзменитьНаименованиеКниги ^
   --token "***" ^
-  --spreadsheet "1SVxPCekfTGnNP9qvrpXszmHIqDgn45pNbNiZHTsufrM" ^
+  --spreadsheet "1pDYmOjzzQ6Hz_POgxFLedjdVsJ6dqdtaG2jCNVhCmEY" ^
   --title "Тестовая таблица (изм.)"

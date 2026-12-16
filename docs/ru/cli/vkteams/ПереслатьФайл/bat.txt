@@ -1,5 +1,5 @@
 oint vkteams ПереслатьФайл ^
   --token "***" ^
   --chatid "***" ^
-  --fileid "zqu8emIezQMyAJAZCg9FYO6a5db5141bd" ^
+  --fileid "RsiLco7cUpRl8KAd3BN6Jt6b22eeb51bd" ^
   --text "Подпись к файлу"

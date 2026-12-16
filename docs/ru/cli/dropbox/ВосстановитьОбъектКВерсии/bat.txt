@@ -1,4 +1,4 @@
 oint dropbox ВосстановитьОбъектКВерсии ^
   --token "***" ^
   --path "/New/pic.png" ^
-  --rev "65704573d11b8bd841553"
+  --rev "662c5c24064cebd841553"

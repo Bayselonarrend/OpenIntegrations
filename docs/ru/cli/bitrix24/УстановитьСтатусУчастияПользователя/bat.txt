@@ -1,5 +1,5 @@
 oint bitrix24 УстановитьСтатусУчастияПользователя ^
   --url "b24-ar17wx.bitrix24.by" ^
-  --event 5828 ^
+  --event 6170 ^
   --status "Y" ^
   --token "***"

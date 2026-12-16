@@ -2,6 +2,6 @@
 
 oint airtable СоздатьЗаписи \
   --token "***" \
-  --base "appfGr7aqJXkeD4lL" \
-  --table "tblhahrPnA96rnzTd" \
+  --base "appcGpcjeXOCqOhqY" \
+  --table "tbl3GB2nmPjglqh1t" \
   --data "{'Номер':'10','Строковое':'Привет'}"

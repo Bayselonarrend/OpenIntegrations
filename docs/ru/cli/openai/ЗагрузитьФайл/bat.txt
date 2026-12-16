@@ -1,6 +1,6 @@
 oint openai ЗагрузитьФайл ^
   --url "https://hut.openintegrations.dev/localai/" ^
   --token "***" ^
-  --name "b3b8adde-0418-4365-8184-53704f9174ad.png" ^
+  --name "11e69e85-35ff-40e9-8974-ebc5750dba70.png" ^
   --data "https://releases.openintegrations.dev/test_data/picture.jpg" ^
   --purpose "assistants"

@@ -1,4 +1,4 @@
 oint slack УстановитьЦельКанала \
   --token "***" \
-  --channel "C0BJBT74D2A" \
+  --channel "C0CT8G2TG30" \
   --purpose "Тестовая цель"

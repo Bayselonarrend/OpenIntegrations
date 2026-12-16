@@ -2,5 +2,5 @@
 
 oint ollama ОтправитьBlob \
   --url "https://hut.openintegrations.dev/ollama" \
-  --data "C:\Users\bayselonarrend\AppData\Local\Temp\lcabp0am.o25" \
+  --data "/tmp/1vo3oy4b.0st" \
   --headers "{'Authorization':'***'}"

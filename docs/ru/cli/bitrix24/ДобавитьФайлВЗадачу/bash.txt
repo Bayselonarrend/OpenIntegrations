@@ -1,5 +1,5 @@
 oint bitrix24 ДобавитьФайлВЗадачу \
   --url "b24-ar17wx.bitrix24.by" \
-  --task "12258" \
-  --fileid 65266 \
+  --task "12686" \
+  --fileid 67188 \
   --token "***"

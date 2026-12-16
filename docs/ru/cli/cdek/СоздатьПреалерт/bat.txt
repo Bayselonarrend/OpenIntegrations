@@ -1,6 +1,6 @@
 oint cdek СоздатьПреалерт ^
   --token "***" ^
-  --uuids "5c089acb-a5ab-4b4d-9e50-8586b6eaab7a" ^
-  --date "2026-07-21T08:42:10" ^
+  --uuids "53297b87-18d2-4b34-be7e-2943ba9287c3" ^
+  --date "2026-12-17T20:05:16" ^
   --point "NSK27" ^
   --testapi "***"

@@ -1,6 +1,5 @@
 :: JSON данные также могут быть переданы как путь к файлу .json
 
 oint 7z АрхивироватьКаталог ^
-  --src "C:\Users\bayselonarrend\AppData\Local\Temp\\opi_sevenz_63920122775899/src_compress" ^
-  --dest "C:\Users\bayselonarrend\AppData\Local\Temp\\opi_sevenz_63920122775899/archive_lzma.7z" ^
-  --settings "{'password':'***','method':'Lzma2','level':'9','solid':true,'encrypt_header':'','threads':'','chunk_size':'','dictionary_size':'','ppmd_order':'','ppmd_memory':'','filters':'','delta_distance':''}"
+  --src "{'entries':[{'name':'readme.txt','directory':false,'from_path':true,'path':'/tmp//opi_sevenz_63933050183694/src/readme.txt'},{'name':'docs','directory':true,'entries':[{'name':'note.txt','directory':false,'from_path':true,'path':'/tmp//opi_sevenz_63933050183694/src/docs/note.txt'}]},{'name':'data','directory':true,'entries':[{'name':'nested','directory':true,'entries':[{'name':'payload.bin','directory':false,'from_path':true,'path':'/tmp//opi_sevenz_63933050183694/src/data/nested/payload.bin'}]}]},{'name':'config','directory':true,'entries':[{'name':'settings.json','directory':false,'from_path':true,'path':{'enabled':true}}]},{'name':'memory.txt','directory':false,'from_path':false,'data':'/tmp/qsw1lcgi.mdh'}]}" ^
+  --dest "/tmp//opi_sevenz_63933050183694/archive_desc.7z"

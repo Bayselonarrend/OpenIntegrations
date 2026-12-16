@@ -1,5 +1,5 @@
 oint bitrix24 ПеренестиЗадачуВСтадиюКанбана \
   --url "b24-ar17wx.bitrix24.by" \
-  --task "12262" \
-  --stage 4624 \
+  --task "12690" \
+  --stage 4792 \
   --token "***"

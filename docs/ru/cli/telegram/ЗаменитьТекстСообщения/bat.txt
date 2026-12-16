@@ -1,6 +1,6 @@
 oint telegram ЗаменитьТекстСообщения ^
   --token "***" ^
   --chat "***" ^
-  --message "31677" ^
+  --message "34011" ^
   --text "<b>Полужирный текст</b>" ^
   --parsemode "HTML"

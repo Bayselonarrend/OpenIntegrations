@@ -1,5 +1,5 @@
 oint rportal ПолучитьСтруктуруЛога ^
-  --launch "376a2bb7-f9da-43f9-8b59-0c43d3ddde6b" ^
-  --id "461437af-d1ad-4b39-9cac-883529464541" ^
+  --launch "0486e01c-dc94-4078-bcad-1a3c8620bb27" ^
+  --id "19f889d3-852a-4a6d-81de-202759e8ba10" ^
   --time "2026-01-01T10:00:10" ^
   --text "Some log"

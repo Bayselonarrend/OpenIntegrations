@@ -1,4 +1,4 @@
 oint bitrix24 СкопироватьКаталог \
   --url "https://b24-ar17wx.bitrix24.by/rest/1/***" \
-  --folderid 65280 \
-  --tagetid 65278
+  --folderid 67202 \
+  --tagetid 67200

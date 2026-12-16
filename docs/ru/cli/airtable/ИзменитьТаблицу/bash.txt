@@ -1,6 +1,6 @@
 oint airtable ИзменитьТаблицу \
   --token "***" \
-  --base "appfGr7aqJXkeD4lL" \
-  --table "tblhahrPnA96rnzTd" \
+  --base "appcGpcjeXOCqOhqY" \
+  --table "tbl3GB2nmPjglqh1t" \
   --title "Тестовая таблица 2 (изм.)" \
   --description "Новая таблица (изм.)"

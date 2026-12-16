@@ -1,2 +1,3 @@
 oint 7z ПолучитьСтруктуруНастроекАрхивации \
-  --empty true
+  --empty false \
+  --map true

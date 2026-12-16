@@ -1,2 +1,2 @@
 oint rar ПолучитьМетаданные \
-  --src "C:\Users\bayselonarrend\AppData\Local\Temp\dxtq3p2k.xob"
+  --src "/tmp/0d0jwz0c.2ca"

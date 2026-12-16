@@ -1,4 +1,4 @@
 oint cdek ПолучитьЗаявкуНаВызовКурьера ^
   --token "***" ^
-  --uuid "7b5ea9f5-f1e4-46e2-b73e-286eaf929a36" ^
+  --uuid "b3218d32-5d1c-428b-9091-2e55ff8ee62f" ^
   --testapi "***"

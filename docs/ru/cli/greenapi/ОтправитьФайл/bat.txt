@@ -6,4 +6,4 @@ oint greenapi ОтправитьФайл ^
   --file "https://releases.openintegrations.dev/test_data/video.mp4" ^
   --filename "vid.mp4" ^
   --caption "Описание файла" ^
-  --quoted "3EB07C93384E6330793DFB"
+  --quoted "3EB0A631DC545CAB8B2AD5"

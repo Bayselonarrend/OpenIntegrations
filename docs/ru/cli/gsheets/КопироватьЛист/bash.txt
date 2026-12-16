@@ -1,5 +1,5 @@
 oint gsheets КопироватьЛист \
   --token "***" \
-  --from "1SVxPCekfTGnNP9qvrpXszmHIqDgn45pNbNiZHTsufrM" \
-  --to "1kmophU2WczxP2HBnJj91Qijel1jWkWv1kr0hIjhue7I" \
-  --sheet "222951109"
+  --from "1pDYmOjzzQ6Hz_POgxFLedjdVsJ6dqdtaG2jCNVhCmEY" \
+  --to "1JN94WaGlEVAIqiY3XRErVnm6xaC4vJeIIPRSw9_vdJg" \
+  --sheet "151986511"

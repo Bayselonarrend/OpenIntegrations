@@ -1,7 +1,7 @@
 oint airtable ИзменитьПоле ^
   --token "***" ^
-  --base "appfGr7aqJXkeD4lL" ^
-  --table "tblhahrPnA96rnzTd" ^
-  --field "fldT0MUekcpjBCLte" ^
-  --title "988f3798-69fb-4a52-923b-a84bfc586668(изм.)" ^
+  --base "appcGpcjeXOCqOhqY" ^
+  --table "tbl3GB2nmPjglqh1t" ^
+  --field "fldF6Vo286tsEGO0P" ^
+  --title "2e3ca543-33cf-4fc7-8495-86aded3c3af0(изм.)" ^
   --description "Новое описание"

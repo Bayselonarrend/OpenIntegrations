@@ -2,4 +2,4 @@ oint rportal ПолучитьЗапуск \
   --url "tests.openintegrations.dev" \
   --token "***" \
   --proj "Test" \
-  --uuid "5c5935a5-8270-42f8-a990-a422a5ee2ef6"
+  --uuid "4eb4ab52-5dbf-42dc-a659-4c504372442a"

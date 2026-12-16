@@ -1,2 +1,2 @@
 oint tar ПолучитьСписокФайлов \
-  --src "C:\Users\bayselonarrend\AppData\Local\Temp\nbbliats.xcd"
+  --src "/tmp/jhslceb2.owp"

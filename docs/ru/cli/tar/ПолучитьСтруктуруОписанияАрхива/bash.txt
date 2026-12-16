@@ -1,0 +1,3 @@
+oint tar ПолучитьСтруктуруОписанияАрхива \
+  --empty false \
+  --map true
