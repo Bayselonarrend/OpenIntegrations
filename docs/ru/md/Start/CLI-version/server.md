@@ -1,7 +1,7 @@
 ---
 sidebar_label: Серверы
 sidebar_position: 2
-sidebar_class_name: CLI
+sidebar_class_name: Servers
 ---
 
 # Серверы STDIO и HTTP

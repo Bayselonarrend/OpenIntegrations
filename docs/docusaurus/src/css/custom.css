@@ -598,6 +598,16 @@ li > a.menu__link {
   background: url(../../static/img/Start/cli.png) center / contain no-repeat;
 }
 
+.Servers > a::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 0.45rem;
+  vertical-align: -3px;
+  background: url(../../static/img/Start/servers.png) center / contain no-repeat;
+}
+
 .MCP > a::before {
   content: "";
   display: inline-block;
