@@ -238,12 +238,7 @@ Procedure FTP_CreateConnection(FunctionParameters)
         TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "GetTLSSettings", Options);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", FTPSettings);
-    Options.Insert("proxy", ProxySettings);
-    Options.Insert("tls", TLSSettings);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "CreateConnection", Options);
+    Result = OPI_FTP.CreateConnection(FTPSettings, ProxySettings, TLSSettings);
 
     // END
 
@@ -304,12 +299,7 @@ Procedure FTP_GetWelcomeMessage(FunctionParameters)
         TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "GetTLSSettings", Options);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", FTPSettings);
-    Options.Insert("proxy", ProxySettings);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "CreateConnection", Options);
+    Connection = OPI_FTP.CreateConnection(FTPSettings, ProxySettings, TLSSettings);
 
     If OPI_FTP.IsConnector(Connection) Then
         Options = New Structure;
@@ -452,19 +442,11 @@ Procedure FTP_CloseConnection(FunctionParameters)
         TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "GetTLSSettings", Options);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", FTPSettings);
-    Options.Insert("proxy", ProxySettings);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "CreateConnection", Options);
+    Connection = OPI_FTP.CreateConnection(FTPSettings, ProxySettings, TLSSettings);
 
     OPI_TestDataRetrieval.ProcessCLI(Connection, "FTP", "CloseConnection", "Openning, " + Postfix); // SKIP
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "CloseConnection", Options);
+    Result = OPI_FTP.CloseConnection(Connection);
 
     // END
 
@@ -525,19 +507,11 @@ Procedure FTP_IsConnector(FunctionParameters)
         TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "GetTLSSettings", Options);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", FTPSettings);
-    Options.Insert("proxy", ProxySettings);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "CreateConnection", Options);
+    Connection = OPI_FTP.CreateConnection(FTPSettings, ProxySettings, TLSSettings);
 
     OPI_TestDataRetrieval.ProcessCLI(Connection, "FTP", "IsConnector", "Openning, " + Postfix); // SKIP
 
-    Options = New Structure;
-    Options.Insert("value", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "IsConnector", Options);
+    Result = OPI_FTP.IsConnector(Connection);
 
     // END
 
@@ -662,12 +636,7 @@ Procedure FTP_CreateNewDirectory(FunctionParameters)
         TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "GetTLSSettings", Options);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", FTPSettings);
-    Options.Insert("proxy", ProxySettings);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "CreateConnection", Options);
+    Connection = OPI_FTP.CreateConnection(FTPSettings, ProxySettings, TLSSettings);
 
     If OPI_FTP.IsConnector(Connection) Then
 
@@ -779,12 +748,7 @@ Procedure FTP_ListObjects(FunctionParameters)
         TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "GetTLSSettings", Options);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", FTPSettings);
-    Options.Insert("proxy", ProxySettings);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "CreateConnection", Options);
+    Connection = OPI_FTP.CreateConnection(FTPSettings, ProxySettings, TLSSettings);
 
     If OPI_FTP.IsConnector(Connection) Then
         Options = New Structure;
@@ -874,12 +838,7 @@ Procedure FTP_UploadFile(FunctionParameters)
         TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "GetTLSSettings", Options);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", FTPSettings);
-    Options.Insert("proxy", ProxySettings);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "CreateConnection", Options);
+    Connection = OPI_FTP.CreateConnection(FTPSettings, ProxySettings, TLSSettings);
 
     If OPI_FTP.IsConnector(Connection) Then
 
@@ -991,12 +950,7 @@ Procedure FTP_DeleteFile(FunctionParameters)
         TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "GetTLSSettings", Options);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", FTPSettings);
-    Options.Insert("proxy", ProxySettings);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "CreateConnection", Options);
+    Connection = OPI_FTP.CreateConnection(FTPSettings, ProxySettings, TLSSettings);
 
     If OPI_FTP.IsConnector(Connection) Then
         Options = New Structure;
@@ -1084,12 +1038,7 @@ Procedure FTP_DeleteDirectory(FunctionParameters)
         TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "GetTLSSettings", Options);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", FTPSettings);
-    Options.Insert("proxy", ProxySettings);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "CreateConnection", Options);
+    Connection = OPI_FTP.CreateConnection(FTPSettings, ProxySettings, TLSSettings);
 
     If OPI_FTP.IsConnector(Connection) Then
         Options = New Structure;
@@ -1160,12 +1109,7 @@ Procedure FTP_ClearDirectory(FunctionParameters)
         TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "GetTLSSettings", Options);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", FTPSettings);
-    Options.Insert("proxy", ProxySettings);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "CreateConnection", Options);
+    Connection = OPI_FTP.CreateConnection(FTPSettings, ProxySettings, TLSSettings);
 
     If OPI_FTP.IsConnector(Connection) Then
         Options = New Structure;
@@ -1245,12 +1189,7 @@ Procedure FTP_GetObjectSize(FunctionParameters)
         TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "GetTLSSettings", Options);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", FTPSettings);
-    Options.Insert("proxy", ProxySettings);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "CreateConnection", Options);
+    Connection = OPI_FTP.CreateConnection(FTPSettings, ProxySettings, TLSSettings);
 
     If OPI_FTP.IsConnector(Connection) Then
         Options = New Structure;
@@ -1329,12 +1268,7 @@ Procedure FTP_UpdatePath(FunctionParameters)
         TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "GetTLSSettings", Options);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", FTPSettings);
-    Options.Insert("proxy", ProxySettings);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "CreateConnection", Options);
+    Connection = OPI_FTP.CreateConnection(FTPSettings, ProxySettings, TLSSettings);
 
     If OPI_FTP.IsConnector(Connection) Then
         Options = New Structure;
@@ -1467,12 +1401,7 @@ Procedure FTP_SaveFile(FunctionParameters)
         TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "GetTLSSettings", Options);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", FTPSettings);
-    Options.Insert("proxy", ProxySettings);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "CreateConnection", Options);
+    Connection = OPI_FTP.CreateConnection(FTPSettings, ProxySettings, TLSSettings);
 
     If OPI_FTP.IsConnector(Connection) Then
 
@@ -1579,21 +1508,12 @@ Procedure FTP_GetFileData(FunctionParameters)
         TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "GetTLSSettings", Options);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", FTPSettings);
-    Options.Insert("proxy", ProxySettings);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "CreateConnection", Options);
+    Connection = OPI_FTP.CreateConnection(FTPSettings, ProxySettings, TLSSettings);
 
     If OPI_FTP.IsConnector(Connection) Then
 
         Path   = "new_dir/pic_from_disk.png";
-        Options = New Structure;
-        Options.Insert("conn", Connection);
-        Options.Insert("path", Path);
-
-        Result = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "GetFileData", Options);
+        Result = OPI_FTP.GetFileData(Connection, Path);
 
     Else
         Result = Connection; // Error of connection
@@ -1683,12 +1603,7 @@ Procedure FTP_Ping(FunctionParameters)
         TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "GetTLSSettings", Options);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", FTPSettings);
-    Options.Insert("proxy", ProxySettings);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "CreateConnection", Options);
+    Connection = OPI_FTP.CreateConnection(FTPSettings, ProxySettings, TLSSettings);
 
     If OPI_FTP.IsConnector(Connection) Then
         Options = New Structure;
@@ -1758,12 +1673,7 @@ Procedure FTP_ExecuteCustomCommand(FunctionParameters)
         TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "GetTLSSettings", Options);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", FTPSettings);
-    Options.Insert("proxy", ProxySettings);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "CreateConnection", Options);
+    Connection = OPI_FTP.CreateConnection(FTPSettings, ProxySettings, TLSSettings);
 
     If OPI_FTP.IsConnector(Connection) Then
 
@@ -1837,12 +1747,7 @@ Procedure FTP_ExecuteArbitraryCommand(FunctionParameters)
         TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "GetTLSSettings", Options);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", FTPSettings);
-    Options.Insert("proxy", ProxySettings);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "CreateConnection", Options);
+    Connection = OPI_FTP.CreateConnection(FTPSettings, ProxySettings, TLSSettings);
 
     If OPI_FTP.IsConnector(Connection) Then
 
@@ -1916,12 +1821,7 @@ Procedure FTP_GetCurrentDirectory(FunctionParameters)
         TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "GetTLSSettings", Options);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", FTPSettings);
-    Options.Insert("proxy", ProxySettings);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "CreateConnection", Options);
+    Connection = OPI_FTP.CreateConnection(FTPSettings, ProxySettings, TLSSettings);
 
     If OPI_FTP.IsConnector(Connection) Then
         Options = New Structure;
@@ -1993,20 +1893,11 @@ Procedure FTP_ChangeCurrentDirectory(FunctionParameters)
         TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "GetTLSSettings", Options);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", FTPSettings);
-    Options.Insert("proxy", ProxySettings);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "CreateConnection", Options);
+    Connection = OPI_FTP.CreateConnection(FTPSettings, ProxySettings, TLSSettings);
 
     If OPI_FTP.IsConnector(Connection) Then
         Path   = "new_dir";
-        Options = New Structure;
-        Options.Insert("conn", Connection);
-        Options.Insert("path", Path);
-
-        Result = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "ChangeCurrentDirectory", Options);
+        Result = OPI_FTP.ChangeCurrentDirectory(Connection, Path);
     Else
         Result = Connection; // Error of connection
     EndIf;
@@ -2023,11 +1914,7 @@ Procedure FTP_ChangeCurrentDirectory(FunctionParameters)
     OPI_TestDataRetrieval.ProcessCLI(Result, "FTP", "ChangeCurrentDirectory", "Check, " + Postfix, Path);
 
     Path   = FunctionParameters["FTP_RootPath"];
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("path", Path);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "ChangeCurrentDirectory", Options);
+    Result = OPI_FTP.ChangeCurrentDirectory(Connection, Path);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "FTP", "ChangeCurrentDirectory", "Back, " + Postfix);
 
@@ -2093,12 +1980,7 @@ Procedure FTP_GetProtocolFeatureList(FunctionParameters)
         TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "GetTLSSettings", Options);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", FTPSettings);
-    Options.Insert("proxy", ProxySettings);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "CreateConnection", Options);
+    Connection = OPI_FTP.CreateConnection(FTPSettings, ProxySettings, TLSSettings);
 
     If OPI_FTP.IsConnector(Connection) Then
         Options = New Structure;
@@ -2206,13 +2088,7 @@ Procedure FTP_GetLog(FunctionParameters)
         TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "GetTLSSettings", Options);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", FTPSettings);
-    Options.Insert("proxy", ProxySettings);
-    Options.Insert("tls", TLSSettings);
-    Options.Insert("log", LoggingSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "CreateConnection", Options);
+    Connection = OPI_FTP.CreateConnection(FTPSettings, ProxySettings, TLSSettings, LoggingSettings);
 
     If Not OPI_FTP.IsConnector(Connection) Then
         Raise OPI_Tools.JSONString(Connection);
@@ -2225,20 +2101,13 @@ Procedure FTP_GetLog(FunctionParameters)
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "FTP", "Ping", "Select"); // SKIP
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "GetLog", Options);
+    Result = OPI_FTP.GetLog(Connection);
 
     // END
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "FTP", "GetLog", , LogFile);
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("str", Истина);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "GetLog", Options);
+    Result = OPI_FTP.GetLog(Connection, True);
     OPI_TestDataRetrieval.ProcessCLI(Result, "FTP", "GetLog", "AsString", LogFile);
 
     OPI_FTP.CloseConnection(Connection);
@@ -2287,10 +2156,7 @@ Procedure FTP_Extended_Reconnection(FunctionParameters)
 
     FTPSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "GetConnectionSettings", Options);
 
-    Options = New Structure;
-    Options.Insert("set", FTPSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "CreateConnection", Options);
+    Connection = OPI_FTP.CreateConnection(FTPSettings);
 
     If Not OPI_FTP.IsConnector(Connection) Then
         Raise OPI_Tools.JSONString(Connection);
@@ -2328,11 +2194,7 @@ Procedure FTP_Extended_GetLogOnConnection(FunctionParameters)
 
     FTPSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "GetConnectionSettings", Options);
 
-    Options = New Structure;
-    Options.Insert("set", FTPSettings);
-    Options.Insert("log", LoggingSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "CreateConnection", Options);
+    Connection = OPI_FTP.CreateConnection(FTPSettings, , , LoggingSettings);
 
     If Not OPI_FTP.IsConnector(Connection) Then
         Raise OPI_Tools.JSONString(Connection);
@@ -2340,10 +2202,7 @@ Procedure FTP_Extended_GetLogOnConnection(FunctionParameters)
 
     OPI_FTP.GetWelcomeMessage(Connection);
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ftp", "GetLog", Options);
+    Result = OPI_FTP.GetLog(Connection);
 
     // END
 

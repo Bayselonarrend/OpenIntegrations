@@ -93,17 +93,31 @@ import Admonition from '@theme/Admonition';
   
     <TabItem value="bash" label="Bash" default>
         ```bash
+            # JSON данные также могут быть переданы как путь к файлу .json
+            
             oint clickhouse ПолучитьНастройкиЗапроса \
-              --query "SELECT * FROM events_stream_test ORDER BY id" \
-              --format "JSON"
+              --query "SELECT 1" \
+              --db "default" \
+              --id "5f898c9b-1979-4346-8e18-a8e918cdcf6f" \
+              --data "{'meta':[],'data':[]}" \
+              --format "CSV" \
+              --ext "[{'name':'ext','cols':{'id':'UInt64','name':'String'}}]" \
+              --settings "{'max_threads':'4'}"
         ```
     </TabItem>
   
     <TabItem value="bat" label="CMD/Bat" default>
         ```batch
+            :: JSON данные также могут быть переданы как путь к файлу .json
+            
             oint clickhouse ПолучитьНастройкиЗапроса ^
-              --query "SELECT * FROM events_stream_test ORDER BY id" ^
-              --format "JSON"
+              --query "SELECT 1" ^
+              --db "default" ^
+              --id "5f898c9b-1979-4346-8e18-a8e918cdcf6f" ^
+              --data "{'meta':[],'data':[]}" ^
+              --format "CSV" ^
+              --ext "[{'name':'ext','cols':{'id':'UInt64','name':'String'}}]" ^
+              --settings "{'max_threads':'4'}"
         ```
     </TabItem>
 </Tabs>

@@ -153,8 +153,9 @@ import Admonition from '@theme/Admonition';
             # JSON данные также могут быть переданы как путь к файлу .json
             
             oint clickhouse ВыполнитьЗапрос \
-              --conn "{'address':'http://127.0.0.1:9101','auth_type':'basic','password':'***','transport':'grpc','user':'bayselonarrend'}" \
-              --req "{'query':'SELECT * FROM events_stream_test ORDER BY id','format':'JSON'}"
+              --conn "{'address':'http://127.0.0.1:8123','transport':'http','auth_type':'basic','user':'bayselonarrend','password':'***'}" \
+              --req "{'query':'SELECT * FROM temp_session_test','format':'JSON'}" \
+              --session "{'id':'a3f7d3e8-06c7-465b-9d8a-ddfc8473b6a0','check':true,'timeout':'60'}"
         ```
     </TabItem>
   
@@ -163,8 +164,9 @@ import Admonition from '@theme/Admonition';
             :: JSON данные также могут быть переданы как путь к файлу .json
             
             oint clickhouse ВыполнитьЗапрос ^
-              --conn "{'address':'http://127.0.0.1:9101','auth_type':'basic','password':'***','transport':'grpc','user':'bayselonarrend'}" ^
-              --req "{'query':'SELECT * FROM events_stream_test ORDER BY id','format':'JSON'}"
+              --conn "{'address':'http://127.0.0.1:8123','transport':'http','auth_type':'basic','user':'bayselonarrend','password':'***'}" ^
+              --req "{'query':'SELECT * FROM temp_session_test','format':'JSON'}" ^
+              --session "{'id':'a3f7d3e8-06c7-465b-9d8a-ddfc8473b6a0','check':true,'timeout':'60'}"
         ```
     </TabItem>
 </Tabs>

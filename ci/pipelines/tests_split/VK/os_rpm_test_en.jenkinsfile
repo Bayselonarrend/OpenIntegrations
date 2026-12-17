@@ -164,7 +164,9 @@ pipeline {
 	}
 	post{
 		always{
-			script {
+			node('Rpm-Agent') {
+				script {
+					if (fileExists('ci/os/internal/Classes/ReportPortalMethods.os')) {
 				catchError() {   
 				    runCommand('oscript ./ci/os/internal/Classes/ReportPortalMethods.os stop')
 			    }
@@ -190,6 +192,8 @@ pipeline {
 					}
 					if (!dataPushed) {
 						error("git push was rejected")
+					}
+				}
 					}
 				}
 			}

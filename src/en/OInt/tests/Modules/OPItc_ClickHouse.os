@@ -448,10 +448,7 @@ Procedure ClickHouse_CreateGRPCConnection(FunctionParameters)
     Options.Insert("auth", Authorization);
 
     ConnectionSettings = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "GetGRPCConnectionSettings", Options);
-    Options = New Structure;
-    Options.Insert("set", ConnectionSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "CreateGRPCConnection", Options);
+    Connection         = OPI_ClickHouse.CreateGRPCConnection(ConnectionSettings);
 
     OPI_TestDataRetrieval.ProcessCLI(Connection, "ClickHouse", "CreateGRPCConnection", "Openning"); // SKIP
 
@@ -850,10 +847,7 @@ Procedure ClickHouse_OpenGRPCStream(FunctionParameters)
     Options.Insert("auth", Authorization);
 
     ConnectionSettings = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "GetGRPCConnectionSettings", Options);
-    Options = New Structure;
-    Options.Insert("set", ConnectionSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "CreateGRPCConnection", Options);
+    Connection         = OPI_ClickHouse.CreateGRPCConnection(ConnectionSettings);
 
     Result = OPI_ClickHouse.OpenGRPCStream(Connection); // <---
 
@@ -902,16 +896,8 @@ Procedure ClickHouse_OpenGRPCStream(FunctionParameters)
 
     EndDo;
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("stream", StreamID);
-
-    Completion = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "CompleteGRPCSending", Options);
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("stream", StreamID);
-
-    FinalMessage = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "GetGRPCMessage", Options);
+    Completion   = OPI_ClickHouse.CompleteGRPCSending(Connection, StreamID);
+    FinalMessage = OPI_ClickHouse.GetGRPCMessage(Connection, StreamID);
 
     OPI_GRPC.CloseConnection(Connection);
 
@@ -920,10 +906,7 @@ Procedure ClickHouse_OpenGRPCStream(FunctionParameters)
     OPI_TestDataRetrieval.ProcessCLI(Result       , "ClickHouse", "OpenGRPCStream");
     OPI_TestDataRetrieval.ProcessCLI(FinalMessage , "ClickHouse", "OpenGRPCStream", "Final");
 
-    Options = New Structure;
-    Options.Insert("set", ConnectionSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "CreateGRPCConnection", Options);
+    Connection = OPI_ClickHouse.CreateGRPCConnection(ConnectionSettings);
 
     SelectionText   = "SELECT * FROM events_stream_test ORDER BY id";
     Options = New Structure;
@@ -958,15 +941,9 @@ Procedure ClickHouse_SendGRPCMessage(FunctionParameters)
     Options.Insert("auth", Authorization);
 
     ConnectionSettings = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "GetGRPCConnectionSettings", Options);
-    Options = New Structure;
-    Options.Insert("set", ConnectionSettings);
+    Connection         = OPI_ClickHouse.CreateGRPCConnection(ConnectionSettings);
 
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "CreateGRPCConnection", Options);
-
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "OpenGRPCStream", Options);
+    Result = OPI_ClickHouse.OpenGRPCStream(Connection);
 
     If Not Result["result"] Then
         Raise Result["error"];
@@ -1017,16 +994,8 @@ Procedure ClickHouse_SendGRPCMessage(FunctionParameters)
 
     // END
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("stream", StreamID);
-
-    Completion = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "CompleteGRPCSending", Options);
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("stream", StreamID);
-
-    FinalMessage = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "GetGRPCMessage", Options);
+    Completion   = OPI_ClickHouse.CompleteGRPCSending(Connection, StreamID);
+    FinalMessage = OPI_ClickHouse.GetGRPCMessage(Connection, StreamID);
 
     OPI_GRPC.CloseConnection(Connection);
 
@@ -1047,15 +1016,9 @@ Procedure ClickHouse_SendGRPCData(FunctionParameters)
     Options.Insert("auth", Authorization);
 
     ConnectionSettings = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "GetGRPCConnectionSettings", Options);
-    Options = New Structure;
-    Options.Insert("set", ConnectionSettings);
+    Connection         = OPI_ClickHouse.CreateGRPCConnection(ConnectionSettings);
 
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "CreateGRPCConnection", Options);
-
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "OpenGRPCStream", Options);
+    Result = OPI_ClickHouse.OpenGRPCStream(Connection);
 
     If Not Result["result"] Then
         Raise Result["error"];
@@ -1106,16 +1069,8 @@ Procedure ClickHouse_SendGRPCData(FunctionParameters)
 
     // END
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("stream", StreamID);
-
-    Completion = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "CompleteGRPCSending", Options);
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("stream", StreamID);
-
-    FinalMessage = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "GetGRPCMessage", Options);
+    Completion   = OPI_ClickHouse.CompleteGRPCSending(Connection, StreamID);
+    FinalMessage = OPI_ClickHouse.GetGRPCMessage(Connection, StreamID);
 
     OPI_GRPC.CloseConnection(Connection);
 
@@ -1136,17 +1091,10 @@ Procedure ClickHouse_GetGRPCMessage(FunctionParameters)
     Options.Insert("auth", Authorization);
 
     ConnectionSettings = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "GetGRPCConnectionSettings", Options);
-    Options = New Structure;
-    Options.Insert("set", ConnectionSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "CreateGRPCConnection", Options);
+    Connection         = OPI_ClickHouse.CreateGRPCConnection(ConnectionSettings);
     Timeout            = 10000;
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("tout", Timeout);
-
-    OpeningResult = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "OpenGRPCStream", Options);
+    OpeningResult = OPI_ClickHouse.OpenGRPCStream(Connection, Timeout);
 
     If Not OpeningResult["result"] Then
         Raise OpeningResult["error"];
@@ -1161,12 +1109,7 @@ Procedure ClickHouse_GetGRPCMessage(FunctionParameters)
 
     Request = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "GetRequestSettings", Options);
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("stream", StreamID);
-    Options.Insert("req", Request);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "SendGRPCMessage", Options);
+    Result = OPI_ClickHouse.SendGRPCMessage(Connection, StreamID, Request);
     OPI_ClickHouse.CompleteGRPCSending(Connection, StreamID);
 
     Data = "";
@@ -1215,17 +1158,10 @@ Procedure ClickHouse_CompleteGRPCSending(FunctionParameters)
     Options.Insert("auth", Authorization);
 
     ConnectionSettings = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "GetGRPCConnectionSettings", Options);
-    Options = New Structure;
-    Options.Insert("set", ConnectionSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "CreateGRPCConnection", Options);
+    Connection         = OPI_ClickHouse.CreateGRPCConnection(ConnectionSettings);
     Timeout            = 10000;
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("tout", Timeout);
-
-    OpeningResult = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "OpenGRPCStream", Options);
+    OpeningResult = OPI_ClickHouse.OpenGRPCStream(Connection, Timeout);
 
     If Not OpeningResult["result"] Then
         Raise OpeningResult["error"];
@@ -1240,28 +1176,14 @@ Procedure ClickHouse_CompleteGRPCSending(FunctionParameters)
 
     Request = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "GetRequestSettings", Options);
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("stream", StreamID);
-    Options.Insert("req", Request);
-
-    Sending = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "SendGRPCMessage", Options);
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("stream", StreamID);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "CompleteGRPCSending", Options);
+    Sending = OPI_ClickHouse.SendGRPCMessage(Connection, StreamID, Request);
+    Result  = OPI_ClickHouse.CompleteGRPCSending(Connection, StreamID);
 
     // END
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "ClickHouse", "CompleteGRPCSending");
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("stream", StreamID);
-    Options.Insert("req", Request);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "SendGRPCMessage", Options);
+    Result = OPI_ClickHouse.SendGRPCMessage(Connection, StreamID, Request);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "ClickHouse", "CompleteGRPCSending", "Sending");
 
@@ -1282,17 +1204,10 @@ Procedure ClickHouse_CloseGRPCStream(FunctionParameters)
     Options.Insert("auth", Authorization);
 
     ConnectionSettings = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "GetGRPCConnectionSettings", Options);
-    Options = New Structure;
-    Options.Insert("set", ConnectionSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "CreateGRPCConnection", Options);
+    Connection         = OPI_ClickHouse.CreateGRPCConnection(ConnectionSettings);
     Timeout            = 10000;
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("tout", Timeout);
-
-    OpeningResult = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "OpenGRPCStream", Options);
+    OpeningResult = OPI_ClickHouse.OpenGRPCStream(Connection, Timeout);
 
     If Not OpeningResult["result"] Then
         Raise OpeningResult["error"];
@@ -1300,11 +1215,7 @@ Procedure ClickHouse_CloseGRPCStream(FunctionParameters)
         StreamID = OpeningResult["streamId"];
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("stream", StreamID);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "CloseGRPCStream", Options);
+    Result = OPI_ClickHouse.CloseGRPCStream(Connection, StreamID);
 
     // END
 
@@ -1328,10 +1239,7 @@ Procedure ClickHouse_ProcessGRPCSending(FunctionParameters)
     Options.Insert("auth", Authorization);
 
     ConnectionSettings = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "GetGRPCConnectionSettings", Options);
-    Options = New Structure;
-    Options.Insert("set", ConnectionSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "CreateGRPCConnection", Options);
+    Connection         = OPI_ClickHouse.CreateGRPCConnection(ConnectionSettings);
 
     QueryText   = "INSERT INTO events_stream_test FORMAT JSONEachRow";
     DataFormat  = "JSON";
@@ -1389,10 +1297,7 @@ Procedure ClickHouse_ProcessGRPCReceiving(FunctionParameters)
     Options.Insert("auth", Authorization);
 
     ConnectionSettings = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "GetGRPCConnectionSettings", Options);
-    Options = New Structure;
-    Options.Insert("set", ConnectionSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("clickhouse", "CreateGRPCConnection", Options);
+    Connection         = OPI_ClickHouse.CreateGRPCConnection(ConnectionSettings);
 
     SelectionText = "SELECT * FROM events_stream_test ORDER BY id";
     Options = New Structure;

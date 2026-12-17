@@ -227,11 +227,7 @@ Procedure PostgreSQL_CreateConnection(FunctionParameters)
         TLSSettings = Undefined;
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("string", ConnectionString);
-    Options.Insert("tls", TLSSettings);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("postgres", "CreateConnection", Options);
+    Result = OPI_PostgreSQL.CreateConnection(ConnectionString, TLSSettings);
 
     // END
 
@@ -272,15 +268,8 @@ Procedure PostgreSQL_CloseConnection(FunctionParameters)
         TLSSettings = Undefined;
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("string", ConnectionString);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("postgres", "CreateConnection", Options);
-    Options = New Structure;
-    Options.Insert("dbc", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("postgres", "CloseConnection", Options);
+    Connection = OPI_PostgreSQL.CreateConnection(ConnectionString, TLSSettings);
+    Result     = OPI_PostgreSQL.CloseConnection(Connection);
 
     // END
 
@@ -319,15 +308,8 @@ Procedure PostgreSQL_IsConnector(FunctionParameters)
         TLSSettings = Undefined;
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("string", ConnectionString);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("postgres", "CreateConnection", Options);
-    Options = New Structure;
-    Options.Insert("value", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("postgres", "IsConnector", Options);
+    Connection = OPI_PostgreSQL.CreateConnection(ConnectionString, TLSSettings);
+    Result     = OPI_PostgreSQL.IsConnector(Connection);
 
     OPI_PostgreSQL.CloseConnection(Result);
 
@@ -371,11 +353,7 @@ Procedure PostgreSQL_ExecuteSQLQuery(FunctionParameters)
         TLSSettings = Undefined;
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("string", ConnectionString);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("postgres", "CreateConnection", Options);
+    Connection = OPI_PostgreSQL.CreateConnection(ConnectionString, TLSSettings);
 
     OPI_PostgreSQL.DeleteTable("users"     , Connection); // SKIP
     OPI_PostgreSQL.DeleteTable("test_data" , Connection); // SKIP
@@ -473,10 +451,7 @@ Procedure PostgreSQL_ExecuteSQLQuery(FunctionParameters)
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "PostgreSQL", "ExecuteSQLQuery", "File"); // SKIP
 
-    Options = New Structure;
-    Options.Insert("dbc", Connection);
-
-    Closing = OPI_TestDataRetrieval.ExecuteTestCLI("postgres", "CloseConnection", Options);
+    Closing = OPI_PostgreSQL.CloseConnection(Connection);
 
     // END
 
@@ -535,11 +510,7 @@ Procedure PostgreSQL_CreateDatabase(FunctionParameters)
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "PostgreSQL", "CreateDatabase");
 
-    Options = New Structure;
-    Options.Insert("string", ConnectionString);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("postgres", "CreateConnection", Options);
+    Connection = OPI_PostgreSQL.CreateConnection(ConnectionString, TLSSettings);
 
     OPI_TestDataRetrieval.ProcessCLI(Connection, "PostgreSQL", "CreateDatabase", "Openning");
 
@@ -1207,11 +1178,7 @@ Procedure PostgreSQL_DeleteDatabase(FunctionParameters)
 
     Base = "testbase2";
 
-    Options = New Structure;
-    Options.Insert("string", ConnectionString);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("postgres", "CreateConnection", Options);
+    Connection = OPI_PostgreSQL.CreateConnection(ConnectionString, TLSSettings);
 
     OPI_TestDataRetrieval.ProcessCLI(Connection, "PostgreSQL", "DeleteDatabase", "Openning");
 
@@ -1239,10 +1206,7 @@ Procedure PostgreSQL_DeleteDatabase(FunctionParameters)
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "PostgreSQL", "DeleteDatabase", "Error");
 
-    Options = New Structure;
-    Options.Insert("dbc", Connection);
-
-    Closing = OPI_TestDataRetrieval.ExecuteTestCLI("postgres", "CloseConnection", Options);
+    Closing = OPI_PostgreSQL.CloseConnection(Connection);
 
     OPI_TestDataRetrieval.ProcessCLI(Closing, "PostgreSQL", "DeleteDatabase", "Closing");
 
@@ -1583,12 +1547,7 @@ Procedure PostgreSQL_GetLog(FunctionParameters)
         TLSSettings = Undefined;
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("string", ConnectionString);
-    Options.Insert("tls", TLSSettings);
-    Options.Insert("log", LoggingSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("postgres", "CreateConnection", Options);
+    Connection = OPI_PostgreSQL.CreateConnection(ConnectionString, TLSSettings, LoggingSettings);
 
     If Not OPI_PostgreSQL.IsConnector(Connection) Then
         Raise OPI_Tools.JSONString(Connection);
@@ -1602,20 +1561,13 @@ Procedure PostgreSQL_GetLog(FunctionParameters)
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "PostgreSQL", "ExecuteSQLQuery", "Select"); // SKIP
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("postgres", "GetLog", Options);
+    Result = OPI_PostgreSQL.GetLog(Connection);
 
     // END
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "PostgreSQL", "GetLog", , LogFile);
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("str", Истина);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("postgres", "GetLog", Options);
+    Result = OPI_PostgreSQL.GetLog(Connection, True);
     OPI_TestDataRetrieval.ProcessCLI(Result, "PostgreSQL", "GetLog", "AsString", LogFile);
 
     OPI_PostgreSQL.CloseConnection(Connection);
@@ -1739,12 +1691,7 @@ Procedure PostgreSQL_Extended_GetLogOnConnection(FunctionParameters)
         TLSSettings = Undefined;
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("string", ConnectionString);
-    Options.Insert("tls", TLSSettings);
-    Options.Insert("log", LoggingSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("postgres", "CreateConnection", Options);
+    Connection = OPI_PostgreSQL.CreateConnection(ConnectionString, TLSSettings, LoggingSettings);
 
     If Not OPI_PostgreSQL.IsConnector(Connection) Then
         Raise OPI_Tools.JSONString(Connection);
@@ -1752,10 +1699,7 @@ Procedure PostgreSQL_Extended_GetLogOnConnection(FunctionParameters)
 
     OPI_PostgreSQL.ExecuteSQLQuery("SELECT 1 AS n", , , Connection);
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("postgres", "GetLog", Options);
+    Result = OPI_PostgreSQL.GetLog(Connection);
 
     // END
 

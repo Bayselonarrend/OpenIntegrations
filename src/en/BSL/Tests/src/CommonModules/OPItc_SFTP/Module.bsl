@@ -263,11 +263,7 @@ Procedure SFTP_CreateConnection(FunctionParameters)
 
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", SFTPSettings);
-    Options.Insert("proxy", ProxySettings);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("sftp", "CreateConnection", Options);
+    Result = OPI_SFTP.CreateConnection(SFTPSettings, ProxySettings);
 
     // END
 
@@ -352,11 +348,7 @@ Procedure SFTP_CreateNewDirectory(FunctionParameters)
 
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", SFTPSettings);
-    Options.Insert("proxy", ProxySettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("sftp", "CreateConnection", Options);
+    Connection = OPI_SFTP.CreateConnection(SFTPSettings, ProxySettings);
 
     If OPI_SFTP.IsConnector(Connection) Then
         OPI_SFTP.DeleteDirectory(Connection, "new_dir");
@@ -452,11 +444,7 @@ Procedure SFTP_DeleteDirectory(FunctionParameters)
 
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", SFTPSettings);
-    Options.Insert("proxy", ProxySettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("sftp", "CreateConnection", Options);
+    Connection = OPI_SFTP.CreateConnection(SFTPSettings, ProxySettings);
 
     If OPI_SFTP.IsConnector(Connection) Then
         Options = New Structure;
@@ -551,11 +539,7 @@ Procedure SFTP_GetCurrentDirectory(FunctionParameters)
 
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", SFTPSettings);
-    Options.Insert("proxy", ProxySettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("sftp", "CreateConnection", Options);
+    Connection = OPI_SFTP.CreateConnection(SFTPSettings, ProxySettings);
 
     If OPI_SFTP.IsConnector(Connection) Then
         Options = New Structure;
@@ -649,11 +633,7 @@ Procedure SFTP_ListObjects(FunctionParameters)
 
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", SFTPSettings);
-    Options.Insert("proxy", ProxySettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("sftp", "CreateConnection", Options);
+    Connection = OPI_SFTP.CreateConnection(SFTPSettings, ProxySettings);
 
     If OPI_SFTP.IsConnector(Connection) Then
         Options = New Structure;
@@ -764,11 +744,7 @@ Procedure SFTP_UploadFile(FunctionParameters)
 
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", SFTPSettings);
-    Options.Insert("proxy", ProxySettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("sftp", "CreateConnection", Options);
+    Connection = OPI_SFTP.CreateConnection(SFTPSettings, ProxySettings);
 
     If OPI_SFTP.IsConnector(Connection) Then
 
@@ -901,11 +877,7 @@ Procedure SFTP_DeleteFile(FunctionParameters)
 
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", SFTPSettings);
-    Options.Insert("proxy", ProxySettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("sftp", "CreateConnection", Options);
+    Connection = OPI_SFTP.CreateConnection(SFTPSettings, ProxySettings);
 
     If OPI_SFTP.IsConnector(Connection) Then
         Options = New Structure;
@@ -1017,24 +989,14 @@ Procedure SFTP_IsConnector(FunctionParameters)
 
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", SFTPSettings);
-    Options.Insert("proxy", ProxySettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("sftp", "CreateConnection", Options);
-    Options = New Structure;
-    Options.Insert("value", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("sftp", "IsConnector", Options);
+    Connection = OPI_SFTP.CreateConnection(SFTPSettings, ProxySettings);
+    Result     = OPI_SFTP.IsConnector(Connection);
 
     // END
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "SFTP", "IsConnector", Postfix);
 
-    Options = New Structure;
-    Options.Insert("value", "a");
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("sftp", "IsConnector", Options);
+    Result = OPI_SFTP.IsConnector("a");
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "SFTP", "IsConnector", "Error, " + Postfix);
 
@@ -1338,17 +1300,10 @@ Procedure SFTP_CloseConnection(FunctionParameters)
 
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", SFTPSettings);
-    Options.Insert("proxy", ProxySettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("sftp", "CreateConnection", Options);
+    Connection = OPI_SFTP.CreateConnection(SFTPSettings, ProxySettings);
 
     If OPI_SFTP.IsConnector(Connection) Then
-        Options = New Structure;
-        Options.Insert("conn", Connection);
-
-        Result = OPI_TestDataRetrieval.ExecuteTestCLI("sftp", "CloseConnection", Options);
+        Result = OPI_SFTP.CloseConnection(Connection);
     Else
         Result = Connection; // Error of connection
     EndIf;
@@ -1436,11 +1391,7 @@ Procedure SFTP_SaveFile(FunctionParameters)
 
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", SFTPSettings);
-    Options.Insert("proxy", ProxySettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("sftp", "CreateConnection", Options);
+    Connection = OPI_SFTP.CreateConnection(SFTPSettings, ProxySettings);
 
     If OPI_SFTP.IsConnector(Connection) Then
 
@@ -1561,20 +1512,12 @@ Procedure SFTP_GetFileData(FunctionParameters)
 
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", SFTPSettings);
-    Options.Insert("proxy", ProxySettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("sftp", "CreateConnection", Options);
+    Connection = OPI_SFTP.CreateConnection(SFTPSettings, ProxySettings);
 
     If OPI_SFTP.IsConnector(Connection) Then
 
         Path   = "pic_from_disk.png";
-        Options = New Structure;
-        Options.Insert("conn", Connection);
-        Options.Insert("path", Path);
-
-        Result = OPI_TestDataRetrieval.ExecuteTestCLI("sftp", "GetFileData", Options);
+        Result = OPI_SFTP.GetFileData(Connection, Path);
 
     Else
         Result = Connection; // Error of connection
@@ -1680,11 +1623,7 @@ Procedure SFTP_UpdatePath(FunctionParameters)
 
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", SFTPSettings);
-    Options.Insert("proxy", ProxySettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("sftp", "CreateConnection", Options);
+    Connection = OPI_SFTP.CreateConnection(SFTPSettings, ProxySettings);
 
     If OPI_SFTP.IsConnector(Connection) Then
         Options = New Structure;
@@ -1821,11 +1760,7 @@ Procedure SFTP_GetFileInformation(FunctionParameters)
 
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", SFTPSettings);
-    Options.Insert("proxy", ProxySettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("sftp", "CreateConnection", Options);
+    Connection = OPI_SFTP.CreateConnection(SFTPSettings, ProxySettings);
 
     If OPI_SFTP.IsConnector(Connection) Then
         Options = New Structure;
@@ -1885,10 +1820,7 @@ Procedure SFTP_Extended_Reconnection(FunctionParameters)
 
     SFTPSettings = OPI_TestDataRetrieval.ExecuteTestCLI("sftp", "GetSettingsLoginPassword", Options);
 
-    Options = New Structure;
-    Options.Insert("set", SFTPSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("sftp", "CreateConnection", Options);
+    Connection = OPI_SFTP.CreateConnection(SFTPSettings);
 
     If Not OPI_SFTP.IsConnector(Connection) Then
         Raise OPI_Tools.JSONString(Connection);
@@ -1926,11 +1858,7 @@ Procedure SFTP_Extended_GetLogOnConnection(FunctionParameters)
 
     SFTPSettings = OPI_TestDataRetrieval.ExecuteTestCLI("sftp", "GetSettingsLoginPassword", Options);
 
-    Options = New Structure;
-    Options.Insert("set", SFTPSettings);
-    Options.Insert("log", LoggingSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ssh", "CreateConnection", Options);
+    Connection = OPI_SSH.CreateConnection(SFTPSettings, , LoggingSettings);
 
     If Not OPI_SFTP.IsConnector(Connection) Then
         Raise OPI_Tools.JSONString(Connection);
@@ -1938,10 +1866,7 @@ Procedure SFTP_Extended_GetLogOnConnection(FunctionParameters)
 
     OPI_SFTP.ListObjects(Connection, "");
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ssh", "GetLog", Options);
+    Result = OPI_SSH.GetLog(Connection);
 
     // END
 

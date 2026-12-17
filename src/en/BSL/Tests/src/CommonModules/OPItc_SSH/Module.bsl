@@ -227,11 +227,7 @@ Procedure SSH_CreateConnection(FunctionParameters)
 
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", SSHSettings);
-    Options.Insert("proxy", ProxySettings);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ssh", "CreateConnection", Options);
+    Result = OPI_SSH.CreateConnection(SSHSettings, ProxySettings);
 
     // END
 
@@ -316,11 +312,7 @@ Procedure SSH_ExecuteCommand(FunctionParameters)
 
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", SSHSettings);
-    Options.Insert("proxy", ProxySettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ssh", "CreateConnection", Options);
+    Connection = OPI_SSH.CreateConnection(SSHSettings, ProxySettings);
 
     If OPI_SSH.IsConnector(Connection) Then
         Options = New Structure;
@@ -512,17 +504,10 @@ Procedure SSH_CloseConnection(FunctionParameters)
 
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", SSHSettings);
-    Options.Insert("proxy", ProxySettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ssh", "CreateConnection", Options);
+    Connection = OPI_SSH.CreateConnection(SSHSettings, ProxySettings);
 
     If OPI_SSH.IsConnector(Connection) Then
-        Options = New Structure;
-        Options.Insert("conn", Connection);
-
-        Result = OPI_TestDataRetrieval.ExecuteTestCLI("ssh", "CloseConnection", Options);
+        Result = OPI_SSH.CloseConnection(Connection);
     Else
         Result = Connection; // Error of connection
     EndIf;
@@ -610,24 +595,14 @@ Procedure SSH_IsConnector(FunctionParameters)
 
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", SSHSettings);
-    Options.Insert("proxy", ProxySettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ssh", "CreateConnection", Options);
-    Options = New Structure;
-    Options.Insert("value", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ssh", "IsConnector", Options);
+    Connection = OPI_SSH.CreateConnection(SSHSettings, ProxySettings);
+    Result     = OPI_SSH.IsConnector(Connection);
 
     // END
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "SSH", "IsConnector", Postfix);
 
-    Options = New Structure;
-    Options.Insert("value", "a");
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ssh", "IsConnector", Options);
+    Result = OPI_SSH.IsConnector("a");
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "SSH", "IsConnector", "Error, " + Postfix);
 
@@ -869,12 +844,7 @@ Procedure SSH_GetLog(FunctionParameters)
 
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("set", SSHSettings);
-    Options.Insert("proxy", ProxySettings);
-    Options.Insert("log", LoggingSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ssh", "CreateConnection", Options);
+    Connection = OPI_SSH.CreateConnection(SSHSettings, ProxySettings, LoggingSettings);
 
     If Not OPI_SSH.IsConnector(Connection) Then
         Raise OPI_Tools.JSONString(Connection);
@@ -888,20 +858,13 @@ Procedure SSH_GetLog(FunctionParameters)
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "SSH", "ExecuteCommand", "Select"); // SKIP
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ssh", "GetLog", Options);
+    Result = OPI_SSH.GetLog(Connection);
 
     // END
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "SSH", "GetLog", , LogFile);
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("str", Истина);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ssh", "GetLog", Options);
+    Result = OPI_SSH.GetLog(Connection, True);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "SSH", "GetLog", "AsString", LogFile);
 
@@ -957,11 +920,7 @@ Procedure SSH_Extended_GetLogOnConnection(FunctionParameters)
     Options.Insert("pass", Password);
 
     SSHSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ssh", "GetSettingsLoginPassword", Options);
-    Options = New Structure;
-    Options.Insert("set", SSHSettings);
-    Options.Insert("log", LoggingSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ssh", "CreateConnection", Options);
+    Connection  = OPI_SSH.CreateConnection(SSHSettings, , LoggingSettings);
 
     If Not OPI_SSH.IsConnector(Connection) Then
         Raise OPI_Tools.JSONString(Connection);
@@ -969,10 +928,7 @@ Procedure SSH_Extended_GetLogOnConnection(FunctionParameters)
 
     OPI_SSH.ExecuteCommand(Connection, "whoami");
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ssh", "GetLog", Options);
+    Result = OPI_SSH.GetLog(Connection);
 
     // END
 

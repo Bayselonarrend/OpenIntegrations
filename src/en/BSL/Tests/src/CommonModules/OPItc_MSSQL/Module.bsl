@@ -199,11 +199,7 @@ Procedure MSSQL_CreateConnection(FunctionParameters)
 
     TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("mssql", "GetTLSSettings", Options);
 
-    Options = New Structure;
-    Options.Insert("string", ConnectionString);
-    Options.Insert("tls", TLSSettings);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("mssql", "CreateConnection", Options);
+    Result = OPI_MSSQL.CreateConnection(ConnectionString, TLSSettings);
 
     // END
 
@@ -228,15 +224,8 @@ Procedure MSSQL_CloseConnection(FunctionParameters)
 
     TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("mssql", "GetTLSSettings", Options);
 
-    Options = New Structure;
-    Options.Insert("string", ConnectionString);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("mssql", "CreateConnection", Options);
-    Options = New Structure;
-    Options.Insert("dbc", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("mssql", "CloseConnection", Options);
+    Connection = OPI_MSSQL.CreateConnection(ConnectionString, TLSSettings);
+    Result     = OPI_MSSQL.CloseConnection(Connection);
 
     // END
 
@@ -263,15 +252,8 @@ Procedure MSSQL_IsConnector(FunctionParameters)
 
     TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("mssql", "GetTLSSettings", Options);
 
-    Options = New Structure;
-    Options.Insert("string", ConnectionString);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("mssql", "CreateConnection", Options);
-    Options = New Structure;
-    Options.Insert("value", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("mssql", "IsConnector", Options);
+    Connection = OPI_MSSQL.CreateConnection(ConnectionString, TLSSettings);
+    Result     = OPI_MSSQL.IsConnector(Connection);
 
     // END
 
@@ -303,11 +285,7 @@ Procedure MSSQL_ExecuteSQLQuery(FunctionParameters)
     Options.Insert("pass", Password);
 
     ConnectionString = OPI_TestDataRetrieval.ExecuteTestCLI("mssql", "GenerateConnectionString", Options);
-    Options = New Structure;
-    Options.Insert("string", ConnectionString);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("mssql", "CreateConnection", Options);
+    Connection       = OPI_MSSQL.CreateConnection(ConnectionString, TLSSettings);
 
     OPI_MSSQL.DeleteTable("users"     , Connection); // SKIP
     OPI_MSSQL.DeleteTable("test_data" , Connection); // SKIP
@@ -393,10 +371,7 @@ Procedure MSSQL_ExecuteSQLQuery(FunctionParameters)
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "MSSQL", "ExecuteSQLQuery", "File"); // SKIP
 
-    Options = New Structure;
-    Options.Insert("dbc", Connection);
-
-    Closing = OPI_TestDataRetrieval.ExecuteTestCLI("mssql", "CloseConnection", Options);
+    Closing = OPI_MSSQL.CloseConnection(Connection);
 
     // END
 
@@ -472,12 +447,7 @@ Procedure MSSQL_GetLog(FunctionParameters)
 
     TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("mssql", "GetTLSSettings", Options);
 
-    Options = New Structure;
-    Options.Insert("string", ConnectionString);
-    Options.Insert("tls", TLSSettings);
-    Options.Insert("log", LoggingSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("mssql", "CreateConnection", Options);
+    Connection = OPI_MSSQL.CreateConnection(ConnectionString, TLSSettings, LoggingSettings);
 
     If Not OPI_MSSQL.IsConnector(Connection) Then
         Raise OPI_Tools.JSONString(Connection);
@@ -491,20 +461,13 @@ Procedure MSSQL_GetLog(FunctionParameters)
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "MSSQL", "ExecuteSQLQuery", "Select"); // SKIP
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("mssql", "GetLog", Options);
+    Result = OPI_MSSQL.GetLog(Connection);
 
     // END
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "MSSQL", "GetLog", , LogFile);
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("str", Истина);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("mssql", "GetLog", Options);
+    Result = OPI_MSSQL.GetLog(Connection, True);
     OPI_TestDataRetrieval.ProcessCLI(Result, "MSSQL", "GetLog", "AsString", LogFile);
 
     OPI_MSSQL.CloseConnection(Connection);
@@ -604,12 +567,7 @@ Procedure MSSQL_Extended_GetLogOnConnection(FunctionParameters)
 
     TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("mssql", "GetTLSSettings", Options);
 
-    Options = New Structure;
-    Options.Insert("string", ConnectionString);
-    Options.Insert("tls", TLSSettings);
-    Options.Insert("log", LoggingSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("mssql", "CreateConnection", Options);
+    Connection = OPI_MSSQL.CreateConnection(ConnectionString, TLSSettings, LoggingSettings);
 
     If Not OPI_MSSQL.IsConnector(Connection) Then
         Raise OPI_Tools.JSONString(Connection);
@@ -617,10 +575,7 @@ Procedure MSSQL_Extended_GetLogOnConnection(FunctionParameters)
 
     OPI_MSSQL.ExecuteSQLQuery("SELECT 1 AS n", , , Connection);
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("mssql", "GetLog", Options);
+    Result = OPI_MSSQL.GetLog(Connection);
 
     // END
 
@@ -670,11 +625,7 @@ Procedure MSSQL_CreateDatabase(FunctionParameters)
     Base = "testbase2";
     OPI_MSSQL.DeleteDatabase(Base, ConnectionString, TLSSettings);
 
-    Options = New Structure;
-    Options.Insert("string", ConnectionString);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("mssql", "CreateConnection", Options);
+    Connection = OPI_MSSQL.CreateConnection(ConnectionString, TLSSettings);
 
     OPI_TestDataRetrieval.ProcessCLI(Connection, "MSSQL", "CreateDatabase", "Openning");
 
@@ -1189,11 +1140,7 @@ Procedure MSSQL_DeleteDatabase(FunctionParameters)
 
     Base = "testbase2";
 
-    Options = New Structure;
-    Options.Insert("string", ConnectionString);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("mssql", "CreateConnection", Options);
+    Connection = OPI_MSSQL.CreateConnection(ConnectionString, TLSSettings);
 
     OPI_TestDataRetrieval.ProcessCLI(Connection, "MSSQL", "DeleteDatabase", "Openning");
 
@@ -1213,10 +1160,7 @@ Procedure MSSQL_DeleteDatabase(FunctionParameters)
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "MSSQL", "DeleteDatabase", "Error");
 
-    Options = New Structure;
-    Options.Insert("dbc", Connection);
-
-    Closing = OPI_TestDataRetrieval.ExecuteTestCLI("mssql", "CloseConnection", Options);
+    Closing = OPI_MSSQL.CloseConnection(Connection);
 
     OPI_TestDataRetrieval.ProcessCLI(Closing, "MSSQL", "DeleteDatabase", "Closing");
 

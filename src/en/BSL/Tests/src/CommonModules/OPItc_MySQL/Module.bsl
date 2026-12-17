@@ -226,11 +226,7 @@ Procedure MySQL_CreateConnection(FunctionParameters)
         TLSSettings = Undefined;
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("string", ConnectionString);
-    Options.Insert("tls", TLSSettings);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("mysql", "CreateConnection", Options);
+    Result = OPI_MySQL.CreateConnection(ConnectionString, TLSSettings);
 
     // END
 
@@ -270,15 +266,8 @@ Procedure MySQL_CloseConnection(FunctionParameters)
         TLSSettings = Undefined;
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("string", ConnectionString);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("mysql", "CreateConnection", Options);
-    Options = New Structure;
-    Options.Insert("dbc", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("mysql", "CloseConnection", Options);
+    Connection = OPI_MySQL.CreateConnection(ConnectionString, TLSSettings);
+    Result     = OPI_MySQL.CloseConnection(Connection);
 
     // END
 
@@ -317,15 +306,8 @@ Procedure MySQL_IsConnector(FunctionParameters)
         TLSSettings = Undefined;
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("string", ConnectionString);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("mysql", "CreateConnection", Options);
-    Options = New Structure;
-    Options.Insert("value", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("mysql", "IsConnector", Options);
+    Connection = OPI_MySQL.CreateConnection(ConnectionString, TLSSettings);
+    Result     = OPI_MySQL.IsConnector(Connection);
 
     OPI_MySQL.CloseConnection(Result);
 
@@ -369,11 +351,7 @@ Procedure MySQL_ExecuteSQLQuery(FunctionParameters)
         TLSSettings = Undefined;
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("string", ConnectionString);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("mysql", "CreateConnection", Options);
+    Connection = OPI_MySQL.CreateConnection(ConnectionString, TLSSettings);
 
     OPI_MySQL.DeleteTable("users"     , Connection); // SKIP
     OPI_MySQL.DeleteTable("test_data" , Connection); // SKIP
@@ -456,10 +434,7 @@ Procedure MySQL_ExecuteSQLQuery(FunctionParameters)
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "MySQL", "ExecuteSQLQuery", "File"); // SKIP
 
-    Options = New Structure;
-    Options.Insert("dbc", Connection);
-
-    Closing = OPI_TestDataRetrieval.ExecuteTestCLI("mysql", "CloseConnection", Options);
+    Closing = OPI_MySQL.CloseConnection(Connection);
 
     // END
 
@@ -520,11 +495,7 @@ Procedure MySQL_CreateDatabase(FunctionParameters)
     Base = "testbase2";
     OPI_MySQL.DeleteDatabase(Base, ConnectionString, TLSSettings);
 
-    Options = New Structure;
-    Options.Insert("string", ConnectionString);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("mysql", "CreateConnection", Options);
+    Connection = OPI_MySQL.CreateConnection(ConnectionString, TLSSettings);
 
     OPI_TestDataRetrieval.ProcessCLI(Connection, "MySQL", "CreateDatabase", "Openning");
 
@@ -1123,11 +1094,7 @@ Procedure MySQL_DeleteDatabase(FunctionParameters)
 
     Base = "testbase2";
 
-    Options = New Structure;
-    Options.Insert("string", ConnectionString);
-    Options.Insert("tls", TLSSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("mysql", "CreateConnection", Options);
+    Connection = OPI_MySQL.CreateConnection(ConnectionString, TLSSettings);
 
     OPI_TestDataRetrieval.ProcessCLI(Connection, "MySQL", "DeleteDatabase", "Openning");
 
@@ -1147,10 +1114,7 @@ Procedure MySQL_DeleteDatabase(FunctionParameters)
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "MySQL", "DeleteDatabase", "Error");
 
-    Options = New Structure;
-    Options.Insert("dbc", Connection);
-
-    Closing = OPI_TestDataRetrieval.ExecuteTestCLI("mysql", "CloseConnection", Options);
+    Closing = OPI_MySQL.CloseConnection(Connection);
 
     OPI_TestDataRetrieval.ProcessCLI(Closing, "MySQL", "DeleteDatabase", "Closing");
 
@@ -1441,12 +1405,7 @@ Procedure MySQL_GetLog(FunctionParameters)
         TLSSettings = Undefined;
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("string", ConnectionString);
-    Options.Insert("tls", TLSSettings);
-    Options.Insert("log", LoggingSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("mysql", "CreateConnection", Options);
+    Connection = OPI_MySQL.CreateConnection(ConnectionString, TLSSettings, LoggingSettings);
 
     If Not OPI_MySQL.IsConnector(Connection) Then
         Raise OPI_Tools.JSONString(Connection);
@@ -1460,20 +1419,13 @@ Procedure MySQL_GetLog(FunctionParameters)
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "MySQL", "ExecuteSQLQuery", "Select"); // SKIP
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("mysql", "GetLog", Options);
+    Result = OPI_MySQL.GetLog(Connection);
 
     // END
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "MySQL", "GetLog", , LogFile);
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("str", Истина);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("mysql", "GetLog", Options);
+    Result = OPI_MySQL.GetLog(Connection, True);
     OPI_TestDataRetrieval.ProcessCLI(Result, "MySQL", "GetLog", "AsString", LogFile);
 
     OPI_MySQL.CloseConnection(Connection);
@@ -1597,12 +1549,7 @@ Procedure MySQL_Extended_GetLogOnConnection(FunctionParameters)
         TLSSettings = Undefined;
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("string", ConnectionString);
-    Options.Insert("tls", TLSSettings);
-    Options.Insert("log", LoggingSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("mysql", "CreateConnection", Options);
+    Connection = OPI_MySQL.CreateConnection(ConnectionString, TLSSettings, LoggingSettings);
 
     If Not OPI_MySQL.IsConnector(Connection) Then
         Raise OPI_Tools.JSONString(Connection);
@@ -1610,10 +1557,7 @@ Procedure MySQL_Extended_GetLogOnConnection(FunctionParameters)
 
     OPI_MySQL.ExecuteSQLQuery("SELECT 1 AS n", , , Connection);
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("mysql", "GetLog", Options);
+    Result = OPI_MySQL.GetLog(Connection);
 
     // END
 

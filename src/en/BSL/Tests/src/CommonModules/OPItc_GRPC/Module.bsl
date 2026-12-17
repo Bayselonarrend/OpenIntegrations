@@ -220,20 +220,13 @@ Procedure GRPC_CreateConnection(FunctionParameters)
 
     Tls = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "GetTlsSettings", Options);
 
-    Options = New Structure;
-    Options.Insert("params", Parameters);
-    Options.Insert("tls", Tls);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CreateConnection", Options);
+    Result = OPI_GRPC.CreateConnection(Parameters, Tls);
 
     // END
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "GRPC", "CreateConnection");
 
-    Options = New Structure;
-    Options.Insert("conn", Result);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CloseConnection", Options);
+    Result = OPI_GRPC.CloseConnection(Result);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "GRPC", "CreateConnection", "Closing");
 
@@ -243,10 +236,7 @@ Procedure GRPC_CreateConnection(FunctionParameters)
     Options.Insert("proto", Scheme);
 
     Parameters = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "GetConnectionParameters", Options);
-    Options = New Structure;
-    Options.Insert("params", Parameters);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CreateConnection", Options);
+    Result     = OPI_GRPC.CreateConnection(Parameters);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "GRPC", "CreateConnection", "No TLS");
 
@@ -258,10 +248,7 @@ Procedure GRPC_CreateConnection(FunctionParameters)
     Options.Insert("proto", Scheme);
 
     Parameters = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "GetConnectionParameters", Options);
-    Options = New Structure;
-    Options.Insert("params", Parameters);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CreateConnection", Options);
+    Result     = OPI_GRPC.CreateConnection(Parameters);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "GRPC", "CreateConnection", "Error");
 
@@ -290,15 +277,8 @@ Procedure GRPC_CloseConnection(FunctionParameters)
 
     Tls = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "GetTlsSettings", Options);
 
-    Options = New Structure;
-    Options.Insert("params", Parameters);
-    Options.Insert("tls", Tls);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CreateConnection", Options);
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CloseConnection", Options);
+    Connection = OPI_GRPC.CreateConnection(Parameters, Tls);
+    Result     = OPI_GRPC.CloseConnection(Connection);
 
     // END
 
@@ -329,15 +309,8 @@ Procedure GRPC_IsConnector(FunctionParameters)
 
     Tls = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "GetTlsSettings", Options);
 
-    Options = New Structure;
-    Options.Insert("params", Parameters);
-    Options.Insert("tls", Tls);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CreateConnection", Options);
-    Options = New Structure;
-    Options.Insert("value", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "IsConnector", Options);
+    Connection = OPI_GRPC.CreateConnection(Parameters, Tls);
+    Result     = OPI_GRPC.IsConnector(Connection);
 
     // END
 
@@ -420,18 +393,10 @@ Procedure GRPC_SetMetadata(FunctionParameters)
 
     Tls = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "GetTlsSettings", Options);
 
-    Options = New Structure;
-    Options.Insert("params", Parameters);
-    Options.Insert("tls", Tls);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CreateConnection", Options);
+    Connection = OPI_GRPC.CreateConnection(Parameters, Tls);
 
     Meta   = New Structure("somekey", "somevalue");
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("meta", Meta);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "SetMetadata", Options);
+    Result = OPI_GRPC.SetMetadata(Connection, Meta);
 
     // END
 
@@ -626,12 +591,7 @@ Procedure GRPC_GetLog(FunctionParameters)
 
     Tls = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "GetTlsSettings", Options);
 
-    Options = New Structure;
-    Options.Insert("params", Parameters);
-    Options.Insert("tls", Tls);
-    Options.Insert("log", LoggingSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CreateConnection", Options);
+    Connection = OPI_GRPC.CreateConnection(Parameters, Tls, LoggingSettings);
 
     If Not OPI_GRPC.IsConnector(Connection) Then
         Raise OPI_Tools.JSONString(Connection);
@@ -649,20 +609,13 @@ Procedure GRPC_GetLog(FunctionParameters)
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "GRPC", "ExecuteMethod", "Select"); // SKIP
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "GetLog", Options);
+    Result = OPI_GRPC.GetLog(Connection);
 
     // END
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "GRPC", "GetLog", , LogFile);
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("str", Истина);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "GetLog", Options);
+    Result = OPI_GRPC.GetLog(Connection, True);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "GRPC", "GetLog", "AsString", LogFile);
 
@@ -714,11 +667,7 @@ Procedure GRPC_Extended_Reconnection(FunctionParameters)
 
     Tls = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "GetTlsSettings", Options);
 
-    Options = New Structure;
-    Options.Insert("params", Parameters);
-    Options.Insert("tls", Tls);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CreateConnection", Options);
+    Connection = OPI_GRPC.CreateConnection(Parameters, Tls);
 
     If Not OPI_GRPC.IsConnector(Connection) Then
         Raise OPI_Tools.JSONString(Connection);
@@ -762,12 +711,7 @@ Procedure GRPC_Extended_GetLogOnConnection(FunctionParameters)
 
     Tls = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "GetTlsSettings", Options);
 
-    Options = New Structure;
-    Options.Insert("params", Parameters);
-    Options.Insert("tls", Tls);
-    Options.Insert("log", LoggingSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CreateConnection", Options);
+    Connection = OPI_GRPC.CreateConnection(Parameters, Tls, LoggingSettings);
 
     If Not OPI_GRPC.IsConnector(Connection) Then
         Raise OPI_Tools.JSONString(Connection);
@@ -775,10 +719,7 @@ Procedure GRPC_Extended_GetLogOnConnection(FunctionParameters)
 
     OPI_GRPC.ExecuteMethod(Connection, "grpcbin.GRPCBin", "DummyUnary");
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "GetLog", Options);
+    Result = OPI_GRPC.GetLog(Connection);
 
     // END
 
@@ -870,11 +811,7 @@ Procedure GRPC_Advanced_ConnectionParameters(FunctionParameters)
     Options.Insert("compress", "br");
 
     Parameters = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "GetConnectionParameters", Options);
-    Options = New Structure;
-    Options.Insert("params", Parameters);
-    Options.Insert("tls", Tls);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CreateConnection", Options);
+    Result     = OPI_GRPC.CreateConnection(Parameters, Tls);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "GRPC", "Advanced_ConnectionParameters", "Compression");
 
@@ -885,11 +822,7 @@ Procedure GRPC_Advanced_ConnectionParameters(FunctionParameters)
     Options.Insert("ua", InvalidUserAgent);
 
     Parameters = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "GetConnectionParameters", Options);
-    Options = New Structure;
-    Options.Insert("params", Parameters);
-    Options.Insert("tls", Tls);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CreateConnection", Options);
+    Result           = OPI_GRPC.CreateConnection(Parameters, Tls);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "GRPC", "Advanced_ConnectionParameters", "UserAgent");
 
@@ -1049,9 +982,6 @@ Procedure GRPC_Advanced_ConnectionTimeout(FunctionParameters)
     Options.Insert("ctout", 1000);
 
     Parameters = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "GetConnectionParameters", Options);
-    Options.Insert("params", Parameters);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CreateConnection", Options);
 
     // END
 
@@ -1079,11 +1009,7 @@ Procedure GRPC_Advanced_CallTimeout(FunctionParameters)
     Options.Insert("trust", Истина);
 
     Tls = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "GetTlsSettings", Options);
-    Options = New Structure;
-    Options.Insert("params", Parameters);
-    Options.Insert("tls", Tls);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CreateConnection", Options);
+    Connection = OPI_GRPC.CreateConnection(Parameters, Tls);
 
     If Not OPI_GRPC.IsConnector(Connection) Then
         Raise OPI_Tools.JSONString(Connection);
@@ -1217,11 +1143,7 @@ Procedure GRPC_Extended_ClientCertificate(FunctionParameters)
     Options.Insert("clientcert", CertificatePath);
 
     Tls = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "GetTlsSettings", Options);
-    Options = New Structure;
-    Options.Insert("params", Parameters);
-    Options.Insert("tls", Tls);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CreateConnection", Options);
+    Result     = OPI_GRPC.CreateConnection(Parameters, Tls);
 
     // END
 
@@ -1229,20 +1151,12 @@ Procedure GRPC_Extended_ClientCertificate(FunctionParameters)
     OPI_GRPC.CloseConnection(Result);
 
     GetBinaryDataFromString("not a pem certificate", TextEncoding.UTF8, False).Write(CertificatePath);
-    Options = New Structure;
-    Options.Insert("params", Parameters);
-    Options.Insert("tls", Tls);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CreateConnection", Options);
+    Result = OPI_GRPC.CreateConnection(Parameters, Tls);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "GRPC", "Extended_ClientCertificate", "Repeat");
 
     GetBinaryDataFromString(ReversedText, TextEncoding.UTF8, False).Write(CertificatePath);
-    Options = New Structure;
-    Options.Insert("params", Parameters);
-    Options.Insert("tls", Tls);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CreateConnection", Options);
+    Result = OPI_GRPC.CreateConnection(Parameters, Tls);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "GRPC", "Extended_ClientCertificate", "Order");
 
@@ -1253,11 +1167,7 @@ Procedure GRPC_Extended_ClientCertificate(FunctionParameters)
     Options.Insert("clientcert", "");
 
     Tls = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "GetTlsSettings", Options);
-    Options = New Structure;
-    Options.Insert("params", Parameters);
-    Options.Insert("tls", Tls);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CreateConnection", Options);
+    Result = OPI_GRPC.CreateConnection(Parameters, Tls);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "GRPC", "Extended_ClientCertificate", "OnlyKey");
 
@@ -1268,11 +1178,7 @@ Procedure GRPC_Extended_ClientCertificate(FunctionParameters)
     Options.Insert("clientcert", CertificatePath);
 
     Tls = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "GetTlsSettings", Options);
-    Options = New Structure;
-    Options.Insert("params", Parameters);
-    Options.Insert("tls", Tls);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CreateConnection", Options);
+    Result = OPI_GRPC.CreateConnection(Parameters, Tls);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "GRPC", "Extended_ClientCertificate", "OnlyCertificate");
 
@@ -1284,11 +1190,7 @@ Procedure GRPC_Extended_ClientCertificate(FunctionParameters)
     Options.Insert("clientcert", MissingPath);
 
     Tls = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "GetTlsSettings", Options);
-    Options = New Structure;
-    Options.Insert("params", Parameters);
-    Options.Insert("tls", Tls);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CreateConnection", Options);
+    Result      = OPI_GRPC.CreateConnection(Parameters, Tls);
 
     OPI_TestDataRetrieval.ProcessCLI(Result
         , "GRPC"
@@ -1305,11 +1207,7 @@ Procedure GRPC_Extended_ClientCertificate(FunctionParameters)
     Options.Insert("clientcert", CertificatePath);
 
     Tls = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "GetTlsSettings", Options);
-    Options = New Structure;
-    Options.Insert("params", Parameters);
-    Options.Insert("tls", Tls);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CreateConnection", Options);
+    Result = OPI_GRPC.CreateConnection(Parameters, Tls);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "GRPC", "Extended_ClientCertificate", "Encrypted");
 
@@ -1335,11 +1233,7 @@ Procedure GRPC_GetServiceList(FunctionParameters)
 
     Tls = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "GetTlsSettings", Options);
 
-    Options = New Structure;
-    Options.Insert("params", Parameters);
-    Options.Insert("tls", Tls);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CreateConnection", Options);
+    Connection = OPI_GRPC.CreateConnection(Parameters, Tls);
     Options = New Structure;
     Options.Insert("conn", Connection);
 
@@ -1366,11 +1260,7 @@ Procedure GRPC_GetMethodList(FunctionParameters)
 
     Tls = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "GetTlsSettings", Options);
 
-    Options = New Structure;
-    Options.Insert("params", Parameters);
-    Options.Insert("tls", Tls);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CreateConnection", Options);
+    Connection = OPI_GRPC.CreateConnection(Parameters, Tls);
     Service    = "grpcbin.GRPCBin";
 
     Options = New Structure;
@@ -1400,11 +1290,7 @@ Procedure GRPC_GetMethod(FunctionParameters)
 
     Tls = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "GetTlsSettings", Options);
 
-    Options = New Structure;
-    Options.Insert("params", Parameters);
-    Options.Insert("tls", Tls);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CreateConnection", Options);
+    Connection = OPI_GRPC.CreateConnection(Parameters, Tls);
     Service    = "grpcbin.GRPCBin";
     Method     = "Index";
 
@@ -1445,11 +1331,7 @@ Procedure GRPC_InitializeServerStream(FunctionParameters)
     Service = "grpcbin.GRPCBin";
     Method  = "DummyServerStream";
 
-    Options = New Structure;
-    Options.Insert("params", Parameters);
-    Options.Insert("tls", Tls);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CreateConnection", Options);
+    Connection = OPI_GRPC.CreateConnection(Parameters, Tls);
 
     If Not OPI_GRPC.IsConnector(Connection) Then
         Raise Connection["error"];
@@ -1536,11 +1418,7 @@ Procedure GRPC_InitializeClientStream(FunctionParameters)
     Service = "grpcbin.GRPCBin";
     Method  = "DummyClientStream";
 
-    Options = New Structure;
-    Options.Insert("params", Parameters);
-    Options.Insert("tls", Tls);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CreateConnection", Options);
+    Connection = OPI_GRPC.CreateConnection(Parameters, Tls);
 
     If Not OPI_GRPC.IsConnector(Connection) Then
         Raise Connection["error"];
@@ -1629,11 +1507,7 @@ Procedure GRPC_InitializeBidirectionalStream(FunctionParameters)
     Service = "grpcbin.GRPCBin";
     Method  = "DummyBidirectionalStreamStream";
 
-    Options = New Structure;
-    Options.Insert("params", Parameters);
-    Options.Insert("tls", Tls);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CreateConnection", Options);
+    Connection = OPI_GRPC.CreateConnection(Parameters, Tls);
 
     If Not OPI_GRPC.IsConnector(Connection) Then
         Raise Connection["error"];
@@ -1722,11 +1596,7 @@ Procedure GRPC_SendMessage(FunctionParameters)
     Service = "grpcbin.GRPCBin";
     Method  = "DummyClientStream";
 
-    Options = New Structure;
-    Options.Insert("params", Parameters);
-    Options.Insert("tls", Tls);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CreateConnection", Options);
+    Connection = OPI_GRPC.CreateConnection(Parameters, Tls);
 
     If Not OPI_GRPC.IsConnector(Connection) Then
         Raise Connection["error"];
@@ -1744,12 +1614,7 @@ Procedure GRPC_SendMessage(FunctionParameters)
     Data.Insert("f_strings", StingsArray);
     Data.Insert("f_sub"    , New Structure("f_string", "Nested value"));
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("service", Service);
-    Options.Insert("method", Method);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "InitializeClientStream", Options);
+    Result = OPI_GRPC.InitializeClientStream(Connection, Service, Method);
 
     If Not Result["result"] Then
         Raise Result["error"];
@@ -1758,11 +1623,7 @@ Procedure GRPC_SendMessage(FunctionParameters)
     EndIf;
 
     Result  = OPI_GRPC.SendMessage(Connection, StreamID, Data); // <---
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("stream", StreamID);
-
-    Closing = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CloseStream", Options);
+    Closing = OPI_GRPC.CloseStream(Connection, StreamID);
 
     // END
 
@@ -1794,11 +1655,7 @@ Procedure GRPC_GetMessage(FunctionParameters)
     Service = "grpcbin.GRPCBin";
     Method  = "DummyServerStream";
 
-    Options = New Structure;
-    Options.Insert("params", Parameters);
-    Options.Insert("tls", Tls);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CreateConnection", Options);
+    Connection = OPI_GRPC.CreateConnection(Parameters, Tls);
 
     If Not OPI_GRPC.IsConnector(Connection) Then
         Raise Connection["error"];
@@ -1837,13 +1694,7 @@ Procedure GRPC_GetMessage(FunctionParameters)
     Data.Insert("f_bytess" , BinaryDataArray);
     Data.Insert("f_sub"    , New Structure("f_string", "Nested value"));
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("service", Service);
-    Options.Insert("method", Method);
-    Options.Insert("data", Data);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "InitializeServerStream", Options);
+    Result = OPI_GRPC.InitializeServerStream(Connection, Service, Method, Data);
 
     If Not Result["result"] Then
         Raise Result["error"];
@@ -1852,11 +1703,7 @@ Procedure GRPC_GetMessage(FunctionParameters)
     EndIf;
 
     Result  = OPI_GRPC.GetMessage(Connection, StreamID); // <---
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("stream", StreamID);
-
-    Closing = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CloseStream", Options);
+    Closing = OPI_GRPC.CloseStream(Connection, StreamID);
 
     // END
 
@@ -1894,11 +1741,7 @@ Procedure GRPC_CloseStream(FunctionParameters)
     Service = "grpcbin.GRPCBin";
     Method  = "DummyServerStream";
 
-    Options = New Structure;
-    Options.Insert("params", Parameters);
-    Options.Insert("tls", Tls);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CreateConnection", Options);
+    Connection = OPI_GRPC.CreateConnection(Parameters, Tls);
 
     If Not OPI_GRPC.IsConnector(Connection) Then
         Raise Connection["error"];
@@ -1916,13 +1759,7 @@ Procedure GRPC_CloseStream(FunctionParameters)
     Data.Insert("f_strings", StingsArray);
     Data.Insert("f_sub"    , New Structure("f_string", "Nested value"));
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("service", Service);
-    Options.Insert("method", Method);
-    Options.Insert("data", Data);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "InitializeServerStream", Options);
+    Result = OPI_GRPC.InitializeServerStream(Connection, Service, Method, Data);
 
     If Not Result["result"] Then
         Raise Result["error"];
@@ -1936,11 +1773,7 @@ Procedure GRPC_CloseStream(FunctionParameters)
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "GRPC", "CloseStream");
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("stream", StreamID);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "GetMessage", Options);
+    Result = OPI_GRPC.GetMessage(Connection, StreamID);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "GRPC", "CloseStream", "Sending");
 
@@ -2126,22 +1959,13 @@ Procedure GRPC_CompleteSend(FunctionParameters)
     Service = "grpcbin.GRPCBin";
     Method  = "DummyClientStream";
 
-    Options = New Structure;
-    Options.Insert("params", Parameters);
-    Options.Insert("tls", Tls);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CreateConnection", Options);
+    Connection = OPI_GRPC.CreateConnection(Parameters, Tls);
 
     If Not OPI_GRPC.IsConnector(Connection) Then
         Raise Connection["error"];
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("service", Service);
-    Options.Insert("method", Method);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "InitializeClientStream", Options);
+    Result = OPI_GRPC.InitializeClientStream(Connection, Service, Method);
 
     If Not Result["result"] Then
         Raise Result["error"];
@@ -2149,11 +1973,7 @@ Procedure GRPC_CompleteSend(FunctionParameters)
         StreamID = Result["streamId"];
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("stream", StreamID);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "CompleteSend", Options);
+    Result = OPI_GRPC.CompleteSend(Connection, StreamID);
 
     // END
 

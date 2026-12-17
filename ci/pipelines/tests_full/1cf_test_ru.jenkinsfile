@@ -901,8 +901,12 @@ pipeline {
 	}
 	post{
 		always{
-			catchError() {
-				bat 'oscript ./ci/os/internal/Classes/ReportPortalMethods.os stop'
+			node('windows') {
+				if (fileExists('ci/os/internal/Classes/ReportPortalMethods.os')) {
+					catchError() {
+						bat 'oscript ./ci/os/internal/Classes/ReportPortalMethods.os stop'
+					}
+				}
 			}
 		}
 	}

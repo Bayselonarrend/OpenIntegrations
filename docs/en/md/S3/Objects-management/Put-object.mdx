@@ -93,10 +93,10 @@ Parameters with Binary data type can also accept file paths on disk and URLs
             
             oint s3 PutObject \
               --name "fileChunked.mp3" \
-              --bucket "d9cbb690" \
+              --bucket "7d4cb86a" \
               --data "https://releases.openintegrations.dev/test_data/song.mp3" \
               --basic "{'URL':'s3.openintegrations.dev','AccessKey':'***','SecretKey':'***','Region':'BTC','Service':'s3','ChunkSize':'5242880'}" \
-              --dir true
+              --dir false
         ```
     </TabItem>
   
@@ -106,10 +106,10 @@ Parameters with Binary data type can also accept file paths on disk and URLs
             
             oint s3 PutObject ^
               --name "fileChunked.mp3" ^
-              --bucket "d9cbb690" ^
+              --bucket "7d4cb86a" ^
               --data "https://releases.openintegrations.dev/test_data/song.mp3" ^
               --basic "{'URL':'s3.openintegrations.dev','AccessKey':'***','SecretKey':'***','Region':'BTC','Service':'s3','ChunkSize':'5242880'}" ^
-              --dir true
+              --dir false
         ```
     </TabItem>
 </Tabs>

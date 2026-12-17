@@ -173,10 +173,7 @@ Procedure ZeroMQ_CreateConnectionReq(FunctionParameters)
 
     // Host
     Port = 5555;
-    Options = New Structure;
-    Options.Insert("port", Port);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "BindPortRep", Options);
+    ServerObject = OPI_ZeroMQ.BindPortRep(Port);
 
     If Not OPI_ZeroMQ.IsConnectorObject(ServerObject) Then
         Raise OPI_Tools.JSONString(ServerObject);
@@ -184,10 +181,7 @@ Procedure ZeroMQ_CreateConnectionReq(FunctionParameters)
 
     // Client
     Address = "tcp://127.0.0.1:5555";
-    Options = New Structure;
-    Options.Insert("addr", Address);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "CreateConnectionReq", Options);
+    Result = OPI_ZeroMQ.CreateConnectionReq(Address);
 
     If Not OPI_ZeroMQ.IsConnectorObject(Result) Then
         Raise OPI_Tools.JSONString(Result);
@@ -196,17 +190,8 @@ Procedure ZeroMQ_CreateConnectionReq(FunctionParameters)
     Message = StrTemplate("ZMQ_C_REQ_%1", Format(CurrentDate(), "DF=yyyyMMddhhmmss"));
     Data = GetBinaryDataFromString(Message);
 
-    Options = New Structure;
-    Options.Insert("conn", Result);
-    Options.Insert("data", Data);
-    Options.Insert("tout", 3000);
-
-    Sending = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "SendData", Options);
-    Options = New Structure;
-    Options.Insert("conn", ServerObject);
-    Options.Insert("tout", 3000);
-
-    Check = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "ReceiveData", Options);
+    Sending = OPI_ZeroMQ.SendData(Result, Data, 3000);
+    Check   = OPI_ZeroMQ.ReceiveData(ServerObject, 3000);
 
     // END
 
@@ -222,10 +207,7 @@ Procedure ZeroMQ_CreateConnectionSub(FunctionParameters)
 
     // Host
     Port = 5555;
-    Options = New Structure;
-    Options.Insert("port", Port);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "BindPortPub", Options);
+    ServerObject = OPI_ZeroMQ.BindPortPub(Port);
 
     If Not OPI_ZeroMQ.IsConnectorObject(ServerObject) Then
         Raise OPI_Tools.JSONString(ServerObject);
@@ -233,10 +215,7 @@ Procedure ZeroMQ_CreateConnectionSub(FunctionParameters)
 
     // Client
     Address = "tcp://127.0.0.1:5555";
-    Options = New Structure;
-    Options.Insert("addr", Address);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "CreateConnectionSub", Options);
+    Result = OPI_ZeroMQ.CreateConnectionSub(Address);
 
     If Not OPI_ZeroMQ.IsConnectorObject(Result) Then
         Raise OPI_Tools.JSONString(Result);
@@ -251,17 +230,8 @@ Procedure ZeroMQ_CreateConnectionSub(FunctionParameters)
     Message = StrTemplate("topic.ZMQ_C_SUB_%1", Format(CurrentDate(), "DF=yyyyMMddhhmmss"));
     Data = GetBinaryDataFromString(Message);
 
-    Options = New Structure;
-    Options.Insert("conn", ServerObject);
-    Options.Insert("data", Data);
-    Options.Insert("tout", 3000);
-
-    Sending = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "SendData", Options);
-    Options = New Structure;
-    Options.Insert("conn", Result);
-    Options.Insert("tout", 3000);
-
-    Check = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "ReceiveData", Options);
+    Sending = OPI_ZeroMQ.SendData(ServerObject, Data, 3000);
+    Check   = OPI_ZeroMQ.ReceiveData(Result, 3000);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "ZeroMQ", "CreateConnectionSub");
     OPI_TestDataRetrieval.ProcessCLI(Check , "ZeroMQ", "CreateConnectionSub", "Check", Message);
@@ -275,10 +245,7 @@ Procedure ZeroMQ_CreateConnectionPush(FunctionParameters)
 
     // Host
     Port = 5555;
-    Options = New Structure;
-    Options.Insert("port", Port);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "BindPortPull", Options);
+    ServerObject = OPI_ZeroMQ.BindPortPull(Port);
 
     If Not OPI_ZeroMQ.IsConnectorObject(ServerObject) Then
         Raise OPI_Tools.JSONString(ServerObject);
@@ -286,10 +253,7 @@ Procedure ZeroMQ_CreateConnectionPush(FunctionParameters)
 
     // Client
     Address = "tcp://127.0.0.1:5555";
-    Options = New Structure;
-    Options.Insert("addr", Address);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "CreateConnectionPush", Options);
+    Result = OPI_ZeroMQ.CreateConnectionPush(Address);
 
     If Not OPI_ZeroMQ.IsConnectorObject(Result) Then
         Raise OPI_Tools.JSONString(Result);
@@ -298,17 +262,8 @@ Procedure ZeroMQ_CreateConnectionPush(FunctionParameters)
     Message = StrTemplate("ZMQ_C_PUSH_%1", Format(CurrentDate(), "DF=yyyyMMddhhmmss"));
     Data = GetBinaryDataFromString(Message);
 
-    Options = New Structure;
-    Options.Insert("conn", Result);
-    Options.Insert("data", Data);
-    Options.Insert("tout", 3000);
-
-    Sending = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "SendData", Options);
-    Options = New Structure;
-    Options.Insert("conn", ServerObject);
-    Options.Insert("tout", 3000);
-
-    Check = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "ReceiveData", Options);
+    Sending = OPI_ZeroMQ.SendData(Result, Data, 3000);
+    Check   = OPI_ZeroMQ.ReceiveData(ServerObject, 3000);
 
     // END
 
@@ -324,10 +279,7 @@ Procedure ZeroMQ_CreateConnectionPull(FunctionParameters)
 
     // Host
     Port = 5555;
-    Options = New Structure;
-    Options.Insert("port", Port);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "BindPortPush", Options);
+    ServerObject = OPI_ZeroMQ.BindPortPush(Port);
 
     If Not OPI_ZeroMQ.IsConnectorObject(ServerObject) Then
         Raise OPI_Tools.JSONString(ServerObject);
@@ -335,10 +287,7 @@ Procedure ZeroMQ_CreateConnectionPull(FunctionParameters)
 
     // Client
     Address = "tcp://127.0.0.1:5555";
-    Options = New Structure;
-    Options.Insert("addr", Address);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "CreateConnectionPull", Options);
+    Result = OPI_ZeroMQ.CreateConnectionPull(Address);
 
     If Not OPI_ZeroMQ.IsConnectorObject(Result) Then
         Raise OPI_Tools.JSONString(Result);
@@ -347,17 +296,8 @@ Procedure ZeroMQ_CreateConnectionPull(FunctionParameters)
     Message = StrTemplate("ZMQ_C_PULL_%1", Format(CurrentDate(), "DF=yyyyMMddhhmmss"));
     Data = GetBinaryDataFromString(Message);
 
-    Options = New Structure;
-    Options.Insert("conn", ServerObject);
-    Options.Insert("data", Data);
-    Options.Insert("tout", 3000);
-
-    Sending = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "SendData", Options);
-    Options = New Structure;
-    Options.Insert("conn", Result);
-    Options.Insert("tout", 3000);
-
-    Check = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "ReceiveData", Options);
+    Sending = OPI_ZeroMQ.SendData(ServerObject, Data, 3000);
+    Check   = OPI_ZeroMQ.ReceiveData(Result, 3000);
 
     // END
 
@@ -373,10 +313,7 @@ Procedure ZeroMQ_BindPortRep(FunctionParameters)
 
     // Host
     Port = 5555;
-    Options = New Structure;
-    Options.Insert("port", Port);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "BindPortRep", Options);
+    Result = OPI_ZeroMQ.BindPortRep(Port);
 
     If Not OPI_ZeroMQ.IsConnectorObject(Result) Then
         Raise OPI_Tools.JSONString(Result);
@@ -384,10 +321,7 @@ Procedure ZeroMQ_BindPortRep(FunctionParameters)
 
     // Client
     Address = "tcp://127.0.0.1:5555";
-    Options = New Structure;
-    Options.Insert("addr", Address);
-
-    ClientObject = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "CreateConnectionReq", Options);
+    ClientObject = OPI_ZeroMQ.CreateConnectionReq(Address);
 
     If Not OPI_ZeroMQ.IsConnectorObject(ClientObject) Then
         Raise OPI_Tools.JSONString(ClientObject);
@@ -396,17 +330,8 @@ Procedure ZeroMQ_BindPortRep(FunctionParameters)
     Message = StrTemplate("ZMQ_C_REP_%1", Format(CurrentDate(), "DF=yyyyMMddhhmmss"));
     Data = GetBinaryDataFromString(Message);
 
-    Options = New Structure;
-    Options.Insert("conn", ClientObject);
-    Options.Insert("data", Data);
-    Options.Insert("tout", 3000);
-
-    Sending = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "SendData", Options);
-    Options = New Structure;
-    Options.Insert("conn", Result);
-    Options.Insert("tout", 3000);
-
-    Check = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "ReceiveData", Options);
+    Sending = OPI_ZeroMQ.SendData(ClientObject, Data, 3000);
+    Check   = OPI_ZeroMQ.ReceiveData(Result, 3000);
 
     // END
 
@@ -422,10 +347,7 @@ Procedure ZeroMQ_BindPortPub(FunctionParameters)
 
     // Host
     Port = 5555;
-    Options = New Structure;
-    Options.Insert("port", Port);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "BindPortPub", Options);
+    ServerObject = OPI_ZeroMQ.BindPortPub(Port);
 
     If Not OPI_ZeroMQ.IsConnectorObject(ServerObject) Then
         Raise OPI_Tools.JSONString(ServerObject);
@@ -433,10 +355,7 @@ Procedure ZeroMQ_BindPortPub(FunctionParameters)
 
     // Client
     Address = "tcp://127.0.0.1:5555";
-    Options = New Structure;
-    Options.Insert("addr", Address);
-
-    ClientObject = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "CreateConnectionSub", Options);
+    ClientObject = OPI_ZeroMQ.CreateConnectionSub(Address);
 
     If Not OPI_ZeroMQ.IsConnectorObject(ClientObject) Then
         Raise OPI_Tools.JSONString(ClientObject);
@@ -450,17 +369,8 @@ Procedure ZeroMQ_BindPortPub(FunctionParameters)
 
     Message = StrTemplate("topic.ZMQ_B_PUB_%1", Format(CurrentDate(), "DF=yyyyMMddhhmmss"));
     Data    = GetBinaryDataFromString(Message);
-    Options = New Structure;
-    Options.Insert("conn", ServerObject);
-    Options.Insert("data", Data);
-    Options.Insert("tout", 3000);
-
-    Sending = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "SendData", Options);
-    Options = New Structure;
-    Options.Insert("conn", ClientObject);
-    Options.Insert("tout", 3000);
-
-    Check = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "ReceiveData", Options);
+    Sending = OPI_ZeroMQ.SendData(ServerObject, Data, 3000);
+    Check   = OPI_ZeroMQ.ReceiveData(ClientObject, 3000);
 
     OPI_TestDataRetrieval.ProcessCLI(ServerObject, "ZeroMQ", "BindPortPub");
     OPI_TestDataRetrieval.ProcessCLI(Check       , "ZeroMQ", "BindPortPub", "Check", Message);
@@ -473,10 +383,7 @@ Procedure ZeroMQ_BindPortPush(FunctionParameters)
 
     // Host
     Port = 5555;
-    Options = New Structure;
-    Options.Insert("port", Port);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "BindPortPush", Options);
+    ServerObject = OPI_ZeroMQ.BindPortPush(Port);
 
     If Not OPI_ZeroMQ.IsConnectorObject(ServerObject) Then
         Raise OPI_Tools.JSONString(ServerObject);
@@ -484,10 +391,7 @@ Procedure ZeroMQ_BindPortPush(FunctionParameters)
 
     // Client
     Address = "tcp://127.0.0.1:5555";
-    Options = New Structure;
-    Options.Insert("addr", Address);
-
-    ClientObject = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "CreateConnectionPull", Options);
+    ClientObject = OPI_ZeroMQ.CreateConnectionPull(Address);
 
     If Not OPI_ZeroMQ.IsConnectorObject(ClientObject) Then
         Raise OPI_Tools.JSONString(ClientObject);
@@ -496,17 +400,8 @@ Procedure ZeroMQ_BindPortPush(FunctionParameters)
     Message = StrTemplate("ZMQ_B_PUSH_%1", Format(CurrentDate(), "DF=yyyyMMddhhmmss"));
     Data = GetBinaryDataFromString(Message);
 
-    Options = New Structure;
-    Options.Insert("conn", ServerObject);
-    Options.Insert("data", Data);
-    Options.Insert("tout", 3000);
-
-    Sending = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "SendData", Options);
-    Options = New Structure;
-    Options.Insert("conn", ClientObject);
-    Options.Insert("tout", 3000);
-
-    Check = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "ReceiveData", Options);
+    Sending = OPI_ZeroMQ.SendData(ServerObject, Data, 3000);
+    Check   = OPI_ZeroMQ.ReceiveData(ClientObject, 3000);
 
     // END
 
@@ -521,10 +416,7 @@ Procedure ZeroMQ_BindPortPull(FunctionParameters)
 
     // Host
     Port = 5555;
-    Options = New Structure;
-    Options.Insert("port", Port);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "BindPortPull", Options);
+    ServerObject = OPI_ZeroMQ.BindPortPull(Port);
 
     If Not OPI_ZeroMQ.IsConnectorObject(ServerObject) Then
         Raise OPI_Tools.JSONString(ServerObject);
@@ -532,10 +424,7 @@ Procedure ZeroMQ_BindPortPull(FunctionParameters)
 
     // Client
     Address = "tcp://127.0.0.1:5555";
-    Options = New Structure;
-    Options.Insert("addr", Address);
-
-    ClientObject = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "CreateConnectionPush", Options);
+    ClientObject = OPI_ZeroMQ.CreateConnectionPush(Address);
 
     If Not OPI_ZeroMQ.IsConnectorObject(ClientObject) Then
         Raise OPI_Tools.JSONString(ClientObject);
@@ -559,10 +448,7 @@ Procedure ZeroMQ_SendData(FunctionParameters)
 
     // Host
     Port = 5555;
-    Options = New Structure;
-    Options.Insert("port", Port);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "BindPortRep", Options);
+    ServerObject = OPI_ZeroMQ.BindPortRep(Port);
 
     If Not OPI_ZeroMQ.IsConnectorObject(ServerObject) Then
         Raise OPI_Tools.JSONString(ServerObject);
@@ -570,10 +456,7 @@ Procedure ZeroMQ_SendData(FunctionParameters)
 
     // Client
     Address = "tcp://127.0.0.1:5555";
-    Options = New Structure;
-    Options.Insert("addr", Address);
-
-    ClientObject = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "CreateConnectionReq", Options);
+    ClientObject = OPI_ZeroMQ.CreateConnectionReq(Address);
 
     If Not OPI_ZeroMQ.IsConnectorObject(ClientObject) Then
         Raise OPI_Tools.JSONString(ClientObject);
@@ -582,12 +465,7 @@ Procedure ZeroMQ_SendData(FunctionParameters)
     Message = StrTemplate("ZMQ_SEND_%1", Format(CurrentDate(), "DF=yyyyMMddhhmmss"));
     Data = GetBinaryDataFromString(Message);
 
-    Options = New Structure;
-    Options.Insert("conn", ClientObject);
-    Options.Insert("data", Data);
-    Options.Insert("tout", 3000);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "SendData", Options);
+    Result    = OPI_ZeroMQ.SendData(ClientObject, Data, 3000);
     Receiving = OPI_ZeroMQ.ReceiveData(ServerObject, 3000); // SKIP
 
     // END
@@ -603,10 +481,7 @@ Procedure ZeroMQ_ProcessRequest(FunctionParameters)
 
     // Host
     Port = 5555;
-    Options = New Structure;
-    Options.Insert("port", Port);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "BindPortRep", Options);
+    ServerObject = OPI_ZeroMQ.BindPortRep(Port);
 
     If Not OPI_ZeroMQ.IsConnectorObject(ServerObject) Then
         Raise OPI_Tools.JSONString(ServerObject);
@@ -614,10 +489,7 @@ Procedure ZeroMQ_ProcessRequest(FunctionParameters)
 
     // Client
     Address = "tcp://127.0.0.1:5555";
-    Options = New Structure;
-    Options.Insert("addr", Address);
-
-    ClientObject = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "CreateConnectionReq", Options);
+    ClientObject = OPI_ZeroMQ.CreateConnectionReq(Address);
 
     If Not OPI_ZeroMQ.IsConnectorObject(ClientObject) Then
         Raise OPI_Tools.JSONString(ClientObject);
@@ -629,30 +501,12 @@ Procedure ZeroMQ_ProcessRequest(FunctionParameters)
 
     // END
 
-    Options = New Structure;
-    Options.Insert("conn", ClientObject);
-    Options.Insert("data", ReqData);
-    Options.Insert("tout", 3000);
-
-    SendingResult = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "SendData", Options);
-    Options = New Structure;
-    Options.Insert("conn", ServerObject);
-    Options.Insert("tout", 3000);
-
-    ServerRequest = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "ReceiveData", Options);
+    SendingResult   = OPI_ZeroMQ.SendData(ClientObject, ReqData, 3000);
+    ServerRequest   = OPI_ZeroMQ.ReceiveData(ServerObject, 3000);
     Response = StrTemplate("ZMQ_REP_%1", Format(CurrentDate(), "DF=yyyyMMddhhmmss"));
     ResponseData    = GetBinaryDataFromString(Response);
-    Options = New Structure;
-    Options.Insert("conn", ServerObject);
-    Options.Insert("data", ResponseData);
-    Options.Insert("tout", 3000);
-
-    ResponseSending = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "SendData", Options);
-    Options = New Structure;
-    Options.Insert("conn", ClientObject);
-    Options.Insert("tout", 3000);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "ReceiveData", Options);
+    ResponseSending = OPI_ZeroMQ.SendData(ServerObject, ResponseData, 3000);
+    Result          = OPI_ZeroMQ.ReceiveData(ClientObject, 3000);
 
     OPI_TestDataRetrieval.ProcessCLI(ServerRequest, "ZeroMQ", "ProcessRequest", "Response", Request);
     OPI_TestDataRetrieval.ProcessCLI(Result       , "ZeroMQ", "ProcessRequest", "Response", Response);
@@ -666,10 +520,7 @@ Procedure ZeroMQ_ReceiveData(FunctionParameters)
 
     // Host
     Port = 5555;
-    Options = New Structure;
-    Options.Insert("port", Port);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "BindPortRep", Options);
+    ServerObject = OPI_ZeroMQ.BindPortRep(Port);
 
     If Not OPI_ZeroMQ.IsConnectorObject(ServerObject) Then
         Raise OPI_Tools.JSONString(ServerObject);
@@ -677,10 +528,7 @@ Procedure ZeroMQ_ReceiveData(FunctionParameters)
 
     // Client
     Address = "tcp://127.0.0.1:5555";
-    Options = New Structure;
-    Options.Insert("addr", Address);
-
-    ClientObject = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "CreateConnectionReq", Options);
+    ClientObject = OPI_ZeroMQ.CreateConnectionReq(Address);
 
     If Not OPI_ZeroMQ.IsConnectorObject(ClientObject) Then
         Raise OPI_Tools.JSONString(ClientObject);
@@ -690,11 +538,7 @@ Procedure ZeroMQ_ReceiveData(FunctionParameters)
     Data = GetBinaryDataFromString(Message);
 
     Sending = OPI_ZeroMQ.SendData(ClientObject, Data, 3000); // SKIP
-    Options = New Structure;
-    Options.Insert("conn", ServerObject);
-    Options.Insert("tout", 3000);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "ReceiveData", Options);
+    Result  = OPI_ZeroMQ.ReceiveData(ServerObject, 3000);
 
     // END
 
@@ -708,10 +552,7 @@ Procedure ZeroMQ_Subscribe(FunctionParameters)
 
     // Host
     Port = 5555;
-    Options = New Structure;
-    Options.Insert("port", Port);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "BindPortPub", Options);
+    ServerObject = OPI_ZeroMQ.BindPortPub(Port);
 
     If Not OPI_ZeroMQ.IsConnectorObject(ServerObject) Then
         Raise OPI_Tools.JSONString(ServerObject);
@@ -719,10 +560,7 @@ Procedure ZeroMQ_Subscribe(FunctionParameters)
 
     // Client
     Address = "tcp://127.0.0.1:5555";
-    Options = New Structure;
-    Options.Insert("addr", Address);
-
-    ClientObject = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "CreateConnectionSub", Options);
+    ClientObject = OPI_ZeroMQ.CreateConnectionSub(Address);
 
     If Not OPI_ZeroMQ.IsConnectorObject(ClientObject) Then
         Raise OPI_Tools.JSONString(ClientObject);
@@ -732,11 +570,7 @@ Procedure ZeroMQ_Subscribe(FunctionParameters)
     Message = StrTemplate("%1ZeroMQ_SUB_%2", Prefix, Format(CurrentDate(), "DF=yyyyMMddhhmmss"));
     Data   = GetBinaryDataFromString(Message);
 
-    Options = New Structure;
-    Options.Insert("conn", ClientObject);
-    Options.Insert("prefix", Prefix);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "Subscribe", Options);
+    Result      = OPI_ZeroMQ.Subscribe(ClientObject, Prefix);
     OPI_Tools.Pause(1); // SKIP
     Sending     = OPI_ZeroMQ.SendData(ServerObject, Data, 3000); // SKIP
     Receiving   = OPI_ZeroMQ.ReceiveData(ClientObject, 3000); // SKIP
@@ -759,10 +593,7 @@ Procedure ZeroMQ_CloseConnection(FunctionParameters)
 
     // Host
     Port = 5555;
-    Options = New Structure;
-    Options.Insert("port", Port);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "BindPortRep", Options);
+    ServerObject = OPI_ZeroMQ.BindPortRep(Port);
 
     If Not OPI_ZeroMQ.IsConnectorObject(ServerObject) Then
         Raise OPI_Tools.JSONString(ServerObject);
@@ -771,10 +602,7 @@ Procedure ZeroMQ_CloseConnection(FunctionParameters)
     OPI_TestDataRetrieval.ProcessCLI(ServerObject, "ZeroMQ", "CloseConnection", "Openning"); // SKIP
 
     If OPI_ZeroMQ.IsConnectorObject(ServerObject) Then
-        Options = New Structure;
-        Options.Insert("conn", ServerObject);
-
-        Result = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "CloseConnection", Options);
+        Result = OPI_ZeroMQ.CloseConnection(ServerObject);
     EndIf;
 
     // END
@@ -787,28 +615,19 @@ Procedure ZeroMQ_IsConnectorObject(FunctionParameters)
 
     // Host
     Port = 5555;
-    Options = New Structure;
-    Options.Insert("port", Port);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "BindPortRep", Options);
+    ServerObject = OPI_ZeroMQ.BindPortRep(Port);
 
     If Not OPI_ZeroMQ.IsConnectorObject(ServerObject) Then
         Raise OPI_Tools.JSONString(ServerObject);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("value", ServerObject);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "IsConnectorObject", Options);
+    Result = OPI_ZeroMQ.IsConnectorObject(ServerObject);
 
     // END
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "ZeroMQ", "IsConnectorObject");
 
-    Options = New Structure;
-    Options.Insert("value", "not-a-client");
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "IsConnectorObject", Options);
+    Result = OPI_ZeroMQ.IsConnectorObject("not-a-client");
     OPI_TestDataRetrieval.ProcessCLI(Result, "ZeroMQ", "IsConnectorObject", "False");
 
     If OPI_ZeroMQ.IsConnectorObject(ServerObject) Then
@@ -828,21 +647,14 @@ Procedure ZeroMQ_GetLog(FunctionParameters)
     LoggingSettings = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "GetLoggingSettings", Options);
 
     Port         = 5555;
-    Options = New Structure;
-    Options.Insert("port", Port);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "BindPortRep", Options);
+    ServerObject = OPI_ZeroMQ.BindPortRep(Port);
 
     If Not OPI_ZeroMQ.IsConnectorObject(ServerObject) Then
         Raise OPI_Tools.JSONString(ServerObject);
     EndIf;
 
     Address    = "tcp://127.0.0.1:5555";
-    Options = New Structure;
-    Options.Insert("addr", Address);
-    Options.Insert("log", LoggingSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "CreateConnectionReq", Options);
+    Connection = OPI_ZeroMQ.CreateConnectionReq(Address, LoggingSettings);
 
     If Not OPI_ZeroMQ.IsConnectorObject(Connection) Then
         Raise OPI_Tools.JSONString(Connection);
@@ -854,20 +666,13 @@ Procedure ZeroMQ_GetLog(FunctionParameters)
     OPI_ZeroMQ.SendData(Connection, Data, 3000);
     OPI_ZeroMQ.ReceiveData(ServerObject, 3000);
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "GetLog", Options);
+    Result = OPI_ZeroMQ.GetLog(Connection);
 
     // END
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "ZeroMQ", "GetLog", , LogFile);
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("str", Истина);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "GetLog", Options);
+    Result = OPI_ZeroMQ.GetLog(Connection, True);
     OPI_TestDataRetrieval.ProcessCLI(Result, "ZeroMQ", "GetLog", "AsString", LogFile);
 
     OPI_ZeroMQ.CloseConnection(Connection);
@@ -910,20 +715,13 @@ EndProcedure
 Procedure ZeroMQ_Extended_GetTimeoutData(FunctionParameters)
 
     Port         = 5555;
-    Options = New Structure;
-    Options.Insert("port", Port);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "BindPortRep", Options);
+    ServerObject = OPI_ZeroMQ.BindPortRep(Port);
 
     If Not OPI_ZeroMQ.IsConnectorObject(ServerObject) Then
         Raise OPI_Tools.JSONString(ServerObject);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("conn", ServerObject);
-    Options.Insert("tout", 300);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "ReceiveData", Options);
+    Result = OPI_ZeroMQ.ReceiveData(ServerObject, 300);
 
     // END
 
@@ -935,20 +733,14 @@ EndProcedure
 Procedure ZeroMQ_Extended_HandleTimeoutRequest(FunctionParameters)
 
     Port         = 5555;
-    Options = New Structure;
-    Options.Insert("port", Port);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "BindPortRep", Options);
+    ServerObject = OPI_ZeroMQ.BindPortRep(Port);
 
     If Not OPI_ZeroMQ.IsConnectorObject(ServerObject) Then
         Raise OPI_Tools.JSONString(ServerObject);
     EndIf;
 
     Address      = "tcp://127.0.0.1:5555";
-    Options = New Structure;
-    Options.Insert("addr", Address);
-
-    ClientObject = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "CreateConnectionReq", Options);
+    ClientObject = OPI_ZeroMQ.CreateConnectionReq(Address);
 
     If Not OPI_ZeroMQ.IsConnectorObject(ClientObject) Then
         Raise OPI_Tools.JSONString(ClientObject);
@@ -956,13 +748,7 @@ Procedure ZeroMQ_Extended_HandleTimeoutRequest(FunctionParameters)
 
     Request = StrTemplate("ZMQ_REQ_TO_%1", Format(CurrentDate(), "DF=yyyyMMddhhmmss"));
     ReqData = GetBinaryDataFromString(Request);
-    Options = New Structure;
-    Options.Insert("conn", ClientObject);
-    Options.Insert("data", ReqData);
-    Options.Insert("treq", 3000);
-    Options.Insert("trep", 300);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "ProcessRequest", Options);
+    Result  = OPI_ZeroMQ.ProcessRequest(ClientObject, ReqData, 3000, 300);
 
     // END
 
@@ -984,20 +770,13 @@ Procedure ZeroMQ_Extended_GetLogOnPortOpening(FunctionParameters)
     Port            = 5555;
     Address         = "tcp://127.0.0.1:5555";
 
-    Options = New Structure;
-    Options.Insert("port", Port);
-    Options.Insert("log", LoggingSettings);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "BindPortRep", Options);
+    ServerObject = OPI_ZeroMQ.BindPortRep(Port, LoggingSettings);
 
     If Not OPI_ZeroMQ.IsConnectorObject(ServerObject) Then
         Raise OPI_Tools.JSONString(ServerObject);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("addr", Address);
-
-    ClientObject = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "CreateConnectionReq", Options);
+    ClientObject = OPI_ZeroMQ.CreateConnectionReq(Address);
 
     If Not OPI_ZeroMQ.IsConnectorObject(ClientObject) Then
         Raise OPI_Tools.JSONString(ClientObject);
@@ -1009,10 +788,7 @@ Procedure ZeroMQ_Extended_GetLogOnPortOpening(FunctionParameters)
     OPI_ZeroMQ.SendData(ClientObject, Data, 3000);
     OPI_ZeroMQ.ReceiveData(ServerObject, 3000);
 
-    Options = New Structure;
-    Options.Insert("conn", ServerObject);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "GetLog", Options);
+    Result = OPI_ZeroMQ.GetLog(ServerObject);
 
     // END
 
@@ -1031,37 +807,23 @@ Procedure ZeroMQ_Extended_JanxCollectionExchange(FunctionParameters)
     JanxData = OPI_TestDataRetrieval.ExecuteTestCLI("janx", "SerializeData", Options);
 
     Port         = 5560;
-    Options = New Structure;
-    Options.Insert("port", Port);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "BindPortRep", Options);
+    ServerObject = OPI_ZeroMQ.BindPortRep(Port);
 
     If Not OPI_ZeroMQ.IsConnectorObject(ServerObject) Then
         Raise OPI_Tools.JSONString(ServerObject);
     EndIf;
 
     Address      = "tcp://127.0.0.1:5560";
-    Options = New Structure;
-    Options.Insert("addr", Address);
-
-    ClientObject = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "CreateConnectionReq", Options);
+    ClientObject = OPI_ZeroMQ.CreateConnectionReq(Address);
 
     If Not OPI_ZeroMQ.IsConnectorObject(ClientObject) Then
         Raise OPI_Tools.JSONString(ClientObject);
     EndIf;
 
     OPI_ZeroMQ.SendData(ClientObject, JanxData             , 3000);
-    Options = New Structure;
-    Options.Insert("conn", ServerObject);
-    Options.Insert("tout", 3000);
-
-    ServerRequest = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "ReceiveData", Options);
+    ServerRequest  = OPI_ZeroMQ.ReceiveData(ServerObject, 3000);
     OPI_ZeroMQ.SendData(ServerObject, ServerRequest["data"], 3000);
-    Options = New Structure;
-    Options.Insert("conn", ClientObject);
-    Options.Insert("tout", 3000);
-
-    ClientResponse = OPI_TestDataRetrieval.ExecuteTestCLI("zeromq", "ReceiveData", Options);
+    ClientResponse = OPI_ZeroMQ.ReceiveData(ClientObject, 3000);
     Options = New Structure;
     Options.Insert("data", ClientResponse);
 

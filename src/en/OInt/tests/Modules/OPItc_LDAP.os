@@ -184,10 +184,7 @@ Procedure LDAP_CreateConnection(FunctionParameters)
     Options.Insert("tout", Timeout);
 
     ConnectionParams = OPI_TestDataRetrieval.ExecuteTestCLI("ldap", "FormConnectionParameters", Options);
-    Options = New Structure;
-    Options.Insert("params", ConnectionParams);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ldap", "CreateConnection", Options);
+    Result           = OPI_LDAP.CreateConnection(ConnectionParams);
 
     // END
 
@@ -209,14 +206,8 @@ Procedure LDAP_CloseConnection(FunctionParameters)
     Options.Insert("tout", Timeout);
 
     ConnectionParams = OPI_TestDataRetrieval.ExecuteTestCLI("ldap", "FormConnectionParameters", Options);
-    Options = New Structure;
-    Options.Insert("params", ConnectionParams);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ldap", "CreateConnection", Options);
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ldap", "CloseConnection", Options);
+    Connection       = OPI_LDAP.CreateConnection(ConnectionParams);
+    Result           = OPI_LDAP.CloseConnection(Connection);
 
     // END
 
@@ -238,14 +229,8 @@ Procedure LDAP_IsConnector(FunctionParameters)
     Options.Insert("tout", Timeout);
 
     ConnectionParams = OPI_TestDataRetrieval.ExecuteTestCLI("ldap", "FormConnectionParameters", Options);
-    Options = New Structure;
-    Options.Insert("params", ConnectionParams);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ldap", "CreateConnection", Options);
-    Options = New Structure;
-    Options.Insert("value", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ldap", "IsConnector", Options);
+    Connection       = OPI_LDAP.CreateConnection(ConnectionParams);
+    Result           = OPI_LDAP.IsConnector(Connection);
 
     // END
 
@@ -267,10 +252,7 @@ Procedure LDAP_GetConnectionConfiguration(FunctionParameters)
     Options.Insert("tout", Timeout);
 
     ConnectionParams = OPI_TestDataRetrieval.ExecuteTestCLI("ldap", "FormConnectionParameters", Options);
-    Options = New Structure;
-    Options.Insert("params", ConnectionParams);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ldap", "CreateConnection", Options);
+    Connection       = OPI_LDAP.CreateConnection(ConnectionParams);
     Options = New Structure;
     Options.Insert("conn", Connection);
 
@@ -348,11 +330,7 @@ Procedure LDAP_GetLog(FunctionParameters)
     Options.Insert("tout", Timeout);
 
     ConnectionParams = OPI_TestDataRetrieval.ExecuteTestCLI("ldap", "FormConnectionParameters", Options);
-    Options = New Structure;
-    Options.Insert("params", ConnectionParams);
-    Options.Insert("log", LoggingSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ldap", "CreateConnection", Options);
+    Connection       = OPI_LDAP.CreateConnection(ConnectionParams, , LoggingSettings);
 
     If Not OPI_LDAP.IsConnector(Connection) Then
         Raise OPI_Tools.JSONString(Connection);
@@ -367,20 +345,13 @@ Procedure LDAP_GetLog(FunctionParameters)
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "LDAP", "PerformSearch", "Select"); // SKIP
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ldap", "GetLog", Options);
+    Result = OPI_LDAP.GetLog(Connection);
 
     // END
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "LDAP", "GetLog", , LogFile);
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("str", Истина);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ldap", "GetLog", Options);
+    Result = OPI_LDAP.GetLog(Connection, True);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "LDAP", "GetLog", "AsString", LogFile);
 
@@ -400,10 +371,7 @@ Procedure LDAP_PerformSearch(FunctionParameters)
     Options.Insert("tout", Timeout);
 
     ConnectionParams = OPI_TestDataRetrieval.ExecuteTestCLI("ldap", "FormConnectionParameters", Options);
-    Options = New Structure;
-    Options.Insert("params", ConnectionParams);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ldap", "CreateConnection", Options);
+    Connection       = OPI_LDAP.CreateConnection(ConnectionParams);
     Base = "dc=example,dc=org";
     Filter = "(objectClass=*)";
 
@@ -443,10 +411,7 @@ Procedure LDAP_Add(FunctionParameters)
     Options.Insert("tout", Timeout);
 
     ConnectionParams = OPI_TestDataRetrieval.ExecuteTestCLI("ldap", "FormConnectionParameters", Options);
-    Options = New Structure;
-    Options.Insert("params", ConnectionParams);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ldap", "CreateConnection", Options);
+    Connection       = OPI_LDAP.CreateConnection(ConnectionParams);
     DN = "cn=OPI Test User,dc=example,dc=org";
 
     OPI_LDAP.Delete(Connection, DN); // SKIP
@@ -509,10 +474,7 @@ Procedure LDAP_Change(FunctionParameters)
     Options.Insert("tout", Timeout);
 
     ConnectionParams = OPI_TestDataRetrieval.ExecuteTestCLI("ldap", "FormConnectionParameters", Options);
-    Options = New Structure;
-    Options.Insert("params", ConnectionParams);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ldap", "CreateConnection", Options);
+    Connection       = OPI_LDAP.CreateConnection(ConnectionParams);
     DN = "cn=OPI Test User,dc=example,dc=org";
 
     EmailValues = New Array;
@@ -563,10 +525,7 @@ Procedure LDAP_Delete(FunctionParameters)
     Options.Insert("tout", Timeout);
 
     ConnectionParams = OPI_TestDataRetrieval.ExecuteTestCLI("ldap", "FormConnectionParameters", Options);
-    Options = New Structure;
-    Options.Insert("params", ConnectionParams);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ldap", "CreateConnection", Options);
+    Connection       = OPI_LDAP.CreateConnection(ConnectionParams);
     DN = "cn=OPI Test User,dc=example,dc=org";
 
     Options = New Structure;
@@ -604,10 +563,7 @@ Procedure LDAP_Compare(FunctionParameters)
     Options.Insert("tout", Timeout);
 
     ConnectionParams = OPI_TestDataRetrieval.ExecuteTestCLI("ldap", "FormConnectionParameters", Options);
-    Options = New Structure;
-    Options.Insert("params", ConnectionParams);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ldap", "CreateConnection", Options);
+    Connection       = OPI_LDAP.CreateConnection(ConnectionParams);
     DN = "cn=OPI Test User,dc=example,dc=org";
     Attribute        = "mail";
     Value            = "test@example.org";
@@ -684,11 +640,7 @@ Procedure LDAP_Extended_GetLogOnConnection(FunctionParameters)
     Options.Insert("tout", Timeout);
 
     ConnectionParams = OPI_TestDataRetrieval.ExecuteTestCLI("ldap", "FormConnectionParameters", Options);
-    Options = New Structure;
-    Options.Insert("params", ConnectionParams);
-    Options.Insert("log", LoggingSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ldap", "CreateConnection", Options);
+    Connection       = OPI_LDAP.CreateConnection(ConnectionParams, , LoggingSettings);
 
     If Not OPI_LDAP.IsConnector(Connection) Then
         Raise OPI_Tools.JSONString(Connection);
@@ -696,10 +648,7 @@ Procedure LDAP_Extended_GetLogOnConnection(FunctionParameters)
 
     OPI_LDAP.PerformSearch(Connection, "dc=example,dc=org");
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ldap", "GetLog", Options);
+    Result = OPI_LDAP.GetLog(Connection);
 
     // END
 

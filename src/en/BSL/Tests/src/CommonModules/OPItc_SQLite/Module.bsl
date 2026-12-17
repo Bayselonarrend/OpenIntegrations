@@ -194,23 +194,15 @@ Procedure SQLite_CreateConnection(FunctionParameters)
 
     TFN = GetTempFileName("sqlite");
 
-    Options = New Structure;
-    Options.Insert("db", TFN);
-
-    LocalBase = OPI_TestDataRetrieval.ExecuteTestCLI("sqlite", "CreateConnection", Options);
-    Options = New Structure;
-
-    InMemoryBase = OPI_TestDataRetrieval.ExecuteTestCLI("sqlite", "CreateConnection", Options);
+    LocalBase    = OPI_SQLite.CreateConnection(TFN);
+    InMemoryBase = OPI_SQLite.CreateConnection();
 
     // END
 
     OPI_TestDataRetrieval.ProcessCLI(LocalBase   , "SQLite", "CreateConnection");
     OPI_TestDataRetrieval.ProcessCLI(InMemoryBase, "SQLite", "CreateConnection", "IM");
 
-    Options = New Structure;
-    Options.Insert("db", LocalBase);
-
-    Closing = OPI_TestDataRetrieval.ExecuteTestCLI("sqlite", "CloseConnection", Options);
+    Closing = OPI_SQLite.CloseConnection(LocalBase);
 
     OPI_TestDataRetrieval.ProcessCLI(Closing, "SQLite", "CreateConnection", "Closing");
 
@@ -222,17 +214,11 @@ Procedure SQLite_CloseConnection(FunctionParameters)
 
     TFN = GetTempFileName("sqlite");
 
-    Options = New Structure;
-    Options.Insert("db", TFN);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("sqlite", "CreateConnection", Options);
+    Connection = OPI_SQLite.CreateConnection(TFN);
 
     OPI_TestDataRetrieval.ProcessCLI(Connection, "SQLite", "CloseConnection", "Openning"); // SKIP
 
-    Options = New Structure;
-    Options.Insert("db", Connection);
-
-    Closing = OPI_TestDataRetrieval.ExecuteTestCLI("sqlite", "CloseConnection", Options);
+    Closing = OPI_SQLite.CloseConnection(Connection);
 
     // END
 
@@ -249,10 +235,7 @@ Procedure SQLite_ExecuteSQLQuery(FunctionParameters)
     Image = FunctionParameters["Picture"];
     OPI_TypeConversion.GetBinaryData(Image); // Image - Type: BinaryData
 
-    Options = New Structure;
-    Options.Insert("db", TFN);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("sqlite", "CreateConnection", Options);
+    Connection = OPI_SQLite.CreateConnection(TFN);
 
     OPI_TestDataRetrieval.ProcessCLI(Connection, "SQLite", "ExecuteSQLQuery", "Openning"); // SKIP
 
@@ -357,10 +340,7 @@ Procedure SQLite_ExecuteSQLQuery(FunctionParameters)
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "SQLite", "ExecuteSQLQuery", "Extension"); // SKIP
 
-    Options = New Structure;
-    Options.Insert("db", Connection);
-
-    Closing = OPI_TestDataRetrieval.ExecuteTestCLI("sqlite", "CloseConnection", Options);
+    Closing = OPI_SQLite.CloseConnection(Connection);
 
     // END
 
@@ -372,13 +352,8 @@ EndProcedure
 
 Procedure SQLite_IsConnector(FunctionParameters)
 
-    Options = New Structure;
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("sqlite", "CreateConnection", Options);
-    Options = New Structure;
-    Options.Insert("value", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("sqlite", "IsConnector", Options);
+    Connection = OPI_SQLite.CreateConnection();
+    Result     = OPI_SQLite.IsConnector(Connection);
 
     // END
 
@@ -884,16 +859,8 @@ Procedure SQLite_ConnectExtension(FunctionParameters)
     Base       = FunctionParameters["SQLite_DB"];
     EntryPoint = "sqlite3_uuid_init";
 
-    Options = New Structure;
-    Options.Insert("db", Base);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("sqlite", "CreateConnection", Options);
-    Options = New Structure;
-    Options.Insert("ext", Extension);
-    Options.Insert("point", EntryPoint);
-    Options.Insert("db", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("sqlite", "ConnectExtension", Options);
+    Connection = OPI_SQLite.CreateConnection(Base);
+    Result     = OPI_SQLite.ConnectExtension(Extension, EntryPoint, Connection);
 
     // END
 
@@ -901,28 +868,15 @@ Procedure SQLite_ConnectExtension(FunctionParameters)
 
     TFN = OPI_TestDataRetrieval.GetFileFromInternet(Extension, "dll");
 
-    Options = New Structure;
-    Options.Insert("ext", TFN);
-    Options.Insert("point", EntryPoint);
-    Options.Insert("db", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("sqlite", "ConnectExtension", Options);
+    Result = OPI_SQLite.ConnectExtension(TFN, EntryPoint, Connection);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "SQLite", "ConnectExtension", "Path");
 
-    Options = New Structure;
-    Options.Insert("ext", New BinaryData);
-    Options.Insert("point", EntryPoint);
-    Options.Insert("db", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("sqlite", "ConnectExtension", Options);
+    Result = OPI_SQLite.ConnectExtension(New BinaryData(TFN), EntryPoint, Connection);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "SQLite", "ConnectExtension", "Binary");
 
-    Options = New Structure;
-    Options.Insert("db", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("sqlite", "CloseConnection", Options);
+    Result = OPI_SQLite.CloseConnection(Connection);
 
     OPI_Tools.RemoveFileWithTry(TFN, "Error deleting extension file");
 
@@ -1078,11 +1032,7 @@ Procedure SQLite_GetLog(FunctionParameters)
     LoggingSettings = OPI_TestDataRetrieval.ExecuteTestCLI("sqlite", "GetLoggingSettings", Options);
     TFN             = GetTempFileName("sqlite");
 
-    Options = New Structure;
-    Options.Insert("db", TFN);
-    Options.Insert("log", LoggingSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("sqlite", "CreateConnection", Options);
+    Connection = OPI_SQLite.CreateConnection(TFN, LoggingSettings);
 
     If Not OPI_SQLite.IsConnector(Connection) Then
         Raise OPI_Tools.JSONString(Connection);
@@ -1096,20 +1046,13 @@ Procedure SQLite_GetLog(FunctionParameters)
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "SQLite", "ExecuteSQLQuery", "Select"); // SKIP
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("sqlite", "GetLog", Options);
+    Result = OPI_SQLite.GetLog(Connection);
 
     // END
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "SQLite", "GetLog", , LogFile);
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("str", Истина);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("sqlite", "GetLog", Options);
+    Result = OPI_SQLite.GetLog(Connection, True);
     OPI_TestDataRetrieval.ProcessCLI(Result, "SQLite", "GetLog", "AsString", LogFile);
 
     OPI_SQLite.CloseConnection(Connection);
@@ -1168,11 +1111,7 @@ Procedure SQLite_Extended_GetLogOnConnection(FunctionParameters)
     LoggingSettings = OPI_TestDataRetrieval.ExecuteTestCLI("sqlite", "GetLoggingSettings", Options);
     TFN             = GetTempFileName("sqlite");
 
-    Options = New Structure;
-    Options.Insert("db", TFN);
-    Options.Insert("log", LoggingSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("sqlite", "CreateConnection", Options);
+    Connection = OPI_SQLite.CreateConnection(TFN, LoggingSettings);
 
     If Not OPI_SQLite.IsConnector(Connection) Then
         Raise OPI_Tools.JSONString(Connection);
@@ -1180,10 +1119,7 @@ Procedure SQLite_Extended_GetLogOnConnection(FunctionParameters)
 
     OPI_SQLite.ExecuteSQLQuery("SELECT 1 AS n", , , Connection);
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("sqlite", "GetLog", Options);
+    Result = OPI_SQLite.GetLog(Connection);
 
     // END
 
@@ -1198,10 +1134,7 @@ Procedure SQLite_Extended_RequestWithTwoBlobs(FunctionParameters)
     Original = OPI_TestDataRetrieval.GetJanxTestCollection("MultipleBinaries");
     TFN      = GetTempFileName("sqlite");
 
-    Options = New Structure;
-    Options.Insert("db", TFN);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("sqlite", "CreateConnection", Options);
+    Connection = OPI_SQLite.CreateConnection(TFN);
 
     If Not OPI_SQLite.IsConnector(Connection) Then
         Raise OPI_Tools.JSONString(Connection);

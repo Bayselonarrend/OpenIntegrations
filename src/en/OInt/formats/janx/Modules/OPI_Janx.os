@@ -64,16 +64,21 @@ Function SerializeData(Val Data) Export
 
     ArrayOfBinary = New Array;
 
-    Try
-        JSONString = ValueInJSONJanx(Data);
-    Except
-        Offset     = 0;
-        Data       = PrepareValueForJSONJanx(Data, ArrayOfBinary, Offset);
-        JSONString = ValueInJSONJanx(Data);
-    EndTry;
+    If RequiresJSONJanxPreparation(Data) Then
+        Offset         = 0;
+        Data           = PrepareValueForJSONJanx(Data, ArrayOfBinary, Offset);
+    Else
+        Try
+            JSONString = ValueInJSONJanx(Data);
+        Except
+            Offset     = 0;
+            Data       = PrepareValueForJSONJanx(Data, ArrayOfBinary, Offset);
+        EndTry;
+    EndIf;
 
-    JSONBD   = GetBinaryDataFromString(JSONString, "UTF-8");
-    JSONSize = JSONBD.Size();
+    JSONString = ValueInJSONJanx(Data);
+    JSONBD     = GetBinaryDataFromString(JSONString, "UTF-8");
+    JSONSize   = JSONBD.Size();
 
     DataStream = New MemoryStream();
     Record     = New DataWriter(DataStream);
@@ -180,6 +185,46 @@ EndFunction
 
 #Region JSONPreparation
 
+Function RequiresJSONJanxPreparation(Val Data)
+
+    DataType = TypeOf(Data);
+
+    If DataType = Type("BinaryData") Then
+        Return True;
+    EndIf;
+
+    If DataType = Type("String") Then
+        Return StrStartsWith(Data, "BASE64:");
+    EndIf;
+
+    If DataType = Type("Structure") Or DataType = Type("Map") Then
+
+        If Data.Count()    = 1
+            And ((DataType = Type("Structure") And Data.Property("BYTES"))
+            Or (DataType   = Type("Map") And Data.Get("BYTES") <> Undefined)) Then
+            Return True;
+        EndIf;
+
+        For Each Pair In Data Do
+            If RequiresJSONJanxPreparation(Pair.Value) Then
+                Return True;
+            EndIf;
+        EndDo;
+
+    ElsIf DataType = Type("Array") Then
+
+        For Each Element In Data Do
+            If RequiresJSONJanxPreparation(Element) Then
+                Return True;
+            EndIf;
+        EndDo;
+
+    EndIf;
+
+    Return False;
+
+EndFunction
+
 Function PrepareValueForJSONJanx(Val Data, ArrayOfBinary, Offset)
 
     If Data = Undefined Then
@@ -187,6 +232,28 @@ Function PrepareValueForJSONJanx(Val Data, ArrayOfBinary, Offset)
     EndIf;
 
     DataType = TypeOf(Data);
+
+    If DataType = Type("BinaryData") Then
+        Return CreateBinaryMarkerJanx(Data, ArrayOfBinary, Offset);
+    EndIf;
+
+    If DataType    = Type("String") And StrStartsWith(Data, "BASE64:") Then
+        BinaryData = GetBinaryDataFromBase64String(Mid(Data, 8));
+        Return CreateBinaryMarkerJanx(BinaryData, ArrayOfBinary, Offset);
+    EndIf;
+
+    If (DataType         = Type("Structure") Or DataType = Type("Map"))
+        And Data.Count() = 1
+        And ((DataType   = Type("Structure") And Data.Property("BYTES"))
+        Or (DataType     = Type("Map") And Data.Get("BYTES") <> Undefined)) Then
+
+        BinaryData            = Data["BYTES"];
+        If TypeOf(BinaryData) = Type("String") Then
+            BinaryData        = GetBinaryDataFromBase64String(BinaryData);
+        EndIf;
+
+        Return CreateBinaryMarkerJanx(BinaryData, ArrayOfBinary, Offset);
+    EndIf;
 
     If DataType = Type("Structure") Or DataType = Type("Map") Then
 
@@ -210,10 +277,6 @@ Function PrepareValueForJSONJanx(Val Data, ArrayOfBinary, Offset)
 
         Return Result;
 
-    EndIf;
-
-    If DataType = Type("BinaryData") Then
-        Return CreateBinaryMarkerJanx(Data, ArrayOfBinary, Offset);
     EndIf;
 
     Return Data;

@@ -166,7 +166,9 @@ lua ci\\lua\\ensure-stand.lua
 	}
 	post{
 		always{
-			script {
+			node('windows') {
+				script {
+					if (fileExists('ci/os/internal/Classes/ReportPortalMethods.os')) {
 				catchError() {   
 				    runCommand('oscript ./ci/os/internal/Classes/ReportPortalMethods.os stop')
 			    }
@@ -194,6 +196,8 @@ lua ci\\lua\\ensure-stand.lua
 						error("git push was rejected")
 					}
 				}	
+					}
+				}
 			}
 		}
 	}

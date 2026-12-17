@@ -171,10 +171,7 @@ Procedure RCON_CreateConnection(FunctionParameters)
     Options.Insert("wtout", WriteTimeout);
 
     ConnectionParams = OPI_TestDataRetrieval.ExecuteTestCLI("rcon", "FormConnectionParameters", Options);
-    Options = New Structure;
-    Options.Insert("params", ConnectionParams);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("rcon", "CreateConnection", Options);
+    Result           = OPI_RCON.CreateConnection(ConnectionParams);
 
     // END
 
@@ -196,10 +193,7 @@ Procedure RCON_ExecuteCommand(FunctionParameters)
     Options.Insert("wtout", WriteTimeout);
 
     ConnectionParams = OPI_TestDataRetrieval.ExecuteTestCLI("rcon", "FormConnectionParameters", Options);
-    Options = New Structure;
-    Options.Insert("params", ConnectionParams);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("rcon", "CreateConnection", Options);
+    Connection       = OPI_RCON.CreateConnection(ConnectionParams);
 
     Command = "list";
     Options = New Structure;
@@ -237,14 +231,8 @@ Procedure RCON_IsConnector(FunctionParameters)
     Options.Insert("wtout", WriteTimeout);
 
     ConnectionParams = OPI_TestDataRetrieval.ExecuteTestCLI("rcon", "FormConnectionParameters", Options);
-    Options = New Structure;
-    Options.Insert("params", ConnectionParams);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("rcon", "CreateConnection", Options);
-    Options = New Structure;
-    Options.Insert("value", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("rcon", "IsConnector", Options);
+    Connection       = OPI_RCON.CreateConnection(ConnectionParams);
+    Result           = OPI_RCON.IsConnector(Connection);
 
     // END
 
@@ -304,11 +292,7 @@ Procedure RCON_GetLog(FunctionParameters)
     Options.Insert("wtout", WriteTimeout);
 
     ConnectionParams = OPI_TestDataRetrieval.ExecuteTestCLI("rcon", "FormConnectionParameters", Options);
-    Options = New Structure;
-    Options.Insert("params", ConnectionParams);
-    Options.Insert("log", LoggingSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("rcon", "CreateConnection", Options);
+    Connection       = OPI_RCON.CreateConnection(ConnectionParams, LoggingSettings);
 
     If Not OPI_RCON.IsConnector(Connection) Then
         Raise OPI_Tools.JSONString(Connection);
@@ -323,20 +307,13 @@ Procedure RCON_GetLog(FunctionParameters)
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "RCON", "ExecuteCommand", "Select"); // SKIP
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("rcon", "GetLog", Options);
+    Result = OPI_RCON.GetLog(Connection);
 
     // END
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "RCON", "GetLog", , LogFile);
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("str", Истина);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("rcon", "GetLog", Options);
+    Result = OPI_RCON.GetLog(Connection, True);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "RCON", "GetLog", "AsString", LogFile);
 
@@ -399,11 +376,7 @@ Procedure RCON_Extended_GetLogOnConnection(FunctionParameters)
     Options.Insert("wtout", WriteTimeout);
 
     ConnectionParams = OPI_TestDataRetrieval.ExecuteTestCLI("rcon", "FormConnectionParameters", Options);
-    Options = New Structure;
-    Options.Insert("params", ConnectionParams);
-    Options.Insert("log", LoggingSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("rcon", "CreateConnection", Options);
+    Connection       = OPI_RCON.CreateConnection(ConnectionParams, LoggingSettings);
 
     If Not OPI_RCON.IsConnector(Connection) Then
         Raise OPI_Tools.JSONString(Connection);
@@ -411,10 +384,7 @@ Procedure RCON_Extended_GetLogOnConnection(FunctionParameters)
 
     OPI_RCON.ExecuteCommand("list", Connection);
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("rcon", "GetLog", Options);
+    Result = OPI_RCON.GetLog(Connection);
 
     // END
 

@@ -174,10 +174,7 @@ EndProcedure
 Procedure TCP_CreateConnection(FunctionParameters)
 
     Address    = FunctionParameters["TCP_Address"];
-    Options = New Structure;
-    Options.Insert("address", Address);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CreateConnection", Options);
+    Connection = OPI_TCP.CreateConnection(Address);
 
     OPI_TestDataRetrieval.ProcessCLI(Connection, "TCP", "CreateConnection"); // SKIP
 
@@ -209,12 +206,7 @@ Procedure TCP_CreateConnection(FunctionParameters)
 
     Tls = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "GetTLSSettings", Options);
 
-    Options = New Structure;
-    Options.Insert("address", Address);
-    Options.Insert("tls", Tls);
-    Options.Insert("proxy", Proxy);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CreateConnection", Options);
+    Connection = OPI_TCP.CreateConnection(Address, TLS, Proxy);
 
     // END
 
@@ -227,15 +219,9 @@ EndProcedure
 Procedure TCP_CloseConnection(FunctionParameters)
 
     Address    = FunctionParameters["TCP_Address"];
-    Options = New Structure;
-    Options.Insert("address", Address);
+    Connection = OPI_TCP.CreateConnection(Address);
 
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CreateConnection", Options);
-
-    Options = New Structure;
-    Options.Insert("tcp", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CloseConnection", Options);
+    Result = OPI_TCP.CloseConnection(Connection);
 
     // END
 
@@ -246,10 +232,7 @@ EndProcedure
 Procedure TCP_ReadBinaryData(FunctionParameters)
 
     Address    = FunctionParameters["TCP_Address"];
-    Options = New Structure;
-    Options.Insert("address", Address);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CreateConnection", Options);
+    Connection = OPI_TCP.CreateConnection(Address);
     Message    = "Hello server!" + Chars.LF;
     Data       = GetBinaryDataFromString(Message);
 
@@ -257,11 +240,7 @@ Procedure TCP_ReadBinaryData(FunctionParameters)
 
     // End of message marker to avoid waiting for the end of timeout
     Marker = Chars.LF;
-    Options = New Structure;
-    Options.Insert("tcp", Connection);
-    Options.Insert("marker", Marker);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "ReadBinaryData", Options);
+    Result = OPI_TCP.ReadBinaryData(Connection, , Marker);
     // ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
     OPI_TCP.CloseConnection(Connection);
@@ -270,17 +249,10 @@ Procedure TCP_ReadBinaryData(FunctionParameters)
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "TCP", "ReadBinaryData", , Message);
 
-    Options = New Structure;
-    Options.Insert("address", Address);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CreateConnection", Options);
+    Connection = OPI_TCP.CreateConnection(Address);
 
     OPI_TCP.SendBinaryData(Connection, Data);
-    Options = New Structure;
-    Options.Insert("tcp", Connection);
-    Options.Insert("timeout", 50000);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "ReadBinaryData", Options);
+    Result = OPI_TCP.ReadBinaryData(Connection, , , 50000);
 
     OPI_TCP.CloseConnection(Connection);
 
@@ -291,27 +263,16 @@ EndProcedure
 Procedure TCP_SendBinaryData(FunctionParameters)
 
     Address    = FunctionParameters["TCP_Address"];
-    Options = New Structure;
-    Options.Insert("address", Address);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CreateConnection", Options);
+    Connection = OPI_TCP.CreateConnection(Address);
     Message    = "Hello server!" + Chars.LF;
     Data       = GetBinaryDataFromString(Message);
 
-    Options = New Structure;
-    Options.Insert("tcp", Connection);
-    Options.Insert("data", Data);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "SendBinaryData", Options);
+    Result = OPI_TCP.SendBinaryData(Connection, Data);
     // ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
     // End of message marker to avoid waiting for the end of timeout
     Marker = Chars.LF;
-    Options = New Structure;
-    Options.Insert("tcp", Connection);
-    Options.Insert("marker", Marker);
-
-    Response = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "ReadBinaryData", Options);
+    Response = OPI_TCP.ReadBinaryData(Connection, , Marker);
 
     OPI_TCP.CloseConnection(Connection);
 
@@ -319,17 +280,10 @@ Procedure TCP_SendBinaryData(FunctionParameters)
 
     OPI_TestDataRetrieval.ProcessCLI(Response, "TCP", "SendBinaryData", , Message);
 
-    Options = New Structure;
-    Options.Insert("address", Address);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CreateConnection", Options);
+    Connection = OPI_TCP.CreateConnection(Address);
 
     OPI_TCP.SendBinaryData(Connection, Data);
-    Options = New Structure;
-    Options.Insert("tcp", Connection);
-    Options.Insert("timeout", 50000);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "ReadBinaryData", Options);
+    Result = OPI_TCP.ReadBinaryData(Connection, , , 50000);
 
     OPI_TCP.CloseConnection(Connection);
 
@@ -389,21 +343,14 @@ EndProcedure
 Procedure TCP_ReadLine(FunctionParameters)
 
     Address    = FunctionParameters["TCP_Address"];
-    Options = New Structure;
-    Options.Insert("address", Address);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CreateConnection", Options);
+    Connection = OPI_TCP.CreateConnection(Address);
     Data       = "Hello server!" + Chars.LF;
 
     OPI_TCP.SendLine(Connection, Data);
 
     // End of message marker to avoid waiting for the end of timeout
     Marker = Chars.LF;
-    Options = New Structure;
-    Options.Insert("tcp", Connection);
-    Options.Insert("marker", Marker);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "ReadLine", Options);
+    Result = OPI_TCP.ReadLine(Connection, , Marker);
     // ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
     OPI_TCP.CloseConnection(Connection);
@@ -412,17 +359,10 @@ Procedure TCP_ReadLine(FunctionParameters)
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "TCP", "ReadLine", , Data);
 
-    Options = New Structure;
-    Options.Insert("address", Address);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CreateConnection", Options);
+    Connection = OPI_TCP.CreateConnection(Address);
 
     OPI_TCP.SendLine(Connection, Data);
-    Options = New Structure;
-    Options.Insert("tcp", Connection);
-    Options.Insert("timeout", 50000);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "ReadLine", Options);
+    Result = OPI_TCP.ReadLine(Connection, , , 50000);
 
     OPI_TCP.CloseConnection(Connection);
 
@@ -433,26 +373,15 @@ EndProcedure
 Procedure TCP_SendLine(FunctionParameters)
 
     Address    = FunctionParameters["TCP_Address"];
-    Options = New Structure;
-    Options.Insert("address", Address);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CreateConnection", Options);
+    Connection = OPI_TCP.CreateConnection(Address);
     Data       = "Hello server!" + Chars.LF;
 
-    Options = New Structure;
-    Options.Insert("tcp", Connection);
-    Options.Insert("data", Data);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "SendLine", Options);
+    Result = OPI_TCP.SendLine(Connection, Data);
     // ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
     // End of message marker to avoid waiting for the end of timeout
     Marker = Chars.LF;
-    Options = New Structure;
-    Options.Insert("tcp", Connection);
-    Options.Insert("marker", Marker);
-
-    Response = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "ReadLine", Options);
+    Response = OPI_TCP.ReadLine(Connection, , Marker);
 
     OPI_TCP.CloseConnection(Connection);
 
@@ -460,17 +389,10 @@ Procedure TCP_SendLine(FunctionParameters)
 
     OPI_TestDataRetrieval.ProcessCLI(Response, "TCP", "SendLine", , Data);
 
-    Options = New Structure;
-    Options.Insert("address", Address);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CreateConnection", Options);
+    Connection = OPI_TCP.CreateConnection(Address);
 
     OPI_TCP.SendLine(Connection, Data);
-    Options = New Structure;
-    Options.Insert("tcp", Connection);
-    Options.Insert("timeout", 50000);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "ReadLine", Options);
+    Result = OPI_TCP.ReadLine(Connection, , , 50000);
 
     OPI_TCP.CloseConnection(Connection);
 
@@ -494,21 +416,11 @@ EndProcedure
 Procedure TCP_GetLastError(FunctionParameters)
 
     Address    = FunctionParameters["TCP_Address"];
-    Options = New Structure;
-    Options.Insert("address", Address);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CreateConnection", Options);
+    Connection = OPI_TCP.CreateConnection(Address);
     Data       = "Hello server!" + Chars.LF;
 
-    Options = New Structure;
-    Options.Insert("tcp", Connection);
-    Options.Insert("data", Data);
-
-    Sending = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "SendLine", Options);
-    Options = New Structure;
-    Options.Insert("tcp", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "GetLastError", Options);
+    Sending = OPI_TCP.SendLine(Connection, Data);
+    Result  = OPI_TCP.GetLastError(Connection);
 
     // END
 
@@ -545,11 +457,7 @@ Procedure TCP_StartServer(FunctionParameters)
     Port     = 9876;
     PoolSize = 10;
 
-    Options = New Structure;
-    Options.Insert("port", Port);
-    Options.Insert("psize", PoolSize);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "StartServer", Options);
+    Result = OPI_TCP.StartServer(Port, PoolSize);
 
     // END
 
@@ -562,34 +470,22 @@ EndProcedure
 Procedure TCP_StopServer(FunctionParameters)
 
     Port = 9877;
-    Options = New Structure;
-    Options.Insert("port", Port);
+    Host = OPI_TCP.StartServer(Port);
 
-    Host = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "StartServer", Options);
-
-    Options = New Structure;
-    Options.Insert("srv", Host);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "StopServer", Options);
+    Result = OPI_TCP.StopServer(Host);
 
     // END
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "TCP", "StopServer");
 
-    Options = New Structure;
-    Options.Insert("srv", Host);
-
-    ListResult = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "GetConnectionList", Options);
+    ListResult = OPI_TCP.GetConnectionList(Host);
 
     OPI_TestDataRetrieval.ProcessCLI(ListResult, "TCP", "StopServer", "List");
 
     OPI_TypeConversion.GetLine(Port);
 
     Address = StrTemplate("127.0.0.1:%1", Port);
-    Options = New Structure;
-    Options.Insert("address", Address);
-
-    Client = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CreateConnection", Options);
+    Client  = OPI_TCP.CreateConnection(Address);
 
     OPI_TestDataRetrieval.ProcessCLI(Client, "TCP", "StopServer", "Connection");
 
@@ -598,17 +494,11 @@ EndProcedure
 Procedure TCP_GetNextConnectionData(FunctionParameters)
 
     LaunchPort   = 9877;
-    Options = New Structure;
-    Options.Insert("port", LaunchPort);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "StartServer", Options);
+    ServerObject = OPI_TCP.StartServer(LaunchPort);
 
     // Send message from client
     ConnectionAddress = "127.0.0.1:9877";
-    Options = New Structure;
-    Options.Insert("address", ConnectionAddress);
-
-    ClientObject = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CreateConnection", Options);
+    ClientObject = OPI_TCP.CreateConnection(ConnectionAddress);
 
     If Not OPI_TCP.IsClientObject(ClientObject) Then
         Raise OPI_Tools.JSONString(ClientObject);
@@ -618,12 +508,7 @@ Procedure TCP_GetNextConnectionData(FunctionParameters)
     EndIf;
 
     // Receive message on server
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-    Options.Insert("tout", 5000);
-    Options.Insert("msize", 8192);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "GetNextConnectionData", Options);
+    Result = OPI_TCP.GetNextConnectionData(ServerObject, 5000, 8192);
 
     // END
 
@@ -634,12 +519,7 @@ Procedure TCP_GetNextConnectionData(FunctionParameters)
     OPI_TCP.SendLine(ClientObject, Message);
     OPI_TCP.CloseConnection(ClientObject);
 
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-    Options.Insert("tout", 5000);
-    Options.Insert("msize", 8192);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "GetNextConnectionData", Options);
+    Result = OPI_TCP.GetNextConnectionData(ServerObject, 5000, 8192);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "TCP", "GetNextConnectionData", "Closed", Message);
 
@@ -650,17 +530,11 @@ EndProcedure
 Procedure TCP_GetConnectionData(FunctionParameters)
 
     LaunchPort   = 9877;
-    Options = New Structure;
-    Options.Insert("port", LaunchPort);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "StartServer", Options);
+    ServerObject = OPI_TCP.StartServer(LaunchPort);
 
     // Connect to running server
     ConnectionAddress = "127.0.0.1:9877";
-    Options = New Structure;
-    Options.Insert("address", ConnectionAddress);
-
-    ClientObject = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CreateConnection", Options);
+    ClientObject = OPI_TCP.CreateConnection(ConnectionAddress);
 
     If Not OPI_TCP.IsClientObject(ClientObject) Then
         Raise OPI_Tools.JSONString(ClientObject);
@@ -669,10 +543,7 @@ Procedure TCP_GetConnectionData(FunctionParameters)
     OPI_Tools.Pause(1); // SKIP
 
     // Receive the list of server connections
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-
-    ConnectionList = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "GetConnectionList", Options);
+    ConnectionList = OPI_TCP.GetConnectionList(ServerObject);
 
     If Not ConnectionList["result"] Then
         Raise OPI_Tools.JSONString(ConnectionList);
@@ -704,20 +575,11 @@ Procedure TCP_GetConnectionData(FunctionParameters)
 
     OPI_TCP.CloseConnection(ClientObject);
 
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-    Options.Insert("id", ConnectionID);
-    Options.Insert("tout", 5000);
-    Options.Insert("msize", 8192);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "GetConnectionData", Options);
+    Result = OPI_TCP.GetConnectionData(ServerObject, ConnectionID, 5000, 8192);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "TCP", "GetConnectionData", "Closed");
 
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "GetConnectionList", Options);
+    Result = OPI_TCP.GetConnectionList(ServerObject);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "TCP", "GetConnectionData", "EmptyList");
 
@@ -728,17 +590,11 @@ EndProcedure
 Procedure TCP_SendData(FunctionParameters)
 
     LaunchPort   = 9877;
-    Options = New Structure;
-    Options.Insert("port", LaunchPort);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "StartServer", Options);
+    ServerObject = OPI_TCP.StartServer(LaunchPort);
 
     // Connect to running server
     ConnectionAddress = "127.0.0.1:9877";
-    Options = New Structure;
-    Options.Insert("address", ConnectionAddress);
-
-    ClientObject = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CreateConnection", Options);
+    ClientObject = OPI_TCP.CreateConnection(ConnectionAddress);
 
     If Not OPI_TCP.IsClientObject(ClientObject) Then
         Raise OPI_Tools.JSONString(ClientObject);
@@ -749,32 +605,19 @@ Procedure TCP_SendData(FunctionParameters)
     OPI_TCP.SendLine(ClientObject, Message);
 
     // Receive message and connection ID
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-    Options.Insert("tout", 5000);
-
-    NextMessage = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "GetNextConnectionData", Options);
+    NextMessage = OPI_TCP.GetNextConnectionData(ServerObject, 5000);
     ConnectionID = NextMessage["connectionId"];
 
     // Send response from server
     ServerResponse = "Response from server!" + Chars.LF;
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-    Options.Insert("id", ConnectionID);
-    Options.Insert("data", ServerResponse);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "SendData", Options);
+    Result = OPI_TCP.SendData(ServerObject, ConnectionID, ServerResponse);
 
     // END
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "TCP", "SendData");
 
     // Check receiving on client
-    Options = New Structure;
-    Options.Insert("tcp", ClientObject);
-    Options.Insert("marker", Chars);
-
-    ClientResponse = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "ReadLine", Options);
+    ClientResponse = OPI_TCP.ReadLine(ClientObject, , Chars.LF);
 
     OPI_TestDataRetrieval.ProcessCLI(ClientResponse, "TCP", "SendData", "Check", ServerResponse);
 
@@ -786,17 +629,11 @@ EndProcedure
 Procedure TCP_CloseIncomingConnection(FunctionParameters)
 
     LaunchPort   = 9877;
-    Options = New Structure;
-    Options.Insert("port", LaunchPort);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "StartServer", Options);
+    ServerObject = OPI_TCP.StartServer(LaunchPort);
 
     // Connect to running server
     ConnectionAddress = "127.0.0.1:9877";
-    Options = New Structure;
-    Options.Insert("address", ConnectionAddress);
-
-    ClientObject = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CreateConnection", Options);
+    ClientObject = OPI_TCP.CreateConnection(ConnectionAddress);
 
     If Not OPI_TCP.IsClientObject(ClientObject) Then
         Raise OPI_Tools.JSONString(ClientObject);
@@ -807,37 +644,22 @@ Procedure TCP_CloseIncomingConnection(FunctionParameters)
     OPI_TCP.SendLine(ClientObject, Message);
 
     // Get connection ID
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-    Options.Insert("tout", 5000);
-
-    FirstMessage = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "GetNextConnectionData", Options);
+    FirstMessage = OPI_TCP.GetNextConnectionData(ServerObject, 5000);
     ConnectionID = FirstMessage["connectionId"];
 
     // Close connection from server side
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-    Options.Insert("id", ConnectionID);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CloseIncomingConnection", Options);
+    Result = OPI_TCP.CloseIncomingConnection(ServerObject, ConnectionID);
 
     // END
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "TCP", "CloseIncomingConnection");
 
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "GetConnectionList", Options);
+    Result = OPI_TCP.GetConnectionList(ServerObject);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "TCP", "CloseIncomingConnection", "EmptyList");
 
     OPI_TCP.SendLine(ClientObject, Message);
-    Options = New Structure;
-    Options.Insert("tcp", ClientObject);
-    Options.Insert("data", Message);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "SendLine", Options);
+    Result = OPI_TCP.SendLine(ClientObject, Message);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "TCP", "CloseIncomingConnection", "SendingToClosed");
 
@@ -848,35 +670,22 @@ EndProcedure
 Procedure TCP_CompleteSend(FunctionParameters)
 
     LaunchPort   = 9877;
-    Options = New Structure;
-    Options.Insert("port", LaunchPort);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "StartServer", Options);
+    ServerObject = OPI_TCP.StartServer(LaunchPort);
 
     // Connect to running server
     ConnectionAddress = "127.0.0.1:9877";
-    Options = New Structure;
-    Options.Insert("address", ConnectionAddress);
-
-    ClientObject = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CreateConnection", Options);
+    ClientObject = OPI_TCP.CreateConnection(ConnectionAddress);
     OPI_Tools.Pause(1); // SKIP
 
     If Not OPI_TCP.IsClientObject(ClientObject) Then
         Raise OPI_Tools.JSONString(ClientObject);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-
-    ActiveConnections = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "GetConnectionList", Options);
+    ActiveConnections = OPI_TCP.GetConnectionList(ServerObject);
     ConnectionID      = ActiveConnections["connections"][0]["connectionId"];
 
     // Finish sending from server
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-    Options.Insert("id", ConnectionID);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CompleteSend", Options);
+    Result = OPI_TCP.CompleteSend(ServerObject, ConnectionID);
 
     // END
 
@@ -885,21 +694,12 @@ Procedure TCP_CompleteSend(FunctionParameters)
     Message = "Hello" + Chars.LF;
 
     OPI_TCP.SendLine(ClientObject, Message);
-    Options = New Structure;
-    Options.Insert("tcp", ClientObject);
-    Options.Insert("data", Message);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "SendLine", Options);
+    Result = OPI_TCP.SendLine(ClientObject, Message);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "TCP", "CompleteSend", "SendingClient");
 
     ServerResponse = "Response from server!" + Chars.LF;
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-    Options.Insert("id", ConnectionID);
-    Options.Insert("data", ServerResponse);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "SendData", Options);
+    Result         = OPI_TCP.SendData(ServerObject, ConnectionID, ServerResponse);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "TCP", "CompleteSend", "SendingServer");
 
@@ -911,22 +711,13 @@ EndProcedure
 Procedure TCP_GetConnectionList(FunctionParameters)
 
     LaunchPort   = 9877;
-    Options = New Structure;
-    Options.Insert("port", LaunchPort);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "StartServer", Options);
+    ServerObject = OPI_TCP.StartServer(LaunchPort);
 
     // Connect to running server
     ConnectionAddress = "127.0.0.1:9877";
 
-    Options = New Structure;
-    Options.Insert("address", ConnectionAddress);
-
-    Client1 = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CreateConnection", Options);
-    Options = New Structure;
-    Options.Insert("address", ConnectionAddress);
-
-    Client2 = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CreateConnection", Options);
+    Client1 = OPI_TCP.CreateConnection(ConnectionAddress);
+    Client2 = OPI_TCP.CreateConnection(ConnectionAddress);
 
     If Not OPI_TCP.IsClientObject(Client1) Then
         Raise OPI_Tools.JSONString(Client1);
@@ -938,10 +729,7 @@ Procedure TCP_GetConnectionList(FunctionParameters)
 
     OPI_Tools.Pause(1); // SKIP
 
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "GetConnectionList", Options);
+    Result = OPI_TCP.GetConnectionList(ServerObject);
 
     // END
 
@@ -950,14 +738,8 @@ Procedure TCP_GetConnectionList(FunctionParameters)
     OPI_TCP.CloseConnection(Client1);
     OPI_TCP.CloseConnection(Client2);
 
-    Options = New Structure;
-    Options.Insert("address", ConnectionAddress);
-
-    Client3 = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CreateConnection", Options);
-    Options = New Structure;
-    Options.Insert("address", ConnectionAddress);
-
-    Client4 = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CreateConnection", Options);
+    Client3 = OPI_TCP.CreateConnection(ConnectionAddress);
+    Client4 = OPI_TCP.CreateConnection(ConnectionAddress);
 
     OPI_TCP.SendLine(Client3, "Yo" + Chars.LF);
 
@@ -966,10 +748,7 @@ Procedure TCP_GetConnectionList(FunctionParameters)
 
     OPI_Tools.Pause(1); // SKIP
 
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "GetConnectionList", Options);
+    Result = OPI_TCP.GetConnectionList(ServerObject);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "TCP", "GetConnectionList", "Closing");
 
@@ -980,35 +759,22 @@ EndProcedure
 Procedure TCP_FinishReceiving(FunctionParameters)
 
     LaunchPort   = 9877;
-    Options = New Structure;
-    Options.Insert("port", LaunchPort);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "StartServer", Options);
+    ServerObject = OPI_TCP.StartServer(LaunchPort);
 
     // Connect to running server
     ConnectionAddress = "127.0.0.1:9877";
-    Options = New Structure;
-    Options.Insert("address", ConnectionAddress);
-
-    ClientObject = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CreateConnection", Options);
+    ClientObject = OPI_TCP.CreateConnection(ConnectionAddress);
     OPI_Tools.Pause(1); // SKIP
 
     If Not OPI_TCP.IsClientObject(ClientObject) Then
         Raise OPI_Tools.JSONString(ClientObject);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-
-    ActiveConnections = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "GetConnectionList", Options);
+    ActiveConnections = OPI_TCP.GetConnectionList(ServerObject);
     ConnectionID      = ActiveConnections["connections"][0]["connectionId"];
 
     // Completing server-side reception
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-    Options.Insert("id", ConnectionID);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "FinishReceiving", Options);
+    Result = OPI_TCP.FinishReceiving(ServerObject, ConnectionID);
 
     // END
 
@@ -1022,15 +788,9 @@ EndProcedure
 Procedure TCP_IsServerObject(FunctionParameters)
 
     Port = 9884;
-    Options = New Structure;
-    Options.Insert("port", Port);
+    Host = OPI_TCP.StartServer(Port);
 
-    Host = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "StartServer", Options);
-
-    Options = New Structure;
-    Options.Insert("value", Host);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "IsServerObject", Options);
+    Result = OPI_TCP.IsServerObject(Host);
 
     // END
 
@@ -1039,10 +799,7 @@ Procedure TCP_IsServerObject(FunctionParameters)
     OPI_TCP.StopServer(Host);
 
     // Check with wrong object
-    Options = New Structure;
-    Options.Insert("value", "Not a server");
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "IsServerObject", Options);
+    Result = OPI_TCP.IsServerObject("Not a server");
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "TCP", "IsServerObject", "False");
 
@@ -1058,28 +815,18 @@ Procedure TCP_GetLog(FunctionParameters)
     Options.Insert("path", LogFile);
 
     LoggingSettings = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "GetLoggingSettings", Options);
-    Options = New Structure;
-    Options.Insert("port", LaunchPort);
-    Options.Insert("log", LoggingSettings);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "StartServer", Options);
+    ServerObject    = OPI_TCP.StartServer(LaunchPort, , LoggingSettings);
 
     // Connect to running server
     ConnectionAddress = "127.0.0.1:9877";
-    Options = New Structure;
-    Options.Insert("address", ConnectionAddress);
-
-    ClientObject = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CreateConnection", Options);
+    ClientObject = OPI_TCP.CreateConnection(ConnectionAddress);
     OPI_Tools.Pause(1); // SKIP
 
     If Not OPI_TCP.IsClientObject(ClientObject) Then
         Raise OPI_Tools.JSONString(ClientObject);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("conn", ServerObject);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "GetLog", Options);
+    Result = OPI_TCP.GetLog(ServerObject);
 
     // END
 
@@ -1096,11 +843,7 @@ Procedure TCP_GetLog(FunctionParameters)
 
     LoggingSettings = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "GetLoggingSettings", Options);
     Address         = FunctionParameters["TCP_Address"];
-    Options = New Structure;
-    Options.Insert("address", Address);
-    Options.Insert("log", LoggingSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CreateConnection", Options);
+    Connection      = OPI_TCP.CreateConnection(Address, , , LoggingSettings);
 
     If Not OPI_TCP.IsClientObject(Connection) Then
         Raise OPI_Tools.JSONString(Connection);
@@ -1111,18 +854,11 @@ Procedure TCP_GetLog(FunctionParameters)
 
     OPI_TCP.SendBinaryData(Connection, Data);
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "GetLog", Options);
+    Result = OPI_TCP.GetLog(Connection);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "TCP", "GetLog", "Client", ClientLogFile);
 
-    Options = New Structure;
-    Options.Insert("conn", Connection);
-    Options.Insert("str", Истина);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "GetLog", Options);
+    Result = OPI_TCP.GetLog(Connection, True);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "TCP", "GetLog", "Client, AsString", ClientLogFile);
 
@@ -1165,20 +901,13 @@ EndProcedure
 Procedure TCP_Extended_GetDataOfNextTimeout(FunctionParameters)
 
     Port         = 9876;
-    Options = New Structure;
-    Options.Insert("port", Port);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "StartServer", Options);
+    ServerObject = OPI_TCP.StartServer(Port);
 
     If Not OPI_TCP.IsServerObject(ServerObject) Then
         Raise OPI_Tools.JSONString(ServerObject);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-    Options.Insert("tout", 300);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "GetNextConnectionData", Options);
+    Result = OPI_TCP.GetNextConnectionData(ServerObject, 300);
 
     // END
 
@@ -1191,11 +920,7 @@ Procedure TCP_Extended_OperationWithoutStart(FunctionParameters)
 
     ServerObject = OPI_AddIns.GetAddIn(OPI_TCP.AddInName());
 
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-    Options.Insert("tout", 300);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "GetNextConnectionData", Options);
+    Result = OPI_TCP.GetNextConnectionData(ServerObject, 300);
 
     // END
 
@@ -1213,21 +938,14 @@ Procedure TCP_Extended_GetLogOnServerStart(FunctionParameters)
     Options.Insert("path", LogFile);
 
     LoggingSettings = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "GetLoggingSettings", Options);
-    Options = New Structure;
-    Options.Insert("port", Port);
-    Options.Insert("log", LoggingSettings);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "StartServer", Options);
+    ServerObject    = OPI_TCP.StartServer(Port, , LoggingSettings);
 
     If Not OPI_TCP.IsServerObject(ServerObject) Then
         Raise OPI_Tools.JSONString(ServerObject);
     EndIf;
 
     ConnectionAddress = "127.0.0.1:9876";
-    Options = New Structure;
-    Options.Insert("address", ConnectionAddress);
-
-    ClientObject = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CreateConnection", Options);
+    ClientObject      = OPI_TCP.CreateConnection(ConnectionAddress);
 
     If Not OPI_TCP.IsClientObject(ClientObject) Then
         Raise OPI_Tools.JSONString(ClientObject);
@@ -1237,10 +955,7 @@ Procedure TCP_Extended_GetLogOnServerStart(FunctionParameters)
     OPI_TCP.SendLine(ClientObject, Message + Chars.LF);
     OPI_TCP.GetNextConnectionData(ServerObject, 5000);
 
-    Options = New Structure;
-    Options.Insert("conn", ServerObject);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "GetLog", Options);
+    Result = OPI_TCP.GetLog(ServerObject);
 
     // END
 
@@ -1254,29 +969,19 @@ Procedure TCP_Extended_ReadTimeout(FunctionParameters)
 
     Port              = 9876;
     ConnectionAddress = "127.0.0.1:9876";
-    Options = New Structure;
-    Options.Insert("port", Port);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "StartServer", Options);
+    ServerObject      = OPI_TCP.StartServer(Port);
 
     If Not OPI_TCP.IsServerObject(ServerObject) Then
         Raise OPI_Tools.JSONString(ServerObject);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("address", ConnectionAddress);
-
-    ClientObject = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CreateConnection", Options);
+    ClientObject = OPI_TCP.CreateConnection(ConnectionAddress);
 
     If Not OPI_TCP.IsClientObject(ClientObject) Then
         Raise OPI_Tools.JSONString(ClientObject);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("tcp", ClientObject);
-    Options.Insert("timeout", 300);
-
-    Data = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "ReadBinaryData", Options);
+    Data = OPI_TCP.ReadBinaryData(ClientObject, , , 300);
 
     Result                              = New Map;
     Result.Insert("result", Data.Size() = 0);
@@ -1295,10 +1000,7 @@ Procedure TCP_Extended_OperationWithoutConnection(FunctionParameters)
     Data         = GetBinaryDataFromString("x");
 
     OPI_TCP.SendBinaryData(ClientObject, Data, 300);
-    Options = New Structure;
-    Options.Insert("tcp", ClientObject);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "GetLastError", Options);
+    Result = OPI_TCP.GetLastError(ClientObject);
 
     // END
 
@@ -1317,20 +1019,13 @@ Procedure TCP_Extended_GetLogOnConnectionOpening(FunctionParameters)
     Options.Insert("path", LogFile);
 
     LoggingSettings = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "GetLoggingSettings", Options);
-    Options = New Structure;
-    Options.Insert("port", Port);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "StartServer", Options);
+    ServerObject      = OPI_TCP.StartServer(Port);
 
     If Not OPI_TCP.IsServerObject(ServerObject) Then
         Raise OPI_Tools.JSONString(ServerObject);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("address", ConnectionAddress);
-    Options.Insert("log", LoggingSettings);
-
-    ClientObject = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CreateConnection", Options);
+    ClientObject = OPI_TCP.CreateConnection(ConnectionAddress, , , LoggingSettings);
 
     If Not OPI_TCP.IsClientObject(ClientObject) Then
         Raise OPI_Tools.JSONString(ClientObject);
@@ -1340,10 +1035,7 @@ Procedure TCP_Extended_GetLogOnConnectionOpening(FunctionParameters)
     OPI_TCP.SendLine(ClientObject, Message + Chars.LF);
     OPI_TCP.GetNextConnectionData(ServerObject, 5000);
 
-    Options = New Structure;
-    Options.Insert("conn", ClientObject);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "GetLog", Options);
+    Result = OPI_TCP.GetLog(ClientObject);
 
     // END
 
@@ -1362,16 +1054,10 @@ Procedure TCP_Extended_JanxCollectionExchange(FunctionParameters)
     JanxData = OPI_TestDataRetrieval.ExecuteTestCLI("janx", "SerializeData", Options);
 
     LaunchPort   = 9879;
-    Options = New Structure;
-    Options.Insert("port", LaunchPort);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "StartServer", Options);
+    ServerObject = OPI_TCP.StartServer(LaunchPort);
 
     ConnectionAddress = "127.0.0.1:9879";
-    Options = New Structure;
-    Options.Insert("address", ConnectionAddress);
-
-    ClientObject = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "CreateConnection", Options);
+    ClientObject      = OPI_TCP.CreateConnection(ConnectionAddress);
 
     If Not OPI_TCP.IsClientObject(ClientObject) Then
         Raise OPI_Tools.JSONString(ClientObject);
@@ -1379,20 +1065,12 @@ Procedure TCP_Extended_JanxCollectionExchange(FunctionParameters)
 
     OPI_TCP.SendBinaryData(ClientObject, JanxData);
 
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-    Options.Insert("tout", 5000);
-
-    NextMessage = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "GetNextConnectionData", Options);
+    NextMessage  = OPI_TCP.GetNextConnectionData(ServerObject, 5000);
     ConnectionID = NextMessage["connectionId"];
 
     OPI_TCP.SendData(ServerObject, ConnectionID, NextMessage["message"]);
 
-    Options = New Structure;
-    Options.Insert("tcp", ClientObject);
-    Options.Insert("timeout", 5000);
-
-    ClientResponse = OPI_TestDataRetrieval.ExecuteTestCLI("tcp", "ReadBinaryData", Options);
+    ClientResponse = OPI_TCP.ReadBinaryData(ClientObject, , , 5000);
     Options = New Structure;
     Options.Insert("data", ClientResponse);
 

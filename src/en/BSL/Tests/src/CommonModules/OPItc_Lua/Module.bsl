@@ -170,19 +170,13 @@ EndProcedure
 
 Procedure Lua_CreateVM()
 
-    Options = New Structure;
-    Options.Insert("ver", "Lua54");
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "CreateVM", Options);
+    Result = OPI_Lua.CreateVM("Lua54");
 
     // END
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "Lua", "CreateVM");
 
-    Options = New Structure;
-    Options.Insert("ver", "LuaJIT");
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "CreateVM", Options);
+    Result = OPI_Lua.CreateVM("LuaJIT");
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "Lua", "CreateVM", "LuaJIT");
 
@@ -190,20 +184,14 @@ EndProcedure
 
 Procedure Lua_Restart()
 
-    Options = New Structure;
-    Options.Insert("ver", "Lua54");
-
-    Lua = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "CreateVM", Options);
+    Lua = OPI_Lua.CreateVM("Lua54");
 
     OPI_Lua.AttachPackageFromString(Lua, "tmp_pkg", "local M = {} function M.ping() return ""pong"" end return M"); // SKIP
     OPI_Lua.Restart(Lua);
 
     // END
 
-    Options = New Structure;
-    Options.Insert("lua", Lua);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "GetPackagesList", Options);
+    Result = OPI_Lua.GetPackagesList(Lua);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "Lua", "Restart");
 
@@ -211,24 +199,15 @@ EndProcedure
 
 Procedure Lua_IsVM()
 
-    Options = New Structure;
-    Options.Insert("ver", "Lua54");
+    Lua = OPI_Lua.CreateVM("Lua54");
 
-    Lua = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "CreateVM", Options);
-
-    Options = New Structure;
-    Options.Insert("value", Lua);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "IsVM", Options);
+    Result = OPI_Lua.IsVM(Lua);
 
     // END
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "Lua", "IsVM");
 
-    Options = New Structure;
-    Options.Insert("value", "not a vm");
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "IsVM", Options);
+    Result = OPI_Lua.IsVM("not a vm");
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "Lua", "IsVM", "False");
 
@@ -236,11 +215,7 @@ EndProcedure
 
 Procedure Lua_ExecuteCodeFromString()
 
-    Options = New Structure;
-    Options.Insert("lua", "Lua54");
-    Options.Insert("code", "return 42");
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "ExecuteCodeFromString", Options);
+    Result = OPI_Lua.ExecuteCodeFromString("Lua54", "return 42");
 
     // END
 
@@ -253,11 +228,7 @@ Procedure Lua_ExecuteCodeFromFile()
     ScriptFile = GetTempFileName("lua");
     GetBinaryDataFromString("return 7").Write(ScriptFile);
 
-    Options = New Structure;
-    Options.Insert("lua", "Lua54");
-    Options.Insert("path", ScriptFile);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "ExecuteCodeFromFile", Options);
+    Result = OPI_Lua.ExecuteCodeFromFile("Lua54", ScriptFile);
 
     // END
 
@@ -269,10 +240,7 @@ EndProcedure
 
 Procedure Lua_CallFunction()
 
-    Options = New Structure;
-    Options.Insert("ver", "Lua54");
-
-    Lua = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "CreateVM", Options);
+    Lua = OPI_Lua.CreateVM("Lua54");
 
     OPI_Lua.ExecuteCodeFromString(Lua, "function add(a, b) return a + b end");
 
@@ -280,12 +248,7 @@ Procedure Lua_CallFunction()
     Parameters.Add(1);
     Parameters.Add(2);
 
-    Options = New Structure;
-    Options.Insert("lua", Lua);
-    Options.Insert("func", "add");
-    Options.Insert("params", Parameters);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "CallFunction", Options);
+    Result = OPI_Lua.CallFunction(Lua, "add", Parameters);
 
     // END
 
@@ -429,28 +392,17 @@ Procedure Lua_GetLog()
 
     LoggingSettings = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "GetLoggingSettings", Options);
 
-    Options = New Structure;
-    Options.Insert("ver", "Lua54");
-    Options.Insert("log", LoggingSettings);
-
-    Lua = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "CreateVM", Options);
+    Lua = OPI_Lua.CreateVM("Lua54", LoggingSettings);
 
     OPI_Lua.ExecuteCodeFromString(Lua, "return 1");
 
-    Options = New Structure;
-    Options.Insert("vm", Lua);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "GetLog", Options);
+    Result = OPI_Lua.GetLog(Lua);
 
     // END
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "Lua", "GetLog", , LogFile);
 
-    Options = New Structure;
-    Options.Insert("vm", Lua);
-    Options.Insert("str", Истина);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "GetLog", Options);
+    Result = OPI_Lua.GetLog(Lua, True);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "Lua", "GetLog", "AsString", LogFile);
 
@@ -496,11 +448,7 @@ Procedure Lua_ExecuteBytecode()
     Options.Insert("code", "return 11");
 
     Bytecode = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "CompileCodeFromString", Options);
-    Options = New Structure;
-    Options.Insert("lua", "Lua54");
-    Options.Insert("code", Bytecode);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "ExecuteBytecode", Options);
+    Result   = OPI_Lua.ExecuteBytecode("Lua54", Bytecode);
 
     // END
 
@@ -521,11 +469,7 @@ Procedure Lua_ExecuteBytecodeFromFile()
     Bytecode = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "CompileCodeFromFile", Options);
     Bytecode.Write(BytecodeFile);
 
-    Options = New Structure;
-    Options.Insert("lua", "Lua54");
-    Options.Insert("path", BytecodeFile);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "ExecuteBytecodeFromFile", Options);
+    Result = OPI_Lua.ExecuteBytecodeFromFile("Lua54", BytecodeFile);
 
     // END
 
@@ -667,20 +611,13 @@ EndProcedure
 
 Procedure Lua_SetGlobalVariable()
 
-    Options = New Structure;
-    Options.Insert("ver", "Lua54");
-
-    Lua = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "CreateVM", Options);
+    Lua = OPI_Lua.CreateVM("Lua54");
 
     Original = 99;
 
     OPI_Lua.SetGlobalVariable(Lua, "test_var", Original);
 
-    Options = New Structure;
-    Options.Insert("lua", Lua);
-    Options.Insert("name", "test_var");
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "GetGlobalVariable", Options);
+    Result = OPI_Lua.GetGlobalVariable(Lua, "test_var");
 
     // END
 
@@ -688,65 +625,38 @@ Procedure Lua_SetGlobalVariable()
 
     Original = "lua-text";
     OPI_Lua.SetGlobalVariable(Lua, "test_var", Original);
-    Options = New Structure;
-    Options.Insert("lua", Lua);
-    Options.Insert("name", "test_var");
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "GetGlobalVariable", Options);
+    Result   = OPI_Lua.GetGlobalVariable(Lua, "test_var");
     OPI_TestDataRetrieval.ProcessCLI(Result, "Lua", "SetGlobalVariable", "String", Original);
 
     Original = True;
     OPI_Lua.SetGlobalVariable(Lua, "test_var", Original);
-    Options = New Structure;
-    Options.Insert("lua", Lua);
-    Options.Insert("name", "test_var");
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "GetGlobalVariable", Options);
+    Result   = OPI_Lua.GetGlobalVariable(Lua, "test_var");
     OPI_TestDataRetrieval.ProcessCLI(Result, "Lua", "SetGlobalVariable", "Boolean", Original);
 
     Original = GetBinaryDataFromString("binary-payload", "UTF-8");
     OPI_Lua.SetGlobalVariable(Lua, "test_var", Original);
-    Options = New Structure;
-    Options.Insert("lua", Lua);
-    Options.Insert("name", "test_var");
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "GetGlobalVariable", Options);
+    Result   = OPI_Lua.GetGlobalVariable(Lua, "test_var");
     OPI_TestDataRetrieval.ProcessCLI(Result, "Lua", "SetGlobalVariable", "BinaryOne", Original);
 
     Original = OPI_TestDataRetrieval.GetJanxTestCollection("LuaComplexData");
     OPI_Lua.SetGlobalVariable(Lua, "test_var", Original);
-    Options = New Structure;
-    Options.Insert("lua", Lua);
-    Options.Insert("name", "test_var");
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "GetGlobalVariable", Options);
+    Result   = OPI_Lua.GetGlobalVariable(Lua, "test_var");
     OPI_TestDataRetrieval.ProcessCLI(Result, "Lua", "SetGlobalVariable", "ComplexData", Original);
 
     Original = OPI_TestDataRetrieval.GetJanxTestCollection("LuaMixedArray");
     OPI_Lua.SetGlobalVariable(Lua, "test_var", Original);
-    Options = New Structure;
-    Options.Insert("lua", Lua);
-    Options.Insert("name", "test_var");
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "GetGlobalVariable", Options);
+    Result   = OPI_Lua.GetGlobalVariable(Lua, "test_var");
     OPI_TestDataRetrieval.ProcessCLI(Result, "Lua", "SetGlobalVariable", "MixedArray", Original);
 
 EndProcedure
 
 Procedure Lua_GetGlobalVariable()
 
-    Options = New Structure;
-    Options.Insert("ver", "Lua54");
-
-    Lua = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "CreateVM", Options);
+    Lua = OPI_Lua.CreateVM("Lua54");
 
     OPI_Lua.SetGlobalVariable(Lua, "test_var", 99);
 
-    Options = New Structure;
-    Options.Insert("lua", Lua);
-    Options.Insert("name", "test_var");
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "GetGlobalVariable", Options);
+    Result = OPI_Lua.GetGlobalVariable(Lua, "test_var");
 
     // END
 
@@ -756,10 +666,7 @@ EndProcedure
 
 Procedure Lua_AttachPackageFromString()
 
-    Options = New Structure;
-    Options.Insert("ver", "Lua54");
-
-    Lua = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "CreateVM", Options);
+    Lua = OPI_Lua.CreateVM("Lua54");
 
     OPI_Lua.AttachPackageFromString(Lua, "calc", "local M = {} function M.double(x) return x * 2 end return M");
 
@@ -768,12 +675,7 @@ Procedure Lua_AttachPackageFromString()
     Parameters = New Array;
     Parameters.Add(5);
 
-    Options = New Structure;
-    Options.Insert("lua", Lua);
-    Options.Insert("func", "calc.double");
-    Options.Insert("params", Parameters);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "CallFunction", Options);
+    Result = OPI_Lua.CallFunction(Lua, "calc.double", Parameters);
 
     // END
 
@@ -786,10 +688,7 @@ Procedure Lua_AttachPackageFromFile()
     PackageFile = GetTempFileName("lua");
     GetBinaryDataFromString("local M = {} function M.triple(x) return x * 3 end return M").Write(PackageFile);
 
-    Options = New Structure;
-    Options.Insert("ver", "Lua54");
-
-    Lua = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "CreateVM", Options);
+    Lua = OPI_Lua.CreateVM("Lua54");
 
     OPI_Lua.AttachPackageFromFile(Lua, "calc_file", PackageFile);
 
@@ -798,12 +697,7 @@ Procedure Lua_AttachPackageFromFile()
     Parameters = New Array;
     Parameters.Add(4);
 
-    Options = New Structure;
-    Options.Insert("lua", Lua);
-    Options.Insert("func", "calc_file.triple");
-    Options.Insert("params", Parameters);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "CallFunction", Options);
+    Result = OPI_Lua.CallFunction(Lua, "calc_file.triple", Parameters);
 
     // END
 
@@ -815,18 +709,12 @@ EndProcedure
 
 Procedure Lua_GetPackagesList()
 
-    Options = New Structure;
-    Options.Insert("ver", "Lua54");
-
-    Lua = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "CreateVM", Options);
+    Lua = OPI_Lua.CreateVM("Lua54");
 
     OPI_Lua.AttachPackageFromString(Lua, "alpha", "local M = {} function M.one() return 1 end return M");
     OPI_Lua.AttachPackageFromString(Lua, "beta" , "local M = {} function M.two() return 2 end return M");
 
-    Options = New Structure;
-    Options.Insert("lua", Lua);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "GetPackagesList", Options);
+    Result = OPI_Lua.GetPackagesList(Lua);
 
     // END
 
@@ -849,10 +737,7 @@ EndProcedure
 
 Procedure Lua_Extended_GetLogWithoutInitialization()
 
-    Options = New Structure;
-    Options.Insert("ver", "Lua54");
-
-    AddIn = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "CreateVM", Options);
+    AddIn  = OPI_Lua.CreateVM("Lua54");
     Result = OPI_AddIns.DesrializeJanx(AddIn.GetLogs(10));
 
     // END
@@ -866,11 +751,7 @@ Procedure Lua_Extended_GetLogOnExecution()
     LogFile         = GetTempFileName("txt");
     LoggingSettings = OPI_AddIns.GetLoggingSettings(True, 100, LogFile);
 
-    Options = New Structure;
-    Options.Insert("ver", "Lua54");
-    Options.Insert("log", LoggingSettings);
-
-    Lua = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "CreateVM", Options);
+    Lua = OPI_Lua.CreateVM("Lua54", LoggingSettings);
 
     OPI_Lua.ExecuteCodeFromString(Lua, "return 1");
 
@@ -884,10 +765,7 @@ EndProcedure
 
 Procedure Lua_Extended_PassComplexData()
 
-    Options = New Structure;
-    Options.Insert("ver", "Lua54");
-
-    Lua = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "CreateVM", Options);
+    Lua = OPI_Lua.CreateVM("Lua54");
 
     OPI_Lua.ExecuteCodeFromString(Lua, "function echo(v) return v end");
 
@@ -896,12 +774,7 @@ Procedure Lua_Extended_PassComplexData()
     Parameters = New Array;
     Parameters.Add(Original);
 
-    Options = New Structure;
-    Options.Insert("lua", Lua);
-    Options.Insert("func", "echo");
-    Options.Insert("params", Parameters);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "CallFunction", Options);
+    Result = OPI_Lua.CallFunction(Lua, "echo", Parameters);
 
     // END
 
@@ -911,10 +784,7 @@ EndProcedure
 
 Procedure Lua_Extended_PassArrayOfMixedTypes()
 
-    Options = New Structure;
-    Options.Insert("ver", "Lua54");
-
-    Lua = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "CreateVM", Options);
+    Lua = OPI_Lua.CreateVM("Lua54");
 
     OPI_Lua.ExecuteCodeFromString(Lua, "function echo(v) return v end");
 
@@ -923,12 +793,7 @@ Procedure Lua_Extended_PassArrayOfMixedTypes()
     Parameters = New Array;
     Parameters.Add(Original);
 
-    Options = New Structure;
-    Options.Insert("lua", Lua);
-    Options.Insert("func", "echo");
-    Options.Insert("params", Parameters);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("lua", "CallFunction", Options);
+    Result = OPI_Lua.CallFunction(Lua, "echo", Parameters);
 
     // END
 

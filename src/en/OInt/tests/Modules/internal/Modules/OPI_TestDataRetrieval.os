@@ -18676,6 +18676,16 @@ Function GetCLIFormedValue(Val Value, Val Embedded = False, AddOptions = "")
     CurrentTypeString = String(CurrentType);
     Cover             = False;
 
+    If Embedded
+        And (CurrentType           = Type("Structure") Or CurrentType = Type("Map"))
+        And Value.Count()          = 1
+        And ((CurrentType          = Type("Structure") And Value.Property("BYTES"))
+        Or (CurrentType            = Type("Map") And Value.Get("BYTES") <> Undefined))
+        And TypeOf(Value["BYTES"]) = Type("BinaryData") Then
+
+        Return New Structure("BYTES", GetBase64StringFromBinaryData(Value["BYTES"]));
+    EndIf;
+
     If CurrentType = Type("Number") Then
 
         If Not Embedded Then
@@ -18774,15 +18784,17 @@ Function GetCLIFormedValue(Val Value, Val Embedded = False, AddOptions = "")
 
     ElsIf CurrentType = Type("BinaryData") Then
 
-        // BSLLS:MissingTemporaryFileDeletion-off
-
-        //@skip-check missing-temporary-file-deletion
-        TFN = GetTempFileName();
-        Value.Write(TFN);
-        Value = TFN;
-        Cover = Not Embedded;
-
-        // BSLLS:MissingTemporaryFileDeletion-on
+        If Embedded Then
+            Value = "BASE64:" + GetBase64StringFromBinaryData(Value);
+        Else
+            // BSLLS:MissingTemporaryFileDeletion-off
+            //@skip-check missing-temporary-file-deletion
+            TFN   = GetTempFileName();
+            Value.Write(TFN);
+            Value = TFN;
+            Cover = True;
+            // BSLLS:MissingTemporaryFileDeletion-on
+        EndIf;
 
     ElsIf StrStartsWith(CurrentTypeString, "AddIn") Then
 

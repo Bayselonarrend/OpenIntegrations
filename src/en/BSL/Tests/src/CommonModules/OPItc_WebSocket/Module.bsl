@@ -195,10 +195,7 @@ Procedure WebSocket_CreateConnection(FunctionParameters)
     Headers.Insert("X-Trace-Id", "OPI-WS-TEST");
 
     If NeedTls Then
-        Options = New Structure;
-        Options.Insert("trust", Истина);
-
-        TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetTlsSettings", Options);
+        TLSSettings = OPI_WebSocket.GetTlsSettings(True);
     EndIf;
 
     If NeedProxy Then
@@ -218,13 +215,7 @@ Procedure WebSocket_CreateConnection(FunctionParameters)
 
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("address", Address);
-    Options.Insert("tls", TLSSettings);
-    Options.Insert("proxy", ProxySettings);
-    Options.Insert("headers", Headers);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "CreateConnection", Options);
+    Result = OPI_WebSocket.CreateConnection(Address, TLSSettings, ProxySettings, Headers);
 
     // END
 
@@ -257,10 +248,7 @@ Procedure WebSocket_CloseConnection(FunctionParameters)
     Headers.Insert("X-Trace-Id", "OPI-WS-TEST");
 
     If NeedTls Then
-        Options = New Structure;
-        Options.Insert("trust", Истина);
-
-        TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetTlsSettings", Options);
+        TLSSettings = OPI_WebSocket.GetTlsSettings(True);
     EndIf;
 
     If NeedProxy Then
@@ -280,21 +268,12 @@ Procedure WebSocket_CloseConnection(FunctionParameters)
 
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("address", Address);
-    Options.Insert("tls", TLSSettings);
-    Options.Insert("proxy", ProxySettings);
-    Options.Insert("headers", Headers);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "CreateConnection", Options);
+    Connection = OPI_WebSocket.CreateConnection(Address, TLSSettings, ProxySettings, Headers);
 
     OPI_TestDataRetrieval.ProcessCLI(Connection, "WebSocket", "CloseConnection", "Openning, " + Postfix); // SKIP
 
     If OPI_WebSocket.IsClientObject(Connection) Then
-        Options = New Structure;
-        Options.Insert("conn", Connection);
-
-        Result = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "CloseConnection", Options);
+        Result = OPI_WebSocket.CloseConnection(Connection);
     Else
         Result = Connection;
     EndIf;
@@ -323,10 +302,7 @@ Procedure WebSocket_SendPing(FunctionParameters)
     Headers.Insert("X-Trace-Id", "OPI-WS-TEST");
 
     If NeedTls Then
-        Options = New Structure;
-        Options.Insert("trust", Истина);
-
-        TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetTlsSettings", Options);
+        TLSSettings = OPI_WebSocket.GetTlsSettings(True);
     EndIf;
 
     If NeedProxy Then
@@ -346,20 +322,11 @@ Procedure WebSocket_SendPing(FunctionParameters)
 
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("address", Address);
-    Options.Insert("tls", TLSSettings);
-    Options.Insert("proxy", ProxySettings);
-    Options.Insert("headers", Headers);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "CreateConnection", Options);
+    Connection = OPI_WebSocket.CreateConnection(Address, TLSSettings, ProxySettings, Headers);
 
     If OPI_WebSocket.IsClientObject(Connection) Then
 
-        Options = New Structure;
-        Options.Insert("conn", Connection);
-
-        Result = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "SendPing", Options);
+        Result = OPI_WebSocket.SendPing(Connection);
 
         // Skipping all responses from the server until the last one
         While True Do
@@ -413,10 +380,7 @@ Procedure WebSocket_SendPong(FunctionParameters)
     Headers.Insert("X-Trace-Id", "OPI-WS-TEST");
 
     If NeedTls Then
-        Options = New Structure;
-        Options.Insert("trust", Истина);
-
-        TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetTlsSettings", Options);
+        TLSSettings = OPI_WebSocket.GetTlsSettings(True);
     EndIf;
 
     If NeedProxy Then
@@ -436,19 +400,10 @@ Procedure WebSocket_SendPong(FunctionParameters)
 
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("address", Address);
-    Options.Insert("tls", TLSSettings);
-    Options.Insert("proxy", ProxySettings);
-    Options.Insert("headers", Headers);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "CreateConnection", Options);
+    Connection = OPI_WebSocket.CreateConnection(Address, TLSSettings, ProxySettings, Headers);
 
     If OPI_WebSocket.IsClientObject(Connection) Then
-        Options = New Structure;
-        Options.Insert("conn", Connection);
-
-        Result = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "SendPong", Options);
+        Result = OPI_WebSocket.SendPong(Connection);
     Else
         Result = Connection;
     EndIf;
@@ -483,10 +438,7 @@ Procedure WebSocket_GetMessage(FunctionParameters)
     Headers.Insert("X-Trace-Id", "OPI-WS-TEST");
 
     If NeedTls Then
-        Options = New Structure;
-        Options.Insert("trust", Истина);
-
-        TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetTlsSettings", Options);
+        TLSSettings = OPI_WebSocket.GetTlsSettings(True);
     EndIf;
 
     If NeedProxy Then
@@ -506,24 +458,14 @@ Procedure WebSocket_GetMessage(FunctionParameters)
 
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("address", Address);
-    Options.Insert("tls", TLSSettings);
-    Options.Insert("proxy", ProxySettings);
-    Options.Insert("headers", Headers);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "CreateConnection", Options);
+    Connection = OPI_WebSocket.CreateConnection(Address, TLSSettings, ProxySettings, Headers);
 
     Message = "echo-text-" + Format(CurrentDate(), "DF=yyyyMMddhhmmss");
 
     If OPI_WebSocket.IsClientObject(Connection) Then
 
         // Sending a message to the ECHO server
-        Options = New Structure;
-        Options.Insert("conn", Connection);
-        Options.Insert("text", Message);
-
-        Sending = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "SendTextMessage", Options);
+        Sending = OPI_WebSocket.SendTextMessage(Connection, Message);
 
         OPI_TestDataRetrieval.ProcessCLI(Sending, "WebSocket", "GetMessage", "Sending, " + Postfix); // SKIP
 
@@ -574,10 +516,7 @@ Procedure WebSocket_SendTextMessage(FunctionParameters)
     Headers.Insert("X-Trace-Id", "OPI-WS-TEST");
 
     If NeedTls Then
-        Options = New Structure;
-        Options.Insert("trust", Истина);
-
-        TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetTlsSettings", Options);
+        TLSSettings = OPI_WebSocket.GetTlsSettings(True);
     EndIf;
 
     If NeedProxy Then
@@ -597,22 +536,12 @@ Procedure WebSocket_SendTextMessage(FunctionParameters)
 
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("address", Address);
-    Options.Insert("tls", TLSSettings);
-    Options.Insert("proxy", ProxySettings);
-    Options.Insert("headers", Headers);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "CreateConnection", Options);
+    Connection = OPI_WebSocket.CreateConnection(Address, TLSSettings, ProxySettings, Headers);
 
     Message = "echo-text-" + Format(CurrentDate(), "DF=yyyyMMddhhmmss");
 
     If OPI_WebSocket.IsClientObject(Connection) Then
-        Options = New Structure;
-        Options.Insert("conn", Connection);
-        Options.Insert("text", Message);
-
-        Result = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "SendTextMessage", Options);
+        Result = OPI_WebSocket.SendTextMessage(Connection, Message);
     Else
         Result = Connection;
     EndIf;
@@ -661,10 +590,7 @@ Procedure WebSocket_SendBinaryMessage(FunctionParameters)
     Headers.Insert("X-Trace-Id", "OPI-WS-TEST");
 
     If NeedTls Then
-        Options = New Structure;
-        Options.Insert("trust", Истина);
-
-        TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetTlsSettings", Options);
+        TLSSettings = OPI_WebSocket.GetTlsSettings(True);
     EndIf;
 
     If NeedProxy Then
@@ -684,23 +610,13 @@ Procedure WebSocket_SendBinaryMessage(FunctionParameters)
 
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("address", Address);
-    Options.Insert("tls", TLSSettings);
-    Options.Insert("proxy", ProxySettings);
-    Options.Insert("headers", Headers);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "CreateConnection", Options);
+    Connection = OPI_WebSocket.CreateConnection(Address, TLSSettings, ProxySettings, Headers);
 
     SourceLine = "binary-message-" + Format(CurrentDate(), "DF=yyyyMMddhhmmss");
     Data = GetBinaryDataFromString(SourceLine);
 
     If OPI_WebSocket.IsClientObject(Connection) Then
-        Options = New Structure;
-        Options.Insert("conn", Connection);
-        Options.Insert("data", Data);
-
-        Result = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "SendBinaryMessage", Options);
+        Result = OPI_WebSocket.SendBinaryMessage(Connection, Data);
     Else
         Result = Connection;
     EndIf;
@@ -730,10 +646,7 @@ EndProcedure
 
 Procedure WebSocket_GetTlsSettings(FunctionParameters)
 
-    Options = New Structure;
-    Options.Insert("trust", Истина);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetTlsSettings", Options);
+    Result = OPI_WebSocket.GetTlsSettings(True);
 
     // END
 
@@ -782,10 +695,7 @@ Procedure WebSocket_GetClientLog(FunctionParameters)
     NeedTls   = FunctionParameters["TLS"]; // SKIP
 
     If NeedTls Then
-        Options = New Structure;
-        Options.Insert("trust", Истина);
-
-        TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetTlsSettings", Options);
+        TLSSettings = OPI_WebSocket.GetTlsSettings(True);
     EndIf;
 
     If NeedProxy Then
@@ -812,34 +722,20 @@ Procedure WebSocket_GetClientLog(FunctionParameters)
     Options.Insert("path", LogFile);
 
     LoggingSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetLoggingSettings", Options);
-    Options = New Structure;
-    Options.Insert("address", Address);
-    Options.Insert("tls", TLSSettings);
-    Options.Insert("proxy", ProxySettings);
-    Options.Insert("headers", Неопределено);
-    Options.Insert("log", LoggingSettings);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "CreateConnection", Options);
+    Connection      = OPI_WebSocket.CreateConnection(Address, TLSSettings, ProxySettings, Undefined, LoggingSettings);
     OPI_Tools.Pause(1); // SKIP
 
     If Not OPI_WebSocket.IsClientObject(Connection) Then
         Raise OPI_Tools.JSONString(Connection);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("srv", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetLog", Options);
+    Result = OPI_WebSocket.GetLog(Connection);
 
     // END
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "WebSocket", "GetLog", , LogFile);
 
-    Options = New Structure;
-    Options.Insert("srv", Connection);
-    Options.Insert("str", Истина);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetLog", Options);
+    Result = OPI_WebSocket.GetLog(Connection, True);
     OPI_TestDataRetrieval.ProcessCLI(Result, "WebSocket", "GetLog", "AsString", LogFile);
 
     OPI_WebSocket.CloseConnection(Connection);
@@ -866,10 +762,7 @@ Procedure WebSocket_IsClientObject(FunctionParameters)
     Headers.Insert("X-Trace-Id", "OPI-WS-TEST");
 
     If NeedTls Then
-        Options = New Structure;
-        Options.Insert("trust", Истина);
-
-        TLSSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetTlsSettings", Options);
+        TLSSettings = OPI_WebSocket.GetTlsSettings(True);
     EndIf;
 
     If NeedProxy Then
@@ -889,26 +782,14 @@ Procedure WebSocket_IsClientObject(FunctionParameters)
 
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("address", Address);
-    Options.Insert("tls", TLSSettings);
-    Options.Insert("proxy", ProxySettings);
-    Options.Insert("headers", Headers);
-
-    Connection = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "CreateConnection", Options);
-    Options = New Structure;
-    Options.Insert("value", Connection);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "IsClientObject", Options);
+    Connection = OPI_WebSocket.CreateConnection(Address, TLSSettings, ProxySettings, Headers);
+    Result     = OPI_WebSocket.IsClientObject(Connection);
 
     // END
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "WebSocket", "IsClientObject", Postfix);
 
-    Options = New Structure;
-    Options.Insert("value", "not-a-client");
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "IsClientObject", Options);
+    Result = OPI_WebSocket.IsClientObject("not-a-client");
     OPI_TestDataRetrieval.ProcessCLI(Result, "WebSocket", "IsClientObject", "False, " + Postfix);
 
     If OPI_WebSocket.IsClientObject(Result) Then
@@ -922,11 +803,7 @@ Procedure WebSocket_StartServer(FunctionParameters)
     Port     = 9894;
     PoolSize = 10;
 
-    Options = New Structure;
-    Options.Insert("port", Port);
-    Options.Insert("psize", PoolSize);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "StartServer", Options);
+    Result = OPI_WebSocket.StartServer(Port, PoolSize);
 
     // END
 
@@ -939,32 +816,20 @@ EndProcedure
 Procedure WebSocket_StopServer(FunctionParameters)
 
     Port         = 9894;
-    Options = New Structure;
-    Options.Insert("port", Port);
+    ServerObject = OPI_WebSocket.StartServer(Port);
 
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "StartServer", Options);
-
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "StopServer", Options);
+    Result = OPI_WebSocket.StopServer(ServerObject);
 
     // END
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "WebSocket", "StopServer");
 
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-
-    ListResult = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetConnectionList", Options);
+    ListResult = OPI_WebSocket.GetConnectionList(ServerObject);
 
     OPI_TestDataRetrieval.ProcessCLI(ListResult, "WebSocket", "StopServer", "List");
 
     Address      = "ws://127.0.0.1:9894";
-    Options = New Structure;
-    Options.Insert("address", Address);
-
-    ClientObject = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "CreateConnection", Options);
+    ClientObject = OPI_WebSocket.CreateConnection(Address);
 
     OPI_TestDataRetrieval.ProcessCLI(ClientObject, "WebSocket", "StopServer", "Connection");
 
@@ -974,17 +839,11 @@ Procedure WebSocket_GetNextConnectionData(FunctionParameters)
 
     // Server start
     LaunchPort = 9894;
-    Options = New Structure;
-    Options.Insert("port", LaunchPort);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "StartServer", Options);
+    ServerObject = OPI_WebSocket.StartServer(LaunchPort);
 
     // Client connect to server
     ConnectionAddress = "ws://127.0.0.1:9894";
-    Options = New Structure;
-    Options.Insert("address", ConnectionAddress);
-
-    ClientObject = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "CreateConnection", Options);
+    ClientObject = OPI_WebSocket.CreateConnection(ConnectionAddress);
 
     If Not OPI_WebSocket.IsClientObject(ClientObject) Then
         Raise OPI_Tools.JSONString(ClientObject);
@@ -995,11 +854,7 @@ Procedure WebSocket_GetNextConnectionData(FunctionParameters)
     EndIf;
 
     // Server receive
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-    Options.Insert("tout", 5000);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetNextConnectionData", Options);
+    Result = OPI_WebSocket.GetNextConnectionData(ServerObject, 5000);
 
     // END
 
@@ -1010,11 +865,7 @@ Procedure WebSocket_GetNextConnectionData(FunctionParameters)
     OPI_WebSocket.SendTextMessage(ClientObject, Message);
     OPI_WebSocket.CloseConnection(ClientObject);
 
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-    Options.Insert("tout", 5000);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetNextConnectionData", Options);
+    Result = OPI_WebSocket.GetNextConnectionData(ServerObject, 5000);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "WebSocket", "GetNextConnectionData", "Closed", Message);
 
@@ -1026,17 +877,11 @@ Procedure WebSocket_GetConnectionData(FunctionParameters)
 
     // Server start
     LaunchPort = 9894;
-    Options = New Structure;
-    Options.Insert("port", LaunchPort);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "StartServer", Options);
+    ServerObject = OPI_WebSocket.StartServer(LaunchPort);
 
     // Client connect to server
     ConnectionAddress = "ws://127.0.0.1:9894";
-    Options = New Structure;
-    Options.Insert("address", ConnectionAddress);
-
-    ClientObject = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "CreateConnection", Options);
+    ClientObject = OPI_WebSocket.CreateConnection(ConnectionAddress);
 
     If Not OPI_WebSocket.IsClientObject(ClientObject) Then
         Raise OPI_Tools.JSONString(ClientObject);
@@ -1045,10 +890,7 @@ Procedure WebSocket_GetConnectionData(FunctionParameters)
     OPI_Tools.Pause(1); // SKIP
 
     // Getting a list of active connections on the server
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-
-    ConnectionList = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetConnectionList", Options);
+    ConnectionList = OPI_WebSocket.GetConnectionList(ServerObject);
 
     If Not ConnectionList["result"] Then
         Raise OPI_Tools.JSONString(ConnectionList);
@@ -1078,20 +920,12 @@ Procedure WebSocket_GetConnectionData(FunctionParameters)
     OPI_WebSocket.SendTextMessage(ClientObject, CurrentMessage);
     OPI_WebSocket.CloseConnection(ClientObject);
 
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-    Options.Insert("id", ConnectionID);
-    Options.Insert("tout", 5000);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetConnectionData", Options);
+    Result = OPI_WebSocket.GetConnectionData(ServerObject, ConnectionID, 5000);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "WebSocket", "GetConnectionData", "Closed", CurrentMessage);
 
     OPI_WebSocket.GetConnectionData(ServerObject, ConnectionID, 5000);
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetConnectionList", Options);
+    Result = OPI_WebSocket.GetConnectionList(ServerObject);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "WebSocket", "GetConnectionData", "EmptyList");
 
@@ -1103,17 +937,11 @@ Procedure WebSocket_SendData(FunctionParameters)
 
     // Server start
     LaunchPort = 9894;
-    Options = New Structure;
-    Options.Insert("port", LaunchPort);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "StartServer", Options);
+    ServerObject = OPI_WebSocket.StartServer(LaunchPort);
 
     // Client connect to server
     ConnectionAddress = "ws://127.0.0.1:9894";
-    Options = New Structure;
-    Options.Insert("address", ConnectionAddress);
-
-    ClientObject = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "CreateConnection", Options);
+    ClientObject = OPI_WebSocket.CreateConnection(ConnectionAddress);
 
     If Not OPI_WebSocket.IsClientObject(ClientObject) Then
         Raise OPI_Tools.JSONString(ClientObject);
@@ -1124,30 +952,17 @@ Procedure WebSocket_SendData(FunctionParameters)
     OPI_WebSocket.SendTextMessage(ClientObject, Message);
 
     // Receiving the next connection on the server and returning a response
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-    Options.Insert("tout", 5000);
-
-    NextMessage = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetNextConnectionData", Options);
+    NextMessage = OPI_WebSocket.GetNextConnectionData(ServerObject, 5000);
     ConnectionID = NextMessage["connectionId"];
 
     ServerResponse = "Response from server!";
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-    Options.Insert("id", ConnectionID);
-    Options.Insert("data", ServerResponse);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "SendData", Options);
+    Result         = OPI_WebSocket.SendData(ServerObject, ConnectionID, ServerResponse);
 
     // END
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "WebSocket", "SendData");
 
-    Options = New Structure;
-    Options.Insert("conn", ClientObject);
-    Options.Insert("tout", 3000);
-
-    ClientResponse = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetMessage", Options);
+    ClientResponse = OPI_WebSocket.GetMessage(ClientObject, 3000);
 
     OPI_TestDataRetrieval.ProcessCLI(ClientResponse, "WebSocket", "SendData", "Check", ServerResponse);
 
@@ -1160,17 +975,11 @@ Procedure WebSocket_CloseIncomingConnection(FunctionParameters)
 
     // Server start
     LaunchPort = 9894;
-    Options = New Structure;
-    Options.Insert("port", LaunchPort);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "StartServer", Options);
+    ServerObject = OPI_WebSocket.StartServer(LaunchPort);
 
     // Client connect to server
     ConnectionAddress = "ws://127.0.0.1:9894";
-    Options = New Structure;
-    Options.Insert("address", ConnectionAddress);
-
-    ClientObject = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "CreateConnection", Options);
+    ClientObject = OPI_WebSocket.CreateConnection(ConnectionAddress);
 
     If Not OPI_WebSocket.IsClientObject(ClientObject) Then
         Raise OPI_Tools.JSONString(ClientObject);
@@ -1181,37 +990,21 @@ Procedure WebSocket_CloseIncomingConnection(FunctionParameters)
     OPI_WebSocket.SendTextMessage(ClientObject, Message);
 
     // Receiving and closing connection on the server
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-    Options.Insert("tout", 5000);
-
-    FirstMessage = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetNextConnectionData", Options);
+    FirstMessage = OPI_WebSocket.GetNextConnectionData(ServerObject, 5000);
     ConnectionID = FirstMessage["connectionId"];
 
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-    Options.Insert("id", ConnectionID);
-    Options.Insert("rm", Истина);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "CloseIncomingConnection", Options);
+    Result = OPI_WebSocket.CloseIncomingConnection(ServerObject, ConnectionID, True);
 
     // END
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "WebSocket", "CloseIncomingConnection");
 
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetConnectionList", Options);
+    Result = OPI_WebSocket.GetConnectionList(ServerObject);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "WebSocket", "CloseIncomingConnection", "EmptyList");
 
     OPI_WebSocket.SendTextMessage(ClientObject, Message);
-    Options = New Structure;
-    Options.Insert("conn", ClientObject);
-    Options.Insert("text", Message);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "SendTextMessage", Options);
+    Result = OPI_WebSocket.SendTextMessage(ClientObject, Message);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "WebSocket", "CloseIncomingConnection", "SendingToClosed");
 
@@ -1223,22 +1016,13 @@ Procedure WebSocket_GetConnectionList(FunctionParameters)
 
     // Server start
     LaunchPort = 9894;
-    Options = New Structure;
-    Options.Insert("port", LaunchPort);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "StartServer", Options);
+    ServerObject = OPI_WebSocket.StartServer(LaunchPort);
 
     // Creating multiple client connections
     ConnectionAddress = "ws://127.0.0.1:9894";
 
-    Options = New Structure;
-    Options.Insert("address", ConnectionAddress);
-
-    Client1 = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "CreateConnection", Options);
-    Options = New Structure;
-    Options.Insert("address", ConnectionAddress);
-
-    Client2 = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "CreateConnection", Options);
+    Client1 = OPI_WebSocket.CreateConnection(ConnectionAddress);
+    Client2 = OPI_WebSocket.CreateConnection(ConnectionAddress);
 
     If Not OPI_WebSocket.IsClientObject(Client1) Then
         Raise OPI_Tools.JSONString(Client1);
@@ -1249,10 +1033,7 @@ Procedure WebSocket_GetConnectionList(FunctionParameters)
     EndIf;
 
     // Getting a list of active connections on the server
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetConnectionList", Options);
+    Result = OPI_WebSocket.GetConnectionList(ServerObject);
 
     // END
 
@@ -1261,24 +1042,15 @@ Procedure WebSocket_GetConnectionList(FunctionParameters)
     OPI_WebSocket.CloseConnection(Client1);
     OPI_WebSocket.CloseConnection(Client2);
 
-    Options = New Structure;
-    Options.Insert("address", ConnectionAddress);
-
-    Client3 = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "CreateConnection", Options);
-    Options = New Structure;
-    Options.Insert("address", ConnectionAddress);
-
-    Client4 = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "CreateConnection", Options);
+    Client3 = OPI_WebSocket.CreateConnection(ConnectionAddress);
+    Client4 = OPI_WebSocket.CreateConnection(ConnectionAddress);
 
     OPI_WebSocket.SendTextMessage(Client3, "Yo");
 
     OPI_WebSocket.CloseConnection(Client3);
     OPI_WebSocket.CloseConnection(Client4);
 
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetConnectionList", Options);
+    Result = OPI_WebSocket.GetConnectionList(ServerObject);
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "WebSocket", "GetConnectionList", "Closing");
 
@@ -1289,15 +1061,9 @@ EndProcedure
 Procedure WebSocket_IsServerObject(FunctionParameters)
 
     Port = 9894;
-    Options = New Structure;
-    Options.Insert("port", Port);
+    Host = OPI_WebSocket.StartServer(Port);
 
-    Host = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "StartServer", Options);
-
-    Options = New Structure;
-    Options.Insert("value", Host);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "IsServerObject", Options);
+    Result = OPI_WebSocket.IsServerObject(Host);
 
     // END
 
@@ -1305,10 +1071,7 @@ Procedure WebSocket_IsServerObject(FunctionParameters)
 
     OPI_WebSocket.StopServer(Host);
 
-    Options = New Structure;
-    Options.Insert("value", "Not a server");
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "IsServerObject", Options);
+    Result = OPI_WebSocket.IsServerObject("Not a server");
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "WebSocket", "IsServerObject", "False");
 
@@ -1325,18 +1088,11 @@ Procedure WebSocket_GetLog(FunctionParameters)
     Options.Insert("path", LogFile);
 
     LoggingSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetLoggingSettings", Options);
-    Options = New Structure;
-    Options.Insert("port", LaunchPort);
-    Options.Insert("log", LoggingSettings);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "StartServer", Options);
+    ServerObject = OPI_WebSocket.StartServer(LaunchPort, , LoggingSettings);
 
     // Client connect to server
     ConnectionAddress = "ws://127.0.0.1:9894";
-    Options = New Structure;
-    Options.Insert("address", ConnectionAddress);
-
-    ClientObject = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "CreateConnection", Options);
+    ClientObject = OPI_WebSocket.CreateConnection(ConnectionAddress);
     OPI_Tools.Pause(1); // SKIP
 
     If Not OPI_WebSocket.IsClientObject(ClientObject) Then
@@ -1344,20 +1100,13 @@ Procedure WebSocket_GetLog(FunctionParameters)
     EndIf;
 
     // Server log retrieval
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetLog", Options);
+    Result = OPI_WebSocket.GetLog(ServerObject);
 
     // END
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "WebSocket", "GetLog", , LogFile);
 
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-    Options.Insert("str", Истина);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetLog", Options);
+    Result = OPI_WebSocket.GetLog(ServerObject, True);
     OPI_TestDataRetrieval.ProcessCLI(Result, "WebSocket", "GetLog", "AsString", LogFile);
 
     OPI_WebSocket.CloseConnection(ClientObject);
@@ -1400,20 +1149,13 @@ EndProcedure
 Procedure WebSocket_Extended_GetDataOfNextTimeout(FunctionParameters)
 
     Port         = 9893;
-    Options = New Structure;
-    Options.Insert("port", Port);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "StartServer", Options);
+    ServerObject = OPI_WebSocket.StartServer(Port);
 
     If Not OPI_WebSocket.IsServerObject(ServerObject) Then
         Raise OPI_Tools.JSONString(ServerObject);
     EndIf;
 
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-    Options.Insert("tout", 300);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetNextConnectionData", Options);
+    Result = OPI_WebSocket.GetNextConnectionData(ServerObject, 300);
 
     // END
 
@@ -1426,11 +1168,7 @@ Procedure WebSocket_Extended_OperationWithoutStart(FunctionParameters)
 
     ServerObject = OPI_AddIns.GetAddIn(OPI_WebSocket.AddInName());
 
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-    Options.Insert("tout", 300);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetNextConnectionData", Options);
+    Result = OPI_WebSocket.GetNextConnectionData(ServerObject, 300);
 
     // END
 
@@ -1448,21 +1186,14 @@ Procedure WebSocket_Extended_GetLogOnServerStart(FunctionParameters)
     Options.Insert("path", LogFile);
 
     LoggingSettings = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetLoggingSettings", Options);
-    Options = New Structure;
-    Options.Insert("port", Port);
-    Options.Insert("log", LoggingSettings);
-
-    ServerObject = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "StartServer", Options);
+    ServerObject    = OPI_WebSocket.StartServer(Port, , LoggingSettings);
 
     If Not OPI_WebSocket.IsServerObject(ServerObject) Then
         Raise OPI_Tools.JSONString(ServerObject);
     EndIf;
 
     ConnectionAddress = "ws://127.0.0.1:9893";
-    Options = New Structure;
-    Options.Insert("address", ConnectionAddress);
-
-    ClientObject = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "CreateConnection", Options);
+    ClientObject      = OPI_WebSocket.CreateConnection(ConnectionAddress);
 
     If Not OPI_WebSocket.IsClientObject(ClientObject) Then
         Raise OPI_Tools.JSONString(ClientObject);
@@ -1472,10 +1203,7 @@ Procedure WebSocket_Extended_GetLogOnServerStart(FunctionParameters)
     OPI_WebSocket.SendTextMessage(ClientObject, Message);
     OPI_WebSocket.GetNextConnectionData(ServerObject, 5000);
 
-    Options = New Structure;
-    Options.Insert("srv", ServerObject);
-
-    Result = OPI_TestDataRetrieval.ExecuteTestCLI("ws", "GetLog", Options);
+    Result = OPI_WebSocket.GetLog(ServerObject);
 
     // END
 
