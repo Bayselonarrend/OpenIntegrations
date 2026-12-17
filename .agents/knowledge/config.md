@@ -41,6 +41,8 @@
 | `sourceforge` | логин, хост, пути к ключам |
 | `replacements` | замены при конвертации 1С → OneScript |
 
+`local.vrunnerPath` должен указывать на vanessa-runner 2.x (проверена 2.6.1). 3.x не подходит: в ней удалён `--nocacheuse`, а `run enterprise` открывает клиент без запуска тестов. Если vrunner на стенде отсутствует, ставить строго `opm install vanessa-runner@2.6.1`, а не последнюю версию.
+
 ## MCP документации
 
 Справочник методов для сайта собирает `DocsGenerator.os` в `docs/<язык>/mcp/methods.json`. `DocsDeployScript.os` копирует его в статику сборки (`/mcp/methods.json`) и выкладывает исходники сервера из `docs.mcpServerSrc` в `docs.remoteMcpSrc` (`www/mcp-server`).
