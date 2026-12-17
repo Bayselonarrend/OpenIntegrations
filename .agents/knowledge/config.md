@@ -43,6 +43,8 @@
 
 `local.vrunnerPath` должен указывать на vanessa-runner 2.x (проверена 2.6.1). 3.x не подходит: в ней удалён `--nocacheuse`, а `run enterprise` открывает клиент без запуска тестов. Если vrunner на стенде отсутствует, ставить строго `opm install vanessa-runner@2.6.1`, а не последнюю версию.
 
+После установки 2.6.1 в `D:/OneScript/lib/vanessa-runner/src/oscript.cfg` оставить только строку `lib.additional=../oscript_modules`, убрав `lib.system=../oscript_modules`: с заменой системного каталога на OneScript 2.1.0 vrunner падает с `Type is not defined (НастройкиЛогирования)` в logos. Другие пакеты из hub на стенде (`1testrunner`) используют такой же `oscript.cfg`. Переустановка vrunner возвращает исходный файл — правку повторить.
+
 ## MCP документации
 
 Справочник методов для сайта собирает `DocsGenerator.os` в `docs/<язык>/mcp/methods.json`. `DocsDeployScript.os` копирует его в статику сборки (`/mcp/methods.json`) и выкладывает исходники сервера из `docs.mcpServerSrc` в `docs.remoteMcpSrc` (`www/mcp-server`).
