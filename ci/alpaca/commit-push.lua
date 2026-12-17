@@ -29,12 +29,20 @@ for _, path in ipairs(A.lines(indexed)) do
     end
 end
 
-local staged = A.capture({ "git", "diff", "--cached", "--name-only" })
-for _, path in ipairs(A.lines(staged)) do
-    if path ~= "" and path:find("dependencies.log", 1, true) then
-        A.run({ "git", "reset", "-q", "--", path })
-        A.run({ "git", "checkout", "-q", "--", path })
-    end
+-- Local test runs write tracked documentation and new reports, including Unicode paths.
+local C = dofile(A.lib .. "/changes.lua")(A)
+local staged, status = A.capture({ "git", "diff", "--cached", "--no-renames", "--name-only", "-z" })
+assert(status == 0, "Cannot inspect staged paths")
+local exclude = {}
+for path in staged:gmatch("[^%z]+") do
+    if C.generated(path) or path:match("dependencies%.log$") then exclude[#exclude+1] = path end
+end
+if #exclude > 0 then
+    local file = A.temp("generated")
+    A.write(file, table.concat(exclude, "\0") .. "\0")
+    git_exit({ "git", "--literal-pathspecs", "reset", "-q", "--pathspec-from-file=" .. file, "--pathspec-file-nul", "HEAD" })
+    os.remove(file)
+    print("Excluded generated files: " .. #exclude)
 end
 
 local quiet = A.run({ "git", "diff", "--cached", "--quiet" })

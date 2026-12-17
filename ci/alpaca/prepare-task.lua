@@ -195,6 +195,9 @@ end
 sb[#sb + 1] = "Reason: " .. A.env("ALPACA_REASON")
 sb[#sb + 1] = "Cycle: " .. A.env("ALPACA_CYCLE") .. " of " .. A.env("ALPACA_MAX")
 sb[#sb + 1] = "Branch: " .. A.env("ALPACA_BRANCH")
+if mode == "edit" or mode == "confirm" then
+    sb[#sb + 1] = "PR: " .. (prObj and ("#" .. prText) or "none")
+end
 sb[#sb + 1] = ""
 local prompts_bytes = sb_bytes()
 if not minimal then

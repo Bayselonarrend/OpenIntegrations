@@ -283,6 +283,7 @@ return function(A)
             A.sleep(10)
             if os.time() - beat >= 300 then
                 print("T3 Code thread is still running")
+                io.stdout:flush()
                 beat = os.time()
             end
         end
@@ -325,6 +326,7 @@ return function(A)
         end
         argv[#argv + 1] = "--wait"
         print("T3 Code thread: " .. tostring(opts.provider) .. "/" .. tostring(opts.model))
+        io.stdout:flush()
         return T.wait_client(argv, "t3-thread.log")
     end
 

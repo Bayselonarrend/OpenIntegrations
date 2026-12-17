@@ -12,6 +12,11 @@ return function(A, home)
 
     function U.cooldown(message)
         local text = tostring(message or ""):lower()
+        if text:find("cursor agent sdk agent.create failed", 1, true) then return 300 end
+        if text:find("weekly credits", 1, true) then
+            local days, hours = text:match("reset in (%d+) days? and (%d+) hours?")
+            if days then return math.min(604800, math.max(3600, tonumber(days)*86400 + tonumber(hours)*3600)) end
+        end
         if text:find("weekly credits", 1, true)
             or text:find("5-hour usage limit", 1, true)
             or text:find("out of usage", 1, true) then
@@ -49,6 +54,7 @@ return function(A, home)
             A.atomic(path, (A.read(path) or "") .. line .. "\n")
         end
         print("Alpaca metrics " .. line)
+        io.stdout:flush()
     end
     return U
 end

@@ -142,7 +142,19 @@ local function listed_tools()
     return json.array(list)
 end
 
-local counters = { calls = 0, bytes = 0 }
+-- A provider can start without discovering the project MCP. Both transports
+-- dispatch through the same session check, role policy and result queue.
+local localCall = arg[2] == "--call"
+local function count(tool, bytes, failed)
+    local file = R.path(boundRun) .. "/mcp.json"
+    local counters = json.decode(A.read(file) or '{"calls":0,"bytes":0,"fallback":0,"errors":0,"tools":{}}')
+    counters.calls = counters.calls + 1
+    counters.bytes = counters.bytes + bytes
+    if localCall then counters.fallback = counters.fallback + 1 end
+    if failed then counters.errors = counters.errors + 1 end
+    counters.tools[tool] = (counters.tools[tool] or 0) + 1
+    A.atomic(file, json.encode(counters))
+end
 local function handle(message)
     if type(message) ~= "table" then return end
     local id = message.id
@@ -186,13 +198,30 @@ local function handle(message)
             local tail = paged[tool.name] and ("page=" .. tostring(page + 1)) or "truncated"
             text = A.clip(text, 11900) .. "\n... (" .. tail .. ")"
         end
-        counters.calls = counters.calls + 1
-        counters.bytes = counters.bytes + #text
-        A.atomic(R.path(boundRun) .. "/mcp.json", json.encode(counters))
+        count(tool.name, #text, failed)
+        if localCall then
+            io.write(text, "\n")
+            if failed then os.exit(1) end
+            return
+        end
         reply(id, tool_result(text, failed))
     else
         fail(id, -32601, "Method not found")
     end
+end
+
+if localCall then
+    local tool = by_name[arg[3]]
+    assert(tool and agent_allowed(tool), "Unknown tool or inactive session")
+    if arg[4] == "--schema" then
+        print(json.encode(tool.inputSchema))
+        return
+    end
+    local args = {}
+    if arg[4] == "--stdin" then args = json.decode(io.read("*a")) end
+    assert(type(args) == "table" and args ~= json.null, "Expected JSON object")
+    handle({id = 1, method = "tools/call", params = {name = tool.name, arguments = args}})
+    return
 end
 
 while true do

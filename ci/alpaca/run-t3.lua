@@ -102,7 +102,8 @@ local function try_models()
             code, result = T.run({
                 workspace = workspace,
                 title = title,
-                prompt = prompt,
+                prompt = prompt .. "\nIf Alpaca MCP tools are missing, use the same methods locally: lua ci/alpaca/mcp/server.lua "
+                    .. id .. " --call NAME [--schema | --stdin]. With --stdin pass UTF-8 JSON on stdin, omit for {}. Do not search T3 tools for Alpaca.",
                 provider = instance,
                 model = want.model,
                 options = options,
@@ -125,7 +126,8 @@ local function try_models()
             local counters = A.json.decode(A.read(R.path(id) .. "/mcp.json") or "{}")
             usage.log(instance, result, { id = id, agent = agent.id, mode = mode, model = want.model,
                 seconds = os.time() - started, resumes = tries, taskBytes = A.filesize(taskFile),
-                calls = counters.calls or 0, toolBytes = counters.bytes or 0 })
+                calls = counters.calls or 0, toolBytes = counters.bytes or 0,
+                fallback = counters.fallback or 0, toolErrors = counters.errors or 0, tools = counters.tools })
             assert(head == A.trim((A.capture({ "git", "rev-parse", "HEAD" }))), "HEAD changed during session")
             R.clear(mode)
             if code == 0 and not R.complete(mode, R.read(id)) then
