@@ -57,7 +57,8 @@ def runLibraryTest(String libraryName, String configPath) {
             def logFile = "./test_results/${libraryName}.vrunner.log"
             def codeFile = "./test_results/${libraryName}.code"
             def ibConnection = '/SDEVSRV/OpenIntegrations'
-            def vrunnerCmd = "\"D:/OneScript/bin/vrunner.bat\" run --nocacheuse --ibconnection ${ibConnection} --command \"RunUnitTests=${configPath}\""
+            def absoluteConfig = "${pwd().replace('\\', '/')}/${configPath}"
+            def vrunnerCmd = "\"D:/OneScript/bin/vrunner.bat\" run --v8version 8.3.27.2490 --nocacheuse --ibconnection ${ibConnection} --command \"RunUnitTests=${absoluteConfig}\""
             def maxLaunchAttempts = 60
             def exitCode = 0
             def licenseLimited = false
