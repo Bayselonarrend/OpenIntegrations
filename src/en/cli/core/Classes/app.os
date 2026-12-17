@@ -325,7 +325,15 @@ Function PrepareCLIOutput(Val Data)
 	DataType = TypeOf(Data);
 
 	If DataType = Type("BinaryData") Then
-		Return GetBase64StringFromBinaryData(Data);
+		Return "BASE64:" + GetBase64StringFromBinaryData(Data);
+	EndIf;
+
+	If (DataType = Type("Structure") Or DataType = Type("Map"))
+		And Data.Count() = 1
+		And ((DataType = Type("Structure") And Data.Property("BYTES"))
+		Or (DataType = Type("Map") And Data.Get("BYTES") <> Undefined))
+		And TypeOf(Data["BYTES"]) = Type("BinaryData") Then
+		Return New Structure("BYTES", GetBase64StringFromBinaryData(Data["BYTES"]));
 	EndIf;
 
 	If DataType = Type("Array") Then
