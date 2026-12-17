@@ -163,6 +163,9 @@ if not minimal then
 end
 
 local directive = A.decode(A.read(A.out .. "/directive.json") or "{}", "directive")
+local reports = dofile(A.lib .. "/reports.lua")(A)
+local refs = minimal and {} or reports.references(directive.body or "", issueObj and issueObj.body or "")
+A.atomic(A.out .. "/report-refs.txt", table.concat(refs, "\n"))
 local sb = {}
 local function sb_bytes()
     local total = 0
@@ -198,6 +201,7 @@ sb[#sb + 1] = "Branch: " .. A.env("ALPACA_BRANCH")
 if mode == "edit" or mode == "confirm" then
     sb[#sb + 1] = "PR: " .. (prObj and ("#" .. prText) or "none")
 end
+if #refs > 0 then sb[#sb + 1] = "MCP jenkins_report: " .. table.concat(refs, ", ") end
 sb[#sb + 1] = ""
 local prompts_bytes = sb_bytes()
 if not minimal then

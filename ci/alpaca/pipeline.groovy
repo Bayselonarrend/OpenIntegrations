@@ -65,12 +65,36 @@ def commitNotes() {
 }
 
 def readLog(String jobName, int number, int count) {
-    def out = 'ci/alpaca/out/downstream-log.txt'
-    def status = lua(args: "\"${jobName}\" ${number} ${count} ${out}", returnStatus: true, 'ci/alpaca/read-log.lua')
-    if (status != 0 || !fileExists(out)) {
-        return "log unavailable: ${jobName} #${number} (${status})"
+    def ref = jobName + '#' + number
+    try {
+        def run = build job: '/Alpaca/AlpacaLog', wait: true, propagate: false, parameters: [
+            string(name: 'REPORT_JOB', value: jobName),
+            string(name: 'REPORT_NUMBER', value: number.toString())
+        ]
+        if (run.result == 'SUCCESS') {
+            def report = run.getBuildVariables()['ALPACA_REPORT'] ?: ''
+            if (report.startsWith(ref + '\n')) return report
+        }
+    } catch (org.jenkinsci.plugins.workflow.steps.FlowInterruptedException err) {
+        throw err
+    } catch (err) {
+        echo 'AlpacaLog unavailable'
     }
-    return readFile(out)
+    return ref + '\nReport unavailable'
+}
+
+def prepareReports() {
+    def path = 'ci/alpaca/out/report-refs.txt'
+    if (!fileExists(path)) return
+    def refs = readFile(path).trim().split(/\r?\n/)
+    for (int i = 0; i < refs.size() && i < 4; i++) {
+        def ref = refs[i]
+        if (!ref) continue
+        if (!(ref ==~ /[A-Za-z0-9_\/]{1,128}#[1-9][0-9]{0,8}/)) error 'Invalid report reference'
+        def parts = ref.split('#')
+        def report = readLog(parts[0], parts[1].toInteger(), 200)
+        writeFile file: "ci/alpaca/out/report-${i+1}.txt", text: report, encoding: 'UTF-8'
+    }
 }
 
 def decryptSecrets() {
@@ -143,6 +167,16 @@ def useMainScripts() {
 // Bind credentials only to preparation and remove plaintext before any push.
 def runAgent() {
     def mode = readFile('ci/alpaca/out/mode.txt').trim()
+    def labels = (env.NODE_LABELS ?: '').tokenize()
+    if (mode == 'maintenance') {
+        if (env.JOB_NAME != 'Alpaca/Nikita/AlpacaAdmin' || env.ALPACA_AGENT != 'nikita' ||
+            !labels.contains('alpaca-admin') || labels.contains('alpaca-isolated')) error 'Invalid maintenance node'
+    } else {
+        if (!labels.contains('alpaca-isolated') || labels.contains('alpaca-admin') ||
+            env.NODE_NAME in ['master', 'built-in'] || labels.contains('built-in')) error 'Isolated worker required'
+        lua('ci/alpaca/check-worker.lua')
+        prepareReports()
+    }
     def localTests = mode in ['edit', 'confirm']
     lua(args: 'acquire', 'ci/alpaca/lease.lua')
     try {

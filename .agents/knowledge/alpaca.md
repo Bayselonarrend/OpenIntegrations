@@ -8,12 +8,14 @@
 
 ## Задания
 
-Их нужно один раз создать вручную. Репозиторий сам их на сервере не заводит. Все — Pipeline from SCM, ветка `*/main`, agent `windows`. SCM-credentials у Watch, очистки веток и Виталия — `gitalpaca`, у Полины — `gitpolina`, у Руслана — `gitruslan`, у Ксении — `gitksenia`, у Никиты — `gitnikita`. SCM самого задания Никиты читает Jenkinsfile с `gitalpaca`, а git и gh внутри прогона идут с `gitnikita`.
+Их нужно один раз создать вручную. Репозиторий сам их на сервере не заводит. Все — Pipeline from SCM, с фиксированной доверенной ревизией. Обычные задания используют `*/main`. До обновления Jenkinsfile подготовь [узлы и права](alpaca/access.md). SCM-credentials у Watch, очистки веток и Виталия — `gitalpaca`, у Полины — `gitpolina`, у Руслана — `gitruslan`, у Ксении — `gitksenia`, у Никиты — `gitnikita`. SCM самого задания Никиты читает Jenkinsfile с `gitalpaca`, а git и gh внутри прогона идут с `gitnikita`.
 
 Имя задания не может содержать `|`. В интерфейсе у папки заголовок `Alpaca | Агентская разработка`, у вложенных — `Alpaca | Виталий`, `Alpaca | Полина`, `Alpaca | Руслан`, `Alpaca | Ксения` и `Alpaca | Никита`.
 
 | Имя | Заголовок | Jenkinsfile |
 | --- | --- | --- |
+| `Alpaca/AlpacaLog` | сводки сборок | `ci/pipelines/alpaca_log.jenkinsfile` |
+| `Alpaca/Nikita/AlpacaAdmin` | обслуживание сервера по команде владельца | `ci/pipelines/alpaca_admin.jenkinsfile` |
 | `Alpaca/AlpacaWatch` | общая точка входа | `ci/pipelines/alpaca_watch.jenkinsfile` |
 | `Alpaca/Vitaly/AlpacaWork` | `Alpaca \| Виталий` | `ci/pipelines/alpaca_work.jenkinsfile` |
 | `Alpaca/Ruslan/AlpacaReview` | `Alpaca \| Руслан` | `ci/pipelines/alpaca_review.jenkinsfile` |

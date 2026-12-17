@@ -1,0 +1,29 @@
+// Alpaca/AlpacaLog. Trusted SCM main only. No model, no checkout from the caller.
+pipeline {
+    agent { label 'built-in' }
+    options {
+        skipDefaultCheckout(true)
+        timeout(time: 5, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '40'))
+    }
+    parameters {
+        string(name: 'REPORT_JOB', defaultValue: '')
+        string(name: 'REPORT_NUMBER', defaultValue: '')
+    }
+    stages {
+        stage('Extract diagnostics') {
+            steps {
+                deleteDir()
+                checkout scm
+                script {
+                    if (isUnix()) {
+                        sh 'lua ci/alpaca/export-report.lua'
+                    } else {
+                        bat 'lua ci/alpaca/export-report.lua'
+                    }
+                    env.ALPACA_REPORT = readFile(file: 'ci/alpaca/out/report.txt', encoding: 'UTF-8')
+                }
+            }
+        }
+    }
+}

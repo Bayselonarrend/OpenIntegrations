@@ -151,6 +151,25 @@ add("changed_methods", "Изменённые методы BSL по сохран�
     return table.concat(ctx.methods or {}, "\n")
 end)
 
+add("jenkins_report", "Сводки сборок из задачи. Без ref перечисляет доступные job#номер. text фильтрует ошибки по подстроке.",
+    { ref = "string", text = "string" }, {}, function(args)
+        local refs = A.lines(A.read(A.out .. "/report-refs.txt") or "")
+        if not args.ref then return #refs > 0 and table.concat(refs, "\n") or "Нет сборок в задаче" end
+        for i, ref in ipairs(refs) do
+            if ref == args.ref and i <= 4 then
+                local report = A.read(A.out .. "/report-" .. i .. ".txt")
+                if not report or report:match("^[^\r\n]+") ~= ref then return nil, "report unavailable" end
+                if not args.text or args.text == "" then return report end
+                local found = {}
+                for _, row in ipairs(A.lines(report)) do
+                    if row:lower():find(args.text:lower(), 1, true) then found[#found+1] = row end
+                end
+                return #found > 0 and table.concat(found, "\n") or "Совпадений нет"
+            end
+        end
+        return nil, "unknown build reference"
+    end)
+
 add("session_info", "Метрики провайдеров по номеру сборки и роли agent или release.",
     { agent = "string", build = "integer" }, {"agent", "build"}, function(args)
         local id, number = tostring(args.agent), tostring(args.build)

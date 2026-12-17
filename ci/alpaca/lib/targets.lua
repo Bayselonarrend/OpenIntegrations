@@ -55,6 +55,8 @@ return function(A)
             at = node[prop],
             kind = kind,
             login = login,
+            ownerId = type(node.author) == "table" and node.author.databaseId or nil,
+            unedited = node.lastEditedAt == json.null,
             id = tostring(node.id or ""),
             body = node.body,
             eyes = eyes_of(node.reactionGroups),
@@ -115,7 +117,7 @@ query($owner:String!, $name:String!, $number:Int!, $cursor:String) {
     issue(number:$number) {
       comments(first:100, after:$cursor) {
         pageInfo { hasNextPage endCursor }
-        nodes { id author { login } body createdAt reactionGroups { content users(first: 10) { nodes { login } } } }
+        nodes { id lastEditedAt author { login ... on User { databaseId } } body createdAt reactionGroups { content users(first: 10) { nodes { login } } } }
       }
     }
   }
@@ -227,7 +229,7 @@ query($owner:String!, $name:String!, $number:Int!, $cursor:String) {
     issue(number:$number) {
       comments(last:100, before:$cursor) {
         pageInfo { hasPreviousPage startCursor }
-        nodes { id author { login } body createdAt reactionGroups { content users(first: 10) { nodes { login } } } }
+        nodes { id lastEditedAt author { login ... on User { databaseId } } body createdAt reactionGroups { content users(first: 10) { nodes { login } } } }
       }
     }
   }

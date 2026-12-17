@@ -1,6 +1,7 @@
 local dir = (arg[0] or ""):gsub("\\", "/"):match("^(.*)/[^/]+$") or "."
 local A = dofile(dir .. "/lib/alpaca.lua")
 local T = dofile(A.lib .. "/targets.lua")(A)
+local admin = dofile(A.lib .. "/maintenance.lua")(A)
 
 local function fwd(path)
     return (tostring(path or ""):gsub("\\", "/"))
@@ -62,7 +63,7 @@ end
 -- An unrelated Jenkins job does not hold that stand and does not block the queue.
 -- Writer jobs come from the agent profiles; the release job and the build/test
 -- folders are the stand itself.
-local writer_jobs = { "Alpaca/Ksenia/AlpacaRelease" }
+local writer_jobs = { "Alpaca/Ksenia/AlpacaRelease", "Alpaca/Nikita/AlpacaAdmin" }
 for _, agent in ipairs(A.agents()) do
     if not A.ieq(agent.role, "reviewer") and type(agent.job) == "string" then
         writer_jobs[#writer_jobs + 1] = agent.job
@@ -141,11 +142,11 @@ if not author_busy(running) then
     end
 end
 
-local function write_trigger(agent, issue, reason)
+local function write_trigger(agent, issue, reason, comment)
     A.write(
         A.out .. "/trigger-" .. agent.id .. ".properties",
         "agent=" .. agent.id .. "\r\nissue=" .. tostring(issue)
-            .. "\r\nreason=" .. reason .. "\r\njob=" .. tostring(agent.job) .. "\r\n")
+            .. "\r\nreason=" .. reason .. "\r\njob=" .. tostring(agent.job) .. "\r\ncomment=" .. (comment or "") .. "\r\n")
     triggered[#triggered + 1] = tostring(agent.id)
     print("trigger agent=" .. agent.id .. " issue=" .. tostring(issue) .. " reason=" .. reason)
 end
@@ -170,7 +171,14 @@ local function stamps_of(issueNumber, pullNumber)
 end
 
 local function trigger_from(agent, issueNumber, pullNumber)
-    if not wake_any(agent, stamps_of(issueNumber, pullNumber), nil) then return false end
+    local stamps = stamps_of(issueNumber, pullNumber)
+    if not wake_any(agent, stamps, nil) then return false end
+    local directive = A.latest_directive(stamps, agent)
+    if admin.command(directive.body) then
+        if agent.id ~= "nikita" or not admin.task(directive, os.time()) then return false end
+        write_trigger(agent, issueNumber, "maintenance", directive.id)
+        return true
+    end
     if writer(agent) and claimed[tostring(issueNumber)] then
         print("agent=" .. agent.id .. " skips issue " .. tostring(issueNumber)
             .. ", another writer is already triggered")

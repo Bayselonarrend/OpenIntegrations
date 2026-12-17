@@ -1,0 +1,56 @@
+// Alpaca/Nikita/AlpacaAdmin. Fixed trusted SCM, no branch selection.
+// Accept only a reference from Watch. Verify ownership again on the trusted node.
+pipeline {
+    agent none
+    options {
+        skipDefaultCheckout(true)
+        disableConcurrentBuilds()
+        disableResume()
+        timeout(time: 60, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+    }
+    parameters {
+        string(name: 'ISSUE', defaultValue: '')
+        string(name: 'COMMENT', defaultValue: '')
+    }
+    stages {
+        stage('Owner request') {
+            steps {
+                script {
+                    def causes = currentBuild.getBuildCauses()
+                    if (env.JOB_NAME != 'Alpaca/Nikita/AlpacaAdmin' || causes.size() != 1 ||
+                        causes[0]['_class'] != 'hudson.model.Cause$UpstreamCause' ||
+                        causes[0].upstreamProject != 'Alpaca/AlpacaWatch' ||
+                        !(params.ISSUE ==~ /[1-9][0-9]{0,8}/) || !(params.COMMENT ==~ /[a-zA-Z0-9_-]{1,128}/)) {
+                        error 'Expected an AlpacaWatch issue comment'
+                    }
+                }
+            }
+        }
+        stage('Server maintenance') {
+            agent { label 'alpaca-admin' }
+            steps {
+                script {
+                    deleteDir()
+                    checkout scm
+                    env.ALPACA_AGENT = 'nikita'
+                    env.ALPACA_REASON = 'maintenance'
+                    env.ALPACA_CYCLE = '1'
+                    env.ALPACA_ISSUE = params.ISSUE
+                    withCredentials([usernamePassword(credentialsId: 'gitnikita', usernameVariable: 'ALPACA_GH_USER', passwordVariable: 'GH_TOKEN')]) {
+                        if (isUnix()) {
+                            sh 'lua ci/alpaca/prepare-maintenance.lua'
+                        } else {
+                            bat 'lua ci/alpaca/prepare-maintenance.lua'
+                        }
+                    }
+                    def lib = load 'ci/alpaca/pipeline.groovy'
+                    if (lib.runAgent() != 0) error 'Maintenance incomplete. Check T3 before any further action.'
+                }
+            }
+            post {
+                always { deleteDir() }
+            }
+        }
+    }
+}
