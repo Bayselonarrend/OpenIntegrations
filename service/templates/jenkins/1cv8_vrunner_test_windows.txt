@@ -41,14 +41,6 @@ def vrunnerLogIndicatesLicenseLimit(String logFile) {
         return true
     }
 
-    def enterpriseStarted = vrunnerLogHasPattern(logFile, 'Выполняю команду/действие в режиме 1С:Предприятие')
-    def enterpriseFinished = vrunnerLogHasPattern(logFile, '1С:Предприятие завершено')
-    def hasPlatformOutput = vrunnerLogHasPattern(logFile, 'Вывод платформы:')
-
-    if (enterpriseStarted && enterpriseFinished && !hasPlatformOutput) {
-        return true
-    }
-
     return false
 }
 
