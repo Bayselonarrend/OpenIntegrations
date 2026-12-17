@@ -172,6 +172,8 @@ Procedure GetCollection(Value, ByNetwork = True, Success = False) Export
 
             EndIf;
 
+            Value = RestoreBinaryDataJSON(Value);
+
             If Not ThisIsCollection(Value) Then
 
                 Success = False;
@@ -193,6 +195,58 @@ Procedure GetCollection(Value, ByNetwork = True, Success = False) Export
     EndTry;
 
 EndProcedure
+
+Function RestoreBinaryDataJSON(Val Value)
+
+    ValeType = TypeOf(Value);
+
+    If ValeType = Type("String") And StrStartWith(Value, "BASE64:") Then
+        Return GetBinaryDataFromBase64String(Mid(Value, 8));
+    EndIf;
+
+    If ValeType = Type("Structure") Or ValeType = Type("Map") Then
+
+        HasBYTES = ?(ValeType = Type("Structure")
+            , Value.Property("BYTES")
+            , Value.Get("BYTES") <> Undefined);
+
+        If Value.Count() = 1 And HasBYTES Then
+
+            BinaryData = Value["BYTES"];
+
+            If TypeOf(BinaryData) = Type("String") Then
+                Return GetBinaryDataFromBase64String(BinaryData);
+            Else
+                Return BinaryData;
+            EndIf;
+
+        EndIf;
+
+        Result = New(ValeType);
+
+        For Each KeyValue In Value Do
+            Result.Insert(KeyValue.Key, RestoreBinaryDataJSON(KeyValue.Value));
+        EndDo;
+
+        Return Result;
+
+    EndIf;
+
+    If ValeType = Type("Array") Then
+
+        Result = New Array;
+
+        For Each Element In Value Do
+            Result.Add(RestoreBinaryDataJSON(Element));
+        EndDo;
+
+        Return Result;
+
+    EndIf;
+
+    Return Value;
+
+EndFunction
 
 Procedure GetKeyValueCollection(Value
     , Val ErrorText = "The specified value is not a valid collection!") Export
