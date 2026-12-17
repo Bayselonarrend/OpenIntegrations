@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-17T19:59:34",
+ "generatedAt": "2026-12-18T00:28:36",
  "s3BaseUrl": "https://releases.openintegrations.dev",
  "githubDownloadBase": "https://github.com/Bayselonarrend/OpenIntegrations/releases/download",
  "githubReleaseBase": "https://github.com/Bayselonarrend/OpenIntegrations/releases/tag",
@@ -136,6 +136,12 @@
      "icon": "media/VK.png",
      "description_ru": "Библиотека переведена на VK API 5.199: список категорий товаров включает вложенные категории; исправлены формирование вложений, репост, статистика постов и загрузка фото. `СоздатьСоставнойПост` больше не закрывает комментарии при отметке поста как рекламного #139",
      "description_en": "The library now uses VK API 5.199: the product category list includes nested categories; attachment formation, reposts, post statistics and photo upload have been fixed. `CreateCompositePost` no longer closes comments when marking a post as an ad #139"
+    },
+    {
+     "lib": "VK",
+     "icon": "media/VK.png",
+     "description_ru": "Загрузка фото повторяется при временных ошибках upload-сервера: исключения HTTP не прерывают попытки, а адрес загрузки обновляется #144",
+     "description_en": "Photo upload now retries temporary upload server errors: HTTP exceptions no longer stop the attempts, and the upload URL is refreshed #144"
     },
     {
      "lib": "GRPC",
