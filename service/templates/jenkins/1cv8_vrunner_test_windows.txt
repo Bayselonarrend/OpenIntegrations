@@ -218,9 +218,11 @@ pipeline {
 	post{
 		always{
 			node('windows') {
-				if (fileExists('ci/os/internal/Classes/ReportPortalMethods.os')) {
-					catchError() {
-						bat 'oscript ./ci/os/internal/Classes/ReportPortalMethods.os stop'
+				script {
+					if (fileExists('ci/os/internal/Classes/ReportPortalMethods.os')) {
+						catchError() {
+							bat 'oscript ./ci/os/internal/Classes/ReportPortalMethods.os stop'
+						}
 					}
 				}
 			}
