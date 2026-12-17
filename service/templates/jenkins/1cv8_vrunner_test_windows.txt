@@ -75,7 +75,7 @@ def runLibraryTest(String libraryName, String configPath) {
 
                 exitCode = timeout(time: 25, unit: 'MINUTES') {
                     bat(
-                        script: "chcp 65001 >nul\r\n${vrunnerCmd} > \"${logFile}\" 2>&1",
+                        script: "chcp 65001 >nul\r\nset LOGOS_LEVEL=DEBUG\r\nset LOGOS_LOGGER_VRUNNER=DEBUG\r\n${vrunnerCmd} > \"${logFile}\" 2>&1",
                         returnStatus: true
                     )
                 }
@@ -101,6 +101,9 @@ def runLibraryTest(String libraryName, String configPath) {
             }
 
             if (exitCode != 0) {
+                if (fileExists(logFile)) {
+                    echo readFile(logFile)
+                }
                 error "vrunner exited with code ${exitCode} for ${libraryName}"
             }
 
