@@ -34,53 +34,69 @@ pipeline {
                     withCredentials([usernamePassword(credentialsId: 'gitalpaca', usernameVariable: 'ALPACA_GH_USER', passwordVariable: 'GH_TOKEN')]) {
                         lua('ci/alpaca/watch.lua')
                     }
-                    if (!fileExists('ci/alpaca/out/triggers.txt')) {
-                        echo 'Nothing to run'
-                        return
-                    }
                     def started = []
-                    readFile('ci/alpaca/out/triggers.txt').split(/\r?\n/).each { agentId ->
-                        def id = agentId.trim()
-                        if (!id) {
-                            return
-                        }
-                        def issue = ''
-                        def reason = ''
-                        def job = ''
-                        readFile("ci/alpaca/out/trigger-${id}.properties").split(/\r?\n/).each { line ->
+                    if (fileExists('ci/alpaca/out/release-trigger.properties')) {
+                        def version = ''
+                        readFile('ci/alpaca/out/release-trigger.properties').split(/\r?\n/).each { line ->
                             def parts = line.split('=', 2)
-                            if (parts.length != 2) {
+                            if (parts.length == 2 && parts[0].trim() == 'version') {
+                                version = parts[1].trim()
+                            }
+                        }
+                        if (!(version ==~ /[0-9]+\.[0-9]+\.[0-9]+/)) {
+                            error "Invalid release version: ${version}"
+                        }
+                        build job: 'Alpaca/Ksenia/AlpacaRelease', wait: false, parameters: [
+                            [$class: 'StringParameterValue', name: 'VERSION', value: version]
+                        ]
+                        started << "release ${version}"
+                    }
+                    if (fileExists('ci/alpaca/out/triggers.txt')) {
+                        readFile('ci/alpaca/out/triggers.txt').split(/\r?\n/).each { agentId ->
+                            def id = agentId.trim()
+                            if (!id) {
                                 return
                             }
-                            if (parts[0].trim() == 'issue') {
-                                issue = parts[1].trim()
+                            def issue = ''
+                            def reason = ''
+                            def job = ''
+                            readFile("ci/alpaca/out/trigger-${id}.properties").split(/\r?\n/).each { line ->
+                                def parts = line.split('=', 2)
+                                if (parts.length != 2) {
+                                    return
+                                }
+                                if (parts[0].trim() == 'issue') {
+                                    issue = parts[1].trim()
+                                }
+                                if (parts[0].trim() == 'reason') {
+                                    reason = parts[1].trim()
+                                }
+                                if (parts[0].trim() == 'job') {
+                                    job = parts[1].trim()
+                                }
                             }
-                            if (parts[0].trim() == 'reason') {
-                                reason = parts[1].trim()
+                            if (!(issue ==~ /[0-9]+/)) {
+                                error "No issue in trigger for ${id}"
                             }
-                            if (parts[0].trim() == 'job') {
-                                job = parts[1].trim()
+                            if (!(reason in ['new', 'comments', 'review'])) {
+                                error "Invalid trigger reason: ${reason}"
                             }
+                            if (!job) {
+                                error "No job in trigger for ${id}"
+                            }
+                            build job: job, wait: false, parameters: [
+                                [$class: 'StringParameterValue', name: 'ISSUE', value: issue],
+                                [$class: 'StringParameterValue', name: 'REASON', value: reason],
+                                [$class: 'StringParameterValue', name: 'CYCLE', value: '1'],
+                                [$class: 'StringParameterValue', name: 'MAX_CYCLE', value: '8']
+                            ]
+                            started << "${id} ${reason} #${issue}"
                         }
-                        if (!(issue ==~ /[0-9]+/)) {
-                            error "No issue in trigger for ${id}"
-                        }
-                        if (!(reason in ['new', 'comments', 'review'])) {
-                            error "Invalid trigger reason: ${reason}"
-                        }
-                        if (!job) {
-                            error "No job in trigger for ${id}"
-                        }
-                        build job: job, wait: false, parameters: [
-                            [$class: 'StringParameterValue', name: 'ISSUE', value: issue],
-                            [$class: 'StringParameterValue', name: 'REASON', value: reason],
-                            [$class: 'StringParameterValue', name: 'CYCLE', value: '1'],
-                            [$class: 'StringParameterValue', name: 'MAX_CYCLE', value: '8']
-                        ]
-                        started << "${id} ${reason} #${issue}"
                     }
                     if (started) {
                         currentBuild.description = 'started ' + started.join(', ')
+                    } else {
+                        echo 'Nothing to run'
                     }
                 }
             }

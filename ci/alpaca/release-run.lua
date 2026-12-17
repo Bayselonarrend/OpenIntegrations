@@ -463,6 +463,18 @@ if cmd == "open" then
     os.exit(0)
 end
 
+if cmd == "ready" then
+    local row = find_any()
+    if not row then os.exit(2) end
+    local state = load_state(row)
+    if state.phase ~= "wait" and state.phase ~= "blocked" then os.exit(3) end
+    if not reply_status(state) then os.exit(3) end
+    write_local(state)
+    A.write(A.out .. "/release-version.txt", tostring(state.version) .. "\n")
+    print("READY " .. tostring(state.issue) .. " " .. tostring(state.version))
+    os.exit(0)
+end
+
 if cmd == "next" then
     local version = A.trim(arg[2] or "")
     local row = version_ok(version) and find_issue(version) or find_any()
@@ -479,7 +491,7 @@ if cmd == "next" then
             write_action({ "cancelled" })
             os.exit(0)
         end
-        if not reply then os.exit(3) end
+        if not reply and not (state.phase == "blocked" and version_ok(version)) then os.exit(3) end
         if state.phase == "blocked" then
             state.phase = "run"
             state.waitFor = ""

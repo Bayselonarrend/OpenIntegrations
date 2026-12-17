@@ -132,6 +132,15 @@ end
 
 local triggered = {}
 
+if not author_busy(running) then
+    local ready = A.run({ "lua", "ci/alpaca/release-run.lua", "ready" })
+    if ready == 0 and A.isfile(A.out .. "/release-version.txt") then
+        local version = A.trim(A.read(A.out .. "/release-version.txt"))
+        A.write(A.out .. "/release-trigger.properties", "version=" .. version .. "\r\n")
+        print("trigger release version=" .. version)
+    end
+end
+
 local function write_trigger(agent, issue, reason)
     A.write(
         A.out .. "/trigger-" .. agent.id .. ".properties",
