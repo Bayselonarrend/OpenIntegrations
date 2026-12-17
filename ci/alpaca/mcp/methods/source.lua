@@ -119,10 +119,10 @@ local params = { library = "string", method = "string" }
 add("bsl_method", "Метод OPI_* по библиотеке без префикса и точному имени.", params, {"library", "method"}, function(args) return bsl(args, false) end)
 add("bsl_related", "Метод, атомарный тест и проверка из русской BSL.", params, {"library", "method"}, function(args) return bsl(args, true) end)
 
-add("task_context", "Часть задания: body, history, changes, directive. Для history и changes first задаёт индекс.",
-    { section = "string", first = "integer", offset = "integer" }, { "section" }, function(args)
+add("task_context", "Без аргументов возвращает directive. section: body, history, changes, directive. Для history и changes first задаёт индекс.",
+    { section = "string", first = "integer", offset = "integer" }, {}, function(args)
         local ctx = A.json.decode(A.read(A.out .. "/context.json") or "{}")
-        local value = ctx[args.section]
+        local value = ctx[args.section or "directive"]
         if not value then return nil, "unknown section" end
         if args.section == "changes" or args.section == "history" then
             local first = integer(args.first, 1, 100000)

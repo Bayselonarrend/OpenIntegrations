@@ -312,7 +312,15 @@ return function(A)
         return 1, result
     end
 
+    function T.agent_prompt(prompt, id)
+        -- Git Bash on the Windows worker resolves lua.exe even when lua is missing.
+        local lua = A.windows and "lua.exe" or "lua"
+        return prompt .. " If Alpaca MCP tools are missing, use " .. lua .. " ci/alpaca/mcp/server.lua "
+            .. id .. " --call NAME. Append --schema for help or --stdin for UTF-8 JSON from stdin. Do not search T3 tools for Alpaca."
+    end
+
     function T.run(opts)
+        assert(not opts.prompt:find("[\r\n]"), "T3 launcher prompt must fit one line")
         local argv = { command(), "thread", "start", opts.workspace, opts.prompt, "--title", opts.title, "--json" }
         if opts.provider then
             argv[#argv + 1] = "--provider"

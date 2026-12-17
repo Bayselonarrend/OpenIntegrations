@@ -168,4 +168,13 @@ eq(A.json.decode(files["mock-settings"]).providerInstances.test.environment[1].v
 T.restore_environment()
 eq(A.json.decode(files["mock-settings"]).providerInstances.test.environment[1].value, "original")
 os.rename, os.remove = rename, remove
+for _, windows in ipairs({true, false}) do
+    A.windows = windows
+    local prompt = T.agent_prompt("Read task.md", "trial-1")
+    eq(prompt:find("[\r\n]"), nil)
+    eq(prompt:find((windows and "lua.exe" or "lua") .. " ci/alpaca/mcp/server.lua trial-1 --call", 1, true) ~= nil, true)
+    local ok, err = pcall(T.run, {prompt = "broken\ncommand"})
+    eq(ok, false)
+    eq(err:find("one line",1,true) ~= nil, true)
+end
 print("Alpaca checks passed: " .. n)

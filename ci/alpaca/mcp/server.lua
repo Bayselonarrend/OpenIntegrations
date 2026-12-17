@@ -218,8 +218,20 @@ if localCall then
         return
     end
     local args = {}
-    if arg[4] == "--stdin" then args = json.decode(io.read("*a")) end
+    assert(not arg[5], "Pass one JSON object or use --stdin")
+    if arg[4] then
+        local raw = arg[4] == "--stdin" and io.read("*a") or arg[4]
+        raw = raw:gsub("^\239\187\191", "")
+        assert(raw:match("^%s*{"), "Expected a JSON object. Use --stdin for shell-sensitive arguments.")
+        args = json.decode(raw)
+    end
     assert(type(args) == "table" and args ~= json.null, "Expected JSON object")
+    for _, key in ipairs(tool.inputSchema.required or {}) do
+        assert(args[key] ~= nil and args[key] ~= json.null, "Missing " .. key .. ". Use --schema for parameters.")
+    end
+    for key in pairs(args) do
+        assert(tool.inputSchema.properties[key], "Unknown parameter. Use --schema for parameters.")
+    end
     handle({id = 1, method = "tools/call", params = {name = tool.name, arguments = args}})
     return
 end
