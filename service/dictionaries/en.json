@@ -6596,6 +6596,7 @@
 "Тело не установлено": "Body not set",
 "Товар без категории": "Item without category",
 "ТребуетсяПерезапуск": "RequiresRestart",
+"ТребуетсяПодготовкаJSONJanx": "RequiresJSONJanxPreparation",
 "Удалить базу данных": "Drop database",
 "Удалить комментарий": "Delete comment",
 "Удалить теги бакета": "Delete bucket tagging",

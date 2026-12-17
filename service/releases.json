@@ -184,6 +184,12 @@
                 "icon": "media/logo.png",
                 "description_ru": "Обновлены зависимости нативных компонент: закрыты уязвимости rustls, rsa, sevenz-rust2 и драйвера MSSQL",
                 "description_en": "Updated native component dependencies: fixed vulnerabilities in rustls, rsa, sevenz-rust2, and the MSSQL driver"
+            },
+            {
+                "lib": "All",
+                "icon": "media/logo.png",
+                "description_ru": "Исправлена передача вложенных двоичных данных в параметрах CLI: они корректно сериализуются и восстанавливаются при вызове методов, включая описания архивов Tar и 7z",
+                "description_en": "Fixed nested binary data handling in CLI parameters: binary values are now correctly serialized and restored when calling methods, including Tar and 7z archive descriptions"
             }
         ]
     },
