@@ -155,7 +155,6 @@ pipeline {
 		string(name: 'BRANCH', defaultValue: 'main', description: 'Git branch to checkout. The job loads this Jenkinsfile from main, then checks out BRANCH.')
 		string(name: 'ADDINS_BRANCH', defaultValue: 'addins', description: 'Branch of published add-in binaries. Default addins is the set built from main.')
 		booleanParam(name: 'Core', defaultValue: true, description: 'Run Core tests')
-		booleanParam(name: 'Core', defaultValue: true, description: 'Run Core tests')
 	}
 	stages {
 
@@ -213,17 +212,6 @@ pipeline {
 				}
 		}
 
-		stage('Testing-Core') {
-            when {
-                expression { return params['Core'] }
-            }
-			steps {
-				script {
-					runLibraryTest('Core', './service/yaxunit_conf/ru/Core.json')
-
-				}
-			}
-		}
 		stage('Testing-Core') {
             when {
                 expression { return params['Core'] }
