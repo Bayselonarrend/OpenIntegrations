@@ -862,13 +862,13 @@ Procedure GRPC_Advanced_UserAgent(FunctionParameters)
 
     OPI_TestDataRetrieval.ProcessCLI(Result, "GRPC", "Advanced_UserAgent", , "OpenIntegrationsTest");
 
-    Metadata = New Map;
-    Metadata.Insert("user-agent", "FromMetadataToken");
+    AdditionalMetadata = New Map;
+    AdditionalMetadata.Insert("user-agent", "FromMetadataToken");
 
     Options = New Structure;
     Options.Insert("addr", Address);
     Options.Insert("proto", Scheme);
-    Options.Insert("meta", Metadata);
+    Options.Insert("meta", AdditionalMetadata);
 
     Parameters = OPI_TestDataRetrieval.ExecuteTestCLI("grpc", "GetConnectionParameters", Options);
     Options = New Structure;

@@ -680,10 +680,10 @@ Procedure GRPC_Advanced_UserAgent(FunctionParameters)
 
     OPI_TestDataRetrieval.Process(Result, "GRPC", "Advanced_UserAgent", , "OpenIntegrationsTest");
 
-    Metadata = New Map;
-    Metadata.Insert("user-agent", "FromMetadataToken");
+    AdditionalMetadata = New Map;
+    AdditionalMetadata.Insert("user-agent", "FromMetadataToken");
 
-    Parameters = OPI_GRPC.GetConnectionParameters(Address, Scheme, Metadata);
+    Parameters = OPI_GRPC.GetConnectionParameters(Address, Scheme, AdditionalMetadata);
     Result     = OPI_GRPC.ExecuteMethod(Parameters, "grpcbin.GRPCBin", "HeadersUnary", , , Tls);
 
     OPI_TestDataRetrieval.Process(Result, "GRPC", "Advanced_UserAgent", "Metadata", "FromMetadataToken");
