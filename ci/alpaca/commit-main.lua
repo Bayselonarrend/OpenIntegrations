@@ -22,6 +22,10 @@ local staged, stagedCode = A.capture({ "git", "diff", "--cached", "--name-only" 
 if stagedCode ~= 0 then os.exit(stagedCode) end
 for _, path in ipairs(A.lines(staged)) do
     local norm = A.trim(path):gsub("\\", "/")
+    if (norm:match("^ci/") and not A.is_feelings(norm)) or norm:match("^%.agents/skills/")
+        or norm == "AGENTS.md" or norm == "service/release-checklist.json" then
+        A.die("Requires review: " .. norm)
+    end
     if norm ~= "" and not A.nikita_path(norm) then
         A.die("Refusing to commit " .. norm)
     end

@@ -49,10 +49,6 @@ def alpacaLog(String jobName, int number, int count) {
     return alpacaLib().readLog(jobName, number, count)
 }
 
-def alpacaDecryptSecrets() {
-    alpacaLib().decryptSecrets()
-}
-
 def alpacaBrief(String summary) {
     return alpacaLib().brief(summary)
 }
@@ -68,7 +64,7 @@ def alpacaSession(String mode) {
     }
     writeFile file: 'ci/alpaca/out/mode.txt', text: mode + '\n'
     alpacaGh('ci/alpaca/prepare-task.lua', "${mode}")
-    def status = lua(args: 'ci/alpaca/out/task.md', returnStatus: true, 'ci/alpaca/run-t3.lua')
+    def status = alpacaLib().runAgent()
     if (!keepTree) {
         lua('ci/alpaca/restore-tree.lua')
     }
@@ -148,8 +144,6 @@ pipeline {
                         withCredentials([gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default')]) {
                             lua('ci/alpaca/checkout.lua')
                         }
-                        lua('ci/alpaca/prepare-mcp.lua')
-                        alpacaDecryptSecrets()
                     }
                 }
             }
@@ -181,7 +175,7 @@ pipeline {
                 script {
                     writeFile file: 'ci/alpaca/out/mode.txt', text: 'confirm\n'
                     alpacaGh('ci/alpaca/prepare-task.lua', 'confirm')
-                    def tested = lua(args: 'ci/alpaca/out/task.md', returnStatus: true, 'ci/alpaca/run-t3.lua')
+                    def tested = alpacaLib().runAgent()
                     if (tested != 0) {
                         alpacaLib().failureComment("<!-- alpaca -->\n\nПроверка не записалась, сессия агента в T3 Code завершилась с кодом ${tested}.\n\n@NikitaTheAlpaca\n", tested)
                         alpacaPost()
@@ -238,6 +232,9 @@ pipeline {
                             .collect { it.trim() }
                             .findAll { it && !it.startsWith('#') }
                     }
+                    if (pushedBranch && (jobs.isEmpty() || jobs == ['none'])) {
+                        jobs = ['OPITest/OpiFullTest/OpiOsWinRu']
+                    }
                     def skipRun = jobs.isEmpty() || (jobs.size() == 1 && jobs[0].equalsIgnoreCase('none'))
                     def onOrigin = 0
                     if (!skipRun && !pushedBranch) {
@@ -283,6 +280,8 @@ pipeline {
                         def blocked = run.blocked
                         if (blocked) {
                             writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nТестовое задание не запустилось.\n\n${links}${blockNote}\n@NikitaTheAlpaca\n"
+                        } else if (!run.anyFailed) {
+                            writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nВыбранные тесты прошли.\n\n${links}\n@RuslanTheAlpaca проверь изменения.\n"
                         } else {
                             def judged = alpacaSession('judge-tests')
                             if (judged != 0 || !fileExists('ci/alpaca/out/comment.md')) {
@@ -312,9 +311,7 @@ pipeline {
             script {
                 alpacaCommitFeelings()
                 alpacaClearSkip()
-                if (fileExists('ci/alpaca/pipeline.groovy')) {
-                    alpacaLib().scrubMcp()
-                }
+                archiveArtifacts artifacts: 'ci/alpaca/out/metrics.jsonl', allowEmptyArchive: true
             }
         }
     }

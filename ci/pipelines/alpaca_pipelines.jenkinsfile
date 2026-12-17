@@ -15,7 +15,7 @@ def lua(Map opts = [:], String scriptPath) {
 // Agent label: windows. gh and git use ci/alpaca/agents/nikita/agent.json.
 // The Jenkins MCP server is the one of the T3 Code environment: prepare-mcp.lua only
 // switches it on for this project, and its token stays in the T3 Code settings of this
-// agent, never in the repository. Credential jenkins-mcp fills the Cline MCP file only.
+// agent, never in the repository.
 
 def alpacaClearSkip() {
     if (fileExists('ci/alpaca/clear-skip.lua')) {
@@ -65,17 +65,6 @@ def alpacaPost() {
     def status = alpacaGhStatus('ci/alpaca/comment-pr.lua', "ci/alpaca/out/comment.md ${target}")
     if (status != 0) {
         error "Comment failed with ${status}"
-    }
-}
-
-def alpacaPrepareMcp() {
-    withCredentials([usernamePassword(credentialsId: 'jenkins-mcp', usernameVariable: 'JENKINS_MCP_USER', passwordVariable: 'JENKINS_MCP_TOKEN')]) {
-        try {
-            lua('ci/alpaca/prepare-mcp.lua')
-        } finally {
-            env.JENKINS_MCP_USER = ''
-            env.JENKINS_MCP_TOKEN = ''
-        }
     }
 }
 
@@ -131,7 +120,6 @@ pipeline {
                         withCredentials([gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default')]) {
                             lua('ci/alpaca/checkout-main.lua')
                         }
-                        alpacaPrepareMcp()
                     }
                 }
             }
@@ -164,7 +152,7 @@ pipeline {
                     lua('ci/alpaca/clear-outputs.lua')
                     writeFile file: 'ci/alpaca/out/mode.txt', text: 'pipelines\n'
                     alpacaGh('ci/alpaca/prepare-task.lua', 'pipelines')
-                    def edited = lua(args: 'ci/alpaca/out/task.md', returnStatus: true, 'ci/alpaca/run-t3.lua')
+                    def edited = alpacaLib().runAgent()
                     if (edited != 0) {
                         lua('ci/alpaca/restore-tree.lua')
                         alpacaLib().failureComment("<!-- alpaca -->\n\nПравка пайплайна не записалась, сессия агента в T3 Code завершилась с кодом ${edited}.\n", edited)
@@ -242,9 +230,7 @@ pipeline {
             script {
                 alpacaCommitNotes()
                 alpacaClearSkip()
-                if (fileExists('ci/alpaca/pipeline.groovy')) {
-                    alpacaLib().scrubMcp()
-                }
+                archiveArtifacts artifacts: 'ci/alpaca/out/metrics.jsonl', allowEmptyArchive: true
             }
         }
     }

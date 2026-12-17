@@ -11,6 +11,7 @@ local pr = prText:match("^%d+$") and tonumber(prText) or 0
 for _, stamp in ipairs(T.stamps(tonumber(A.issue()), pr)) do
     if stamp.kind ~= "start"
         and A.timekey(stamp.at) > began
+        and A.trusted(stamp.login)
         and A.mentions_agent(stamp.body) then
         print("newer mention from " .. tostring(stamp.login))
         os.exit(0)

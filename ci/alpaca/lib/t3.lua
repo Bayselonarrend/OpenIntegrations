@@ -106,6 +106,13 @@ return function(A)
         return servers
     end
 
+    function T.bind(project, run)
+        local _, settings = read_settings()
+        local server = assert(settings.projectSettingsOverrides[project].mcpServers.alpaca, "Missing alpaca MCP")
+        server.transport.args[2] = run
+        T.override(project, { alpaca = server })
+    end
+
     local function set_env(provider, name, value)
         local env = provider.environment
         if not env or env == json.null then
@@ -123,51 +130,40 @@ return function(A)
         return true
     end
 
-    -- T3 reloads providers on settings changes. Apply both variables in one write.
-    function T.prepare_environment(instance, path, clineFile)
+    -- Restore the original provider PATH even after an interrupted run.
+    function T.prepare_environment(instance, path)
         local file, settings = read_settings()
         local provider = settings.providerInstances and settings.providerInstances[instance]
         if not provider or provider == json.null then
             A.die("Provider instance " .. instance .. " is not in " .. file)
         end
+        local previous = {}
+        for _, variable in ipairs(provider.environment or {}) do
+            local key = tostring(variable.name):upper()
+            if key == "PATH" then previous[key] = variable end
+        end
+        A.atomic(A.out .. "/provider.json", json.encode({ instance = instance, previous = previous }))
         local changed = set_env(provider, "PATH", path)
-        if clineFile then
-            changed = set_env(provider, "CLINE_MCP_SETTINGS_PATH", clineFile) or changed
-        end
         if changed then save_settings(file, settings) end
     end
 
-    -- Current value of one environment variable of a provider, re-read from settings.
-    -- Used to confirm CLINE_MCP_SETTINGS_PATH actually reached the file before a Cline
-    -- session relies on it; returns "" when the variable or the provider is absent.
-    function T.provider_env(instance, name)
-        local _, settings = read_settings()
-        local provider = settings.providerInstances and settings.providerInstances[instance]
-        local env = provider and provider ~= json.null and provider.environment or nil
-        for _, variable in ipairs(type(env) == "table" and env or {}) do
-            if tostring(variable.name):upper() == tostring(name):upper() then
-                return tostring(variable.value or "")
-            end
-        end
-        return ""
-    end
-
-    -- Only remove references to this workspace, including on fallback providers.
-    function T.clear_cline_mcp(clineFile)
+    function T.restore_environment()
+        local path = A.out .. "/provider.json"
+        local data = A.read(path)
+        if not data then return end
+        local snapshot = json.decode(data)
         local file, settings = read_settings()
-        local changed = false
-        for _, provider in pairs(settings.providerInstances or {}) do
-            local env = provider.environment
-            if env and env ~= json.null then
-                for i = #env, 1, -1 do
-                    if env[i].name == "CLINE_MCP_SETTINGS_PATH" and env[i].value == clineFile then
-                        table.remove(env, i)
-                        changed = true
-                    end
-                end
-            end
+        local provider = settings.providerInstances[snapshot.instance]
+        if not provider then A.die("Missing provider " .. snapshot.instance) end
+        local env = provider.environment or json.array({})
+        for i = #env, 1, -1 do
+            local key = tostring(env[i].name):upper()
+            if key == "PATH" then table.remove(env, i) end
         end
-        if changed then save_settings(file, settings) end
+        for _, variable in pairs(snapshot.previous) do env[#env + 1] = variable end
+        provider.environment = env
+        save_settings(file, settings)
+        assert(os.remove(path))
     end
 
     -- The project of a checkout. Each Jenkins workspace is its own project.
@@ -206,8 +202,8 @@ return function(A)
         local project = type(overrides) == "table" and overrides[projectId] or nil
         local mcp = type(project) == "table" and project.mcpServers or nil
         local names = {}
-        for name in pairs(type(mcp) == "table" and mcp or {}) do
-            names[#names + 1] = tostring(name)
+        for name, server in pairs(type(mcp) == "table" and mcp or {}) do
+            if server.enabled ~= false then names[#names + 1] = tostring(name) end
         end
         table.sort(names)
         return names
@@ -302,13 +298,13 @@ return function(A)
             end
         end
         if not result then
-            print(table.concat(lines, "\n", math.max(1, #lines - 39)))
+            print("No structured response from T3 Code, exit " .. tostring(code))
             return (code == 0) and 1 or code, nil
         end
         A.write(A.out .. "/t3-thread.txt", tostring(result.threadId) .. "\n")
         print("T3 Code thread " .. tostring(result.threadId) .. ": " .. tostring(result.status))
         if type(result.error) == "string" and result.error ~= "" then
-            print("T3 Code error: " .. A.limit(result.error, 20))
+            print("T3 Code error: " .. A.clip((A.redact(A.limit(result.error, 5))), 1200))
         end
         if result.status == "completed" then return 0, result end
         if result.status == "waiting" then return 2, result end
@@ -337,12 +333,6 @@ return function(A)
     function T.resume(threadId, message)
         local argv = { command(), "thread", "send", threadId, message, "--wait", "--json" }
         return T.wait_client(argv, "t3-resume.log")
-    end
-
-    -- The latest messages of a thread, for the job log when a session keeps failing.
-    function T.show(threadId, count)
-        local text = A.capture({ command(), "thread", "show", threadId, "--messages", tostring(count or 4) })
-        return A.tail(text, 15)
     end
 
     return T

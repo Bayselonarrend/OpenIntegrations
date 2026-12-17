@@ -1,12 +1,6 @@
 {
   "mcpServers": {
-    "jenkins": {
-      "type": "http",
-      "url": "http://127.0.0.1:8080/mcp-server/mcp",
-      "headers": {
-        "Authorization": "Basic ${JENKINS_MCP_BASIC}"
-      }
-    },
+    "jenkins": { "environment": true },
     "docker": {
       "type": "stdio",
       "command": "docker",

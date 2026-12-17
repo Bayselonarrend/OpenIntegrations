@@ -51,8 +51,11 @@ local agentMcp = A.root .. "/agents/" .. agent.id .. "/mcp.json"
 if not A.isfile(agentMcp) then A.die("agent mcp.json not found: " .. agentMcp) end
 local declared = A.decode(A.read(agentMcp), "mcp.json")
 local servers = {}
+local mode = A.trim(A.read(A.out .. "/mode.txt") or "")
 for name, server in pairs(type(declared.mcpServers) == "table" and declared.mcpServers or {}) do
-    servers[#servers + 1] = { name = name, server = server }
+    if mode ~= "pick-tests" or name == "alpaca" then
+        servers[#servers + 1] = { name = name, server = server }
+    end
 end
 table.sort(servers, function(a, b) return a.name < b.name end)
 
@@ -94,57 +97,8 @@ end
 -- T3 Code starts the MCP servers of a thread. ci/alpaca/agents/<id>/mcp.json says which
 -- ones; here they are saved for the project of this workspace, with workspace paths
 -- and commands resolved on this agent. The Jenkins token is not stored in the repository.
-local function basic_token(user, token)
-    local chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-    local data = user .. ":" .. token
-    local out = {}
-    local i = 1
-    while i <= #data do
-        local b1 = data:byte(i)
-        local b2 = (i + 1 <= #data) and data:byte(i + 1) or nil
-        local b3 = (i + 2 <= #data) and data:byte(i + 2) or nil
-        local n = b1 * 65536 + (b2 or 0) * 256 + (b3 or 0)
-        local c1 = math.floor(n / 262144) % 64
-        local c2 = math.floor(n / 4096) % 64
-        local c3 = math.floor(n / 64) % 64
-        local c4 = n % 64
-        out[#out + 1] = chars:sub(c1 + 1, c1 + 1) .. chars:sub(c2 + 1, c2 + 1)
-        if not b2 then
-            out[#out + 1] = "=="
-        elseif not b3 then
-            out[#out + 1] = chars:sub(c3 + 1, c3 + 1) .. "="
-        else
-            out[#out + 1] = chars:sub(c3 + 1, c3 + 1) .. chars:sub(c4 + 1, c4 + 1)
-        end
-        i = i + 3
-    end
-    return table.concat(out)
-end
-
-local jenkinsBasic = nil
-local function jenkins_basic()
-    if jenkinsBasic then return jenkinsBasic end
-    local basic = A.env("JENKINS_MCP_BASIC")
-    if basic == "" then
-        local user = A.env("JENKINS_MCP_USER")
-        local token = A.env("JENKINS_MCP_TOKEN")
-        if user == "" or token == "" then A.die("Jenkins MCP credential is empty") end
-        basic = basic_token(user, token)
-    end
-    local remembered = { basic }
-    local password = A.env("JENKINS_MCP_TOKEN")
-    if #password >= 8 then remembered[#remembered + 1] = password end
-    A.write(A.out .. "/jenkins-mcp.scrub", table.concat(remembered, "\n") .. "\n")
-    jenkinsBasic = basic
-    return basic
-end
-
 local function fill(text)
-    local value = text:gsub("%${workspaceFolder}", rootUrl)
-    if value:find("${JENKINS_MCP_BASIC}", 1, true) then
-        value = value:gsub("${JENKINS_MCP_BASIC}", jenkins_basic())
-    end
-    return value
+    return (text:gsub("%${workspaceFolder}", function() return rootUrl end))
 end
 
 local platformConfig = config
@@ -168,34 +122,13 @@ end
 -- The saved form of a server is the one T3 Code itself writes to settings.json.
 local project = T.project(root, "Alpaca " .. agent.id)
 local saved = {}
--- Cline takes MCP servers only from its own file, not from the ACP session: T3 Code
--- filters HTTP by the transports the agent advertises, and Cline advertises none.
--- The same set is therefore written twice: for T3 Code and for Cline.
-local cline = {}
--- An HTTP server the environment already gives (jenkins with its stored token) is only
--- switched on for the project. A project record that carried its own transport with a
--- header next to that namesake was gone from T3 Code by the session start: the agent
--- ran without any of its MCP tools (AlpacaPipelines 115-117).
 local environment = T.environment_servers()
 for _, entry in ipairs(servers) do
     local server = entry.server
     local transport = {}
-    if type(server.url) == "string" then
-        transport.type = "http"
-        transport.url = fill(server.url)
-        transport.headers = {}
-        for name, value in pairs(type(server.headers) == "table" and server.headers or {}) do
-            transport.headers[name] = fill(tostring(value))
-            local basic = transport.headers[name]:match("Basic ([A-Za-z0-9+/=]+)")
-            if basic then
-                local remembered = { basic }
-                if #basic >= 8 then remembered[#remembered + 1] = A.env("JENKINS_MCP_TOKEN") end
-                A.write(A.out .. "/jenkins-mcp.scrub", table.concat(remembered, "\n") .. "\n")
-            end
-        end
-        cline[entry.name] = {
-            transport = { type = "streamableHttp", url = transport.url, headers = transport.headers },
-        }
+    if server.environment == true then
+        if not environment[entry.name] then A.die("Missing T3 environment MCP: " .. entry.name) end
+        saved[entry.name] = { enabled = true }
     else
         transport.type = "stdio"
         transport.command = absolute(tostring(server.command))
@@ -209,31 +142,15 @@ for _, entry in ipairs(servers) do
             end
         end
         transport.args = json.array(args)
-        cline[entry.name] = {
-            transport = { type = "stdio", command = transport.command, args = json.array(args) },
-        }
-    end
-    if type(server.url) == "string" and environment[entry.name] ~= nil then
-        saved[entry.name] = { enabled = true }
-        print("MCP server switched on for project " .. project .. ": " .. entry.name .. " (environment server)")
-    else
         saved[entry.name] = { enabled = true, transport = transport }
-        print("MCP server saved for project " .. project .. ": " .. entry.name)
     end
 end
--- T3 Code gets project overrides only for the servers it can deliver; Cline gets the
--- whole set of the agent in its own file. Servers of the environment are left out of
--- both: the set of the agent is exactly its mcp.json.
-local clineFile = A.out .. "/cline-mcp.json"
-A.write(clineFile, json.encode({ mcpServers = cline }))
-print("Cline MCP settings: " .. clineFile .. " (" .. tostring(#servers) .. " servers)")
--- The MCP set of the agent is exactly its mcp.json: environment-level servers
--- are switched off for this project, so a dead one cannot fail the session open.
+-- Release can switch from Ksenia to Nikita in the same project.
+for _, name in ipairs(T.project_servers(project)) do
+    if not saved[name] then saved[name] = false end
+end
 for name in pairs(environment) do
-    if not saved[name] then
-        saved[name] = { enabled = false }
-        print("MCP server disabled for project " .. project .. ": " .. name)
-    end
+    if not saved[name] then saved[name] = { enabled = false } end
 end
 -- The agent works in the checkout of the job, never in a worktree of T3 Code.
 T.override(project, saved, "local")

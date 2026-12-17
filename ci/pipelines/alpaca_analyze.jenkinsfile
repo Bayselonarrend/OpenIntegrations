@@ -117,7 +117,6 @@ pipeline {
                         withCredentials([gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default')]) {
                             lua('ci/alpaca/checkout.lua')
                         }
-                        lua('ci/alpaca/prepare-mcp.lua')
                     }
                 }
             }
@@ -150,7 +149,7 @@ pipeline {
                     lua('ci/alpaca/clear-outputs.lua')
                     writeFile file: 'ci/alpaca/out/mode.txt', text: 'analyze\n'
                     alpacaGh('ci/alpaca/prepare-task.lua', 'analyze')
-                    def analyzed = lua(args: 'ci/alpaca/out/task.md', returnStatus: true, 'ci/alpaca/run-t3.lua')
+                    def analyzed = alpacaLib().runAgent()
                     if (analyzed != 0) {
                         lua('ci/alpaca/restore-tree.lua')
                         alpacaLib().failureComment("<!-- alpaca -->\n\nРазбор не записался, сессия агента в T3 Code завершилась с кодом ${analyzed}.\n\n@NikitaTheAlpaca\n", analyzed)
@@ -245,9 +244,7 @@ pipeline {
             script {
                 alpacaCommitFeelings()
                 alpacaClearSkip()
-                if (fileExists('ci/alpaca/pipeline.groovy')) {
-                    alpacaLib().scrubMcp()
-                }
+                archiveArtifacts artifacts: 'ci/alpaca/out/metrics.jsonl', allowEmptyArchive: true
             }
         }
     }

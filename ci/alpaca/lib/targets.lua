@@ -291,7 +291,7 @@ query($owner:String!, $name:String!, $number:Int!, $cursor:String) {
         local function take(node, field)
             add(bag, node, field)
             if type(node) == "table" and node ~= json.null then
-                note(node.body, node[field])
+                if type(node.author) == "table" and A.trusted(node.author.login) then note(node.body, node[field]) end
             end
         end
 

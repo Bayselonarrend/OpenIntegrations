@@ -101,9 +101,9 @@ rawset(_G, "ALPACA_SESSION", session)
 
 function A.load_session(path)
     local text = A.read(path)
-    if not text then return end
     -- run-t3 writes only non-empty values: keys of a previous job must not survive.
     for key in pairs(session) do session[key] = nil end
+    if not text then return false end
     for _, line in ipairs(A.lines(text)) do
         local name, value = line:match("^([%w_]+)=(.*)$")
         if name then session[name] = value end
@@ -182,8 +182,11 @@ function A.clip(s, maxBytes)
         if b < 128 or b >= 192 then break end
         i = i - 1
     end
-    if i > 0 and s:byte(i) >= 192 then i = i - 1 end
-    if i < 1 then i = maxBytes end
+    if i > 0 then
+        local b = s:byte(i)
+        local len = b >= 240 and 4 or b >= 224 and 3 or b >= 192 and 2 or 1
+        if i + len - 1 > maxBytes then i = i - 1 else i = maxBytes end
+    end
     return s:sub(1, i)
 end
 
@@ -273,6 +276,17 @@ function A.write(path, text)
     f:close()
 end
 
+function A.atomic(path, text)
+    local part = path .. ".part"
+    A.write(part, text)
+    if A.windows then
+        local function win(s) return A.quote((s:gsub("/", "\\"))) end
+        assert(A.exec("move /y " .. win(part) .. " " .. win(path) .. " >nul") == 0, "Cannot replace " .. path)
+    else
+        assert(os.rename(part, path))
+    end
+end
+
 function A.secret_needles()
     local list, seen = {}, {}
     local function add(value)
@@ -281,10 +295,6 @@ function A.secret_needles()
         seen[value] = true
         list[#list + 1] = value
     end
-    local scrub = A.read(A.out .. "/jenkins-mcp.scrub")
-    if scrub then
-        for _, line in ipairs(A.lines(scrub)) do add(A.trim(line)) end
-    end
     -- The Jenkins MCP header is saved in the T3 Code settings of this user.
     local t3home = A.env("T3CODE_HOME")
     if t3home == "" then
@@ -292,7 +302,9 @@ function A.secret_needles()
     end
     for _, path in ipairs({ t3home .. "/userdata/settings.json" }) do
         local text = A.read(path)
-        if text then add(text:match("Basic ([A-Za-z0-9+/=]+)")) end
+        if text then
+            for basic in text:gmatch("Basic ([A-Za-z0-9+/=]+)") do add(basic) end
+        end
     end
     table.sort(list, function(a, b) return #a > #b end)
     return list
@@ -860,7 +872,9 @@ function A.branch()
     return branch
 end
 
+local profiles
 function A.agents()
+    if profiles then return profiles end
     local list = {}
     for _, name in ipairs(A.listdirs(A.root .. "/agents")) do
         local path = A.root .. "/agents/" .. name .. "/agent.json"
@@ -876,6 +890,7 @@ function A.agents()
         if ra ~= rb then return ra < rb end
         return tostring(a.id) < tostring(b.id)
     end)
+    profiles = list
     return list
 end
 
@@ -926,11 +941,37 @@ function A.mentions_agent(body)
     return false
 end
 
+function A.trusted(login)
+    if A.ieq(login, "bayselonarrend") then return true end
+    for _, peer in ipairs(A.agents()) do
+        if A.ieq(peer.login, login) then return true end
+    end
+    return false
+end
+
+-- Count distinct job runs across all roles since the last owner directive.
+function A.hops(stamps)
+    local start, seen, n = "", {}, 0
+    for _, stamp in ipairs(stamps) do
+        if stamp.at > start and A.ieq(stamp.login, "bayselonarrend") and A.mentions_agent(stamp.body) then
+            start = stamp.at
+        end
+    end
+    for _, stamp in ipairs(stamps) do
+        local id = stamp.body:match("<!%-%- alpaca%-job: ([^;>]+ #%d+)")
+        if id and stamp.at > start and not seen[id] and A.trusted(stamp.login)
+            and not A.ieq(stamp.login, "bayselonarrend") then
+            seen[id], n = true, n + 1
+        end
+    end
+    return n
+end
+
 function A.latest_directive(stamps, agent)
     local best = nil
     for _, stamp in ipairs(stamps) do
         if stamp.kind ~= "start" and A.mentions_agent(stamp.body) then
-            if not (agent and A.ieq(stamp.login, agent.login)) then
+            if (not agent or A.reacts(agent, stamp.login)) and not (agent and A.ieq(stamp.login, agent.login)) then
                 if not best or A.timekey(stamp.at) > A.timekey(best.at) then best = stamp end
             end
         end

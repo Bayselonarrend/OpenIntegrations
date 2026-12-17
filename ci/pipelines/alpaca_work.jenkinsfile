@@ -49,10 +49,6 @@ def alpacaLog(String jobName, int number, int count) {
     return alpacaLib().readLog(jobName, number, count)
 }
 
-def alpacaDecryptSecrets() {
-    alpacaLib().decryptSecrets()
-}
-
 def alpacaBrief(String summary) {
     return alpacaLib().brief(summary)
 }
@@ -246,7 +242,7 @@ def alpacaSession(String mode) {
     }
     writeFile file: 'ci/alpaca/out/mode.txt', text: mode + '\n'
     alpacaGh('ci/alpaca/prepare-task.lua', "${mode}")
-    def status = lua(args: "ci/alpaca/out/task.md", returnStatus: true, 'ci/alpaca/run-t3.lua')
+    def status = alpacaLib().runAgent()
     if (!keepTree) {
         lua('ci/alpaca/restore-tree.lua')
     }
@@ -327,8 +323,6 @@ pipeline {
                         withCredentials([gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default')]) {
                             lua('ci/alpaca/checkout.lua')
                         }
-                        lua('ci/alpaca/prepare-mcp.lua')
-                        alpacaDecryptSecrets()
                     }
                 }
             }
@@ -569,28 +563,25 @@ pipeline {
             }
             steps {
                 script {
-                    // The recorded decision counts even when the session's last turn failed.
-                    // Without one (every model out of quota, a request limit) the full run
-                    // keeps the cycle going instead of stopping until someone is called.
-                    def picked = 0
-                    try {
+                    lua('ci/alpaca/clear-outputs.lua')
+                    def picked = lua(returnStatus: true, 'ci/alpaca/choose-tests.lua')
+                    if (picked == 2) {
                         picked = alpacaSession('pick-tests')
-                    } catch (err) {
-                        echo "Test pick failed: ${err}"
-                        picked = 1
                     }
                     def pickNote = ''
                     if (!fileExists('ci/alpaca/out/test-job.txt')) {
                         writeFile file: 'ci/alpaca/out/test-job.txt', text: 'OPITest/OpiFullTest/OpiOsWinRu\n'
-                        pickNote = "\n\nЗадание тестов не выбрано: сессия агента в T3 Code завершилась с кодом ${picked}. Запускаю полный прогон."
-                        echo "No test job picked (exit ${picked}), running the full OneScript suite"
+                        pickNote = "\n\nВыбор тестов не завершился (код ${picked}). Запускаю полный прогон."
                     }
                     def jobs = readFile('ci/alpaca/out/test-job.txt')
                         .replace('\uFEFF', '')
                         .split(/\r?\n/)
                         .collect { it.trim() }
                         .findAll { it && !it.startsWith('#') }
-                    if (jobs.size() == 1 && jobs[0].equalsIgnoreCase('none')) {
+                    if (jobs == ['none'] && (alpacaWantsTests() || env.ALPACA_REASON == 'resume')) {
+                        jobs = ['OPITest/OpiFullTest/OpiOsWinRu']
+                    }
+                    if (jobs == ['none']) {
                         writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nИзменения не требуют прогона тестов библиотеки. Новый цикл не запущен.\n"
                         alpacaPost()
                         alpacaAskPolina('pass')
@@ -610,37 +601,14 @@ pipeline {
                         currentBuild.description = 'tests did not start'
                         return
                     }
-                    def judged = 1
-                    try {
-                        judged = alpacaSession('judge-tests')
-                    } catch (err) {
-                        echo "Test judge failed: ${err}"
-                        judged = 1
-                    }
-                    def rawVerdict = ''
-                    if (fileExists('ci/alpaca/out/verdict.txt')) {
-                        def line = readFile('ci/alpaca/out/verdict.txt').replace('\uFEFF', '').split(/\r?\n/).find { it.trim() }
-                        if (line) {
-                            rawVerdict = line.trim().toLowerCase()
-                        }
-                    }
-                    def verdict = rawVerdict == 'retrigger' ? 'retrigger' : 'stop'
-                    def askedRetrigger = verdict == 'retrigger'
                     if (!anyFailed) {
-                        verdict = 'stop'
-                    } else if (rawVerdict != 'retrigger' && rawVerdict != 'stop') {
-                        verdict = 'retrigger'
-                        def summary = alpacaBrief(readFile(summaryFile))
-                        alpacaLib().failureComment("<!-- alpaca -->\n\nВыбранные тесты упали, разбор не завершился. Сессия агента в T3 Code завершилась с кодом ${judged}.\n\n${summary}\n\n@NikitaTheAlpaca\n", judged)
-                    }
-                    if (!fileExists('ci/alpaca/out/comment.md')) {
-                        def fallback = anyFailed
-                            ? "Тесты завершились с ошибкой, связь с изменёнными методами не подтверждена. Новый цикл не запущен.\n\n@NikitaTheAlpaca"
-                            : "Выбранные тесты прошли. Новый цикл не запущен."
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\n${fallback}\n"
-                    } else if (!anyFailed && askedRetrigger) {
-                        def existing = readFile('ci/alpaca/out/comment.md')
-                        writeFile file: 'ci/alpaca/out/comment.md', text: existing + "\n\nВыбранные задания завершились успешно. Новый цикл не запущен.\n"
+                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nВыбранные тесты прошли.\n\n${links}"
+                    } else {
+                        def judged = alpacaSession('judge-tests')
+                        if (judged != 0 || !fileExists('ci/alpaca/out/comment.md')) {
+                            def summary = alpacaBrief(readFile(summaryFile))
+                            alpacaLib().failureComment("<!-- alpaca -->\n\nВыбранные тесты упали, разбор не завершился.\n\n${summary}\n\n@NikitaTheAlpaca\n", judged)
+                        }
                     }
                     currentBuild.description = anyFailed ? 'tests failed' : 'tests passed'
                     lua(args: 'quiet VitalyTheAlpaca PolinaTheAlpaca RuslanTheAlpaca KseniaTheAlpaca', 'ci/alpaca/strip-mentions.lua')
@@ -655,9 +623,7 @@ pipeline {
             script {
                 alpacaCommitFeelings()
                 alpacaClearSkip()
-                if (fileExists('ci/alpaca/pipeline.groovy')) {
-                    alpacaLib().scrubMcp()
-                }
+                archiveArtifacts artifacts: 'ci/alpaca/out/metrics.jsonl', allowEmptyArchive: true
             }
         }
     }

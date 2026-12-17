@@ -1,5 +1,5 @@
 {
-  "note": "Полный выпуск релиза. Состояние и подтверждения хранятся в release issue. kind: jenkins (задание с BRANCH/ADDINS_BRANCH), tests (все Full tests), publish (корневой Publish с CONFIRM_RUN=true), agent (сессия с комментарием), gate (сессия, которая должна вызвать approve), ask (ждать ответ login с упоминанием replyTo), open (создать release-ветку и PR), merge (проверить releaseSha и влить PR). branch: main или release; ADDINS_BRANCH всегда addins. onFail — кого звать вместе с владельцем при ошибке. Melezh в релиз не входит.",
+  "note": "Полный выпуск релиза. Состояние и подтверждения хранятся в release issue. kind: jenkins (задание с BRANCH/ADDINS_BRANCH), tests (все Full tests), publish (корневой Publish с CONFIRM_RUN=true), agent (сессия с комментарием), gate (сессия, которая должна вызвать approve), ask (ждать точную команду владельца с версией и идентификатором шага), open (создать release-ветку и PR), merge (проверить releaseSha и влить PR). branch: main или release; ADDINS_BRANCH всегда addins. onFail — кого звать вместе с владельцем при ошибке. Melezh в релиз не входит.",
   "steps": [
     {
       "id": "initial-build",
@@ -49,7 +49,7 @@
       "kind": "ask",
       "login": "bayselonarrend",
       "replyTo": "KseniaTheAlpaca",
-      "instruction": "Вердикт Ксении по полному прогону находится выше. Если можно продолжать релиз, напиши комментарий с @KseniaTheAlpaca. Для остановки напиши «стоп» и упомяни Ксению."
+      "instruction": "Вердикт Ксении по полному прогону находится выше."
     },
     {
       "id": "docs-rebuild",
@@ -81,7 +81,7 @@
       "kind": "ask",
       "login": "bayselonarrend",
       "replyTo": "NikitaTheAlpaca",
-      "instruction": "Тестовые сайты документации обновлены. Если их можно использовать для релиза, напиши комментарий с @NikitaTheAlpaca. Для остановки напиши «стоп» и упомяни Никиту."
+      "instruction": "Тестовые сайты документации обновлены."
     },
     {
       "id": "release-open",
@@ -106,7 +106,7 @@
       "login": "bayselonarrend",
       "replyTo": "KseniaTheAlpaca",
       "branch": "release",
-      "instruction": "Релизный PR подготовлен. Если его содержимое можно выпускать, напиши комментарий с @KseniaTheAlpaca. Для остановки напиши «стоп» и упомяни Ксению."
+      "instruction": "Релизный PR подготовлен."
     },
     {
       "id": "release-build",

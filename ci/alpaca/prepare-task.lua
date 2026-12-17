@@ -1,6 +1,7 @@
 local dir = (arg[0] or ""):gsub("\\", "/"):match("^(.*)/[^/]+$") or "."
 local A = dofile(dir .. "/lib/alpaca.lua")
 
+local C = dofile(A.lib .. "/changes.lua")(A)
 local modes = {
     edit = true,
     ["translate-dict"] = true,
@@ -47,7 +48,6 @@ local function role_of(item, login)
     local marked = body:find("<!-- alpaca -->", 1, true) or body:find("<!-- alpaca-start -->", 1, true)
     if A.ieq(login, agent.login) and marked then return "alpaca" end
     if peer(login) then return "peer" end
-    if marked then return "alpaca" end
     if A.ieq(login, "bayselonarrend") then return "owner" end
     return "context"
 end
@@ -76,31 +76,9 @@ local function status_noise(body)
         or cleaned:find("^Вижу комментарий") ~= nil
 end
 
--- Key lines of a test log for the session; the full log stays in Jenkins and in
--- tests-summary.md, the agent reads the file when it needs more.
-local function brief_log(text)
-    text = tostring(text or "")
-    local rows = A.lines(text)
-    if #rows <= 120 then return text end
-    local kept = {}
-    for _, row in ipairs(rows) do
-        if row:find("OPITest/", 1, true) or row == "---"
-            or row:find("ERROR in test ", 1, true)
-            or row:find("Timeout has been exceeded", 1, true)
-            or row:find("Setting overall build result", 1, true)
-            or row:find("Finished:", 1, true)
-            or row:find("did not start", 1, true)
-            or row:find("invalid:", 1, true) then
-            kept[#kept + 1] = row
-            if #kept >= 120 then break end
-        end
-    end
-    if #kept == 0 then return A.tail(text, 60) end
-    return table.concat(kept, "\n") .. "\n..."
-end
-
 -- The newest comments carry the task; older history is cut to a character budget
 -- so a long issue does not bloat every session prompt.
+local history, owners, usedBodies = {}, {}, {}
 local function append_thread(sb, heading, items, prop, budget)
     sb[#sb + 1] = "## " .. heading
     local rows = rows_of(items)
@@ -112,18 +90,25 @@ local function append_thread(sb, heading, items, prop, budget)
     table.sort(rows, function(a, b)
         return tostring(a[prop] or "") < tostring(b[prop] or "")
     end)
+    for _, item in ipairs(rows) do
+        local who = login_of(item)
+        local entry = { author = who, role = role_of(item, who), at = item[prop], body = item.body, source = heading }
+        history[#history + 1] = entry
+        if entry.role == "owner" then owners[#owners + 1] = entry end
+    end
     local picked = {}
     local used = 0
     local skipped = 0
     for i = #rows, 1, -1 do
         local item = rows[i]
         local who = login_of(item)
-        if role_of(item, who) == "alpaca" and status_noise(item.body) then
+        if usedBodies[item.body] or (A.trusted(who) and role_of(item, who) ~= "owner" and status_noise(item.body)) then
             skipped = skipped + 1
         else
-            local body = A.trim(item.body)
-            if #body > 6000 then body = A.clip(body, 6000) .. "\n..." end
+            local body = A.trim((item.body:gsub("<!%-%- alpaca%-job:.-%-%->", "")))
+            if #body > budget then body = A.clip(body, budget) .. "\n..." end
             if used + #body > budget and #picked > 0 then break end
+            usedBodies[item.body] = true
             used = used + #body
             picked[#picked + 1] = { row = item, body = body }
         end
@@ -166,7 +151,7 @@ if not A.isfile(agentPrompt) then A.die("Prompt not found: " .. agentPrompt) end
 
 local issueObj = nil
 local prObj = nil
-if mode ~= "translate-dict" then
+if not minimal then
     issueObj = A.json_out({
         "gh", "issue", "view", issue, "--repo", A.repo, "--json", "number,title,body,comments",
     }, "gh issue view")
@@ -177,12 +162,7 @@ if mode ~= "translate-dict" then
     end
 end
 
-local stat, statCode = A.capture({ "git", "diff", "--stat", "origin/main", "HEAD" })
-local names, namesCode = A.capture({ "git", "diff", "--name-only", "origin/main", "HEAD" })
-if statCode ~= 0 or namesCode ~= 0 then
-    stat, names = "", ""
-end
-
+local directive = A.decode(A.read(A.out .. "/directive.json") or "{}", "directive")
 local sb = {}
 local function sb_bytes()
     local total = 0
@@ -194,10 +174,8 @@ end
 sb[#sb + 1] = "# Режим сессии: " .. mode
 sb[#sb + 1] = ""
 local modePrompt = A.trim(A.read(promptPath) or "")
-if minimal then
-    sb[#sb + 1] = modePrompt
-    sb[#sb + 1] = ""
-end
+sb[#sb + 1] = modePrompt
+sb[#sb + 1] = ""
 local skill = A.read(A.norm(A.root .. "/../../.agents/skills/alpaca/SKILL.md")) or ""
 if skill:sub(1, 3) == "---" then
     local close = skill:find("\n---", 4, true)
@@ -206,15 +184,13 @@ if skill:sub(1, 3) == "---" then
         if lineEnd then skill = skill:sub(lineEnd + 1) end
     end
 end
-if A.trim(skill) ~= "" then
-    sb[#sb + 1] = A.trim(skill)
-    sb[#sb + 1] = ""
-end
-sb[#sb + 1] = A.trim(A.read(agentPrompt) or "")
-sb[#sb + 1] = ""
 if not minimal then
-    sb[#sb + 1] = modePrompt
-    sb[#sb + 1] = ""
+    sb[#sb + 1] = A.trim(skill)
+    if mode == "judge-tests" or mode == "explain-build" or mode == "release" then
+        sb[#sb + 1] = "Agent: " .. agent.id .. " (" .. agent.name .. ")"
+    else
+        sb[#sb + 1] = A.trim(A.read(agentPrompt) or "")
+    end
 end
 sb[#sb + 1] = "Reason: " .. A.env("ALPACA_REASON")
 sb[#sb + 1] = "Cycle: " .. A.env("ALPACA_CYCLE") .. " of " .. A.env("ALPACA_MAX")
@@ -226,70 +202,35 @@ if not minimal then
     sb[#sb + 1] = "### " .. tostring(issueObj.title or "")
     sb[#sb + 1] = ""
     if type(issueObj.body) == "string" and issueObj.body ~= "" then
-        sb[#sb + 1] = A.trim(issueObj.body)
+        sb[#sb + 1] = A.clip(A.trim(issueObj.body), 6000)
     end
     sb[#sb + 1] = ""
-    append_thread(sb, "Issue comments", issueObj.comments, "createdAt", 12000)
+    local budget = (mode == "judge-tests" or mode == "explain-build" or mode == "release") and 1500 or 4000
+    append_thread(sb, "Issue comments", issueObj.comments, "createdAt", budget)
     if prObj then
-        append_thread(sb, "PR comments", prObj.comments, "createdAt", 12000)
-        append_thread(sb, "PR reviews", prObj.reviews, "submittedAt", 6000)
-        append_thread(sb, "PR line comments", review_comments(prText), "created_at", 6000)
+        append_thread(sb, "PR comments", prObj.comments, "createdAt", budget)
+        append_thread(sb, "PR reviews", prObj.reviews, "submittedAt", 2200)
+        append_thread(sb, "PR line comments", review_comments(prText), "created_at", 2200)
     end
-elseif mode == "pick-tests" then
-    -- Only the latest directive: the pick must honor a direct request to run tests.
-    local pool = {}
-    local function add_pool(items, prop)
-        for _, item in ipairs(rows_of(items)) do
-            pool[#pool + 1] = { item = item, prop = prop }
-        end
+    table.sort(owners, function(a,b) return a.at > b.at end)
+    if owners[1] and not usedBodies[owners[1].body] then
+        sb[#sb + 1] = "## Latest owner comment\n" .. A.clip(owners[1].body, 4000)
     end
-    add_pool(issueObj.comments, "createdAt")
-    if prObj then add_pool(prObj.comments, "createdAt") end
-    table.sort(pool, function(a, b)
-        return tostring(a.item[a.prop] or "") > tostring(b.item[b.prop] or "")
-    end)
-    sb[#sb + 1] = "## Latest directive"
-    local found = false
-    for _, entry in ipairs(pool) do
-        local who = login_of(entry.item)
-        local role = role_of(entry.item, who)
-        if (role == "owner" or role == "peer") and A.mentions_agent(entry.item.body) then
-            sb[#sb + 1] = "### " .. who .. " (" .. role .. ") " .. tostring(entry.item[entry.prop] or "")
-            sb[#sb + 1] = A.clip(A.trim(entry.item.body), 2000)
-            sb[#sb + 1] = ""
-            found = true
-            break
-        end
-    end
-    if not found then
-        sb[#sb + 1] = "(none)"
-        sb[#sb + 1] = ""
-    end
+end
+if mode ~= "translate-dict" and directive.body and not usedBodies[directive.body] then
+    sb[#sb + 1] = "## Trigger from " .. directive.login .. "\n" .. A.clip(directive.body, 4000)
 end
 local threads_bytes = sb_bytes()
 if mode ~= "translate-dict" then
-    sb[#sb + 1] = "## Diff against origin/main"
-    if mode == "pick-tests" then
-        -- Generated documentation is most of a branch diff and pushed the source
-        -- files out of the limit; the pick needs the source files.
-        local function without_docs(text)
-            local kept, omitted = {}, 0
-            for _, line in ipairs(A.lines(text)) do
-                if line:match("^docs/") then omitted = omitted + 1 else kept[#kept + 1] = line end
-            end
-            return table.concat(kept, "\n"), omitted
-        end
-        local statKept, statOmitted = without_docs(stat)
-        local namesKept, namesOmitted = without_docs(names)
-        sb[#sb + 1] = A.limit(statKept, 150)
-        sb[#sb + 1] = A.limit(namesKept, 200)
-        if statOmitted + namesOmitted > 0 then
-            sb[#sb + 1] = "(docs/ files omitted: " .. namesOmitted .. ")"
-        end
-    else
-        sb[#sb + 1] = A.limit(stat, 150)
-        sb[#sb + 1] = A.limit(names, 200)
-    end
+    local rows, base = C.read()
+    local head = A.trim((A.capture({ "git", "rev-parse", "HEAD" })))
+    local methods = C.methods(rows, base)
+    local state = { methods = A.json.array(methods), issue = issue, head = head, base = base, directive = directive,
+        changes = A.json.array(rows or {}), history = A.json.array(history), body = issueObj and issueObj.body or "" }
+    A.atomic(A.out .. "/context.json", A.json.encode(state))
+    sb[#sb + 1] = "## Branch changes from " .. base .. " to " .. head
+    sb[#sb + 1] = rows and C.summary(rows) or "Diff unavailable, inspect git history."
+    if #methods > 0 then sb[#sb + 1] = "BSL (partial): " .. A.clip(table.concat(methods, ", "), 1200) end
 end
 local diff_bytes = sb_bytes()
 
@@ -317,9 +258,9 @@ if mode == "confirm" then
     local diff = A.capture({ "git", "diff", "HEAD", "--", "src/ru/BSL/OpenIntegrations" })
     sb[#sb + 1] = ""
     sb[#sb + 1] = "## Uncommitted changes"
-    sb[#sb + 1] = A.limit(pending, 200)
+    sb[#sb + 1] = A.clip(A.limit(pending, 100), 2000)
     sb[#sb + 1] = "## Uncommitted public BSL diff"
-    sb[#sb + 1] = A.limit(diff, 800)
+    sb[#sb + 1] = A.clip(A.limit(diff, 200), 8000)
 end
 
 if mode == "explain-build" then
@@ -328,14 +269,14 @@ if mode == "explain-build" then
     sb[#sb + 1] = "BigFloppa result: " .. A.env("DOWNSTREAM_RESULT")
     sb[#sb + 1] = "BigFloppa url: " .. A.env("DOWNSTREAM_URL")
     sb[#sb + 1] = "## Build log"
-    sb[#sb + 1] = A.limit(log or "log unavailable", 800)
+    sb[#sb + 1] = A.redact(C.log(log or "log unavailable"))
 end
 
 if mode == "judge-tests" or mode == "release" then
     local summary = A.read(A.out .. "/tests-summary.md")
     sb[#sb + 1] = ""
     sb[#sb + 1] = "## Test results"
-    sb[#sb + 1] = brief_log(summary or "summary unavailable")
+    sb[#sb + 1] = A.redact(C.log(summary or "summary unavailable"))
 end
 
 if mode == "release" then
@@ -350,7 +291,7 @@ if mode == "release" then
     sb[#sb + 1] = state or "state unavailable"
     sb[#sb + 1] = "## Latest commit"
     sb[#sb + 1] = latest
-    sb[#sb + 1] = A.limit(latestStat, 150)
+    sb[#sb + 1] = A.clip(A.limit(latestStat, 60), 3000)
 end
 
 local task = table.concat(sb, "\n") .. "\n"

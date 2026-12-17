@@ -6,6 +6,8 @@ src = src:gsub("\\", "/")
 local here = src:match("^(.*)/[^/]+$") or "."
 local A = dofile(here .. "/../../lib/alpaca.lua")
 local json = A.json
+local R = dofile(A.lib .. "/results.lua")(A)
+local C = dofile(A.lib .. "/changes.lua")(A)
 
 local function schema(props, required)
     local out = {
@@ -18,11 +20,11 @@ local function schema(props, required)
 end
 
 local function mode_name()
-    return A.trim(A.read(A.out .. "/mode.txt") or ""):lower()
+    return A.session("ALPACA_MODE")
 end
 
 local function caller()
-    local id = A.trim(A.env("ALPACA_AGENT"))
+    local id = A.trim(A.session("ALPACA_AGENT"))
     if id == "" then return nil, "ALPACA_AGENT is empty" end
     local ok, agent = pcall(A.agent, id)
     if not ok then return nil, "unknown agent" end
@@ -50,11 +52,6 @@ local function prose(value, maxBytes)
     return text, redacted
 end
 
-local function write_out(name, text)
-    A.mkdirs(A.out)
-    A.write(A.out .. "/" .. name, text)
-end
-
 local function queued(name, redacted)
     if type(redacted) == "number" and redacted > 0 then
         return name .. " записан, секреты убраны"
@@ -78,8 +75,7 @@ local test_who = {
 local function job_ok(value)
     local job = A.trim(tostring(value or ""))
     if job:lower() == "none" then return "none" end
-    if job == "OPITest/OpiFullTest/OpiOsWinRu" then return job end
-    if job:match("^OPITest/OpiSplitTests/[%w]+/OpiOsWinRu$") then return job end
+    if C.valid_job(job) then return job end
     return nil
 end
 
@@ -94,7 +90,7 @@ local commit_tool = {
         if not agent then return nil, err end
         local text, redacted = prose(args.text, 4000)
         if not text then return nil, redacted end
-        write_out("commit-msg.txt", text)
+        R.record("commit_message", text)
         return queued("commit_message", redacted)
     end,
 }
@@ -110,7 +106,7 @@ local answer_tool = {
         if not agent then return nil, err end
         local text, redacted = prose(args.text, 30000)
         if not text then return nil, redacted end
-        write_out("answer.md", text)
+        R.record("answer", text)
         return queued("answer", redacted)
     end,
 }
@@ -130,19 +126,19 @@ local open_tool = {
     call = function()
         local agent, err = allowed(open_who)
         if not agent then return nil, err end
-        write_out("open-pr.txt", "yes\n")
+        R.record("open_pr", "yes\n")
         return "open_pr записан"
     end,
 }
 
 local tests_tool = {
     name = "request_tests",
-    description = "Просит задание прогнать тесты, когда код для этого менять не нужно. Само задание тестов не запускает и имя прогона не выбирает.",
+    description = "Просит задание прогнать тесты, при явном запросе, в том числе вместе с правкой. Само задание тестов не запускает и имя прогона не выбирает.",
     inputSchema = schema({}),
     call = function()
         local agent, err = allowed({ edit = { vitaly = true } })
         if not agent then return nil, err end
-        write_out("run-tests.txt", "yes\n")
+        R.record("request_tests", "yes\n")
         return "request_tests записан"
     end,
 }
@@ -158,7 +154,7 @@ local job_tool = {
         if not agent then return nil, err end
         local job = job_ok(args.job)
         if not job then return nil, "имя задания не подходит" end
-        write_out("test-job.txt", job .. "\n")
+        R.record("test_job", job .. "\n")
         return "test_job записан: " .. job
     end,
 }

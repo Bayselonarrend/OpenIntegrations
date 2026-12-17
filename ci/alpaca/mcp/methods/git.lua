@@ -9,7 +9,7 @@ local json = A.json
 
 local git_bin = nil
 local deepened = false
-local max_bytes = 60000
+local max_bytes = 512000
 
 local function schema(props, required)
     local out = {
@@ -29,7 +29,7 @@ local function real_git()
     if git_bin then return git_bin end
     local sep = A.windows and ";" or ":"
     local deny = A.norm(A.abspath(A.root .. "/deny")):lower()
-    local path = A.env("PATH")
+    local path = A.session("PATH") ~= "" and A.session("PATH") or A.env("PATH")
     local rest = path .. sep
     local from = 1
     while from <= #rest do

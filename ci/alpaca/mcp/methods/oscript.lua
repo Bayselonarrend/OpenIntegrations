@@ -23,7 +23,7 @@ local function repo_root()
 end
 
 local function report(code, log, timed_out)
-    local body = A.tail(log or "", 120)
+    local body = A.clip(A.tail(log or "", 80), 8000)
     local head = "exit " .. tostring(code or 1)
     if timed_out then head = head .. " timeout" end
     if body == "" then return head end
@@ -118,20 +118,14 @@ local function advance(budget)
 end
 
 local function run_job(key, steps)
-    local other = nil
     if job and job.key ~= key then
-        -- One run at a time: the server is single-threaded. The running one is
-        -- waited for and its result is returned; the new key starts on the next call.
-        other = job.key
+        return nil, "busy: " .. job.key .. ". Дождись результата предыдущего запуска."
     elseif not job then
         local index, proc = adopt(steps)
         job = { key = key, steps = steps, index = index or 1, proc = proc, at = os.time() }
     end
     local text = advance(WAIT)
     if text then
-        if other then
-            return text .. "\n\nЭто результат запуска, который уже шёл (" .. other .. "). Повтори вызов, чтобы начать " .. key .. "."
-        end
         return text
     end
     local item = job.steps[job.index]
@@ -152,7 +146,7 @@ end
 
 local function module_path(value)
     local rel = tostring(value or ""):gsub("\\", "/"):gsub("^%./", "")
-    if rel:find("%.%.", 1, true) then return nil end
+    if rel:find("..", 1, true) then return nil end
     if not rel:match("^src/ru/OInt/tests/.+%.os$") then return nil end
     return "./" .. rel
 end
@@ -161,14 +155,14 @@ local function test_name(value)
     local name = tostring(value or "")
     if #name < 1 or #name > 120 then return nil end
     if name:find("[%c\"'\\]") then return nil end
-    if name:find("%.%.", 1, true) then return nil end
+    if name:find("..", 1, true) then return nil end
     return name
 end
 
 local convert_tool = {
     name = "convert_ru_os",
     agents = runners,
-    description = "Переписывает русское зеркало src/ru/OInt из русской BSL. Запускает ci/os/ConvertRu.os: тот же ConversionMethods, без английского зеркала, документации, CLI и остальной сборки. Зеркало в коммит не попадает. Конверсия может идти дольше таймаута MCP: тогда вызов отвечает running, повтори его, чтобы дождаться результата.",
+    description = "Обновляет русское зеркало из BSL через ConvertRu.os. При running повтори вызов.",
     inputSchema = schema({}),
     call = function()
         local repo = repo_root()
@@ -193,12 +187,13 @@ local run_tool = {
         if code:gsub("%s", "") ~= "" then
             if #code > 20000 then return nil, "code is too large" end
             A.mkdirs(A.out)
+            if job then return run_job("run_os code " .. tostring(hash(code)), {}) end
             script = A.out .. "/snippet.os"
             A.write(script, code)
             key = "run_os code " .. tostring(hash(code))
         else
             path = path:gsub("\\", "/"):gsub("^%./", "")
-            if path == "" or path:find("%.%.", 1, true) or not path:match("%.os$") then
+            if path == "" or path:find("..", 1, true) or not path:match("%.os$") then
                 return nil, "path must be a .os file inside the repository"
             end
             if path:match("^%a:/") or path:sub(1, 1) == "/" then
@@ -238,7 +233,7 @@ end
 local test_tool = {
     name = "run_test",
     agents = runners,
-    description = "Ставит пакет oint из src/ru/OInt через opm build и opm install, затем запускает один тест за вызов: 1testrunner -run \"./src/ru/OInt/tests/...\" \"ИмяТеста\", как задание OneScript в Jenkins. Одно имя за раз — это формат 1testrunner, не лимит сессии. Вызывай снова для любого другого теста и после правки, пока нужные тесты не пройдут. Сначала вызови convert_ru_os, если менялась русская BSL. data.sqlite задание уже расшифровало в корень репозитория, как прогон тестов. Стенд этот метод не поднимает. Сборка пакета и тест могут идти дольше таймаута MCP: тогда вызов отвечает running, повтори его с теми же аргументами, пока не придёт результат.",
+    description = "Один локальный тест 1testrunner. После правки BSL сначала convert_ru_os. Пакет обновляется при изменении кода. При running повтори с теми же аргументами.",
     inputSchema = schema({
         module = { type = "string", description = "модуль теста, src/ru/OInt/tests/Modules/OPIt_FTP.os" },
         test = { type = "string", description = "имя запускаемого теста, например FT_РаботаСФайлами" },
@@ -251,6 +246,8 @@ local test_tool = {
         if not name then return nil, "bad test name" end
         local ver = package_version(repo)
         if not ver then return nil, "packagedef has no version" end
+        local key = "run_test " .. module .. " " .. name
+        if job then return run_job(key, {}) end
         local stamp = package_stamp(repo)
         local steps = {}
         if stamp ~= installed_stamp then
@@ -264,7 +261,7 @@ local test_tool = {
             steps[#steps + 1] = install
         end
         steps[#steps + 1] = step("1testrunner", "testrunner", repo, { "1testrunner", "-run", module, name }, 1500)
-        return run_job("run_test " .. module .. " " .. name, steps)
+        return run_job(key, steps)
     end,
 }
 

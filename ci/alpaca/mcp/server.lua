@@ -6,6 +6,8 @@
 local dir = (arg[0] or ""):gsub("\\", "/"):match("^(.*)/[^/]+$") or "."
 local A = dofile(dir .. "/../lib/alpaca.lua")
 local json = A.json
+local R = dofile(A.lib .. "/results.lua")(A)
+local boundRun = arg[1]
 
 -- T3 Code starts this server, so the job variables come from the session file.
 A.load_session(A.out .. "/session.env")
@@ -14,7 +16,7 @@ local alpaca = A.norm(A.root)
 local repo = A.norm(alpaca .. "/../..")
 if repo == "" then repo = "." end
 local ctx = {
-    agent = A.env("ALPACA_AGENT"),
+    agent = A.session("ALPACA_AGENT"),
     notes = repo .. "/.agents/notes",
     agents = alpaca .. "/agents",
 }
@@ -26,11 +28,17 @@ end
 local tools = {}
 local by_name = {}
 
+local paged = { git_file = true, git_diff = true, notes_read = true, bsl_method = true,
+    dictionary_lookup = true, task_context = true, changed_methods = true, read_range = true, find_text = true }
+
 local function add_tool(tool)
     if type(tool) ~= "table" or type(tool.name) ~= "string" or type(tool.call) ~= "function" then
         error("bad tool in methods")
     end
     if by_name[tool.name] then error("duplicate tool " .. tool.name) end
+    if paged[tool.name] then
+        tool.inputSchema.properties.page = { type = "integer", minimum = 1 }
+    end
     tools[#tools + 1] = tool
     by_name[tool.name] = tool
 end
@@ -110,9 +118,10 @@ local function tool_result(text, isError)
 end
 
 local function agent_allowed(tool)
+    local id, run = A.session("ALPACA_AGENT"), A.session("ALPACA_RUN")
+    if run == "" or not boundRun or boundRun ~= run then return false end
+    if not R.permits(id, A.session("ALPACA_MODE"), tool.name) then return false end
     if type(tool.agents) ~= "table" then return true end
-    local id = ctx.agent
-    if id == "" then return true end
     for i = 1, #tool.agents do
         if tool.agents[i] == id then return true end
     end
@@ -133,6 +142,7 @@ local function listed_tools()
     return json.array(list)
 end
 
+local counters = { calls = 0, bytes = 0 }
 local function handle(message)
     if type(message) ~= "table" then return end
     local id = message.id
@@ -151,11 +161,11 @@ local function handle(message)
         -- The server can start before the job writes session.env and can outlive
         -- that job: read the session again when answering.
         A.load_session(A.out .. "/session.env")
-        ctx.agent = A.env("ALPACA_AGENT")
+        ctx.agent = A.session("ALPACA_AGENT")
         reply(id, { tools = listed_tools() })
     elseif method == "tools/call" then
         A.load_session(A.out .. "/session.env")
-        ctx.agent = A.env("ALPACA_AGENT")
+        ctx.agent = A.session("ALPACA_AGENT")
         local tool = by_name[tostring(params.name or "")]
         if not tool or not agent_allowed(tool) then
             reply(id, tool_result("unknown tool " .. tostring(params.name), true))
@@ -163,13 +173,23 @@ local function handle(message)
         end
         local args = type(params.arguments) == "table" and params.arguments or {}
         local ok, text, err = pcall(tool.call, args, ctx)
-        if not ok then
-            reply(id, tool_result(tostring(text), true))
-        elseif not text then
-            reply(id, tool_result(tostring(err or "error"), true))
-        else
-            reply(id, tool_result(text, false))
+        local failed = not ok or not text
+        text = tostring(text or err or "error")
+        local page = paged[tool.name] and math.max(1, math.floor(tonumber(args.page) or 1)) or 1
+        local offset = 1
+        for i = 2, page do
+            if offset > #text then break end
+            offset = offset + #A.clip(text:sub(offset, offset + 11900), 11900)
         end
+        text = text:sub(offset)
+        if #text > 11900 then
+            local tail = paged[tool.name] and ("page=" .. tostring(page + 1)) or "truncated"
+            text = A.clip(text, 11900) .. "\n... (" .. tail .. ")"
+        end
+        counters.calls = counters.calls + 1
+        counters.bytes = counters.bytes + #text
+        A.atomic(R.path(boundRun) .. "/mcp.json", json.encode(counters))
+        reply(id, tool_result(text, failed))
     else
         fail(id, -32601, "Method not found")
     end

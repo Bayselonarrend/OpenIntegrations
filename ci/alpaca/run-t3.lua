@@ -4,6 +4,8 @@ local dir = (arg[0] or ""):gsub("\\", "/"):match("^(.*)/[^/]+$") or "."
 local A = dofile(dir .. "/lib/alpaca.lua")
 local T = dofile(dir .. "/lib/t3.lua")(A)
 
+local R = dofile(A.lib .. "/results.lua")(A)
+local usage = dofile(A.lib .. "/usage.lua")(A, T.home())
 local taskFile = arg[1]
 if not taskFile or not A.isfile(taskFile) then A.die("Task file not found: " .. tostring(taskFile)) end
 if A.env("ALPACA_AGENT") == "" then A.die("ALPACA_AGENT is empty") end
@@ -16,42 +18,6 @@ local easyModes = { ["translate-dict"] = true, ["pick-tests"] = true, ["explain-
 local level = easyModes[mode] and "easy" or "hard"
 local models = (agent.models or {})[level] or {}
 
--- Cline reads its MCP servers from its own file, never from the ACP session, so it
--- gets this file with exactly the servers of the agent (prepare-mcp.lua writes it).
-local clineFile = A.abspath(A.out .. "/cline-mcp.json")
-local function cline_provider(instance)
-    return instance == "acpRegistry_cline" or instance:match("^acpRegistry_cline_") ~= nil
-end
-
--- Cline reads MCP only from CLINE_MCP_SETTINGS_PATH in its own process env and
--- ignores the mcpServers of the ACP session. T3 Code reuses a live Cline process
--- (and its --cline-hub-daemon) across sessions (ProviderSessionManager.releaseIfStillIdle),
--- so a process started before this job wrote the variable keeps the old environment:
--- the alpaca MCP never starts and `say` is unavailable (AlpacaPipelines #119).
--- Kill the live Cline processes AFTER prepare_environment wrote the variable, so T3
--- Code respawns them with the environment that carries CLINE_MCP_SETTINGS_PATH.
-local function cline_respawn(instance)
-    if not cline_provider(instance) then return end
-    if A.windows then
-        A.exec("taskkill /F /IM cline.exe >nul 2>&1")
-    else
-        A.exec("pkill -f 'cline.*--acp' >/dev/null 2>&1; pkill -f 'cline-hub-daemon' >/dev/null 2>&1")
-    end
-    -- Give T3 Code a moment to notice the process died before the session starts.
-    A.sleep(2)
-end
-
--- Cline starts a session on its usage-billing provider; only the `cline-pass/...`
--- model slug moves it to the subscription, and the agent pays per token otherwise.
--- Pin the option the same way the model is pinned, so a session never bills.
-local function billing_options(instance, model)
-    local pinned = {}
-    if not cline_provider(instance) then return pinned end
-    local pass = tostring(model):match("^cline%-pass/") ~= nil
-    pinned[#pinned + 1] = { id = "provider", value = pass and "cline-pass" or "cline" }
-    return pinned
-end
-
 -- The MCP server is started by T3 Code, not by Jenkins, so the session context travels in a file.
 local context = {}
 for _, name in ipairs({
@@ -60,22 +26,19 @@ for _, name in ipairs({
     local value = A.env(name)
     if value ~= "" then context[#context + 1] = name .. "=" .. value end
 end
-A.write(A.out .. "/session.env", table.concat(context, "\n") .. "\n")
-
--- What the session leaves behind: the tree and the files the agent writes its decisions to.
--- The run itself writes t3-thread.* and the spawn scripts of T.run; they are not counted.
-local function trace()
-    local state = A.capture({ "git", "status", "--porcelain" })
-    local names = {}
-    for _, file in ipairs(A.listfiles(A.out)) do
-        local name = file:gsub("\\", "/"):match("[^/]+$")
-        if not name:match("^t3%-") and not name:match("%-t3%.") and name ~= "session.env"
-            and name ~= "mode.txt" and name ~= "task.md" then
-            names[#names + 1] = name .. ":" .. tostring(A.filesize(file))
-        end
-    end
-    table.sort(names)
-    return state .. table.concat(names, "\n")
+local head = A.trim((A.capture({ "git", "rev-parse", "HEAD" })))
+assert(#head == 40, "Missing session revision")
+local attempt = 0
+local function begin_attempt(project)
+    attempt = attempt + 1
+    local id = table.concat({ agent.id, A.env("BUILD_NUMBER"), mode, os.time(), attempt }, "-")
+    local file = A.out .. "/session.env"
+    local extra = { "ALPACA_RUN=" .. id, "ALPACA_MODE=" .. mode, "ALPACA_HEAD=" .. head }
+    A.atomic(file, table.concat(context, "\n") .. "\n" .. table.concat(extra, "\n") .. "\n")
+    A.atomic(R.path(id) .. "/request.json", A.json.encode({id=id, mode=mode, agent=agent.id,
+        head=head, issue=A.env("ALPACA_ISSUE"), build=A.env("BUILD_NUMBER")}))
+    T.bind(project, id)
+    return id
 end
 
 local workspace = A.cwd()
@@ -93,17 +56,8 @@ end
 local title = "Alpaca " .. agent.id .. " " .. (mode ~= "" and mode or "session")
     .. " #" .. A.env("ALPACA_ISSUE") .. " cycle " .. A.env("ALPACA_CYCLE")
 
--- The models go in the order of agent.json. A provider that is switched off or cannot
--- start is skipped. A session that failed after doing work also falls through after
--- its cancellation retries, but its files and session decisions are left intact.
--- A `cancelled` run gets up to two more turns on the same thread: the provider stream
--- sometimes drops mid-turn, and the next turn continues from what is already done.
--- Cline can also return stopReason=cancelled after MCP calls or file changes, so an
--- unchanged tree is not a reason to abandon the session's context.
--- A provider also stops a turn at its request limit and keeps the thread with its
--- tool results ("send a message to continue"): the same two turns finish the task
--- or at least the decision the agent had already taken (AlpacaWork #129).
-local before = trace()
+-- Retry interruptions on the same thread. Change models only while the
+-- working tree and decisions are untouched.
 local code = 1
 local used = nil
 local function turn_limit(result)
@@ -123,24 +77,22 @@ if project ~= "" then
 end
 io.stdout:flush()
 
+local quotaSkipped = false
 local function try_models()
     for _, want in ipairs(models) do
         local instance = T.instance(want.provider)
-        if instance and cline_provider(instance) and not A.isfile(clineFile) then
-            print("Model skipped: missing Cline MCP settings for " .. want.model)
+        if instance and usage.blocked(instance) then
+            quotaSkipped = true
+            print("Model skipped: provider quota cooldown " .. instance)
         elseif not instance then
             print("Model skipped: " .. want.model .. " has no enabled provider in T3 Code")
         else
+            local before = A.capture({ "git", "status", "--porcelain", "-uall" })
+            local patch = A.capture({ "git", "diff", "--no-ext-diff", "HEAD", "--" })
+            local id, started = begin_attempt(project), os.time()
             local path = A.abspath(dir .. "/deny") .. (A.windows and ";" or ":") .. A.env("PATH")
-            T.prepare_environment(instance, path, cline_provider(instance) and clineFile or nil)
-            if cline_provider(instance) then
-                -- Confirm the variable actually reached settings.json before relying on it.
-                local seen = T.provider_env(instance, "CLINE_MCP_SETTINGS_PATH")
-                print("Cline MCP settings path in provider env: " .. (seen ~= "" and seen or "(MISSING)"))
-                -- Respawn the live Cline process so it picks up that environment.
-                cline_respawn(instance)
-            end
-            local options = billing_options(instance, want.model)
+            T.prepare_environment(instance, path)
+            local options = {}
             if want.thinking and want.thinking ~= "" and agent.thinking and agent.thinking ~= "" then
                 local effort = easyModes[mode] and "low" or agent.thinking
                 if effort == "medium" and tostring(want.model):match("^kimi%-code/") then effort = "high" end
@@ -156,10 +108,6 @@ local function try_models()
                 options = options,
             })
             used = instance .. "/" .. want.model
-            if cline_provider(instance) then
-                local pass = tostring(want.model):match("^cline%-pass/") ~= nil
-                print("Cline billing pinned: provider=" .. (pass and "cline-pass" or "cline") .. " for " .. want.model)
-            end
             local tries = 0
             while code == 1 and result and tries < 2
                 and (result.status == "cancelled" or turn_limit(result)) do
@@ -172,15 +120,24 @@ local function try_models()
                     code, result = T.resume(result.threadId, "The turn stopped at the provider's request limit. Continue from where it stopped. If the task is already done, answer briefly and finish.")
                 end
             end
-            io.stdout:flush()
-            if code ~= 1 then return end
-            if result and result.threadId then
-                print(T.show(result.threadId, 4))
+            os.remove(A.out .. "/session.env")
+            T.restore_environment()
+            local counters = A.json.decode(A.read(R.path(id) .. "/mcp.json") or "{}")
+            usage.log(instance, result, { id = id, agent = agent.id, mode = mode, model = want.model,
+                seconds = os.time() - started, resumes = tries, taskBytes = A.filesize(taskFile),
+                calls = counters.calls or 0, toolBytes = counters.bytes or 0 })
+            assert(head == A.trim((A.capture({ "git", "rev-parse", "HEAD" }))), "HEAD changed during session")
+            R.clear(mode)
+            if code == 0 and not R.complete(mode, R.read(id)) then
+                print("Missing required MCP decision: " .. mode)
+                code = 1
             end
-            if trace() ~= before then
-                print("Model stopped after doing work: " .. want.model)
-            else
-                print("Model skipped: " .. want.model .. " failed before it did anything")
+            local recorded = R.export(id, agent.id, mode, head, code == 0)
+            if code ~= 1 or recorded then return end
+            if before ~= A.capture({ "git", "status", "--porcelain", "-uall" })
+                or patch ~= A.capture({ "git", "diff", "--no-ext-diff", "HEAD", "--" }) then
+                print("Stopped after partial edits, no automatic model switch")
+                return
             end
         end
         io.stdout:flush()
@@ -191,14 +148,14 @@ try_models()
 -- No model even started: the provider list or the settings can be momentarily
 -- unreadable while T3 Code reloads them. One short pause and a second pass cost
 -- nothing, because nothing ran yet.
-if code == 1 and not used then
+if code == 1 and not used and not quotaSkipped then
     print("run-t3: no model started, retrying once")
     io.stdout:flush()
     A.sleep(3)
     try_models()
 end
 if code == 1 and not used then
-    print("run-t3: no model could start; check providerInstances in T3 Code settings and the agent models list")
+    print(quotaSkipped and "run-t3: no model available during quota cooldown" or "run-t3: no enabled provider")
     io.stdout:flush()
 end
 -- The hidden comment marker carries the model of this build; stamp_job trusts

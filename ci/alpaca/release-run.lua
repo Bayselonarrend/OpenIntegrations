@@ -2,6 +2,7 @@
 local dir = (arg[0] or ""):gsub("\\", "/"):match("^(.*)/[^/]+$") or "."
 local A = dofile(dir .. "/lib/alpaca.lua")
 
+local policy = dofile(A.lib .. "/release-policy.lua")(A)
 local BEGIN = "<!-- release-state"
 local END = "-->"
 local OWNER = "bayselonarrend"
@@ -126,13 +127,21 @@ end
 local function list_issues()
     return A.json_out({
         "gh", "issue", "list", "--repo", A.repo, "--state", "open", "--limit", "100",
-        "--json", "number,title,body",
+        "--json", "number,title,body,author",
     }, "gh issue list") or {}
+end
+
+local function trusted_state(row)
+    if type(row) ~= "table" or type(row.author) ~= "table"
+        or not A.ieq(row.author.login, A.agent("ksenia").login) then return nil end
+    local state = parse_state(row.body)
+    if not state or not version_ok(state.version) or row.title ~= "Релиз " .. state.version then return nil end
+    return state
 end
 
 local function find_issue(version)
     for _, row in ipairs(list_issues()) do
-        local state = type(row) == "table" and parse_state(row.body) or nil
+        local state = trusted_state(row)
         if state and tostring(state.version) == tostring(version) then return row end
     end
     return nil
@@ -142,7 +151,7 @@ local function find_any()
     local found = nil
     local foundNumber = 0
     for _, row in ipairs(list_issues()) do
-        local state = type(row) == "table" and parse_state(row.body) or nil
+        local state = trusted_state(row)
         local number = type(row) == "table" and tonumber(row.number) or 0
         if state and state.phase ~= "finished" and state.phase ~= "cancelled" and number > foundNumber then
             found = row
@@ -174,37 +183,10 @@ local function comment_queue(text)
     A.write(A.out .. "/comment.md", text)
 end
 
-local function mentions(body, login)
-    return tostring(body or ""):lower():find("@" .. tostring(login):lower(), 1, true) ~= nil
-end
-
-local function is_stop(body)
-    local text = tostring(body or ""):lower()
-    return text:find("стоп", 1, true) or text:find("нельзя", 1, true) or text:find("останови", 1, true)
-end
-
 local function reply_status(state)
-    local view = issue_view(state.issue, true)
-    local comments = type(view.comments) == "table" and view.comments or {}
-    local login = tostring(state.waitFor or "")
-    local replyTo = tostring(state.replyTo or "KseniaTheAlpaca")
-    local asked = tostring(state.askedAt or "")
-    local latest = nil
-    for _, item in ipairs(comments) do
-        if type(item) == "table" then
-            local who = ""
-            if type(item.author) == "table" and item.author.login then who = tostring(item.author.login) end
-            local at = tostring(item.createdAt or "")
-            local body = tostring(item.body or "")
-            if who == login and at > asked and mentions(body, replyTo) then
-                if not latest or at > latest.at then latest = { at = at, body = body } end
-            end
-        end
-    end
-    if not latest then return false end
-    if is_stop(latest.body) then return "stop" end
-    if login ~= OWNER and mentions(latest.body, OWNER) then return false end
-    return true
+    local _, _, step = step_at(state)
+    if not step or state.waitFor ~= OWNER or not state.askedAt or state.askedAt == "" then return false end
+    return policy.reply(state, step, issue_view(state.issue, true).comments or {})
 end
 
 local function job_lines(step)
@@ -246,6 +228,9 @@ local function emit(state)
     end
 
     write_local(state)
+    if step.kind == "open" or step.id == "release-build" or step.kind == "merge" or step.kind == "publish" then
+        policy.verify(state, "HEAD")
+    end
     if step.expectHead and current_head() ~= tostring(state[step.expectHead] or "") then
         A.die("Unexpected HEAD at step " .. tostring(step.id) .. "; expected " .. tostring(state[step.expectHead]))
     end
@@ -275,17 +260,13 @@ local function emit(state)
         local login = tostring(step.login or "")
         if login == "" then A.die("ask step has no login") end
         local replyTo = tostring(step.replyTo or "KseniaTheAlpaca")
-        local text = "@" .. login .. " шаг «" .. tostring(step.title) .. "». "
-            .. tostring(step.instruction or "")
-        if login ~= OWNER then
-            text = text .. " Когда закончишь, напиши @" .. replyTo .. ". Если есть проблема, напиши @"
-                .. OWNER .. " и @" .. replyTo .. " как завершение не упоминай."
-        end
-        comment_queue(text)
         state.phase = "wait"
         state.waitFor = login
         state.replyTo = replyTo
         state.askedAt = now()
+        comment_queue("@" .. login .. " " .. step.title .. ". " .. step.instruction
+            .. "\n\nДля продолжения отправь отдельным комментарием\n\n`" .. policy.command(state, step, "approve")
+            .. "`\n\nДля остановки\n\n`" .. policy.command(state, step, "stop") .. "`")
         save_state(state)
         write_action({ "ask" })
         os.exit(0)
@@ -491,7 +472,7 @@ if cmd == "next" then
             write_action({ "cancelled" })
             os.exit(0)
         end
-        if not reply and not (state.phase == "blocked" and version_ok(version)) then os.exit(3) end
+        if not reply then os.exit(3) end
         if state.phase == "blocked" then
             state.phase = "run"
             state.waitFor = ""
@@ -513,6 +494,7 @@ if cmd == "open-pr" then
     local state = A.decode(A.read(A.out .. "/release-state.json"), "release-state")
     local branch = branch_of(state.version)
     ensure_branch(branch, "main", "Релиз " .. tostring(state.version))
+    policy.verify(state, "HEAD")
     state.branch = branch
     state.mainPr = create_pr(branch, "Релиз " .. tostring(state.version),
         "Подготовка релиза " .. tostring(state.version) .. ". Release issue: #" .. tostring(state.issue) .. "\n")
@@ -532,7 +514,7 @@ if cmd == "merge" then
     end
     if pr.state ~= "MERGED" then
         if pr.isDraft then run_ok({ "gh", "pr", "ready", tostring(state.mainPr), "--repo", A.repo }) end
-        run_ok({ "gh", "pr", "merge", tostring(state.mainPr), "--repo", A.repo, "--merge", "--delete-branch" })
+        run_ok({ "gh", "pr", "merge", tostring(state.mainPr), "--repo", A.repo, "--merge", "--match-head-commit", expected, "--delete-branch" })
     end
     local merged = pr_view(state.mainPr, "state,mergeCommit")
     if merged.state ~= "MERGED" then A.die("Release PR is not merged") end
@@ -562,6 +544,9 @@ if cmd == "block" then
     state.replyTo = "KseniaTheAlpaca"
     state.askedAt = now()
     save_state(state)
+    local _, _, step = step_at(state)
+    A.write(A.out .. "/release-retry.txt", "Повторить шаг отдельным комментарием\n\n`" ..
+        policy.command(state, step, "retry") .. "`\n\nОстановить\n\n`" .. policy.command(state, step, "stop") .. "`")
     print("BLOCKED")
     os.exit(0)
 end

@@ -139,10 +139,26 @@ def useMainScripts() {
     bat 'git checkout -f origin/main -- ci/alpaca/bsl-build.groovy ci/alpaca/fill-dict.groovy'
 }
 
-// The Jenkins MCP token is saved in the T3 Code settings while the job runs.
-def scrubMcp() {
-    if (fileExists('ci/alpaca/scrub-t3.lua')) {
-        lua(returnStatus: true, 'ci/alpaca/scrub-t3.lua')
+// T3 project overrides and provider environments are shared across jobs.
+// Bind credentials only to preparation and remove plaintext before any push.
+def runAgent() {
+    def mode = readFile('ci/alpaca/out/mode.txt').trim()
+    def localTests = mode in ['edit', 'confirm']
+    lua(args: 'acquire', 'ci/alpaca/lease.lua')
+    try {
+        lua('ci/alpaca/prepare-mcp.lua')
+        if (localTests) decryptSecrets()
+        return lua(args: 'ci/alpaca/out/task.md', returnStatus: true, 'ci/alpaca/run-t3.lua')
+    } finally {
+        try {
+            if (localTests) lua('ci/alpaca/clear-secrets.lua')
+        } finally {
+            try {
+                lua('ci/alpaca/scrub-t3.lua')
+            } finally {
+                lua(args: 'release', 'ci/alpaca/lease.lua')
+            }
+        }
     }
 }
 
@@ -160,6 +176,9 @@ def failureComment(String fallback, int code) {
 // One test-run loop for Work and Test: each RU job plus its EN pair, a summary
 // file with failure logs, invalid-name and did-not-start handling.
 def runTestJobs(List jobs, String branch, String addins) {
+    if (!jobs || jobs.any { !(it ==~ /^OPITest\/(OpiFullTest|OpiSplitTests\/[A-Za-z0-9]+)\/OpiOsWinRu$/) }) {
+        error 'Invalid OneScript RU test selection'
+    }
     def expanded = []
     for (int i = 0; i < jobs.size(); i++) {
         def jobName = jobs[i]
@@ -204,6 +223,8 @@ def runTestJobs(List jobs, String branch, String addins) {
                 current = "...\n" + current.substring(current.length() - 150000)
             }
             writeFile file: summaryFile, text: current
+        } catch (org.jenkinsci.plugins.workflow.steps.FlowInterruptedException err) {
+            throw err
         } catch (err) {
             blocked = true
             blockNote = "${jobName} did not start: ${err}\n"

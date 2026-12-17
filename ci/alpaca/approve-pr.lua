@@ -27,8 +27,13 @@ end
 text = A.stamp_job(text)
 text = A.brief(text)
 if #text > 60000 then text = A.clip(text, 60000) end
+local head, code = A.capture({ "git", "rev-parse", "HEAD" })
+head = A.trim(head)
+if code ~= 0 or #head ~= 40 then A.die("Missing review revision") end
+local current = A.json_out({ "gh", "pr", "view", pr, "--repo", A.repo, "--json", "headRefOid,headRefName" }, "PR revision")
+if current.headRefOid ~= head or current.headRefName ~= A.branch() then A.die("PR changed after review") end
 local payload = A.out .. "/approve.json"
-A.write(payload, A.json.encode({ body = text, event = "APPROVE" }))
+A.write(payload, A.json.encode({ body = text, event = "APPROVE", commit_id = head }))
 os.exit(A.run({
     "gh", "api", "--method", "POST",
     "repos/" .. A.repo .. "/pulls/" .. pr .. "/reviews",

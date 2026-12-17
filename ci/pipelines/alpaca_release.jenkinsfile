@@ -79,7 +79,7 @@ def alpacaReleaseSession(String agentId, String codeBranch) {
     if (prepared != 0) {
         error "Could not prepare the release task: ${prepared}"
     }
-    def status = lua(args: 'ci/alpaca/out/task.md', returnStatus: true, 'ci/alpaca/run-t3.lua')
+    def status = alpacaLib().runAgent()
     if (agentId != 'ksenia' || !codeBranch.startsWith('release/')) {
         lua('ci/alpaca/restore-tree.lua')
     }
@@ -94,12 +94,13 @@ def alpacaBlock(String failedJob, String summary) {
             who = line.trim()
         }
     }
-    writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nШаг не прошёл: ${failedJob}.\n\n${summary}\n@bayselonarrend @${who}\n"
     env.ALPACA_CREDENTIAL = 'gitksenia'
-    alpacaPost()
     withCredentials([gitUsernamePassword(credentialsId: 'gitksenia', gitToolName: 'Default')]) {
-        alpacaGhStatus('ci/alpaca/release-run.lua', 'block')
+        if (alpacaGhStatus('ci/alpaca/release-run.lua', 'block') != 0) error 'Cannot block release'
     }
+    def retry = readFile('ci/alpaca/out/release-retry.txt')
+    writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nШаг не прошёл: ${failedJob}.\n\n${summary}\n@bayselonarrend @${who}\n\n${retry}\n"
+    alpacaPost()
 }
 
 def alpacaDone() {
@@ -133,7 +134,6 @@ node('windows') {
                     env.ALPACA_MAX = '1'
                     alpacaClearShallowLock()
                     checkout scm
-                    lua('ci/alpaca/prepare-mcp.lua')
                 }
 
                 def version = (params.VERSION ?: '').trim()
@@ -390,9 +390,7 @@ node('windows') {
                     }
                 }
             } finally {
-                if (fileExists('ci/alpaca/pipeline.groovy')) {
-                    alpacaLib().scrubMcp()
-                }
+                archiveArtifacts artifacts: 'ci/alpaca/out/metrics.jsonl', allowEmptyArchive: true
             }
         }
     }

@@ -244,7 +244,7 @@ local read_tool = {
         if not slug then return nil, "bad page name" end
         local text = read_page(ctx, id, slug)
         if not text then return nil, "page not found" end
-        if #text > 100000 then text = text:sub(1, 100000) .. "\n..." end
+        if #text > 200000 then text = A.clip(text, 200000) .. "\n..." end
         return id .. "/" .. slug .. "\n\n" .. text
     end,
 }

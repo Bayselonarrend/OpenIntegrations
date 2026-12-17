@@ -5,6 +5,7 @@ src = src:gsub("\\", "/")
 local here = src:match("^(.*)/[^/]+$") or "."
 local A = dofile(here .. "/../../lib/alpaca.lua")
 local json = A.json
+local R = dofile(A.lib .. "/results.lua")(A)
 
 local function schema(props, required)
     local out = {
@@ -22,11 +23,11 @@ local silent_modes = {
 }
 
 local function mode_name()
-    return A.trim(A.read(A.out .. "/mode.txt") or ""):lower()
+    return A.session("ALPACA_MODE")
 end
 
 local function caller()
-    local id = A.trim(A.env("ALPACA_AGENT"))
+    local id = A.trim(A.session("ALPACA_AGENT"))
     if id == "" then return nil, "ALPACA_AGENT is empty" end
     local ok, agent = pcall(A.agent, id)
     if not ok then return nil, "unknown agent" end
@@ -47,26 +48,11 @@ local function text_of(value)
     return text, redacted
 end
 
-local function queue(text, verdict)
-    A.mkdirs(A.out)
-    A.write(A.out .. "/comment.md", text)
-    A.write(A.out .. "/say-queued.txt", "1\n")
-    if verdict and verdict ~= "" then
-        A.write(A.out .. "/verdict.txt", verdict .. "\n")
-    else
-        os.remove(A.out .. "/verdict.txt")
-    end
-end
-
 local say_tool = {
     name = "say",
     description = "Ставит обычный комментарий в очередь. Задание опубликует его после сессии от имени этого агента. Текст — обычный русский, без служебных пометок.",
     inputSchema = schema({
         text = { type = "string", description = "текст комментария" },
-        again = {
-            type = "boolean",
-            description = "только разбор тестов: true просит повторить прогон (retrigger), false останавливает (stop)",
-        },
     }, { "text" }),
     call = function(args)
         local mode = mode_name()
@@ -75,16 +61,7 @@ local say_tool = {
         end
         local text, extra = text_of(args.text)
         if not text then return nil, extra end
-        local agent = caller()
-        local verdict = nil
-        if mode == "analyze" or (mode == "" and agent and agent.id == "ksenia") then
-            verdict = "talk"
-        elseif mode == "review" or (mode == "" and agent and agent.id == "ruslan") then
-            verdict = "changes"
-        elseif mode == "judge-tests" then
-            verdict = args["again"] == true and "retrigger" or "stop"
-        end
-        queue(text, verdict)
+        R.record("say", text)
         if type(extra) == "number" and extra > 0 then
             return "комментарий поставлен в очередь, секреты убраны"
         end
@@ -110,9 +87,7 @@ local approve_tool = {
         if agent.approve ~= true and not releaseGate then return nil, "этому агенту approve не разрешён" end
         local text, extra = text_of(args.text)
         if not text then return nil, extra end
-        local verdict = "approve"
-        if mode == "analyze" then verdict = "accept" end
-        queue(text, verdict)
+        R.record("approve", text)
         if type(extra) == "number" and extra > 0 then
             return "approve поставлен в очередь, секреты убраны"
         end
