@@ -313,6 +313,7 @@ return function(A)
     end
 
     function T.run(opts)
+        assert(not opts.prompt:find("[\r\n]"), "T3 launcher prompt must fit one line")
         local argv = { command(), "thread", "start", opts.workspace, opts.prompt, "--title", opts.title, "--json" }
         if opts.provider then
             argv[#argv + 1] = "--provider"

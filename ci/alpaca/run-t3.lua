@@ -102,8 +102,8 @@ local function try_models()
             code, result = T.run({
                 workspace = workspace,
                 title = title,
-                prompt = prompt .. "\nIf Alpaca MCP tools are missing, use the same methods locally: lua ci/alpaca/mcp/server.lua "
-                    .. id .. " --call NAME [--schema | --stdin]. With --stdin pass UTF-8 JSON on stdin, omit for {}. Do not search T3 tools for Alpaca.",
+                prompt = prompt .. " If Alpaca MCP tools are missing, use the same methods locally: lua ci/alpaca/mcp/server.lua "
+                    .. id .. " --call NAME. Append --schema for help or --stdin for UTF-8 JSON from stdin. Do not search T3 tools for Alpaca.",
                 provider = instance,
                 model = want.model,
                 options = options,
