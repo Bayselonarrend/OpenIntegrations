@@ -269,10 +269,56 @@ Procedure NormalizeResult(Result)
 		Result = VariableKey;
 		
 	Else
+		Result = PrepareBinaryDataJSON(Result);
 		OPI_TypeConversion.GetLine(Result);
 	EndIf;
 
 EndProcedure
+
+Function PrepareBinaryDataJSON(Val Data)
+
+	DataType = TypeOf(Data);
+
+	If DataType = Type("BinaryData") Then
+		Return "BASE64:" + GetBase64StringFromBinaryData(Data);
+	EndIf;
+
+	If DataType = Type("Structure") Or DataType = Type("Map") Then
+
+		HasBYTES = ?(DataType = Type("Structure")
+			, Data.Property("BYTES")
+			, Data.Get("BYTES") <> Undefined);
+
+		If Data.Count() = 1 And HasBYTES
+			And TypeOf(Data["BYTES"]) = Type("BinaryData") Then
+			Return New Structure("BYTES", GetBase64StringFromBinaryData(Data["BYTES"]));
+		EndIf;
+
+		Result = New(DataType);
+
+		For Each Pair In Data Do
+			Result.Insert(Pair.Key, PrepareBinaryDataJSON(Pair.Value));
+		EndDo;
+
+		Return Result;
+
+	EndIf;
+
+	If DataType = Type("Array") Then
+
+		Result = New Array;
+
+		For Each Element In Data Do
+			Result.Add(PrepareBinaryDataJSON(Element));
+		EndDo;
+
+		Return Result;
+
+	EndIf;
+
+	Return Data;
+
+EndFunction
 
 Procedure AdditionalContext(Context, Val CurrentValue)
 	
