@@ -36,6 +36,9 @@ check(not imported("Bayselonarrend",mention,"2026-12-16T08:52:23Z"))
 node.updated_at="edited"
 check(not imported("Bayselonarrend",mention))
 node.updated_at=node.created_at
+node.user=owner
+check(imported("Bayselonarrend",mention).login=="bayselonarrend")
+check(not M.task(imported("Bayselonarrend",original),now))
 node.user={id=8,username="GitHubUser"}
 check(not imported("Bayselonarrend",mention))
 node.user={id=6,username="RuslanTheAlpaca"}

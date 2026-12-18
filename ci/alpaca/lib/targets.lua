@@ -15,7 +15,8 @@ return function(A)
         if not nonce or #nonce~=32 or text=="" then return end
         local name,at=header:lower():match("^%[github%]%(https://github%.com/bayselonarrend/openintegrations/issues/%d+#issuecomment%-%d+%) · %*%*([%w_%-]+)%*%* · (%d%d%d%d%-%d%d%-%d%dt%d%d:%d%d:%d%dz)$")
         if not name or at:upper()<cutoff then return end
-        if user.id==10 and user.username=="OpiSync" and name=="bayselonarrend" then
+        if name=="bayselonarrend" and ((user.id==10 and user.username=="OpiSync")
+            or (user.id==1 and user.username:lower()==name)) then
             return name,text,true
         end
         if user.id~=1 and G.trusted(user,text) and user.username:lower()==name then
