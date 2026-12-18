@@ -91,7 +91,6 @@ local function finish(closed_now)
         print("Stand is accepting connections. Closed ports: " .. table.concat(closed_now, ", "))
     end
     io.stdout:flush()
-    O.repair_reportportal_gateway()
     os.exit(0)
 end
 

@@ -202,26 +202,8 @@ pipeline {
             }
         }
 
-		stage('Create ReportPortal launch'){
-				steps{
-					bat encoding: 'UTF-8', script:'chcp 65001 & oscript ./ci/os/internal/Classes/ReportPortalMethods.os start "1C:Enterprise"'
-				}
-		}
 
 %1
 
-	}
-	post{
-		always{
-			node('windows') {
-				script {
-					if (fileExists('ci/os/internal/Classes/ReportPortalMethods.os')) {
-						catchError() {
-							bat 'oscript ./ci/os/internal/Classes/ReportPortalMethods.os stop'
-						}
-					}
-				}
-			}
-		}
 	}
 }

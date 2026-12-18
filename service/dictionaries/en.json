@@ -4023,7 +4023,7 @@
 "ПодписьВкладки": "TabCaption",
 "ПодписьСтрокой": "SignatureAsString",
 "ПозицияВПотоке": "PositionInStream",
-"ПоказатьВопрос": "ShowQuestion",
+"ПоказатьВопрос": "ShowQueryBox",
 "Покинуть канал": "Leave channel",
 "ПокинутьГруппу": "LeaveGroup",
 "ПолеРезультата": "ResultField",

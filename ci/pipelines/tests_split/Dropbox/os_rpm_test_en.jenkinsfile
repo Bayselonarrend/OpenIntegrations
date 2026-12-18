@@ -110,11 +110,6 @@ pipeline {
             		}
          		}
       	}
-		stage('Create ReportPortal launch'){
-				steps{
-					sh 'oscript ./ci/os/internal/Classes/ReportPortalMethods.os start "OneScript"'
-				}
-		}
 
 		stage('Testing-Core') {
             when {
@@ -154,15 +149,15 @@ pipeline {
 		always{
 			node('Rpm-Agent') {
 				script {
-					if (fileExists('ci/os/internal/Classes/ReportPortalMethods.os')) {
-				catchError() {   
-				    runCommand('oscript ./ci/os/internal/Classes/ReportPortalMethods.os stop')
-			    }
+					if (fileExists('.git')) {
 				withCredentials([gitUsernamePassword(credentialsId: 'gitpolina', gitToolName: 'Default')]) {
 					sh "git config user.email polina.alpaca@openintegrations.dev"
 					sh 'git config user.name "Альпака Полина"'
 					sh "git config --global core.ignorecase true"
 					sh "git add ."
+					if (sh(returnStatus: true, script: 'git diff --cached --quiet') == 0) {
+						return
+					}
 					sh 'git commit -m "Test data update (Jenkins)"'
 					def dataBranch = env.TARGET_BRANCH ?: 'main'
 					boolean dataPushed = false
