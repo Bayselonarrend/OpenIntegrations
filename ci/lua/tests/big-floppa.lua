@@ -12,7 +12,7 @@ local function simulate(options, failure)
         return failure and line:find(failure,1,true) and 1 or 0
     end
     local function noop() end
-    local O={windows=true,env=function(k) return vars[k] end,exec=command,write=noop,mkdirs=noop,
+    local O={windows=true,isfile=function() return true end,env=function(k) return vars[k] end,exec=command,write=noop,mkdirs=noop,
         read=function() return '{"primary":{"value":{"version":{"value":"2.4.0"}}}}' end,
         run=function(args) return command(table.concat(args," ")) end}
     local job=assert(loadfile("ci/lua/big-floppa.lua"))

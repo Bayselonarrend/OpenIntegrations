@@ -108,7 +108,11 @@ step("OpiMain",function()
     local code=O.run({"oscript","./ci/os/MainProcessingScript.os"})
     run("git","checkout","HEAD","--",generator)
     assert(code==0,"Main processing failed")
-    run("git","add","-A","--",".",":(exclude)big-floppa-out",":(exclude)data.sqlite")
+    -- Remove the decrypted database before staging. An explicit pathspec for
+    -- an ignored file can cause git add to fail even with :(exclude).
+    if O.isfile("data.sqlite") then assert(os.remove("data.sqlite")) end
+    run("git","add","-A","--",".",":(exclude)big-floppa-out")
+    run("git","diff","--cached","--quiet","--","data.sqlite","data.sqlite.tmp","big-floppa-out")
     local diff=O.run({"git","diff","--cached","--quiet"})
     if diff==1 then
         run("git","commit","-m","Main build (GitLab CI)")
