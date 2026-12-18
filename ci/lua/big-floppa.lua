@@ -19,7 +19,9 @@ local upload, skip = flag("UPLOAD_ARTIFACTS"), flag("SKIP_DB_UPDATE")
 local light = flag("ALPACA_LIGHT") and not upload and branch:match("^alpaca/%d+$")
 local rebuild = flag("REBUILD_ADDINS")
 assert(not upload or branch=="main", "External uploads require main")
-assert(mode=="check" or env("GPGKEY")~="", "Missing protected GPGKEY")
+assert(env("GPGKEY")~="", "Missing protected GPGKEY")
+local output="big-floppa-out"
+O.mkdirs(output)
 local function run(...)
     local code = O.run({...})
     assert(code==0, tostring((...)).." returned "..code)
@@ -28,7 +30,7 @@ local function step(name, action)
     print("=== "..name.." ===")
     io.stdout:flush()
     action()
-    local f=assert(io.open("big-floppa.txt","a"))
+    local f=assert(io.open(output.."/steps.txt","a"))
     f:write(name,": OK\n")
     f:close()
 end
@@ -42,6 +44,15 @@ local function oscript(path,...)
     run("oscript","./ci/os/"..path..".os",...)
 end
 
+-- Verify the protected variable before running code from a selected branch.
+step("Encrypted build data",function()
+    local key=env("CI_PROJECT_DIR")..".tmp/opi-"..env("CI_JOB_ID")..".key"
+    O.write(key,env("GPGKEY"))
+    local code=O.run({"gpg","--batch","--quiet","--yes","--no-symkey-cache","--pinentry-mode","loopback",
+        "--passphrase-file",key,"--decrypt","--output",O.windows and "NUL" or "/dev/null","data.sqlite.gpg"})
+    assert(os.remove(key),"Cannot remove temporary passphrase file")
+    assert(code==0,"Cannot decrypt build data")
+end)
 step("Checkout "..branch,function()
     run("git","check-ref-format","--branch",branch)
     local ref="refs/heads/"..branch
@@ -63,6 +74,12 @@ if mode=="check" then
         run("lua","ci/alpaca/tests/mcp.lua")
     end)
     step("Sync add-ins",sync)
+    step("OneScript syntax",function()
+        for _,file in ipairs({"MainProcessingScript","internal/Classes/CLIOutputInspector",
+                "internal/Classes/IBUpdater","ReleaseFactory","DocsDeployScript"}) do
+            run("oscript","-check","./ci/os/"..file..".os")
+        end
+    end)
     print("Check complete. No generated commits, DB update, rebuild or deployment.")
     return
 end
@@ -90,7 +107,7 @@ step("OpiMain",function()
     local code=O.run({"oscript","./ci/os/MainProcessingScript.os"})
     run("git","checkout","HEAD","--",generator)
     assert(code==0,"Main processing failed")
-    run("git","add","-A","--",".",":(exclude)big-floppa.txt",":(exclude)data.sqlite")
+    run("git","add","-A","--",".",":(exclude)big-floppa-out",":(exclude)data.sqlite")
     local diff=O.run({"git","diff","--cached","--quiet"})
     if diff==1 then
         run("git","commit","-m","Main build (GitLab CI)")
@@ -108,6 +125,10 @@ if not light then
         run("lua","ci/lua/wsl-warmup.lua")
         oscript("ReleaseFactory",upload and "1" or "0")
     end)
+    local config=dofile("ci/alpaca/lib/json.lua").decode(O.read("ci/config.json"))
+    local version=config.primary.value.version.value
+    assert(version:match("^%d+%.%d+%.%d+$"),"Invalid release version")
+    assert(os.rename(version,output.."/"..version),"Cannot collect release files")
     for _,lang in ipairs({"ru","en"}) do
         step("OpiDocsTest "..lang,function() oscript("DocsDeployScript","test",lang) end)
     end

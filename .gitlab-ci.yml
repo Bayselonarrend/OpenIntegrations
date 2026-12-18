@@ -32,6 +32,9 @@ workflow:
 BigFloppa:
   tags: [opi-windows]
   resource_group: opi-windows-stand
+  environment:
+    name: bigfloppa
+    action: verify
   timeout: 6h
   variables:
     GIT_DEPTH: "1"
@@ -53,5 +56,4 @@ BigFloppa:
   artifacts:
     expire_in: 7 days
     paths:
-      - big-floppa.txt
-      - "[0-9]*.[0-9]*.[0-9]*/*"
+      - big-floppa-out/
