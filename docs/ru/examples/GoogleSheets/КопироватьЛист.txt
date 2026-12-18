@@ -1,6 +1,6 @@
-    Токен  = "ya29.a0AT3oNZ89Gfvy6_DUg_tviJJnmBXSmGRrPL6Vym5gPCsPQEa3F606plSWJttyabLz5gHJY63An6XG9wKNlbVK4fkTSF_KNhqT5M6IGUm8THO6IWF0iGzg5z2SO...";
-    Откуда = "1hAKnTEvhiX-_-fYfXXYthJ3xq6Ub4SrlLPaIg0Tb9fs";
-    Куда   = "1jzbqwoCfQ3ZCWonv_IqV8RlFrI9tP-z0uglFWdBgpvE";
-    Лист   = "767360097";
+    Токен  = "ya29.a0AUAcZiY0Fj-Mpn1bra4m_148WShrIdD26M8NmouVOWHTWisxw3zfc3XM648HP5tywN1NDcnHijt-KRPl0mXPWLzFRgWWE4NTM-tWTGU5GgsVPASg6Gp-q9bzT...";
+    Откуда = "1r4ir_2kxz6QX1Js9fgnXninWjcKr16A__KQqlQVOnsE";
+    Куда   = "1TiMCH0ocaFm6NlahPiexU4vL2YlC8Mhc4mnfznL2uoc";
+    Лист   = "608555174";
 
     Результат = OPI_GoogleSheets.КопироватьЛист(Токен, Откуда, Куда, Лист);

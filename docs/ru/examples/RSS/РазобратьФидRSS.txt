@@ -1,3 +1,3 @@
-    ФидXML = "";
+    ФидXML = "C:\Users\bayselonarrend\AppData\Local\Temp\v8_F797_a3.xml";
 
     Результат = OPI_RSS.РазобратьФидRSS(ФидXML);

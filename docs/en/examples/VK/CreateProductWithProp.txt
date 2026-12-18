@@ -2,8 +2,8 @@
 
     Image1       = "https://releases.openintegrations.dev/test_data/picture.jpg";
     Image2       = "https://releases.openintegrations.dev/test_data/picture2.jpg";
-    PropVariant1 = "8944";
-    PropVariant2 = "8945";
+    PropVariant1 = "11562";
+    PropVariant2 = "11563";
 
     ImageArray = New Array;
     ImageArray.Add(Image1);

@@ -1,7 +1,7 @@
     #Если Не Клиент Тогда
 
         Токен   = "6129457865:AAFyzNYOAFbu...";
-        IDФайла = "CQACAgIAAx0EcNsaZQACWBFpBJl6nDHeih2m1CcGUJUTUMBewwACt4IAAmBxKUhCDKl_dJD1TjYE";
+        IDФайла = "CQACAgIAAx0EcNsaZQAChVtrJDLTtdsmk3lXJtj76BnPcx6c7QACnKgAAi8YIEliaqffAnfztT0E";
 
         Параметры = Новый Массив;
         Параметры.Добавить(Токен);

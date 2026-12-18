@@ -1,4 +1,4 @@
     Token = "y0__xCOranuBRj1uTsgs8z_iRV...";
-    Path  = "/c20d5eca-8524-41ce-aa92-521e71dd6b17.png";
+    Path  = "/6b78d050-2cbe-4056-adbc-5f21f40aab6e.png";
 
     Result = OPI_YandexDisk.DownloadFile(Token, Path);
