@@ -92,7 +92,7 @@ def alpacaPost() {
 }
 
 pipeline {
-    agent { label 'windows' }
+    agent { label 'alpaca-isolated' }
 
     options {
         skipDefaultCheckout()
@@ -260,30 +260,33 @@ pipeline {
                         echo "Branch ${env.ALPACA_BRANCH} is absent on origin. Tests run on main."
                     }
                     def buildOk = true
-                    if (finish || (!skipRun && (onOrigin == 0 || server))) {
-                        def downstream
-                        try {
-                            alpacaUseMainScripts()
-                            if (!finish) alpacaLib().acquireDatabase()
-                            def builder = load('ci/alpaca/bsl-build.groovy')
-                            downstream = finish ? builder.finishBuild() : builder.startBuild(false, testBranch, testAddins)
-                        } catch (err) {
-                            buildOk = false
-                            def detail = "${err}"
-                            def lead = 'Не удалось запустить сборку.'
-                            if (detail.contains('Timeout has been exceeded')) {
-                                lead = 'Ожидание сборки прервано по таймауту.'
+                    def run
+                    alpacaLib().withDatabase(server && !skipRun) {
+                        if (finish || (!skipRun && (onOrigin == 0 || server))) {
+                            def downstream
+                            try {
+                                alpacaUseMainScripts()
+                                def builder = load('ci/alpaca/bsl-build.groovy')
+                                downstream = finish ? builder.finishBuild() : builder.startBuild(false, testBranch, testAddins)
+                            } catch (err) {
+                                buildOk = false
+                                def detail = "${err}"
+                                def lead = 'Не удалось запустить сборку.'
+                                if (detail.contains('Timeout has been exceeded')) {
+                                    lead = 'Ожидание сборки прервано по таймауту.'
+                                }
+                                writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\n${lead}\n\n${detail}\n\n@NikitaTheAlpaca\n"
                             }
-                            writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\n${lead}\n\n${detail}\n\n@NikitaTheAlpaca\n"
+                            if (buildOk && (downstream.result ?: 'UNKNOWN') != 'SUCCESS') {
+                                buildOk = false
+                                writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nСборка не прошла. Передача на ревью остановлена.\n\n${downstream.absoluteUrl}\n\n@NikitaTheAlpaca\n"
+                            }
                         }
-                        if (buildOk && (downstream.result ?: 'UNKNOWN') != 'SUCCESS') {
-                            buildOk = false
-                            writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nСборка не прошла. Передача на ревью остановлена.\n\n${downstream.absoluteUrl}\n\n@NikitaTheAlpaca\n"
+                        if (!skipRun && buildOk) {
+                            run = alpacaLib().runTestJobs(jobs, testBranch, testAddins)
                         }
                     }
                     if (!skipRun && buildOk) {
-                        def run = alpacaLib().runTestJobs(jobs, testBranch, testAddins)
-                        alpacaLib().releaseDatabase()
                         def summaryFile = run.summaryFile
                         def links = run.links
                         def blockNote = run.blockNote
@@ -319,7 +322,6 @@ pipeline {
     post {
         always {
             script {
-                if (env.ALPACA_DB_LOCKED == 'true') alpacaLib().releaseDatabase()
                 alpacaCommitFeelings()
                 alpacaClearSkip()
                 archiveArtifacts artifacts: 'ci/alpaca/out/metrics.jsonl', allowEmptyArchive: true

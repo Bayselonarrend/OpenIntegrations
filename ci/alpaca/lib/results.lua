@@ -4,8 +4,9 @@ return function(A)
     local R = {}
     local C = dofile(A.lib .. "/changes.lua")(A)
     local roles = { edit = "vitaly", confirm = "polina", review = "ruslan", analyze = "ksenia",
-        pipelines = "nikita", ["pick-tests"] = "vitaly", ["explain-build"] = "vitaly" }
+        pipelines = "nikita", maintenance = "nikita", ["pick-tests"] = "vitaly", ["explain-build"] = "vitaly" }
     local decisions = {
+        maintenance = {},
         edit = { "commit_message", "answer", "request_tests", "request_yaxunit", "open_pr", "say" },
         confirm = { "commit_message", "test_job", "request_yaxunit", "open_pr", "say" },
         analyze = { "commit_message", "approve", "open_pr", "say" },
@@ -79,7 +80,7 @@ return function(A)
         local a = r and r.actions or {}
         if mode == "pick-tests" then return a.test_job ~= nil end
         if mode == "confirm" then return a.test_job ~= nil or a.say ~= nil or a.request_yaxunit ~= nil end
-        if mode == "edit" or mode == "translate-dict" then return true end
+        if mode == "edit" or mode == "translate-dict" or mode == "maintenance" then return true end
         return a.say ~= nil or a.approve ~= nil
     end
 

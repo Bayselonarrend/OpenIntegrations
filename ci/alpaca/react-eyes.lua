@@ -11,6 +11,7 @@ if prText:match("^%d+$") then pr = tonumber(prText) end
 local stamps = T.stamps(tonumber(issue), pr)
 local latest = A.latest_start(agent, stamps)
 local directive = A.latest_directive(stamps, agent)
+if directive and dofile(A.lib .. "/maintenance.lua")(A).command(directive.body) then os.exit(2) end
 local seen = {}
 local count = 0
 for _, stamp in ipairs(stamps) do

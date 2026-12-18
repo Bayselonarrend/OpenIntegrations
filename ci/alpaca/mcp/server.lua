@@ -28,7 +28,7 @@ end
 local tools = {}
 local by_name = {}
 
-local paged = { git_file = true, git_diff = true, notes_read = true, bsl_method = true,
+local paged = { jenkins_report = true, git_file = true, git_diff = true, notes_read = true, bsl_method = true,
     dictionary_lookup = true, task_context = true, changed_methods = true, read_range = true, find_text = true }
 
 local function page_key(name)

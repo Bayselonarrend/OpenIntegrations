@@ -5,7 +5,7 @@ def env = [ALPACA_BRANCH:'alpaca/144', ALPACA_ADDINS:'addins-alpaca-144']
 def params = [ALPACA_LIGHT:true, UPLOAD_ARTIFACTS:false]
 def fail
 def shell = new GroovyShell(new Binding([
-    env:env, params:params, isUnix:{ false }, bat:{ assert it.script.contains("yaxunit") }, echo:{}, error:{ throw new IllegalStateException(it) },
+    env:env, params:params, lock:{ args, body -> assert args.resource == 'alpaca-yaxunit'; body() }, echo:{}, error:{ throw new IllegalStateException(it) },
     fileExists:{ files.containsKey(it) }, readFile:{ files[it] }, writeFile:{ files[it.file] = it.text },
     build:{ args ->
         calls << args
@@ -41,27 +41,27 @@ files.remove('ci/alpaca/out/yaxunit.txt')
 files['ci/alpaca/out/verification.txt'] = 'server finish'
 assert pipe.verificationPlan().finish
 assert env.ALPACA_PLATFORM == 'server'
-pipe.acquireDatabase()
-assert env.ALPACA_DB_LOCKED == 'true'
-for (def failure in ['BigFloppa', null]) {
-    calls.clear()
-    fail = failure
-    builder.startBuild(true)
-    assert !flag('SKIP_DB_UPDATE')
-    if (failure) {
-        try { run(); assert false } catch (IllegalStateException expected) {}
-        assert calls.size() == 1
-    } else {
-        assert !run().anyFailed
-        assert calls*.job == ['BigFloppa', base+'OpiOsWinRu', base+'OpiOsWinEn', base+'Opi1cWinRu', base+'Opi1cWinEn']
+pipe.withDatabase(true) {
+    assert env.ALPACA_DB_LOCKED == 'true'
+    for (def failure in ['BigFloppa', null]) {
+        calls.clear()
+        fail = failure
+        builder.startBuild(true)
+        assert !flag('SKIP_DB_UPDATE')
+        if (failure) {
+            try { run(); assert false } catch (IllegalStateException expected) {}
+            assert calls.size() == 1
+        } else {
+            assert !run().anyFailed
+            assert calls*.job == ['BigFloppa', base+'OpiOsWinRu', base+'OpiOsWinEn', base+'Opi1cWinRu', base+'Opi1cWinEn']
+        }
     }
+    calls.clear()
+    builder.startBuild(false, 'main', 'addins')
+    assert flag('BRANCH') == 'main' && !flag('SKIP_DB_UPDATE') && !flag('ALPACA_LIGHT')
+    try { run(); assert false } catch (IllegalStateException expected) {}
+    calls.clear()
 }
-calls.clear()
-builder.startBuild(false, 'main', 'addins')
-assert flag('BRANCH') == 'main' && !flag('SKIP_DB_UPDATE') && !flag('ALPACA_LIGHT')
-try { run(); assert false } catch (IllegalStateException expected) {}
-calls.clear()
-pipe.releaseDatabase()
 assert env.ALPACA_DB_LOCKED == 'false'
 builder.finishBuild()
 assert !flag('UPLOAD_ARTIFACTS')

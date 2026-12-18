@@ -122,7 +122,7 @@ properties([
     ])
 ])
 
-node('windows') {
+node('alpaca-isolated') {
     timestamps {
         timeout(time: 18, unit: 'HOURS') {
             try {

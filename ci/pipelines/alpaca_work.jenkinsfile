@@ -11,7 +11,7 @@ def lua(Map opts = [:], String scriptPath) {
 // Folder display name: Alpaca | Виталий. Jenkins rejects "|" in an item name.
 // Pipeline from SCM, branch */main, credentials gitalpaca.
 // Script path: ci/pipelines/alpaca_work.jenkinsfile
-// Agent label: windows. The windows agent needs gh, the t3 command and a running T3 Code service.
+// Agent label: alpaca-isolated. Dedicated Windows VM with gh and its own T3 service.
 // gh and git use the credential from ci/alpaca/agents/vitaly/agent.json.
 
 def alpacaClearSkip() {
@@ -250,8 +250,108 @@ def alpacaSession(String mode) {
     return status
 }
 
+def alpacaBuildBranch() {
+    alpacaSay('Начинаю сборку.')
+    def downstream
+    try {
+        alpacaUseMainScripts()
+        if (env.ALPACA_COMMITTED != 'true') {
+            withCredentials([gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default')]) {
+                def status = lua(returnStatus: true, 'ci/alpaca/remote-branch.lua')
+                if (status == 2) {
+                    env.ALPACA_TEST_BRANCH = 'main'
+                    env.ALPACA_TEST_ADDINS = 'addins'
+                } else if (status != 0) {
+                    error "Could not read origin branch: ${status}"
+                }
+            }
+        }
+        downstream = load('ci/alpaca/bsl-build.groovy').startBuild(env.ALPACA_COMMITTED == 'true',
+            env.ALPACA_TEST_BRANCH ?: env.ALPACA_BRANCH, env.ALPACA_TEST_ADDINS ?: env.ALPACA_ADDINS)
+    } catch (err) {
+        def hint = ''
+        if ("${err}".contains('SKIP_DB_UPDATE')) {
+            hint = "\n\nПараметр SKIP_DB_UPDATE появляется после первого прогона BigFloppa с этим Jenkinsfile на main."
+        }
+        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nBigFloppa не стартовал.\n\n${err}${hint}\n\nНовый цикл не запущен.\n\n@NikitaTheAlpaca\n"
+        alpacaPost()
+        currentBuild.description = 'BigFloppa did not start'
+        return
+    }
+    env.DOWNSTREAM_RESULT = downstream.result ?: 'UNKNOWN'
+    env.DOWNSTREAM_URL = downstream.absoluteUrl ?: ''
+    if (env.DOWNSTREAM_RESULT == 'SUCCESS') {
+        env.ALPACA_BUILD_OK = 'true'
+        return
+    }
+    writeFile file: 'ci/alpaca/out/build-log.txt', text: alpacaLog('BigFloppa', downstream.number as int, 40)
+    try {
+        alpacaSession('explain-build')
+    } catch (err) {
+        echo "Build explanation failed: ${err}"
+    }
+    if (!fileExists('ci/alpaca/out/comment.md')) {
+        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nСборка не прошла: ${env.DOWNSTREAM_RESULT}\n${env.DOWNSTREAM_URL}\n\n@NikitaTheAlpaca\n"
+    }
+    alpacaRetrigger('build')
+}
+
+def alpacaTestBranch() {
+    lua('ci/alpaca/clear-outputs.lua')
+    def picked = lua(returnStatus: true, 'ci/alpaca/choose-tests.lua')
+    if (picked == 2) {
+        picked = alpacaSession('pick-tests')
+    }
+    def pickNote = ''
+    if (!fileExists('ci/alpaca/out/test-job.txt')) {
+        writeFile file: 'ci/alpaca/out/test-job.txt', text: 'OPITest/OpiFullTest/OpiOsWinRu\n'
+        pickNote = "\n\nВыбор тестов не завершился (код ${picked}). Запускаю полный прогон."
+    }
+    def jobs = readFile('ci/alpaca/out/test-job.txt')
+        .replace('\uFEFF', '')
+        .split(/\r?\n/)
+        .collect { it.trim() }
+        .findAll { it && !it.startsWith('#') }
+    if (jobs == ['none'] && (alpacaWantsTests() || env.ALPACA_PLATFORM == 'server' || env.ALPACA_REASON == 'resume')) {
+        jobs = ['OPITest/OpiFullTest/OpiOsWinRu']
+    }
+    if (jobs == ['none']) {
+        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nИзменения не требуют прогона тестов библиотеки. Новый цикл не запущен.\n"
+        alpacaPost()
+        alpacaAskPolina('pass')
+        currentBuild.description = 'tests not required'
+        return
+    }
+    alpacaSay('Начинаю прогон тестов, RU и EN.' + pickNote)
+    def run = alpacaLib().runTestJobs(jobs, env.ALPACA_TEST_BRANCH ?: env.ALPACA_BRANCH, env.ALPACA_TEST_ADDINS ?: env.ALPACA_ADDINS)
+    def summaryFile = run.summaryFile
+    def links = run.links
+    def blockNote = run.blockNote
+    def anyFailed = run.anyFailed
+    def blocked = run.blocked
+    if (blocked) {
+        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nТестовое задание не запустилось. Новый цикл не запущен.\n\n${links}${blockNote}\n@NikitaTheAlpaca\n"
+        alpacaPost()
+        currentBuild.description = 'tests did not start'
+        return
+    }
+    if (!anyFailed) {
+        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nВыбранные тесты прошли.\n\n${links}"
+    } else {
+        def judged = alpacaSession('judge-tests')
+        if (judged != 0 || !fileExists('ci/alpaca/out/comment.md')) {
+            def summary = alpacaBrief(readFile(summaryFile))
+            alpacaLib().failureComment("<!-- alpaca -->\n\nВыбранные тесты упали, разбор не завершился.\n\n${summary}\n\n@NikitaTheAlpaca\n", judged)
+        }
+    }
+    currentBuild.description = anyFailed ? 'tests failed' : 'tests passed'
+    lua(args: 'quiet VitalyTheAlpaca PolinaTheAlpaca RuslanTheAlpaca KseniaTheAlpaca', 'ci/alpaca/strip-mentions.lua')
+    alpacaPost()
+    alpacaAskPolina(anyFailed ? 'fail' : 'pass')
+}
+
 pipeline {
-    agent { label 'windows' }
+    agent { label 'alpaca-isolated' }
 
     options {
         skipDefaultCheckout()
@@ -516,124 +616,18 @@ pipeline {
             }
         }
 
-        stage('BigFloppa') {
-            when { expression { return env.ALPACA_COMMITTED == 'true' ||
-                (env.ALPACA_TESTS == 'true' && env.ALPACA_PLATFORM == 'server') } }
+        stage('Verification') {
+            when { expression { return env.ALPACA_COMMITTED == 'true' || env.ALPACA_TESTS == 'true' } }
             steps {
                 script {
-                    alpacaSay('Начинаю сборку.')
-                    def downstream
-                    try {
-                        alpacaUseMainScripts()
-                        if (env.ALPACA_COMMITTED != 'true') {
-                            withCredentials([gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default')]) {
-                                def status = lua(returnStatus: true, 'ci/alpaca/remote-branch.lua')
-                                if (status == 2) {
-                                    env.ALPACA_TEST_BRANCH = 'main'
-                                    env.ALPACA_TEST_ADDINS = 'addins'
-                                } else if (status != 0) {
-                                    error "Could not read origin branch: ${status}"
-                                }
-                            }
+                    def server = env.ALPACA_PLATFORM == 'server'
+                    alpacaLib().withDatabase(server) {
+                        if (env.ALPACA_COMMITTED == 'true' || server) {
+                            stage('BigFloppa') { alpacaBuildBranch() }
+                            if (env.ALPACA_BUILD_OK != 'true') return
                         }
-                        alpacaLib().acquireDatabase()
-                        downstream = load('ci/alpaca/bsl-build.groovy').startBuild(env.ALPACA_COMMITTED == 'true',
-                            env.ALPACA_TEST_BRANCH ?: env.ALPACA_BRANCH, env.ALPACA_TEST_ADDINS ?: env.ALPACA_ADDINS)
-                    } catch (err) {
-                        def hint = ''
-                        if ("${err}".contains('SKIP_DB_UPDATE')) {
-                            hint = "\n\nПараметр SKIP_DB_UPDATE появляется после первого прогона BigFloppa с этим Jenkinsfile на main."
-                        }
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nBigFloppa не стартовал.\n\n${err}${hint}\n\nНовый цикл не запущен.\n\n@NikitaTheAlpaca\n"
-                        alpacaPost()
-                        currentBuild.description = 'BigFloppa did not start'
-                        return
+                        stage('Tests') { alpacaTestBranch() }
                     }
-                    env.DOWNSTREAM_RESULT = downstream.result ?: 'UNKNOWN'
-                    env.DOWNSTREAM_URL = downstream.absoluteUrl ?: ''
-                    if (env.DOWNSTREAM_RESULT == 'SUCCESS') {
-                        env.ALPACA_BUILD_OK = 'true'
-                        return
-                    }
-                    alpacaLib().releaseDatabase()
-                    writeFile file: 'ci/alpaca/out/build-log.txt', text: alpacaLog('BigFloppa', downstream.number as int, 40)
-                    try {
-                        alpacaSession('explain-build')
-                    } catch (err) {
-                        echo "Build explanation failed: ${err}"
-                    }
-                    if (!fileExists('ci/alpaca/out/comment.md')) {
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nСборка не прошла: ${env.DOWNSTREAM_RESULT}\n${env.DOWNSTREAM_URL}\n\n@NikitaTheAlpaca\n"
-                    }
-                    alpacaRetrigger('build')
-                }
-            }
-        }
-
-        stage('Tests') {
-            when {
-                anyOf {
-                    allOf {
-                        expression { return env.ALPACA_COMMITTED == 'true' }
-                        expression { return env.ALPACA_BUILD_OK == 'true' }
-                    }
-                    expression { return env.ALPACA_TESTS == 'true' && (env.ALPACA_PLATFORM != 'server' || env.ALPACA_BUILD_OK == 'true') }
-                }
-            }
-            steps {
-                script {
-                    lua('ci/alpaca/clear-outputs.lua')
-                    def picked = lua(returnStatus: true, 'ci/alpaca/choose-tests.lua')
-                    if (picked == 2) {
-                        picked = alpacaSession('pick-tests')
-                    }
-                    def pickNote = ''
-                    if (!fileExists('ci/alpaca/out/test-job.txt')) {
-                        writeFile file: 'ci/alpaca/out/test-job.txt', text: 'OPITest/OpiFullTest/OpiOsWinRu\n'
-                        pickNote = "\n\nВыбор тестов не завершился (код ${picked}). Запускаю полный прогон."
-                    }
-                    def jobs = readFile('ci/alpaca/out/test-job.txt')
-                        .replace('\uFEFF', '')
-                        .split(/\r?\n/)
-                        .collect { it.trim() }
-                        .findAll { it && !it.startsWith('#') }
-                    if (jobs == ['none'] && (alpacaWantsTests() || env.ALPACA_PLATFORM == 'server' || env.ALPACA_REASON == 'resume')) {
-                        jobs = ['OPITest/OpiFullTest/OpiOsWinRu']
-                    }
-                    if (jobs == ['none']) {
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nИзменения не требуют прогона тестов библиотеки. Новый цикл не запущен.\n"
-                        alpacaPost()
-                        alpacaAskPolina('pass')
-                        currentBuild.description = 'tests not required'
-                        return
-                    }
-                    alpacaSay('Начинаю прогон тестов, RU и EN.' + pickNote)
-                    def run = alpacaLib().runTestJobs(jobs, env.ALPACA_TEST_BRANCH ?: env.ALPACA_BRANCH, env.ALPACA_TEST_ADDINS ?: env.ALPACA_ADDINS)
-                    alpacaLib().releaseDatabase()
-                    def summaryFile = run.summaryFile
-                    def links = run.links
-                    def blockNote = run.blockNote
-                    def anyFailed = run.anyFailed
-                    def blocked = run.blocked
-                    if (blocked) {
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nТестовое задание не запустилось. Новый цикл не запущен.\n\n${links}${blockNote}\n@NikitaTheAlpaca\n"
-                        alpacaPost()
-                        currentBuild.description = 'tests did not start'
-                        return
-                    }
-                    if (!anyFailed) {
-                        writeFile file: 'ci/alpaca/out/comment.md', text: "<!-- alpaca -->\n\nВыбранные тесты прошли.\n\n${links}"
-                    } else {
-                        def judged = alpacaSession('judge-tests')
-                        if (judged != 0 || !fileExists('ci/alpaca/out/comment.md')) {
-                            def summary = alpacaBrief(readFile(summaryFile))
-                            alpacaLib().failureComment("<!-- alpaca -->\n\nВыбранные тесты упали, разбор не завершился.\n\n${summary}\n\n@NikitaTheAlpaca\n", judged)
-                        }
-                    }
-                    currentBuild.description = anyFailed ? 'tests failed' : 'tests passed'
-                    lua(args: 'quiet VitalyTheAlpaca PolinaTheAlpaca RuslanTheAlpaca KseniaTheAlpaca', 'ci/alpaca/strip-mentions.lua')
-                    alpacaPost()
-                    alpacaAskPolina(anyFailed ? 'fail' : 'pass')
                 }
             }
         }
@@ -641,7 +635,6 @@ pipeline {
     post {
         always {
             script {
-                if (env.ALPACA_DB_LOCKED == 'true') alpacaLib().releaseDatabase()
                 alpacaCommitFeelings()
                 alpacaClearSkip()
                 archiveArtifacts artifacts: 'ci/alpaca/out/metrics.jsonl', allowEmptyArchive: true

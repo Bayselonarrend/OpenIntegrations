@@ -60,6 +60,7 @@ pipeline {
                             def issue = ''
                             def reason = ''
                             def job = ''
+                            def comment = ''
                             readFile("ci/alpaca/out/trigger-${id}.properties").split(/\r?\n/).each { line ->
                                 def parts = line.split('=', 2)
                                 if (parts.length != 2) {
@@ -74,9 +75,18 @@ pipeline {
                                 if (parts[0].trim() == 'job') {
                                     job = parts[1].trim()
                                 }
+                                if (parts[0].trim() == 'comment') comment = parts[1].trim()
                             }
                             if (!(issue ==~ /[0-9]+/)) {
                                 error "No issue in trigger for ${id}"
+                            }
+                            if (reason == 'maintenance') {
+                                if (id != 'nikita' || !(comment ==~ /[A-Za-z0-9_-]{1,128}/)) error 'Invalid admin reference'
+                                build job: '/Alpaca/Nikita/AlpacaAdmin', wait: false, parameters: [
+                                    string(name: 'ISSUE', value: issue), string(name: 'COMMENT', value: comment)
+                                ]
+                                started << "nikita maintenance #${issue}"
+                                return
                             }
                             if (!(reason in ['new', 'comments', 'review'])) {
                                 error "Invalid trigger reason: ${reason}"

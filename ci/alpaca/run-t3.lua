@@ -109,7 +109,7 @@ local function try_models()
             })
             used = instance .. "/" .. want.model
             local tries = 0
-            while code == 1 and result and tries < 2
+            while mode ~= "maintenance" and code == 1 and result and tries < 2
                 and (result.status == "cancelled" or turn_limit(result)) do
                 tries = tries + 1
                 if result.status == "cancelled" then
@@ -134,7 +134,7 @@ local function try_models()
                 code = 1
             end
             local recorded = R.export(id, agent.id, mode, head, code == 0)
-            if code ~= 1 or recorded then return end
+            if mode == "maintenance" or code ~= 1 or recorded then return end
             if before ~= A.capture({ "git", "status", "--porcelain", "-uall" })
                 or patch ~= A.capture({ "git", "diff", "--no-ext-diff", "HEAD", "--" }) then
                 print("Stopped after partial edits, no automatic model switch")
