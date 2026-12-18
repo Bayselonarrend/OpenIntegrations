@@ -18,6 +18,30 @@ G.notes=function()return {node} end
 G.list=function()return {} end
 local T=dofile(A.lib.."/targets.lua")(A)
 local original=node.body
+local function imported(name,text,at)
+    node.body="[GitHub](https://github.com/Bayselonarrend/OpenIntegrations/issues/140#issuecomment-123) · **"
+        ..name.."** · "..(at or "2026-12-18T13:00:00Z").."\n\n"..text.."\n\n<!-- opi-sync:"..string.rep("a",32).." -->"
+    return T.tail(144,0)[1]
+end
+node.user={id=10,username="OpiSync"}
+local mention="@VitalyTheAlpaca test"
+local stamp=imported("Bayselonarrend",mention)
+local vitaly=A.agent("vitaly")
+check(stamp.login=="bayselonarrend" and stamp.body==mention and stamp.ownerId==10)
+check(A.wakes(vitaly,stamp,nil,A.latest_directive({stamp},vitaly)))
+check(#T.tail(144,42)==1)
+check(not M.task(imported("Bayselonarrend",original),now))
+check(not imported("visitor",mention))
+check(not imported("Bayselonarrend",mention,"2026-12-16T08:52:23Z"))
+node.updated_at="edited"
+check(not imported("Bayselonarrend",mention))
+node.updated_at=node.created_at
+node.user={id=8,username="GitHubUser"}
+check(not imported("Bayselonarrend",mention))
+node.user={id=6,username="RuslanTheAlpaca"}
+check(imported("RuslanTheAlpaca",mention).login=="RuslanTheAlpaca")
+check(not imported("Bayselonarrend",mention))
+node.user=owner
 node.body=original.." <!-- opi-sync:hidden -->"
 check(#T.tail(144,0)==0)
 node.body=original
