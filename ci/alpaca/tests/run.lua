@@ -144,6 +144,59 @@ files[A.out .. "/run-tests.txt"] = "yes"
 R.clear("review")
 eq(files[A.out .. "/verdict.txt"], nil)
 eq(files[A.out .. "/run-tests.txt"], "yes")
+-- Exercise the actual publication script with an in-memory GitLab endpoint.
+do
+    local G=dofile(A.lib.."/gitlab.lua")(A)
+    local oldArg,oldLoad,oldIssue=arg,dofile,A.issue
+    A.issue=function() return "31" end
+    local posted
+    G.api=function(path,method,data)
+        eq(method,"POST")
+        posted={path=path,data=data}
+    end
+    dofile=function(path)
+        if path:match("/lib/alpaca%.lua$") then return A end
+        return oldLoad(path)
+    end
+    local function post(target,path,internal)
+        arg={[0]=A.root.."/comment-pr.lua",A.out.."/comment.md",target}
+        posted=nil
+        oldLoad(arg[0])
+        eq(posted.path,path)
+        eq(posted.data.internal,internal)
+        return posted.data.body
+    end
+    local issuePath,mrPath="/issues/31/notes","/merge_requests/42/notes"
+    files.env="ALPACA_RUN=reply\nALPACA_AGENT=ksenia\nALPACA_MODE=analyze\nALPACA_HEAD=abc\n"
+    A.load_session("env")
+    local function queue(text,audience)
+        R.clear("analyze")
+        R.record("say",text,audience)
+        R.export("reply","ksenia","analyze","abc",true)
+    end
+    for _,ref in ipairs({"pending","42"}) do
+        files[A.out.."/pr.txt"]=ref
+        queue("User answer","user")
+        eq(post("auto",issuePath):find("User answer",1,true)~=nil,true)
+        post("issue",issuePath)
+        local function technical()
+            if ref=="pending" then post("auto",issuePath,true) else post("auto",mrPath) end
+        end
+        files[A.out.."/comment.md"]="Jenkins diagnostics"
+        technical()
+        for _,outcome in ipairs({"passed","failed","blocked","build_failed","limit","accepted"}) do
+            eq(post(outcome,issuePath):find("diagnostics",1,true),nil)
+        end
+        queue("Team answer","team")
+        technical()
+        queue("@VitalyTheAlpaca review")
+        technical()
+    end
+    post("pr",mrPath)
+    arg,dofile,A.issue=oldArg,oldLoad,oldIssue
+    A.gitlab=nil
+    R.clear("analyze")
+end
 os.remove, A.isfile = removeFile, isFile
 R.export("r1", "ruslan", "review", "abc", false)
 eq(files[A.out .. "/verdict.txt"], nil)

@@ -48,12 +48,16 @@ return function(A)
         return r
     end
 
-    function R.record(action, value)
+    function R.record(action, value, audience)
         local id = A.session("ALPACA_RUN")
         local r = R.read(id) or { id = id, mode = A.session("ALPACA_MODE"), agent = A.session("ALPACA_AGENT"),
             head = A.session("ALPACA_HEAD"), actions = {} }
         assert(R.permits(r.agent, r.mode, action) and fields[action], "invalid decision")
         if action == "say" or action == "approve" then r.actions.say, r.actions.approve = nil, nil end
+        if action == "say" then
+            assert(not audience or audience=="user" or audience=="team", "invalid audience")
+            r.audience = audience
+        end
         r.actions[action] = value
         A.atomic(R.path(id) .. "/result.json", A.json.encode(r))
     end
@@ -68,7 +72,7 @@ return function(A)
                 if A.isfile(file) then assert(os.remove(file)) end
             end
             if key == "say" then
-                for _, flag in ipairs({"say-queued.txt", "verdict.txt"}) do
+                for _, flag in ipairs({"say-queued.txt", "verdict.txt", "issue-reply.md"}) do
                     local file = A.out .. "/" .. flag
                     if A.isfile(file) then assert(os.remove(file)) end
                 end
@@ -100,6 +104,12 @@ return function(A)
         for key, text in pairs(actions) do
             if success or key == "say" or (mode == "pick-tests" and key == "test_job") then
                 A.atomic(A.out .. "/" .. fields[key], text)
+                -- Bind the audience to this exact answer. Later stages reuse
+                -- comment.md for private diagnostics, logs and handoffs.
+                if success and key=="say" and (mode=="edit" or mode=="analyze" or mode=="confirm" or mode=="pipelines")
+                    and r.audience~="team" and not A.mentions_agent(text) then
+                    A.atomic(A.out .. "/issue-reply.md",text)
+                end
                 if key == "say" or key == "approve" then
                     local verdict
                     if key == "approve" then verdict = mode == "analyze" and "accept" or "approve"

@@ -157,6 +157,9 @@ sb[#sb + 1] = "# Режим сессии: " .. mode
 sb[#sb + 1] = ""
 local modePrompt = A.trim(A.read(promptPath) or "")
 sb[#sb + 1] = modePrompt
+if mode=="edit" or mode=="confirm" or mode=="analyze" or mode=="pipelines" then
+    sb[#sb + 1] = "Ответ пользователю и итог работы отправляй через say с audience=user. Они видны в Issue и могут попасть на GitHub. Не включай логи, внутренние ссылки и поручения агентам. Для технического обсуждения и вызова коллег используй audience=team. Метод answer всегда отвечает в Issue."
+end
 sb[#sb + 1] = ""
 local skill = not minimal and A.read(A.norm(A.root .. "/../../.agents/skills/alpaca/SKILL.md")) or ""
 if skill:sub(1, 3) == "---" then

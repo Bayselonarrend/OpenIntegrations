@@ -53,6 +53,8 @@ local say_tool = {
     description = "Ставит обычный комментарий в очередь. Задание опубликует его после сессии от имени этого агента. Текст — обычный русский, без служебных пометок.",
     inputSchema = schema({
         text = { type = "string", description = "текст комментария" },
+        audience = { type = "string", enum = json.array({"user","team"}),
+            description = "user — ответ или итог для пользователя в Issue, может попасть на GitHub. team — техническое обсуждение, диагностика, передача агенту в MR или внутренней заметке. Ревью всегда остаётся в MR." },
     }, { "text" }),
     call = function(args)
         local mode = mode_name()
@@ -61,7 +63,7 @@ local say_tool = {
         end
         local text, extra = text_of(args.text)
         if not text then return nil, extra end
-        R.record("say", text)
+        R.record("say", text, args.audience)
         if type(extra) == "number" and extra > 0 then
             return "комментарий поставлен в очередь, секреты убраны"
         end

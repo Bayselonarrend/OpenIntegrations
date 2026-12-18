@@ -6,8 +6,6 @@ local tester = tostring(agent.tester or "")
 if tester == "" then os.exit(2) end
 
 local failed = A.ieq(arg[1], "fail")
-local pr = A.trim(A.read(A.out .. "/pr.txt") or "")
-local target = pr:match("^%d+$") and "pr" or "issue"
 local body = A.out .. "/comment.md"
 local text = "<!-- alpaca -->\r\n\r\n@" .. tester .. " "
 local tests = {}
@@ -32,4 +30,4 @@ else
 end
 text = text .. "Сверь с просьбой владельца. Если остались правки тестов, внеси их и проверь изменённые сценарии до ревью.\r\n"
 A.write(body, text .. "\n<!-- alpaca-handoff: " .. A.json.encode(handoff) .. " -->\n")
-os.exit(A.run({ "lua", A.root .. "/comment-pr.lua", body, target }))
+os.exit(A.run({ "lua", A.root .. "/comment-pr.lua", body, "discussion" }))

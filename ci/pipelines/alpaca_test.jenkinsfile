@@ -79,12 +79,7 @@ def alpacaGl(String scriptPath, String args = '') {
     alpacaLib().gitlab(scriptPath, args)
 }
 
-def alpacaPost() {
-    def pr = 'pending'
-    if (fileExists('ci/alpaca/out/pr.txt')) {
-        pr = readFile('ci/alpaca/out/pr.txt').trim()
-    }
-    def target = (pr ==~ /[0-9]+/) ? 'pr' : 'issue'
+def alpacaPost(String target = 'auto') {
     def status = alpacaGlStatus('ci/alpaca/comment-pr.lua', "ci/alpaca/out/comment.md ${target}")
     if (status != 0) {
         error "Comment failed with ${status}"
@@ -241,6 +236,10 @@ pipeline {
                         jobs = ['OPITest/OpiFullTest/OpiOsWinRu']
                     }
                     def skipRun = jobs.isEmpty() || (jobs.size() == 1 && jobs[0].equalsIgnoreCase('none'))
+                    if (!skipRun && fileExists('ci/alpaca/out/issue-reply.md')) {
+                        // The test report replaces comment.md. Send the user's answer first.
+                        alpacaGl('ci/alpaca/comment-pr.lua', 'ci/alpaca/out/issue-reply.md issue')
+                    }
                     def finish = skipRun && approving && plan.finish
                     def onOrigin = 0
                     if ((!skipRun || finish) && !pushedBranch) {
@@ -312,7 +311,12 @@ pipeline {
                     } else if (newer != 2) {
                         error "Could not read mentions: ${newer}"
                     }
-                    alpacaPost()
+                    alpacaPost((!buildOk || !skipRun) ? 'discussion' : 'auto')
+                    if (!buildOk) {
+                        alpacaPost('build_failed')
+                    } else if (!skipRun) {
+                        alpacaPost(run.blocked ? 'blocked' : (run.anyFailed ? 'failed' : 'passed'))
+                    }
                     currentBuild.description = 'answered'
                 }
             }

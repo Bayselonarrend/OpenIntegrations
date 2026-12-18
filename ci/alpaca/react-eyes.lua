@@ -27,7 +27,7 @@ if directive and not A.ieq(directive.login, "bayselonarrend") and A.hops(stamps)
     local file = A.out .. "/comment.md"
     A.write(file, "<!-- alpaca -->\n\nДостигнут предел 16 запусков по обращениям агентов. "
         .. "@bayselonarrend, для продолжения упомяни нужного агента в новом комментарии.\n")
-    if A.run({ "lua", A.root .. "/comment-pr.lua", file, pr > 0 and "pr" or "issue" }) ~= 0 then os.exit(1) end
+    if A.run({ "lua", A.root .. "/comment-pr.lua", file, "discussion" }) ~= 0 then os.exit(1) end
     os.exit(2)
 end
 A.atomic(A.out .. "/directive.json", A.json.encode(directive))

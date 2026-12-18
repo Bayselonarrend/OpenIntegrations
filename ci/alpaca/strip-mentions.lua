@@ -4,6 +4,7 @@ local A = dofile(dir .. "/lib/alpaca.lua")
 local path = A.out .. "/comment.md"
 local text = A.read(path)
 if not text then A.die("comment.md is missing") end
+local reply = text == A.read(A.out .. "/issue-reply.md")
 local quiet = false
 local only = {}
 for i = 1, #arg do
@@ -43,5 +44,6 @@ end
 if not quiet then
     text = text .. "\r\n\r\nПока шло это задание, появилось новое обращение. Сначала разбирается оно.\r\n"
 end
+if reply then A.write(A.out .. "/issue-reply.md", text) end
 A.write(path, text)
 os.exit(0)

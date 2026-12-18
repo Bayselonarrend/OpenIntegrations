@@ -53,12 +53,7 @@ def alpacaGl(String scriptPath, String args = '') {
     alpacaLib().gitlab(scriptPath, args)
 }
 
-def alpacaPost() {
-    def pr = 'pending'
-    if (fileExists('ci/alpaca/out/pr.txt')) {
-        pr = readFile('ci/alpaca/out/pr.txt').trim()
-    }
-    def target = (pr ==~ /[0-9]+/) ? 'pr' : 'issue'
+def alpacaPost(String target = 'auto') {
     def status = alpacaGlStatus('ci/alpaca/comment-pr.lua', "ci/alpaca/out/comment.md ${target}")
     if (status != 0) {
         error "Comment failed with ${status}"
@@ -222,8 +217,9 @@ pipeline {
                             if (approved != 0) {
                                 error "Approve failed: ${approved}"
                             }
+                            alpacaPost('accepted')
                         } else {
-                            alpacaPost()
+                            alpacaPost('issue')
                         }
                         def ready = alpacaGlStatus('ci/alpaca/mark-ready.lua')
                         if (ready != 0 && ready != 2) {
