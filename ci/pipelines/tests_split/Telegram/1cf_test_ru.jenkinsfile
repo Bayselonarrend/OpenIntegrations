@@ -166,7 +166,7 @@ pipeline {
 						error "Invalid BRANCH: ${branch}"
 					}
 					env.TARGET_BRANCH = branch
-					withCredentials([gitUsernamePassword(credentialsId: 'gitmain', gitToolName: 'Default')]) {
+					withCredentials([gitUsernamePassword(credentialsId: 'gl-main', gitToolName: 'Default')]) {
 						if (isUnix()) {
 							sh "git fetch origin ${branch}"
 							sh "git checkout -f -B ${branch} origin/${branch}"
@@ -183,10 +183,12 @@ pipeline {
 		stage('Sync add-ins') {
 			steps {
 				script {
-					if (isUnix()) {
-						sh 'git fetch origin main --depth=1 && git show origin/main:src/addins/sync-addins.sh > /tmp/opi-sync-addins.sh && bash /tmp/opi-sync-addins.sh'
-					} else {
-						bat 'git fetch origin main --depth=1 && git show origin/main:src/addins/sync-addins.bat > "%TEMP%\\opi-sync-addins.bat" && call "%TEMP%\\opi-sync-addins.bat"'
+					withCredentials([gitUsernamePassword(credentialsId: 'gl-main', gitToolName: 'Default')]) {
+						if (isUnix()) {
+							sh 'git fetch origin main --depth=1 && git show origin/main:src/addins/sync-addins.sh > /tmp/opi-sync-addins.sh && bash /tmp/opi-sync-addins.sh'
+						} else {
+							bat 'git fetch origin main --depth=1 && git show origin/main:src/addins/sync-addins.bat > "%TEMP%\\opi-sync-addins.bat" && call "%TEMP%\\opi-sync-addins.bat"'
+						}
 					}
 				}
 			}

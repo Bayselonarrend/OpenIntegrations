@@ -126,7 +126,7 @@ pipeline {
                     env.TARGET_BRANCH = branch
                     env.ADDINS_REF = ref
                     env.SELECTED_ADDINS = selected.join(',')
-                    withCredentials([gitUsernamePassword(credentialsId: 'gitmain', gitToolName: 'Default')]) {
+                    withCredentials([gitUsernamePassword(credentialsId: 'gl-main', gitToolName: 'Default')]) {
                         bat "git fetch origin ${branch}"
                         bat "git checkout -f -B ${branch} origin/${branch}"
                     }
@@ -137,7 +137,9 @@ pipeline {
 
         stage('Sync add-ins') {
             steps {
-                bat "git fetch origin main --depth=1 && git show origin/main:src/addins/sync-addins.bat > \"%TEMP%\\opi-sync-addins.bat\" && call \"%TEMP%\\opi-sync-addins.bat\" ${env.ADDINS_REF}"
+                withCredentials([gitUsernamePassword(credentialsId: 'gl-main', gitToolName: 'Default')]) {
+                    bat "git fetch origin main --depth=1 && git show origin/main:src/addins/sync-addins.bat > \"%TEMP%\\opi-sync-addins.bat\" && call \"%TEMP%\\opi-sync-addins.bat\" ${env.ADDINS_REF}"
+                }
             }
         }
 
@@ -176,7 +178,7 @@ mklink /J C:\\j\\RebuildAddins "%WORKSPACE%" || exit /b 1
             steps {
                 script {
                     lua('ci/alpaca/clear-shallow-lock.lua')
-                    withCredentials([gitUsernamePassword(credentialsId: 'gitalpaca', gitToolName: 'Default')]) {
+                    withCredentials([gitUsernamePassword(credentialsId: 'gl-alpaca', gitToolName: 'Default')]) {
                         bat "git config user.email nikita.alpaca@openintegrations.dev"
                         bat 'git config user.name "Альпака Никита"'
                         lua(args: env.ADDINS_REF, 'src/addins/publish-addins.lua')

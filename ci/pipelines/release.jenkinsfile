@@ -28,7 +28,7 @@ pipeline {
                         error "Invalid BRANCH: ${branch}"
                     }
                     env.TARGET_BRANCH = branch
-                    withCredentials([gitUsernamePassword(credentialsId: 'gitmain', gitToolName: 'Default')]) {
+                    withCredentials([gitUsernamePassword(credentialsId: 'gl-main', gitToolName: 'Default')]) {
                         bat "git fetch origin ${branch}"
                         bat "git checkout -f -B ${branch} origin/${branch}"
                         bat 'git fetch origin main --depth=1 && git show origin/main:ci/config_global.json > ci\\config_global.json'
@@ -40,14 +40,18 @@ pipeline {
 
         stage('Sync add-ins') {
             steps {
-                bat 'git fetch origin main --depth=1 && git show origin/main:src/addins/sync-addins.bat > "%TEMP%\\opi-sync-addins.bat" && call "%TEMP%\\opi-sync-addins.bat"'
+                withCredentials([gitUsernamePassword(credentialsId: 'gl-main', gitToolName: 'Default')]) {
+                    bat 'git fetch origin main --depth=1 && git show origin/main:src/addins/sync-addins.bat > "%TEMP%\\opi-sync-addins.bat" && call "%TEMP%\\opi-sync-addins.bat"'
+                }
             }
         }
 
         stage('Warm WSL') {
             steps {
                 script {
-                    def warm = bat(returnStatus: true, script: '''@echo off
+                    def warm = 1
+                    withCredentials([gitUsernamePassword(credentialsId: 'gl-main', gitToolName: 'Default')]) {
+                        warm = bat(returnStatus: true, script: '''@echo off
 git fetch origin main --depth=1
 if errorlevel 1 exit /b 1
 git --no-pager show origin/main:ci/lua/wsl-warmup.lua > "%TEMP%\\opi-wsl-warmup.lua"
@@ -57,6 +61,7 @@ if errorlevel 1 exit /b 1
 set OPI_OS_LUA=%TEMP%\\opi-os.lua
 lua "%TEMP%\\opi-wsl-warmup.lua"
 ''')
+                    }
                     if (warm != 0) {
                         error("WSL distro did not start: ${warm}")
                     }

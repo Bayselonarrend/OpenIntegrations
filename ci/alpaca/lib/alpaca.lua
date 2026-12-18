@@ -15,7 +15,6 @@ local A = {
     lib = libdir,
     root = root,
     out = root .. "/out",
-    repo = "Bayselonarrend/OpenIntegrations",
     windows = package.config:sub(1, 1) == "\\",
 }
 
@@ -160,7 +159,7 @@ function A.brief(text)
         kept[#kept + 1] = ""
         for i = 1, #mentions do kept[#kept + 1] = mentions[i] end
     end
-    print("Shortened a long GitHub comment")
+    print("Shortened a long GitLab comment")
     return table.concat(kept, "\n")
 end
 

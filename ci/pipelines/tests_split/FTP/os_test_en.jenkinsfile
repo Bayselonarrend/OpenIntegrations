@@ -39,7 +39,7 @@ pipeline {
 						error "Invalid BRANCH: ${branch}"
 					}
 					env.TARGET_BRANCH = branch
-					withCredentials([gitUsernamePassword(credentialsId: 'gitmain', gitToolName: 'Default')]) {
+					withCredentials([gitUsernamePassword(credentialsId: 'gl-main', gitToolName: 'Default')]) {
 						if (isUnix()) {
 							sh "git fetch origin ${branch}"
 							sh "git checkout -f -B ${branch} origin/${branch}"
@@ -56,10 +56,12 @@ pipeline {
 		stage('Sync add-ins') {
 			steps {
 				script {
-					if (isUnix()) {
-						sh 'git fetch origin main --depth=1 && git show origin/main:src/addins/sync-addins.sh > /tmp/opi-sync-addins.sh && bash /tmp/opi-sync-addins.sh'
-					} else {
-						bat 'git fetch origin main --depth=1 && git show origin/main:src/addins/sync-addins.bat > "%TEMP%\\opi-sync-addins.bat" && call "%TEMP%\\opi-sync-addins.bat"'
+					withCredentials([gitUsernamePassword(credentialsId: 'gl-main', gitToolName: 'Default')]) {
+						if (isUnix()) {
+							sh 'git fetch origin main --depth=1 && git show origin/main:src/addins/sync-addins.sh > /tmp/opi-sync-addins.sh && bash /tmp/opi-sync-addins.sh'
+						} else {
+							bat 'git fetch origin main --depth=1 && git show origin/main:src/addins/sync-addins.bat > "%TEMP%\\opi-sync-addins.bat" && call "%TEMP%\\opi-sync-addins.bat"'
+						}
 					}
 				}
 			}
@@ -110,7 +112,9 @@ pipeline {
 		stage('Stand') {
 			steps {
 				script {
-					def stand = bat(returnStatus: true, script: '''@echo off
+					def stand = 1
+					withCredentials([gitUsernamePassword(credentialsId: 'gl-main', gitToolName: 'Default')]) {
+					    stand = bat(returnStatus: true, script: '''@echo off
 git fetch origin main --depth=1
 if errorlevel 1 exit /b 1
 mkdir "%TEMP%\\opi-stand\\ci\\lua" 2>nul
@@ -122,6 +126,7 @@ if errorlevel 1 exit /b 1
 pushd "%TEMP%\\opi-stand" || exit /b 1
 lua ci\\lua\\ensure-stand.lua
 					''')
+					}
 					if (stand != 0) {
 						error("Stand is not accepting connections: ${stand}")
 					}
@@ -164,7 +169,7 @@ lua ci\\lua\\ensure-stand.lua
 			node('windows') {
 				script {
 					if (fileExists('.git')) {
-				withCredentials([gitUsernamePassword(credentialsId: 'gitpolina', gitToolName: 'Default')]) {
+				withCredentials([gitUsernamePassword(credentialsId: 'gl-polina', gitToolName: 'Default')]) {
 					bat "git config user.email polina.alpaca@openintegrations.dev"
 					bat 'git config user.name "Альпака Полина"'
 					bat "git config --global core.ignorecase true"

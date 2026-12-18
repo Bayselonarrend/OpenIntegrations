@@ -1,6 +1,7 @@
 -- Release checklist driver. State lives in the release issue body.
 local dir = (arg[0] or ""):gsub("\\", "/"):match("^(.*)/[^/]+$") or "."
 local A = dofile(dir .. "/lib/alpaca.lua")
+local G = dofile(A.lib .. "/gitlab.lua")(A)
 
 local policy = dofile(A.lib .. "/release-policy.lua")(A)
 local BEGIN = "<!-- release-state"
@@ -101,11 +102,7 @@ local function render_body(previous, state)
 end
 
 local function issue_view(number, comments)
-    local fields = "number,body,state"
-    if comments then fields = fields .. ",comments" end
-    return A.json_out({
-        "gh", "issue", "view", tostring(number), "--repo", A.repo, "--json", fields,
-    }, "gh issue view")
+    return G.view(false,number,comments)
 end
 
 local function save_state(state)
@@ -114,7 +111,7 @@ local function save_state(state)
     local file = A.out .. "/release-body.md"
     write_local(state)
     A.write(file, render_body(view.body, state))
-    run_ok({ "gh", "issue", "edit", tostring(state.issue), "--repo", A.repo, "--body-file", file })
+    G.api(G.path(false,state.issue),"PUT",{description=A.read(file)})
 end
 
 local function load_state(row)
@@ -125,10 +122,7 @@ local function load_state(row)
 end
 
 local function list_issues()
-    return A.json_out({
-        "gh", "issue", "list", "--repo", A.repo, "--state", "open", "--limit", "100",
-        "--json", "number,title,body,author",
-    }, "gh issue list") or {}
+    return G.open(false)
 end
 
 local function trusted_state(row)
@@ -161,18 +155,8 @@ local function find_any()
     return found
 end
 
-local function list_prs()
-    return A.json_out({
-        "gh", "pr", "list", "--repo", A.repo, "--state", "open", "--limit", "100",
-        "--json", "number,headRefName,baseRefName",
-    }, "gh pr list") or {}
-end
-
-local function pr_view(number, fields)
-    return A.json_out({
-        "gh", "pr", "view", tostring(number), "--repo", A.repo, "--json", fields,
-    }, "gh pr view")
-end
+local function list_prs() return G.open(true) end
+local function pr_view(number) return G.view(true,number) end
 
 local function comment_queue(text)
     A.mkdirs(A.out)
@@ -315,30 +299,14 @@ local function preflight(version)
         end
     end
 
-    local text = A.capture({
-        "gh", "api", "--include", "repos/" .. A.repo .. "/releases/tags/" .. version,
-    })
-    local status = nil
-    for _, line in ipairs(A.lines(text)) do
-        status = line:match("^HTTP/%S+%s+(%d%d%d)") or status
-    end
-    if status == "200" then A.die("Release " .. version .. " already exists") end
-    if status ~= "404" then A.die("Could not check the release tag; HTTP " .. tostring(status)) end
+    if G.api("/repository/tags/"..version,"GET",nil,true) then A.die("Release tag already exists") end
 end
 
 local function create_issue(state)
-    local payload = A.out .. "/release-issue.json"
-    A.write(payload, A.json.encode({
-        title = "Релиз " .. tostring(state.version),
-        body = render_body("Подготовка и публикация релиза " .. tostring(state.version) .. ".\n", state),
-    }))
-    local text, code = A.capture({
-        "gh", "api", "--method", "POST", "repos/" .. A.repo .. "/issues", "--input", payload,
-    })
-    if code ~= 0 then A.die("gh issue create failed with " .. tostring(code)) end
-    local created = A.decode(text, "gh issue create")
-    if not created or not created.number then A.die("Release issue was not created") end
-    return tonumber(created.number)
+    return G.api("/issues","POST",{
+        title="Релиз "..state.version,
+        description=render_body("Подготовка и публикация релиза "..state.version..".\n",state)
+    }).iid
 end
 
 local function empty_commit(message)
@@ -377,15 +345,7 @@ local function create_pr(head, title, body)
         end
     end
     if existing then return existing end
-    local payload = A.out .. "/release-pr.json"
-    A.write(payload, A.json.encode({ title = title, head = head, base = "main", body = body, draft = true }))
-    local text, code = A.capture({
-        "gh", "api", "--method", "POST", "repos/" .. A.repo .. "/pulls", "--input", payload,
-    })
-    if code ~= 0 then A.die("gh pr create failed with " .. tostring(code)) end
-    local created = A.decode(text, "gh pr create")
-    if not created or not created.number then A.die("Release pull request was not created") end
-    return tonumber(created.number)
+    return G.create(head,title,body)
 end
 
 local cmd = arg[1]
@@ -499,7 +459,7 @@ if cmd == "open-pr" then
     state.mainPr = create_pr(branch, "Релиз " .. tostring(state.version),
         "Подготовка релиза " .. tostring(state.version) .. ". Release issue: #" .. tostring(state.issue) .. "\n")
     save_state(state)
-    comment_queue("Создана ветка `" .. branch .. "` и PR #" .. tostring(state.mainPr) .. ".")
+    comment_queue("Создана ветка `" .. branch .. "` и MR !" .. tostring(state.mainPr) .. ".")
     print("PR " .. tostring(state.mainPr))
     os.exit(0)
 end
@@ -513,15 +473,15 @@ if cmd == "merge" then
         A.die("Release branch changed after the owner confirmation")
     end
     if pr.state ~= "MERGED" then
-        if pr.isDraft then run_ok({ "gh", "pr", "ready", tostring(state.mainPr), "--repo", A.repo }) end
-        run_ok({ "gh", "pr", "merge", tostring(state.mainPr), "--repo", A.repo, "--merge", "--match-head-commit", expected, "--delete-branch" })
+        if pr.isDraft then G.ready(state.mainPr) end
+        G.api(G.path(true,state.mainPr).."/merge","PUT",{sha=expected,should_remove_source_branch=true})
     end
     local merged = pr_view(state.mainPr, "state,mergeCommit")
     if merged.state ~= "MERGED" then A.die("Release PR is not merged") end
     if type(merged.mergeCommit) ~= "table" or not merged.mergeCommit.oid then A.die("Merge commit is missing") end
     state.mergedSha = tostring(merged.mergeCommit.oid)
     save_state(state)
-    comment_queue("PR #" .. tostring(state.mainPr) .. " влит в main: `" .. state.mergedSha .. "`.")
+    comment_queue("MR !" .. tostring(state.mainPr) .. " влит в main: `" .. state.mergedSha .. "`.")
     print("MERGED " .. state.mergedSha)
     os.exit(0)
 end
@@ -554,7 +514,7 @@ end
 if cmd == "close" then
     local state = A.decode(A.read(A.out .. "/release-state.json"), "release-state")
     local view = issue_view(state.issue, false)
-    if view.state == "OPEN" then run_ok({ "gh", "issue", "close", tostring(state.issue), "--repo", A.repo }) end
+    if view.state == "OPEN" then G.api(G.path(false,state.issue),"PUT",{state_event="close"}) end
     os.exit(0)
 end
 

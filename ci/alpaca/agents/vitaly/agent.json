@@ -4,7 +4,7 @@
   "name": "Альпака Виталий",
   "gender": "male",
   "email": "vitaly.alpaca@openintegrations.dev",
-  "credential": "gitalpaca",
+  "credential": "gl-alpaca",
   "models": {
     "hard": [
       { "model": "qwen4-max(qwen-subscription)", "provider": ["acpRegistry_qwen_code"] },

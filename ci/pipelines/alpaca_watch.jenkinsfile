@@ -9,9 +9,9 @@ def lua(Map opts = [:], String scriptPath) {
 }
 // Job name: Alpaca/AlpacaWatch
 // Folder display name: Alpaca | Агентская разработка. Jenkins rejects "|" in an item name.
-// Pipeline from SCM, branch */main, credentials gitalpaca.
+// Pipeline from SCM, branch */main, credentials gl-main.
 // Script path: ci/pipelines/alpaca_watch.jenkinsfile
-// Agent label: windows. The windows agent needs gh. Issue and PR calls use GH_TOKEN from gitalpaca.
+// Agent label: windows. The windows agent needs curl. Issue and PR calls use ALPACA_GITLAB_TOKEN from gl-alpaca.
 
 pipeline {
     agent { label 'windows' }
@@ -31,7 +31,7 @@ pipeline {
         stage('Watch') {
             steps {
                 script {
-                    withCredentials([usernamePassword(credentialsId: 'gitalpaca', usernameVariable: 'ALPACA_GH_USER', passwordVariable: 'GH_TOKEN')]) {
+                    withCredentials([usernamePassword(credentialsId: 'gl-alpaca', usernameVariable: 'ALPACA_GL_USER', passwordVariable: 'ALPACA_GITLAB_TOKEN')]) {
                         lua('ci/alpaca/watch.lua')
                     }
                     def started = []

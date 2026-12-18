@@ -1,5 +1,6 @@
 local dir = (arg[0] or ""):gsub("\\", "/"):match("^(.*)/[^/]+$") or "."
 local A = dofile(dir .. "/lib/alpaca.lua")
+local G = dofile(A.lib .. "/gitlab.lua")(A)
 local T = dofile(A.lib .. "/targets.lua")(A)
 
 local agent = A.agent(A.env("ALPACA_AGENT"))
@@ -9,9 +10,7 @@ if not A.ieq(A.env("ALPACA_REASON"), "comments") then os.exit(2) end
 local pr = A.trim(A.read(A.out .. "/pr.txt") or "")
 if not pr:match("^%d+$") then os.exit(2) end
 
-local view = A.json_out({
-    "gh", "pr", "view", pr, "--repo", A.repo, "--json", "isDraft,reviews",
-}, "gh pr view")
+local view=G.view(true,pr,true)
 if view.isDraft ~= true then os.exit(2) end
 
 local latest = nil
@@ -38,8 +37,7 @@ for _, stamp in ipairs(stamps) do
     end
 end
 
-local code = A.run({ "gh", "pr", "ready", pr, "--repo", A.repo })
-if code ~= 0 then os.exit(code) end
+G.ready(pr)
 local body = A.out .. "/comment.md"
-A.write(body, A.stamp_job("<!-- alpaca -->\r\n\r\n" .. reviewer .. " одобрил изменения. Снимаю черновик, PR готов.\r\n"))
-os.exit(A.run({ "gh", "pr", "comment", pr, "--repo", A.repo, "--body-file", body }))
+A.write(body, A.stamp_job("<!-- alpaca -->\r\n\r\n" .. reviewer .. " одобрил изменения. Снимаю черновик, MR готов.\r\n"))
+G.comment(true,pr,A.read(body))

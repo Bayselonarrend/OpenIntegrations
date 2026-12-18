@@ -9,10 +9,10 @@ def lua(Map opts = [:], String scriptPath) {
 }
 // Job name: Alpaca/Vitaly/AlpacaWork
 // Folder display name: Alpaca | Виталий. Jenkins rejects "|" in an item name.
-// Pipeline from SCM, branch */main, credentials gitalpaca.
+// Pipeline from SCM, branch */main, credentials gl-main.
 // Script path: ci/pipelines/alpaca_work.jenkinsfile
-// Agent label: windows. Shared Windows worker with gh and T3.
-// gh and git use the credential from ci/alpaca/agents/vitaly/agent.json.
+// Agent label: windows. Shared Windows worker with curl and T3.
+// GitLab API and Git use the credential from ci/alpaca/agents/vitaly/agent.json.
 
 def alpacaClearSkip() {
     if (fileExists('ci/alpaca/clear-skip.lua')) {
@@ -53,12 +53,12 @@ def alpacaBrief(String summary) {
     return alpacaLib().brief(summary)
 }
 
-def alpacaGhStatus(String scriptPath, String args = '') {
-    return alpacaLib().ghStatus(scriptPath, args)
+def alpacaGlStatus(String scriptPath, String args = '') {
+    return alpacaLib().gitlabStatus(scriptPath, args)
 }
 
-def alpacaGh(String scriptPath, String args = '') {
-    alpacaLib().gh(scriptPath, args)
+def alpacaGl(String scriptPath, String args = '') {
+    alpacaLib().gitlab(scriptPath, args)
 }
 
 def alpacaPostedAnswer() {
@@ -121,7 +121,7 @@ def alpacaNoChanges() {
 }
 
 def alpacaAskPolina(String outcome) {
-    def newer = alpacaGhStatus('ci/alpaca/newer-mention.lua')
+    def newer = alpacaGlStatus('ci/alpaca/newer-mention.lua')
     if (newer == 0) {
         echo "A newer mention arrived, Polina is not called"
         return
@@ -129,7 +129,7 @@ def alpacaAskPolina(String outcome) {
     if (newer != 2) {
         error "Could not read mentions: ${newer}"
     }
-    def status = alpacaGhStatus('ci/alpaca/ask-polina.lua', outcome)
+    def status = alpacaGlStatus('ci/alpaca/ask-polina.lua', outcome)
     if (status == 2) {
         return
     }
@@ -144,7 +144,7 @@ def alpacaPost() {
         pr = readFile('ci/alpaca/out/pr.txt').trim()
     }
     def target = (pr ==~ /[0-9]+/) ? 'pr' : 'issue'
-    def status = alpacaGhStatus('ci/alpaca/comment-pr.lua', "ci/alpaca/out/comment.md ${target}")
+    def status = alpacaGlStatus('ci/alpaca/comment-pr.lua', "ci/alpaca/out/comment.md ${target}")
     if (status != 0) {
         error "Comment failed with ${status}"
     }
@@ -166,7 +166,7 @@ def alpacaReasonText(String reason) {
 def alpacaMarkStarted() {
     def reason = (env.ALPACA_REASON ?: 'new').toString()
     if (reason == 'comments') {
-        def reacted = alpacaGhStatus('ci/alpaca/react-eyes.lua')
+        def reacted = alpacaGlStatus('ci/alpaca/react-eyes.lua')
         if (reacted == 0) {
             writeFile file: 'ci/alpaca/out/started.txt', text: '1'
             return
@@ -183,7 +183,7 @@ def alpacaMarkStarted() {
     writeFile file: 'ci/alpaca/out/comment.md', text: body
     def pr = readFile('ci/alpaca/out/pr.txt').trim()
     def target = (pr ==~ /[0-9]+/) ? 'pr' : 'issue'
-    def posted = alpacaGhStatus('ci/alpaca/comment-pr.lua', "ci/alpaca/out/comment.md ${target}")
+    def posted = alpacaGlStatus('ci/alpaca/comment-pr.lua', "ci/alpaca/out/comment.md ${target}")
     if (posted != 0) {
         error "Could not post the cycle marker: ${posted}"
     }
@@ -199,7 +199,7 @@ def alpacaSay(String text) {
 def alpacaRetrigger(String reason) {
     def cycle = Integer.valueOf(env.ALPACA_CYCLE ?: '1')
     def maxCycle = Integer.valueOf(env.ALPACA_MAX ?: '8')
-    def newer = alpacaGhStatus('ci/alpaca/newer-mention.lua')
+    def newer = alpacaGlStatus('ci/alpaca/newer-mention.lua')
     if (newer == 0) {
         if (fileExists('ci/alpaca/out/comment.md')) {
             lua('ci/alpaca/strip-mentions.lua')
@@ -242,7 +242,7 @@ def alpacaSession(String mode) {
         lua('ci/alpaca/clear-outputs.lua')
     }
     writeFile file: 'ci/alpaca/out/mode.txt', text: mode + '\n'
-    alpacaGh('ci/alpaca/prepare-task.lua', "${mode}")
+    alpacaGl('ci/alpaca/prepare-task.lua', "${mode}")
     def status = alpacaLib().runAgent()
     if (!keepTree) {
         lua('ci/alpaca/restore-tree.lua')
@@ -361,7 +361,7 @@ pipeline {
     }
 
     parameters {
-        string(name: 'ISSUE', defaultValue: '', description: 'GitHub issue or alpaca pull request where VitalyTheAlpaca was mentioned')
+        string(name: 'ISSUE', defaultValue: '', description: 'GitLab issue or merge request where VitalyTheAlpaca was mentioned')
         string(name: 'REASON', defaultValue: 'new', description: 'new, comments, build, tests or resume')
         string(name: 'CYCLE', defaultValue: '1', description: 'Loop counter')
         string(name: 'MAX_CYCLE', defaultValue: '8', description: 'Last cycle that may start another run')
@@ -372,7 +372,7 @@ pipeline {
             steps {
                 script {
                     env.ALPACA_AGENT = 'vitaly'
-                    env.ALPACA_CREDENTIAL = 'gitalpaca'
+                    env.ALPACA_CREDENTIAL = 'gl-alpaca'
                     env.ALPACA_JOB = 'Alpaca/Vitaly/AlpacaWork'
                     alpacaClearSkip()
                     alpacaClearShallowLock()
@@ -413,7 +413,7 @@ pipeline {
                     env.ALPACA_BUILD_OK = 'false'
                     env.ALPACA_TESTS = 'false'
                     env.ALPACA_SKIP = 'false'
-                    def issueState = alpacaGhStatus('ci/alpaca/issue-open.lua')
+                    def issueState = alpacaGlStatus('ci/alpaca/issue-open.lua')
                     if (issueState == 3) {
                         echo "Issue #${issue} is closed"
                         currentBuild.description = "issue #${issue} closed"
@@ -433,10 +433,10 @@ pipeline {
             when { expression { return env.ALPACA_SKIP != 'true' } }
             steps {
                 script {
-                    alpacaGh('ci/alpaca/ensure-pr.lua', '--lookup')
+                    alpacaGl('ci/alpaca/ensure-pr.lua', '--lookup')
                     def pr = readFile('ci/alpaca/out/pr.txt').trim()
                     if (env.ALPACA_REASON == 'comments') {
-                        def reacted = alpacaGhStatus('ci/alpaca/react-eyes.lua')
+                        def reacted = alpacaGlStatus('ci/alpaca/react-eyes.lua')
                         if (reacted == 2) {
                             echo "Mention is already taken"
                             currentBuild.description = 'mention already taken'
@@ -450,7 +450,7 @@ pipeline {
                     } else if (env.ALPACA_REASON != 'resume' && pr ==~ /[0-9]+/) {
                         alpacaMarkStarted()
                     }
-                    alpacaGh('ci/alpaca/began.lua')
+                    alpacaGl('ci/alpaca/began.lua')
                 }
             }
         }
@@ -497,7 +497,7 @@ pipeline {
                     def committed = 1
                     withCredentials([
                         gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default'),
-                        usernamePassword(credentialsId: env.ALPACA_CREDENTIAL, usernameVariable: 'ALPACA_GH_USER', passwordVariable: 'GH_TOKEN')
+                        usernamePassword(credentialsId: env.ALPACA_CREDENTIAL, usernameVariable: 'ALPACA_GL_USER', passwordVariable: 'ALPACA_GITLAB_TOKEN')
                     ]) {
                         committed = lua(returnStatus: true, 'ci/alpaca/commit-push.lua')
                     }
@@ -520,7 +520,7 @@ pipeline {
             when { expression { return env.ALPACA_SKIP != 'true' && env.ALPACA_REASON == 'resume' } }
             steps {
                 script {
-                    alpacaGh('ci/alpaca/prepare-task.lua', 'edit')
+                    alpacaGl('ci/alpaca/prepare-task.lua', 'edit')
                     alpacaLib().verificationPlan()
                     alpacaSay('Продолжаю сборку уже сделанного коммита.')
                     env.ALPACA_COMMITTED = 'true'
@@ -534,7 +534,7 @@ pipeline {
                 script {
                     if (env.ALPACA_REASON == 'resume') {
                         withCredentials([gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default')]) {
-                            alpacaGh('ci/alpaca/ensure-pr.lua')
+                            alpacaGl('ci/alpaca/ensure-pr.lua')
                         }
                         return
                     }
@@ -550,7 +550,7 @@ pipeline {
                         error "Could not read the pull request request: ${requested}"
                     }
                     withCredentials([gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default')]) {
-                        alpacaGh('ci/alpaca/ensure-pr.lua')
+                        alpacaGl('ci/alpaca/ensure-pr.lua')
                     }
                     if (env.ALPACA_DEFER_POST == 'true') {
                         lua('ci/alpaca/mention-reviewer.lua')
@@ -593,13 +593,13 @@ pipeline {
                     }
                     lua('ci/alpaca/clear-shallow-lock.lua')
                     def published = 1
-                    withCredentials([gitUsernamePassword(credentialsId: 'gitalpaca', gitToolName: 'Default')]) {
+                    withCredentials([gitUsernamePassword(credentialsId: 'gl-alpaca', gitToolName: 'Default')]) {
                         published = lua(args: env.ALPACA_ADDINS, returnStatus: true, 'src/addins/publish-addins.lua')
                     }
                     if (published != 0 && fileExists('.git/shallow.lock')) {
                         echo "Retrying add-in publish after a stale shallow lock"
                         lua('ci/alpaca/clear-shallow-lock.lua')
-                        withCredentials([gitUsernamePassword(credentialsId: 'gitalpaca', gitToolName: 'Default')]) {
+                        withCredentials([gitUsernamePassword(credentialsId: 'gl-alpaca', gitToolName: 'Default')]) {
                             published = lua(args: env.ALPACA_ADDINS, returnStatus: true, 'src/addins/publish-addins.lua')
                         }
                     }

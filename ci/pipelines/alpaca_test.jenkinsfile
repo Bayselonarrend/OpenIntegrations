@@ -9,10 +9,10 @@ def lua(Map opts = [:], String scriptPath) {
 }
 // Job name: Alpaca/Polina/AlpacaTest
 // Folder display name: Alpaca | Полина. Jenkins rejects "|" in an item name.
-// Pipeline from SCM, branch */main, credentials gitpolina.
-// gh and git inside the build use credential gitpolina.
+// Pipeline from SCM, branch */main, credentials gl-main.
+// GitLab API and Git inside the build use credential gl-polina.
 // Script path: ci/pipelines/alpaca_test.jenkinsfile
-// Agent label: windows. gh and git use ci/alpaca/agents/polina/agent.json.
+// Agent label: windows. GitLab API and Git use ci/alpaca/agents/polina/agent.json.
 
 def alpacaClearSkip() {
     if (fileExists('ci/alpaca/clear-skip.lua')) {
@@ -63,7 +63,7 @@ def alpacaSession(String mode) {
         lua('ci/alpaca/clear-outputs.lua')
     }
     writeFile file: 'ci/alpaca/out/mode.txt', text: mode + '\n'
-    alpacaGh('ci/alpaca/prepare-task.lua', "${mode}")
+    alpacaGl('ci/alpaca/prepare-task.lua', "${mode}")
     def status = alpacaLib().runAgent()
     if (!keepTree) {
         lua('ci/alpaca/restore-tree.lua')
@@ -71,12 +71,12 @@ def alpacaSession(String mode) {
     return status
 }
 
-def alpacaGhStatus(String scriptPath, String args = '') {
-    return alpacaLib().ghStatus(scriptPath, args)
+def alpacaGlStatus(String scriptPath, String args = '') {
+    return alpacaLib().gitlabStatus(scriptPath, args)
 }
 
-def alpacaGh(String scriptPath, String args = '') {
-    alpacaLib().gh(scriptPath, args)
+def alpacaGl(String scriptPath, String args = '') {
+    alpacaLib().gitlab(scriptPath, args)
 }
 
 def alpacaPost() {
@@ -85,7 +85,7 @@ def alpacaPost() {
         pr = readFile('ci/alpaca/out/pr.txt').trim()
     }
     def target = (pr ==~ /[0-9]+/) ? 'pr' : 'issue'
-    def status = alpacaGhStatus('ci/alpaca/comment-pr.lua', "ci/alpaca/out/comment.md ${target}")
+    def status = alpacaGlStatus('ci/alpaca/comment-pr.lua', "ci/alpaca/out/comment.md ${target}")
     if (status != 0) {
         error "Comment failed with ${status}"
     }
@@ -113,7 +113,7 @@ pipeline {
             steps {
                 script {
                     env.ALPACA_AGENT = 'polina'
-                    env.ALPACA_CREDENTIAL = 'gitpolina'
+                    env.ALPACA_CREDENTIAL = 'gl-polina'
                     env.ALPACA_JOB = 'Alpaca/Polina/AlpacaTest'
                     alpacaClearSkip()
                     alpacaClearShallowLock()
@@ -133,7 +133,7 @@ pipeline {
                     env.ALPACA_BRANCH = "alpaca/${issue}"
                     env.ALPACA_ADDINS = "addins-alpaca-${issue}"
                     env.ALPACA_SKIP = 'false'
-                    def issueState = alpacaGhStatus('ci/alpaca/issue-open.lua')
+                    def issueState = alpacaGlStatus('ci/alpaca/issue-open.lua')
                     if (issueState == 3) {
                         echo "Issue #${issue} is closed"
                         currentBuild.description = "issue #${issue} closed"
@@ -153,8 +153,8 @@ pipeline {
             when { expression { return env.ALPACA_SKIP != 'true' } }
             steps {
                 script {
-                    alpacaGh('ci/alpaca/ensure-pr.lua', '--lookup')
-                    def reacted = alpacaGhStatus('ci/alpaca/react-eyes.lua')
+                    alpacaGl('ci/alpaca/ensure-pr.lua', '--lookup')
+                    def reacted = alpacaGlStatus('ci/alpaca/react-eyes.lua')
                     if (reacted == 2) {
                         echo "Mention is already taken"
                         currentBuild.description = 'mention already taken'
@@ -164,7 +164,7 @@ pipeline {
                     if (reacted != 0) {
                         error "Could not react to the mention: ${reacted}"
                     }
-                    alpacaGh('ci/alpaca/began.lua')
+                    alpacaGl('ci/alpaca/began.lua')
                 }
             }
         }
@@ -174,7 +174,7 @@ pipeline {
             steps {
                 script {
                     writeFile file: 'ci/alpaca/out/mode.txt', text: 'confirm\n'
-                    alpacaGh('ci/alpaca/prepare-task.lua', 'confirm')
+                    alpacaGl('ci/alpaca/prepare-task.lua', 'confirm')
                     def tested = alpacaLib().runAgent()
                     if (tested != 0) {
                         alpacaLib().failureComment("<!-- alpaca -->\n\nПроверка не записалась, сессия агента в T3 Code завершилась с кодом ${tested}.\n\n@NikitaTheAlpaca\n", tested)
@@ -203,7 +203,7 @@ pipeline {
                         def committed = 1
                         withCredentials([
                             gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default'),
-                            usernamePassword(credentialsId: env.ALPACA_CREDENTIAL, usernameVariable: 'ALPACA_GH_USER', passwordVariable: 'GH_TOKEN')
+                            usernamePassword(credentialsId: env.ALPACA_CREDENTIAL, usernameVariable: 'ALPACA_GL_USER', passwordVariable: 'ALPACA_GITLAB_TOKEN')
                         ]) {
                             committed = lua(returnStatus: true, 'ci/alpaca/commit-push.lua')
                         }
@@ -219,7 +219,7 @@ pipeline {
                     def requested = lua(returnStatus: true, 'ci/alpaca/want-pr.lua')
                     if (requested == 0) {
                         withCredentials([gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default')]) {
-                            alpacaGh('ci/alpaca/ensure-pr.lua')
+                            alpacaGl('ci/alpaca/ensure-pr.lua')
                         }
                     } else if (requested != 2) {
                         error "Could not read the pull request request: ${requested}"
@@ -306,7 +306,7 @@ pipeline {
                     if (!fileExists('ci/alpaca/out/comment.md')) {
                         error 'Comment is missing'
                     }
-                    def newer = alpacaGhStatus('ci/alpaca/newer-mention.lua')
+                    def newer = alpacaGlStatus('ci/alpaca/newer-mention.lua')
                     if (newer == 0) {
                         lua('ci/alpaca/strip-mentions.lua')
                     } else if (newer != 2) {

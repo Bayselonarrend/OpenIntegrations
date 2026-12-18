@@ -134,16 +134,16 @@ def brief(String summary) {
     return summary
 }
 
-def ghStatus(String scriptPath, String args = '', boolean allowIdle = false) {
+def gitlabStatus(String scriptPath, String args = '', boolean allowIdle = false) {
     def status = 1
     for (int attempt = 1; attempt <= 4; attempt++) {
-        withCredentials([usernamePassword(credentialsId: env.ALPACA_CREDENTIAL, usernameVariable: 'ALPACA_GH_USER', passwordVariable: 'GH_TOKEN')]) {
+        withCredentials([usernamePassword(credentialsId: env.ALPACA_CREDENTIAL, usernameVariable: 'ALPACA_GL_USER', passwordVariable: 'ALPACA_GITLAB_TOKEN')]) {
             status = lua(args: args, returnStatus: true, scriptPath)
         }
         if (status == 0 || status == 2 || (allowIdle && status == 3)) {
             return status
         }
-        echo "gh attempt ${attempt} failed with ${status}"
+        echo "GitLab attempt ${attempt} failed with ${status}"
         if (attempt < 4) {
             sleep(time: 15 * attempt, unit: 'SECONDS')
         }
@@ -151,10 +151,10 @@ def ghStatus(String scriptPath, String args = '', boolean allowIdle = false) {
     return status
 }
 
-def gh(String scriptPath, String args = '') {
-    def status = ghStatus(scriptPath, args)
+def gitlab(String scriptPath, String args = '') {
+    def status = gitlabStatus(scriptPath, args)
     if (status != 0) {
-        error "gh step failed: ${status}"
+        error "GitLab step failed: ${status}"
     }
 }
 

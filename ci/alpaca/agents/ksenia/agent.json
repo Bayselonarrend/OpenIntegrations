@@ -4,7 +4,7 @@
   "name": "Альпака Ксения",
   "gender": "female",
   "email": "ksenia.alpaca@openintegrations.dev",
-  "credential": "gitksenia",
+  "credential": "gl-ksenia",
   "models": {
     "hard": [
       { "model": "kimi-code/k3.1-pro", "provider": ["acpRegistry_kimi_code"], "thinking": "thinking" },

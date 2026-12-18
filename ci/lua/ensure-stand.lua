@@ -1,4 +1,4 @@
--- Before Windows OneScript tests: if the Docker port proxy is down, bring it back.
+-- Before Windows OneScript tests: wait for the shared Docker port proxy without restarting Docker.
 -- A full parallel run can exhaust Windows resources and leave published ports closed.
 local O = dofile("./ci/lib/os.lua")
 
@@ -36,44 +36,6 @@ local function closed_ports()
     return found
 end
 
-local function docker_exe()
-    local roots = { O.env("ProgramFiles"), O.env("ProgramW6432") }
-    for _, root in ipairs(roots) do
-        if root ~= "" then
-            local path = root .. "\\Docker\\Docker\\Docker Desktop.exe"
-            if O.isfile(path) then return path end
-        end
-    end
-    return nil
-end
-
-local function restart_docker()
-    local exe = docker_exe()
-    if not exe then
-        O.die("Docker Desktop is not installed")
-    end
-    print("Stand ports are closed. Restarting Docker.")
-    io.stdout:flush()
-    local script = O.temp("stand-restart"):gsub("%.txt$", ".ps1")
-    O.write(script, table.concat({
-        "$names = @('Docker Desktop', 'com.docker.backend', 'com.docker.build', 'docker-sandbox')",
-        "Get-Process -Name $names -ErrorAction SilentlyContinue | Stop-Process -Force",
-        "Start-Sleep -Seconds 5",
-        "Start-Process -FilePath '" .. exe:gsub("'", "''") .. "'",
-        "",
-    }, "\r\n"))
-    local _, code = O.capture_line("powershell -NoProfile -ExecutionPolicy Bypass -File " .. O.quote(script))
-    os.remove(script)
-    if code ~= 0 then
-        O.die("Could not restart Docker")
-    end
-end
-
-local function engine_ready()
-    local _, code = O.capture({ "docker", "info" })
-    return code == 0
-end
-
 if not O.windows then
     print("Stand check runs on Windows.")
     os.exit(0)
@@ -99,17 +61,15 @@ if not proxy_down(closed) then
 end
 
 print("Closed ports: " .. table.concat(closed, ", "))
-restart_docker()
-
+print("Waiting up to 180 seconds for the stand to recover.")
+io.stdout:flush()
 local deadline = os.time() + 180
 repeat
     O.sleep(5)
-    if engine_ready() then
-        closed = closed_ports()
-        if not proxy_down(closed) then
-            finish(closed)
-        end
+    closed = closed_ports()
+    if not proxy_down(closed) then
+        finish(closed)
     end
 until os.time() >= deadline
 
-O.die("Stand is still not accepting connections. Closed ports: " .. table.concat(closed, ", "))
+O.die("Check Docker Desktop on the build host. Closed ports: " .. table.concat(closed, ", "))

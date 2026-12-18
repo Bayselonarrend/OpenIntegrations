@@ -9,21 +9,21 @@ local function check(value)
     assert(value, "access check " .. n)
 end
 local now = os.time()
-local owner = {login="Bayselonarrend", databaseId=105596284}
-local node = {id="IC_abc123", author=owner, lastEditedAt=A.json.null, createdAt=os.date("!%Y-%m-%dT%H:%M:%SZ", now),
+local owner = {username="bayselonarrend", id=1}
+local node = {id=123, user=owner, created_at=os.date("!%Y-%m-%dT%H:%M:%SZ", now),
     body="@NikitaTheAlpaca /admin Проверь службу"}
-local data = {repository={issue={comments={nodes={node}, pageInfo={hasNextPage=false,hasPreviousPage=false}}}}}
-local query
-A.mkdirs = function() end
-A.write = function(_, raw) query = A.json.decode(raw).query end
-A.capture = function()
-    if query:find("comments(",1,true) then
-        check(query:find("lastEditedAt",1,true) and query:find("databaseId",1,true))
-        return A.json.encode({data=data}),0
-    end
-    return A.json.encode({data={repository={issue={}}}}),0
-end
-local T = dofile(A.lib .. "/targets.lua")(A)
+node.updated_at=node.created_at
+local G=dofile(A.lib.."/gitlab.lua")(A)
+G.notes=function()return {node} end
+G.list=function()return {} end
+local T=dofile(A.lib.."/targets.lua")(A)
+local original=node.body
+node.body=original.." <!-- opi-sync:hidden -->"
+check(#T.tail(144,0)==0)
+node.body=original
+owner.id=8
+check(#T.tail(144,0)==0)
+owner.id=1
 for _, fetch in ipairs({T.tail,T.stamps}) do
     local item = fetch(144,0)[1]
     check(M.task(item,now)=="Проверь службу")
@@ -65,18 +65,18 @@ for _,s in ipairs({"status=FAILURE","methods=3","errorRecords=2","OPIt_VK:425","
     check(report:find(s,1,true))
 end
 check(not report:find("secret"))
--- Exercise the admin entry point with a fresh GitHub read and durable claim.
+-- Exercise the admin entry point with a fresh GitLab read and durable claim.
 local load = dofile
-local vars = {JOB_NAME="Alpaca/Nikita/AlpacaAdmin", COMMENT=node.id, ALPACA_ISSUE="144", T3CODE_HOME="mock"}
+local vars = {JOB_NAME="Alpaca/Nikita/AlpacaAdmin", COMMENT="i144_123", ALPACA_ISSUE="144", T3CODE_HOME="mock"}
 local claimed, sent, task = false, false, nil
 A.env = function(k) return vars[k] or "" end
 A.agents = function() return {{id="nikita",login="NikitaTheAlpaca",reactTo={"bayselonarrend"}}} end
-local capture, write = A.capture, A.write
-A.capture = function(argv)
-    if argv[2]=="issue" then return "OPEN",0 end
-    if query:find("addReaction",1,true) then sent = true; return '{"data":{}}',0 end
-    return capture()
+G.view=function()return {state="OPEN"} end
+G.api=function(path,method,body)
+    check(path=="/issues/144/notes/123/award_emoji" and method=="POST" and body.name=="eyes")
+    sent=true
 end
+A.mkdirs=function() end
 A.exec = function(command)
     check(command:find("admin-claims",1,true))
     if claimed then return 1 end
@@ -84,8 +84,7 @@ A.exec = function(command)
     return 0
 end
 A.write = function(path,body)
-    if path:find("gql.json",1,true) then write(path,body)
-    elseif path:find("task.md",1,true) then task=body end
+    if path:find("task.md",1,true) then task=body end
 end
 dofile = function(path)
     if path == "ci/alpaca/lib/alpaca.lua" then return A end
@@ -94,10 +93,10 @@ end
 local function prepare() return pcall(load,"ci/alpaca/prepare-maintenance.lua") end
 vars.COMMENT="other"
 check(not prepare() and not claimed)
-vars.COMMENT=node.id
-node.lastEditedAt=node.createdAt
+vars.COMMENT="i144_123"
+node.updated_at="edited"
 check(not prepare() and not claimed)
-node.lastEditedAt=A.json.null
+node.updated_at=node.created_at
 local ok,err=prepare()
 assert(ok,err)
 check(sent and claimed and task:find("Проверь службу",1,true))

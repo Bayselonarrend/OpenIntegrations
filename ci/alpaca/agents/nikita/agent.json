@@ -4,7 +4,7 @@
   "name": "Альпака Никита",
   "gender": "male",
   "email": "nikita.alpaca@openintegrations.dev",
-  "credential": "gitnikita",
+  "credential": "gl-nikita",
   "models": {
     "hard": [
       { "model": "qwen4-max(qwen-subscription)", "provider": ["acpRegistry_qwen_code"] },

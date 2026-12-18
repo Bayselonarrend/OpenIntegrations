@@ -8,7 +8,7 @@ def lua(Map opts = [:], String scriptPath) {
     return bat(script: command, returnStatus: returnStatus)
 }
 // Job name: Alpaca/AlpacaAddins
-// Pipeline from SCM, branch */main, credentials gitalpaca.
+// Pipeline from SCM, branch */main, credentials gl-main.
 // Script path: ci/pipelines/alpaca_addins.jenkinsfile
 // Agent label: windows. Create the job once. The daily cron is registered when this file is on main and the job has run.
 
@@ -28,7 +28,7 @@ pipeline {
     stages {
         stage('Prune add-in branches') {
             steps {
-                withCredentials([gitUsernamePassword(credentialsId: 'gitalpaca', gitToolName: 'Default')]) {
+                withCredentials([gitUsernamePassword(credentialsId: 'gl-alpaca', gitToolName: 'Default')]) {
                     lua('ci/alpaca/gc-addins.lua')
                 }
             }

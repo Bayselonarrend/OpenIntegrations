@@ -1,5 +1,6 @@
 local dir = (arg[0] or ""):gsub("\\", "/"):match("^(.*)/[^/]+$") or "."
 local A = dofile(dir .. "/lib/alpaca.lua")
+local G = dofile(A.lib .. "/gitlab.lua")(A)
 
 local C = dofile(A.lib .. "/changes.lua")(A)
 local modes = {
@@ -128,23 +129,6 @@ local function append_thread(sb, heading, items, prop, budget)
     end
 end
 
-local function review_comments(number)
-    local text, code = A.capture({
-        "gh", "api", "--paginate", "repos/" .. A.repo .. "/pulls/" .. number .. "/comments",
-    })
-    if code ~= 0 then A.die("gh api pull comments failed with " .. tostring(code)) end
-    text = A.trim(text)
-    if text == "" or text == "[]" then return {} end
-    local ok, value = pcall(A.json.decode, text)
-    if not ok then
-        local merged = text:gsub("%]%s*%[", ",")
-        ok, value = pcall(A.json.decode, merged)
-        if not ok then A.die("gh api pull comments returned invalid JSON") end
-    end
-    if type(value) ~= "table" or value == A.json.null then return {} end
-    return value
-end
-
 local promptPath = A.root .. "/prompts/" .. mode .. ".md"
 local agentPrompt = A.root .. "/agents/" .. agent.id .. "/prompt.md"
 if not A.isfile(promptPath) then A.die("Prompt not found: " .. promptPath) end
@@ -153,14 +137,8 @@ if not A.isfile(agentPrompt) then A.die("Prompt not found: " .. agentPrompt) end
 local issueObj = nil
 local prObj = nil
 if not minimal then
-    issueObj = A.json_out({
-        "gh", "issue", "view", issue, "--repo", A.repo, "--json", "number,title,body,comments,author",
-    }, "gh issue view")
-    if prText:match("^%d+$") then
-        prObj = A.json_out({
-            "gh", "pr", "view", prText, "--repo", A.repo, "--json", "comments,reviews",
-        }, "gh pr view")
-    end
+    issueObj=G.view(false,issue,true)
+    if prText:match("^%d+$") then prObj=G.view(true,prText,true) end
 end
 
 local directive = A.decode(A.read(A.out .. "/directive.json") or "{}", "directive")
@@ -200,7 +178,7 @@ sb[#sb + 1] = "Reason: " .. A.env("ALPACA_REASON")
 sb[#sb + 1] = "Cycle: " .. A.env("ALPACA_CYCLE") .. " of " .. A.env("ALPACA_MAX")
 sb[#sb + 1] = "Branch: " .. A.env("ALPACA_BRANCH")
 if mode == "edit" or mode == "confirm" then
-    sb[#sb + 1] = "PR: " .. (prObj and ("#" .. prText) or "none")
+    sb[#sb + 1] = "MR: " .. (prObj and ("!" .. prText) or "none")
 end
 if #refs > 0 then sb[#sb + 1] = "MCP jenkins_report: " .. table.concat(refs, ", ") end
 sb[#sb + 1] = ""
@@ -216,9 +194,8 @@ if not minimal then
     local budget = (mode == "judge-tests" or mode == "explain-build" or mode == "release") and 1500 or 2400
     append_thread(sb, "Issue comments", issueObj.comments, "createdAt", budget)
     if prObj then
-        append_thread(sb, "PR comments", prObj.comments, "createdAt", budget)
-        append_thread(sb, "PR reviews", prObj.reviews, "submittedAt", 2200)
-        append_thread(sb, "PR line comments", review_comments(prText), "created_at", 2200)
+        append_thread(sb, "MR comments", prObj.comments, "createdAt", budget)
+        append_thread(sb, "MR reviews", prObj.reviews, "submittedAt", 2200)
     end
     table.sort(owners, function(a,b) return a.at > b.at end)
     if owners[1] and not usedBodies[owners[1].body] then

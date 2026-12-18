@@ -1,5 +1,6 @@
 local dir = (arg[0] or ""):gsub("\\", "/"):match("^(.*)/[^/]+$") or "."
 local A = dofile(dir .. "/lib/alpaca.lua")
+local G = dofile(A.lib .. "/gitlab.lua")(A)
 
 local verdict = A.read(A.out .. "/verdict.txt")
 if not verdict then A.die("verdict.txt is missing") end
@@ -20,7 +21,7 @@ if not text then A.die("comment.md is missing") end
 text = A.trim(text)
 local redacted
 text, redacted = A.redact(text)
-if redacted > 0 then print("Removed Jenkins MCP token from the GitHub review") end
+if redacted > 0 then print("Removed Jenkins MCP token from the GitLab review") end
 if not text:find("<!-- alpaca -->", 1, true) then
     text = "<!-- alpaca -->\r\n\r\n" .. text
 end
@@ -30,12 +31,12 @@ if #text > 60000 then text = A.clip(text, 60000) end
 local head, code = A.capture({ "git", "rev-parse", "HEAD" })
 head = A.trim(head)
 if code ~= 0 or #head ~= 40 then A.die("Missing review revision") end
-local current = A.json_out({ "gh", "pr", "view", pr, "--repo", A.repo, "--json", "headRefOid,headRefName" }, "PR revision")
-if current.headRefOid ~= head or current.headRefName ~= A.branch() then A.die("PR changed after review") end
-local payload = A.out .. "/approve.json"
-A.write(payload, A.json.encode({ body = text, event = "APPROVE", commit_id = head }))
-os.exit(A.run({
-    "gh", "api", "--method", "POST",
-    "repos/" .. A.repo .. "/pulls/" .. pr .. "/reviews",
-    "--input", payload,
-}))
+local current=G.view(true,pr)
+if current.headRefOid~=head or current.headRefName~=A.branch() then A.die("MR changed after review") end
+local path=G.path(true,pr)
+local approved=false
+for _,item in ipairs(G.api(path.."/approvals").approved_by or {}) do
+    if A.ieq(item.user.username,A.agent(A.env("ALPACA_AGENT")).login) then approved=true end
+end
+if not approved then G.api(path.."/approve","POST",{sha=head}) end
+G.comment(true,pr,text.."\n\n<!-- alpaca-approval: "..head.." -->")

@@ -1,13 +1,10 @@
 -- Before Linux packages in OpiRelease: each distro from packaging.packageTypes must start.
 -- CreateInstance can return HCS_E_CONNECTION_TIMEOUT while the VM is stuck.
--- One shutdown clears it. Shutdown also stops docker-desktop, so the stand is brought back.
 local os_lua = os.getenv("OPI_OS_LUA")
 if os_lua == nil or os_lua == "" then
     os_lua = "./ci/lib/os.lua"
 end
 local O = dofile(os_lua)
-
-local ports = { 21, 389, 1433, 2121, 2222, 3306, 8123, 9000, 9001, 18080, 19090, 25575, 27017 }
 
 local function plain(text)
     return tostring(text or ""):gsub("%z", "")
@@ -56,143 +53,22 @@ local function timed_out(text)
         or text:find("virtual machine or container", 1, true) ~= nil
 end
 
-local function closed_ports()
-    local list = table.concat(ports, ",")
-    local script = O.temp("wsl-ports"):gsub("%.txt$", ".ps1")
-    O.write(script, table.concat({
-        "$ports = @(" .. list .. ")",
-        "$closed = @()",
-        "foreach ($p in $ports) {",
-        "  $client = New-Object System.Net.Sockets.TcpClient",
-        "  $open = $false",
-        "  try {",
-        "    $wait = $client.BeginConnect('127.0.0.1', $p, $null, $null)",
-        "    $open = $wait.AsyncWaitHandle.WaitOne(800, $false) -and $client.Connected",
-        "  } catch { $open = $false }",
-        "  $client.Close()",
-        "  if (-not $open) { $closed += [string]$p }",
-        "}",
-        "Write-Output ('PORTS:' + ($closed -join ','))",
-        "",
-    }, "\r\n"))
-    local text, code = O.capture_line("powershell -NoProfile -ExecutionPolicy Bypass -File " .. O.quote(script))
-    os.remove(script)
-    if code ~= 0 then
-        O.die("Could not probe stand ports")
-    end
-    local line = text:match("PORTS:[%d,]*") or ""
-    local found = {}
-    for port in line:gmatch("%d+") do
-        found[#found + 1] = tonumber(port)
-    end
-    return found
-end
-
-local function docker_exe()
-    local roots = { O.env("ProgramFiles"), O.env("ProgramW6432") }
-    for _, root in ipairs(roots) do
-        if root ~= "" then
-            local path = root .. "\\Docker\\Docker\\Docker Desktop.exe"
-            if O.isfile(path) then return path end
-        end
-    end
-    return nil
-end
-
-local function restart_docker()
-    local exe = docker_exe()
-    if not exe then
-        O.die("Docker Desktop is not installed")
-    end
-    print("Stand ports are closed. Restarting Docker.")
-    io.stdout:flush()
-    local script = O.temp("wsl-docker"):gsub("%.txt$", ".ps1")
-    O.write(script, table.concat({
-        "$names = @('Docker Desktop', 'com.docker.backend', 'com.docker.build', 'docker-sandbox')",
-        "Get-Process -Name $names -ErrorAction SilentlyContinue | Stop-Process -Force",
-        "Start-Sleep -Seconds 5",
-        "Start-Process -FilePath '" .. exe:gsub("'", "''") .. "'",
-        "",
-    }, "\r\n"))
-    local _, code = O.capture_line("powershell -NoProfile -ExecutionPolicy Bypass -File " .. O.quote(script))
-    os.remove(script)
-    if code ~= 0 then
-        O.die("Could not restart Docker")
-    end
-end
-
-local function wait_stand(seconds)
-    local deadline = os.time() + seconds
-    local closed = closed_ports()
-    while #closed >= 4 do
-        if os.time() >= deadline then
-            return false, closed
-        end
-        O.sleep(5)
-        closed = closed_ports()
-    end
-    return true, closed
-end
-
-local function restore_stand()
-    local ready, closed = wait_stand(60)
-    if not ready then
-        restart_docker()
-        ready, closed = wait_stand(180)
-    end
-    if not ready then
-        O.die("Stand is still not accepting connections. Closed ports: " .. table.concat(closed, ", "))
-    end
-    if #closed == 0 then
-        print("Stand ports are open.")
-    else
-        print("Stand is accepting connections. Closed ports: " .. table.concat(closed, ", "))
-    end
-    io.stdout:flush()
-end
-
 if not O.windows then
     print("WSL warmup runs on Windows.")
     os.exit(0)
 end
 
-local names = distros()
-local failed_name, failed_text
-for i = 1, #names do
-    local ok, text = start_distro(names[i])
+-- Other workloads share WSL. Retry only the failed probe, never stop the VM.
+for _, name in ipairs(distros()) do
+    local ok, text = start_distro(name)
+    if not ok and timed_out(text) then
+        print("WSL startup timed out for " .. name .. ". Retrying in 5 seconds.")
+        O.sleep(5)
+        ok = start_distro(name)
+    end
     if not ok then
-        failed_name = names[i]
-        failed_text = text
-        break
+        O.die("WSL distro " .. name .. " did not start. Check WSL on the build host.")
     end
 end
 
-if not failed_name then
-    print("WSL distros are running.")
-    os.exit(0)
-end
-
-if not timed_out(failed_text) then
-    O.die("WSL distro " .. failed_name .. " did not start")
-end
-
-print("WSL instance did not start. Shutting down and retrying.")
-io.stdout:flush()
-local _, shutdown_code = O.capture_line("wsl.exe --shutdown")
-if shutdown_code ~= 0 then
-    O.die("wsl --shutdown failed")
-end
-O.sleep(5)
-
-for i = 1, #names do
-    local ok = start_distro(names[i])
-    if not ok then
-        print("WSL distro " .. names[i] .. " did not start after shutdown")
-        io.stdout:flush()
-        restore_stand()
-        os.exit(1)
-    end
-end
-
-restore_stand()
 print("WSL distros are running.")

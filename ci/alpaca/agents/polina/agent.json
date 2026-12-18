@@ -4,7 +4,7 @@
   "name": "Альпака Полина",
   "gender": "female",
   "email": "polina.alpaca@openintegrations.dev",
-  "credential": "gitpolina",
+  "credential": "gl-polina",
   "models": {
     "hard": [
       { "model": "grok-4.7", "provider": ["cursor", "grok"], "thinking": "reasoning_effort" },

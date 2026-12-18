@@ -466,6 +466,10 @@
 Процедура СоздатьПайплайнJenkins(Знач Путь, Знач Имя, Знач Представление, Знач Jenkinsfile)
 
 	Данные = СтрШаблон(ШаблонПайплайна, Представление, Jenkinsfile);
+    Если СтрНайти(Jenkinsfile, "/os_test_") > 0 Или СтрНайти(Jenkinsfile, "/1c_test_") > 0 Или СтрНайти(Jenkinsfile, "/1cf_test_") > 0 Тогда
+        Данные = СтрЗаменить(Данные, "<url>https://github.com/Bayselonarrend/OpenIntegrations</url>", "<url>http://127.0.0.1:8929/main/openintegrations.git</url>");
+        Данные = СтрЗаменить(Данные, "<credentialsId>gitmain</credentialsId>", "<credentialsId>gl-main</credentialsId>");
+    КонецЕсли;
 
 	СоздатьЭлементJenkins(Путь, Имя, Данные);
 

@@ -1,5 +1,6 @@
 local dir = (arg[0] or ""):gsub("\\", "/"):match("^(.*)/[^/]+$") or "."
 local A = dofile(dir .. "/lib/alpaca.lua")
+local G = dofile(A.lib .. "/gitlab.lua")(A)
 local T = dofile(A.lib .. "/targets.lua")(A)
 local admin = dofile(A.lib .. "/maintenance.lua")(A)
 
@@ -124,6 +125,11 @@ end
 
 A.rmtree(A.out)
 A.mkdirs(A.out)
+-- A reused workspace must not dispatch a previous poll again.
+os.remove(A.out.."/triggers.txt")
+os.remove(A.out.."/release-trigger.properties")
+os.remove(A.out.."/release-version.txt")
+for _,agent in ipairs(A.agents()) do os.remove(A.out.."/trigger-"..agent.id..".properties") end
 
 local ok, running = pcall(other_jobs)
 if not ok then
@@ -195,43 +201,18 @@ local function trigger_from(agent, issueNumber, pullNumber)
     return true
 end
 
--- Search can leave a new comment out of the index for well over an hour.
--- updated_at on the issues API moves as soon as the comment is posted.
 local function fresh_items()
-    local list = {}
-    local recent = A.json_out({
-        "gh", "api",
-        "repos/" .. A.repo .. "/issues?state=open&sort=updated&direction=desc&per_page=50",
-    }, "gh api issues")
-    if type(recent) ~= "table" then return list end
-    if recent[1] == nil then
-        if type(recent.message) == "string" then A.die("gh api issues: " .. recent.message) end
-        return list
+    local rows,byIssue={},{}
+    for _,mr in ipairs(G.open(true)) do
+        local id=mr.headRefName:match("^alpaca/(%d+)$")
+        if id and mr.baseRefName=="main" then byIssue[tonumber(id)]=mr.number end
     end
-    for _, row in ipairs(recent) do
-        if type(row) == "table" and row ~= A.json.null and tonumber(row.number) then
-            local number = tonumber(row.number)
-            local pull = type(row.pull_request) == "table" and row.pull_request ~= A.json.null
-            if not pull then
-                if not tostring(row.body or ""):find("<!-- release-state", 1, true) then
-                    list[#list + 1] = { issue = number, pull = 0 }
-                end
-            else
-                local raw, code = A.capture({
-                    "gh", "pr", "view", tostring(number), "--repo", A.repo,
-                    "--json", "number,headRefName,state",
-                })
-                if code == 0 and A.trim(raw) ~= "" then
-                    local pr = A.decode(raw, "gh pr view")
-                    local issue = tostring(pr.headRefName or ""):match("^alpaca/(%d+)$")
-                    if A.ieq(pr.state, "OPEN") and issue then
-                        list[#list + 1] = { issue = tonumber(issue), pull = tonumber(pr.number) }
-                    end
-                end
-            end
+    for _,issue in ipairs(G.open(false)) do
+        if not tostring(issue.body):find("<!-- release-state",1,true) then
+            rows[#rows+1]={issue=issue.number,pull=byIssue[issue.number] or 0}
         end
     end
-    return list
+    return rows
 end
 
 local fresh = fresh_items()
@@ -249,50 +230,7 @@ for _, agent in ipairs(A.agents()) do
             if woke then break end
             if trigger_from(agent, item.issue, item.pull) then woke = true end
         end
-        if not woke then
-            local hits = A.json_out({
-                "gh", "search", "issues",
-                "repo:" .. A.repo,
-                "mentions:" .. agent.login,
-                "is:open",
-                "--limit", "30", "--json", "number,body",
-            }, "gh search issues")
-            if type(hits) ~= "table" or hits[1] == nil then
-                print("agent=" .. agent.id .. " has no open mentions")
-            else
-                for _, hit in ipairs(hits) do
-                    if woke then break end
-                    local number = tonumber(hit.number)
-                    local issueNumber, pullNumber = number, 0
-                    local skip = tostring(hit.body or ""):find("<!-- release-state", 1, true) ~= nil
-                    local raw, code = "", 1
-                    if not skip then
-                        raw, code = A.capture({
-                            "gh", "pr", "view", tostring(number), "--repo", A.repo,
-                            "--json", "number,headRefName,state",
-                        })
-                    end
-                    if not skip and code == 0 and A.trim(raw) ~= "" then
-                        local pr = A.decode(raw, "gh pr view")
-                        if not A.ieq(pr.state, "OPEN") then
-                            skip = true
-                        else
-                            local issue = tostring(pr.headRefName or ""):match("^alpaca/(%d+)$")
-                            if issue then
-                                issueNumber = tonumber(issue)
-                                pullNumber = tonumber(pr.number)
-                            else
-                                skip = true
-                            end
-                        end
-                    end
-                    if not skip and trigger_from(agent, issueNumber, pullNumber) then
-                        woke = true
-                    end
-                end
-                if not woke then print("agent=" .. agent.id .. " has no new mentions") end
-            end
-        end
+        if not woke then print("agent=" .. agent.id .. " has no new mentions") end
     end
 end
 

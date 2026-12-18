@@ -4,7 +4,7 @@
   "name": "Альпака Руслан",
   "gender": "male",
   "email": "ruslan.alpaca@openintegrations.dev",
-  "credential": "gitruslan",
+  "credential": "gl-ruslan",
   "models": {
     "hard": [
       { "model": "kimi-code/k3.1-pro", "provider": ["acpRegistry_kimi_code"], "thinking": "thinking" },

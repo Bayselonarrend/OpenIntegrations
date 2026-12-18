@@ -37,7 +37,7 @@ pipeline {
                     env.ALPACA_REASON = 'maintenance'
                     env.ALPACA_CYCLE = '1'
                     env.ALPACA_ISSUE = params.ISSUE
-                    withCredentials([usernamePassword(credentialsId: 'gitnikita', usernameVariable: 'ALPACA_GH_USER', passwordVariable: 'GH_TOKEN')]) {
+                    withCredentials([usernamePassword(credentialsId: 'gl-nikita', usernameVariable: 'ALPACA_GL_USER', passwordVariable: 'ALPACA_GITLAB_TOKEN')]) {
                         if (isUnix()) {
                             sh 'lua ci/alpaca/prepare-maintenance.lua'
                         } else {

@@ -1,5 +1,6 @@
 local dir = (arg[0] or ""):gsub("\\", "/"):match("^(.*)/[^/]+$") or "."
 local A = dofile(dir .. "/lib/alpaca.lua")
+local G = dofile(A.lib .. "/gitlab.lua")(A)
 
 local issue = A.issue()
 local branch = A.branch()
@@ -56,10 +57,7 @@ local msgFile = A.out .. "/commit-msg.txt"
 local msg = A.trim(A.read(msgFile) or "")
 if #msg > 4000 then msg = A.trim(A.clip(msg, 4000)) end
 if msg == "" then
-    local title, code = A.capture({
-        "gh", "issue", "view", issue, "--repo", A.repo, "--json", "title", "--jq", ".title",
-    })
-    if code == 0 then title = A.trim(title:gsub("[\r\n]+", " ")) else title = "" end
+    local title=A.trim(G.view(false,issue).title:gsub("[\r\n]+"," "))
     if title == "" then title = "Issue " .. issue end
     msg = title
 end

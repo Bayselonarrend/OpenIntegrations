@@ -1,12 +1,12 @@
 -- Never accept a task body from Jenkins, an issue description or the model.
 local A = dofile("ci/alpaca/lib/alpaca.lua")
+local G = dofile(A.lib .. "/gitlab.lua")(A)
 local T = dofile(A.lib .. "/targets.lua")(A)
 local M = dofile(A.lib .. "/maintenance.lua")(A)
 local agent = A.agent("nikita")
 local issue, id = A.issue(), A.env("COMMENT")
 assert(A.env("JOB_NAME") == "Alpaca/Nikita/AlpacaAdmin" and id:match("^[%w_%-]+$"), "Wrong job or comment")
-local state, code = A.capture({"gh","issue","view",issue,"--repo",A.repo,"--json","state","--jq",".state"})
-assert(code == 0 and A.trim(state) == "OPEN", "Expected an open issue")
+assert(G.view(false,issue).state=="OPEN","Expected an open issue")
 local stamps = T.stamps(tonumber(issue), 0)
 local directive = A.latest_directive(stamps, agent)
 assert(directive and directive.id == id and A.wakes(agent, directive, A.latest_start(agent, stamps), directive),
