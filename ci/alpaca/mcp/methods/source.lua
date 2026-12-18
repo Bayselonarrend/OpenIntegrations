@@ -119,7 +119,7 @@ local params = { library = "string", method = "string" }
 add("bsl_method", "Метод OPI_* по библиотеке без префикса и точному имени.", params, {"library", "method"}, function(args) return bsl(args, false) end)
 add("bsl_related", "Метод, атомарный тест и проверка из русской BSL.", params, {"library", "method"}, function(args) return bsl(args, true) end)
 
-add("task_context", "Без аргументов возвращает directive. section: body, history, changes, directive. Для history и changes first задаёт индекс.",
+add("task_context", "Без аргументов возвращает directive. section: body, history, changes, verification, directive. Для history и changes first задаёт индекс.",
     { section = "string", first = "integer", offset = "integer" }, {}, function(args)
         local ctx = A.json.decode(A.read(A.out .. "/context.json") or "{}")
         local value = ctx[args.section or "directive"]

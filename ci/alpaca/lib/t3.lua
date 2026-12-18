@@ -86,17 +86,19 @@ return function(A)
 
     -- The provider instance is where T3 Code takes the environment of everything the
     -- agent runs, and its PATH replaces the inherited one.
-    function T.instance(candidates)
+    function T.instance(candidates, blocked)
+        local fallback
         local _, settings = read_settings()
         local instances = settings.providerInstances
         if type(instances) ~= "table" or instances == json.null then return nil end
         for _, id in ipairs(candidates or {}) do
             local provider = instances[id]
             if type(provider) == "table" and provider ~= json.null and provider.enabled ~= false then
-                return id
+                if not blocked or not blocked(id) then return id end
+                fallback = fallback or id
             end
         end
-        return nil
+        return fallback
     end
 
     function T.environment_servers()

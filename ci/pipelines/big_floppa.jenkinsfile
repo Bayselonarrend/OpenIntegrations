@@ -7,6 +7,11 @@ def lua(Map opts = [:], String scriptPath) {
     }
     return bat(script: command, returnStatus: returnStatus)
 }
+def deferPackaging() {
+    return params.ALPACA_LIGHT == true && params.UPLOAD_ARTIFACTS == false &&
+        (env.TARGET_BRANCH ==~ /alpaca\/[0-9]+/)
+}
+
 def branchParameter() {
 	return [$class: 'StringParameterValue', name: 'BRANCH', value: (params.BRANCH ?: 'main')]
 }
@@ -27,7 +32,8 @@ pipeline {
 		string(name: 'BRANCH', defaultValue: 'main', description: 'Git branch to checkout. The job loads this Jenkinsfile from main, then checks out BRANCH.')
 		string(name: 'ADDINS_BRANCH', defaultValue: 'addins', description: 'Branch of published add-in binaries. Default addins is the set built from main.')
 		booleanParam(name: 'UPLOAD_ARTIFACTS', defaultValue: true, description: 'Upload release artifacts to GitHub and YD')
-		booleanParam(name: 'SKIP_DB_UPDATE', defaultValue: false, description: 'Skip OpiBuild/OpiBaseUpdate. Alpaca passes true.')
+		booleanParam(name: 'SKIP_DB_UPDATE', defaultValue: false, description: 'Skip OpiBuild/OpiBaseUpdate only when no 1C tests follow.')
+		booleanParam(name: 'ALPACA_LIGHT', defaultValue: false, description: 'Defer packaging and docs for an unpublished Alpaca branch.')
 		booleanParam(name: 'REBUILD_ADDINS', defaultValue: false, description: 'Rebuild and publish native components via OpiBuild/RebuildAddins before the rest of the build. Passes BRANCH and ADDINS_BRANCH. Off by default.')
 	}
 
@@ -90,6 +96,7 @@ pipeline {
             }
         }
         stage('OpenIntegrations - Release') {
+            when { expression { return !deferPackaging() } }
             steps {
                 echo 'Release (OpenIntegrations)'
                 build job: 'OpiBuild/OpiRelease', wait: true,
@@ -102,6 +109,7 @@ pipeline {
         }
 
         stage('Docs - Test update') {
+            when { expression { return !deferPackaging() } }
             steps {
                 build job: 'OpiDocs/OpiDocsTestRu', wait: true,
                     parameters: [branchParameter(), addinsParameter()]

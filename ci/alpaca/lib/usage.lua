@@ -25,15 +25,26 @@ return function(A, home)
         end
     end
 
+    function U.update(instance, result)
+        local seconds = U.cooldown(result.error)
+        local path = cache(instance)
+        local retry = path .. ".retry"
+        if seconds == 300 then
+            local failures = math.min(5, (tonumber(A.read(retry)) or 0) + 1)
+            seconds = math.min(3600, seconds * 2^(failures - 1))
+            A.atomic(retry, tostring(failures))
+        elseif result.status == "completed" and (tonumber(A.read(retry)) or 0) > 0 then
+            A.atomic(retry, "0")
+        end
+        if seconds then A.atomic(path, tostring(os.time() + seconds)) end
+        return seconds
+    end
+
     function U.log(instance, result, row)
         result = result or {}
         row.provider = instance
         row.status = result.status or "unknown"
-        local seconds = U.cooldown(result.error)
-        if seconds then
-            row.cooldown = seconds
-            A.atomic(cache(instance), tostring(os.time() + seconds))
-        end
+        row.cooldown = U.update(instance, result)
         local usage = result.usage or result.tokenUsage
         if type(usage) == "table" then
             row.input = tonumber(usage.inputTokens or usage.input_tokens)

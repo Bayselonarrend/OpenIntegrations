@@ -6,8 +6,8 @@ return function(A)
     local roles = { edit = "vitaly", confirm = "polina", review = "ruslan", analyze = "ksenia",
         pipelines = "nikita", ["pick-tests"] = "vitaly", ["explain-build"] = "vitaly" }
     local decisions = {
-        edit = { "commit_message", "answer", "request_tests", "open_pr", "say" },
-        confirm = { "commit_message", "test_job", "open_pr", "say" },
+        edit = { "commit_message", "answer", "request_tests", "request_yaxunit", "open_pr", "say" },
+        confirm = { "commit_message", "test_job", "request_yaxunit", "open_pr", "say" },
         analyze = { "commit_message", "approve", "open_pr", "say" },
         review = { "approve", "say", "open_pr" },
         pipelines = { "commit_message", "open_pr", "say" },
@@ -15,7 +15,7 @@ return function(A)
         ["pick-tests"] = { "test_job" }, ["judge-tests"] = { "say" },
         ["explain-build"] = { "say" }, ["translate-dict"] = { "dictionary_apply" },
     }
-    local fields = { commit_message = "commit-msg.txt", answer = "answer.md", test_job = "test-job.txt",
+    local fields = { request_yaxunit = "yaxunit.txt", commit_message = "commit-msg.txt", answer = "answer.md", test_job = "test-job.txt",
         request_tests = "run-tests.txt", open_pr = "open-pr.txt", say = "comment.md", approve = "comment.md" }
 
     function R.permits(agent, mode, name)
@@ -78,7 +78,7 @@ return function(A)
     function R.complete(mode, r)
         local a = r and r.actions or {}
         if mode == "pick-tests" then return a.test_job ~= nil end
-        if mode == "confirm" then return a.test_job ~= nil or a.say ~= nil end
+        if mode == "confirm" then return a.test_job ~= nil or a.say ~= nil or a.request_yaxunit ~= nil end
         if mode == "edit" or mode == "translate-dict" then return true end
         return a.say ~= nil or a.approve ~= nil
     end
@@ -93,6 +93,7 @@ return function(A)
             assert(fields[key] and R.permits(agent, mode, key), "unexpected decision")
             assert(type(text) == "string" and A.trim(text) ~= "" and #text <= 30100, "invalid text")
             if key == "test_job" then assert(C.valid_job(A.trim(text)), "invalid job") end
+            if key == "request_yaxunit" then assert(A.trim(text) == "server", "invalid platform") end
             if key == "open_pr" or key == "request_tests" then assert(A.trim(text) == "yes", "invalid flag") end
         end
         for key, text in pairs(actions) do

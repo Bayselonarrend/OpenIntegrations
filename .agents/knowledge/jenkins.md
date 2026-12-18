@@ -48,7 +48,7 @@ Lua-скрипт из Jenkinsfile запускает функция `lua(scriptP
 
 | fullName | Jenkinsfile | Что делает |
 |----------|-------------|------------|
-| `BigFloppa` | `big_floppa.jenkinsfile` | По очереди: `OpiMain`, `OpiCliCheck` (не ждёт), `OpiBaseUpdate`, `OpiRelease`, затем тестовые доки ru/en. `UPLOAD_ARTIFACTS` прокидывается в релиз. `SKIP_DB_UPDATE` (по умолчанию false) пропускает `OpiBaseUpdate` |
+| `BigFloppa` | `big_floppa.jenkinsfile` | По очереди: `OpiMain`, `OpiCliCheck` (не ждёт), `OpiBaseUpdate`, `OpiRelease`, затем тестовые доки ru/en. `UPLOAD_ARTIFACTS` прокидывается в релиз. `SKIP_DB_UPDATE` (по умолчанию false) пропускает `OpiBaseUpdate`. ALPACA_LIGHT по умолчанию false, откладывает релиз и документацию только для alpaca/<номер> при UPLOAD_ARTIFACTS=false |
 | `Publish` | `publish_all.jenkinsfile` | `CONFIRM_RUN=true`, иначе пайплайн сам прерывается. Дальше боевые доки ru/en, `OpiBuild/Publish`, `OpiOpmPush`, `OpiSourceForge` |
 
 ### Тесты — папка `OPITest`

@@ -78,6 +78,7 @@ def alpacaPostedAnswer() {
 }
 
 def alpacaWantsTests() {
+    if (fileExists('ci/alpaca/out/yaxunit.txt')) return true
     def marker = 'ci/alpaca/out/run-tests.txt'
     if (!fileExists(marker)) {
         return false
@@ -87,7 +88,7 @@ def alpacaWantsTests() {
 }
 
 def alpacaNoChanges() {
-    if (alpacaPostedAnswer()) {
+    if (!alpacaWantsTests() && alpacaPostedAnswer()) {
         return
     }
     def zip = lua(args: '--check', returnStatus: true, 'ci/alpaca/rebuild-changed.lua')
@@ -366,6 +367,7 @@ pipeline {
                         alpacaPost()
                         error "Agent session failed: ${edited}"
                     }
+                    alpacaLib().verificationPlan()
                     lua('ci/alpaca/drop-author-tests.lua')
                     def pending = lua(returnStatus: true, 'ci/alpaca/git-dirty.lua')
                     if (pending == 2) {
@@ -418,6 +420,8 @@ pipeline {
             when { expression { return env.ALPACA_SKIP != 'true' && env.ALPACA_REASON == 'resume' } }
             steps {
                 script {
+                    alpacaGh('ci/alpaca/prepare-task.lua', 'edit')
+                    alpacaLib().verificationPlan()
                     alpacaSay('Продолжаю сборку уже сделанного коммита.')
                     env.ALPACA_COMMITTED = 'true'
                 }
@@ -513,14 +517,28 @@ pipeline {
         }
 
         stage('BigFloppa') {
-            when { expression { return env.ALPACA_COMMITTED == 'true' } }
+            when { expression { return env.ALPACA_COMMITTED == 'true' ||
+                (env.ALPACA_TESTS == 'true' && env.ALPACA_PLATFORM == 'server') } }
             steps {
                 script {
                     alpacaSay('Начинаю сборку.')
                     def downstream
                     try {
                         alpacaUseMainScripts()
-                        downstream = load('ci/alpaca/bsl-build.groovy').startBuild()
+                        if (env.ALPACA_COMMITTED != 'true') {
+                            withCredentials([gitUsernamePassword(credentialsId: env.ALPACA_CREDENTIAL, gitToolName: 'Default')]) {
+                                def status = lua(returnStatus: true, 'ci/alpaca/remote-branch.lua')
+                                if (status == 2) {
+                                    env.ALPACA_TEST_BRANCH = 'main'
+                                    env.ALPACA_TEST_ADDINS = 'addins'
+                                } else if (status != 0) {
+                                    error "Could not read origin branch: ${status}"
+                                }
+                            }
+                        }
+                        alpacaLib().acquireDatabase()
+                        downstream = load('ci/alpaca/bsl-build.groovy').startBuild(env.ALPACA_COMMITTED == 'true',
+                            env.ALPACA_TEST_BRANCH ?: env.ALPACA_BRANCH, env.ALPACA_TEST_ADDINS ?: env.ALPACA_ADDINS)
                     } catch (err) {
                         def hint = ''
                         if ("${err}".contains('SKIP_DB_UPDATE')) {
@@ -537,6 +555,7 @@ pipeline {
                         env.ALPACA_BUILD_OK = 'true'
                         return
                     }
+                    alpacaLib().releaseDatabase()
                     writeFile file: 'ci/alpaca/out/build-log.txt', text: alpacaLog('BigFloppa', downstream.number as int, 40)
                     try {
                         alpacaSession('explain-build')
@@ -558,7 +577,7 @@ pipeline {
                         expression { return env.ALPACA_COMMITTED == 'true' }
                         expression { return env.ALPACA_BUILD_OK == 'true' }
                     }
-                    expression { return env.ALPACA_TESTS == 'true' }
+                    expression { return env.ALPACA_TESTS == 'true' && (env.ALPACA_PLATFORM != 'server' || env.ALPACA_BUILD_OK == 'true') }
                 }
             }
             steps {
@@ -578,7 +597,7 @@ pipeline {
                         .split(/\r?\n/)
                         .collect { it.trim() }
                         .findAll { it && !it.startsWith('#') }
-                    if (jobs == ['none'] && (alpacaWantsTests() || env.ALPACA_REASON == 'resume')) {
+                    if (jobs == ['none'] && (alpacaWantsTests() || env.ALPACA_PLATFORM == 'server' || env.ALPACA_REASON == 'resume')) {
                         jobs = ['OPITest/OpiFullTest/OpiOsWinRu']
                     }
                     if (jobs == ['none']) {
@@ -589,7 +608,8 @@ pipeline {
                         return
                     }
                     alpacaSay('Начинаю прогон тестов, RU и EN.' + pickNote)
-                    def run = alpacaLib().runTestJobs(jobs, env.ALPACA_BRANCH, env.ALPACA_ADDINS)
+                    def run = alpacaLib().runTestJobs(jobs, env.ALPACA_TEST_BRANCH ?: env.ALPACA_BRANCH, env.ALPACA_TEST_ADDINS ?: env.ALPACA_ADDINS)
+                    alpacaLib().releaseDatabase()
                     def summaryFile = run.summaryFile
                     def links = run.links
                     def blockNote = run.blockNote
@@ -621,6 +641,7 @@ pipeline {
     post {
         always {
             script {
+                if (env.ALPACA_DB_LOCKED == 'true') alpacaLib().releaseDatabase()
                 alpacaCommitFeelings()
                 alpacaClearSkip()
                 archiveArtifacts artifacts: 'ci/alpaca/out/metrics.jsonl', allowEmptyArchive: true

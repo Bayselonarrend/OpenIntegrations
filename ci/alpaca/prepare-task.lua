@@ -105,8 +105,9 @@ local function append_thread(sb, heading, items, prop, budget)
         if usedBodies[item.body] or (A.trusted(who) and role_of(item, who) ~= "owner" and status_noise(item.body)) then
             skipped = skipped + 1
         else
-            local body = A.trim((item.body:gsub("<!%-%- alpaca%-job:.-%-%->", "")))
-            if #body > budget then body = A.clip(body, budget) .. "\n..." end
+            local body = A.trim((item.body:gsub("<!%-%- alpaca%-job:.-%-%->", ""):gsub("<!%-%- alpaca%-handoff:.-%-%->", "")))
+            local limit = role_of(item, who) == "owner" and math.max(4000, budget) or budget
+            if #body > limit then body = A.clip(body, limit) .. "\n..." end
             if used + #body > budget and #picked > 0 then break end
             usedBodies[item.body] = true
             used = used + #body
@@ -153,7 +154,7 @@ local issueObj = nil
 local prObj = nil
 if not minimal then
     issueObj = A.json_out({
-        "gh", "issue", "view", issue, "--repo", A.repo, "--json", "number,title,body,comments",
+        "gh", "issue", "view", issue, "--repo", A.repo, "--json", "number,title,body,comments,author",
     }, "gh issue view")
     if prText:match("^%d+$") then
         prObj = A.json_out({
@@ -176,7 +177,7 @@ sb[#sb + 1] = ""
 local modePrompt = A.trim(A.read(promptPath) or "")
 sb[#sb + 1] = modePrompt
 sb[#sb + 1] = ""
-local skill = A.read(A.norm(A.root .. "/../../.agents/skills/alpaca/SKILL.md")) or ""
+local skill = not minimal and A.read(A.norm(A.root .. "/../../.agents/skills/alpaca/SKILL.md")) or ""
 if skill:sub(1, 3) == "---" then
     local close = skill:find("\n---", 4, true)
     if close then
@@ -208,7 +209,7 @@ if not minimal then
         sb[#sb + 1] = A.clip(A.trim(issueObj.body), 6000)
     end
     sb[#sb + 1] = ""
-    local budget = (mode == "judge-tests" or mode == "explain-build" or mode == "release") and 1500 or 4000
+    local budget = (mode == "judge-tests" or mode == "explain-build" or mode == "release") and 1500 or 2400
     append_thread(sb, "Issue comments", issueObj.comments, "createdAt", budget)
     if prObj then
         append_thread(sb, "PR comments", prObj.comments, "createdAt", budget)
@@ -217,18 +218,27 @@ if not minimal then
     end
     table.sort(owners, function(a,b) return a.at > b.at end)
     if owners[1] and not usedBodies[owners[1].body] then
+        usedBodies[owners[1].body] = true
         sb[#sb + 1] = "## Latest owner comment\n" .. A.clip(owners[1].body, 4000)
     end
 end
 if mode ~= "translate-dict" and directive.body and not usedBodies[directive.body] then
-    sb[#sb + 1] = "## Trigger from " .. directive.login .. "\n" .. A.clip(directive.body, 4000)
+    sb[#sb + 1] = "## Trigger from " .. directive.login .. "\n" .. A.clip((directive.body:gsub("<!%-%- alpaca%-handoff:.-%-%->", "")), 4000)
 end
 local threads_bytes = sb_bytes()
+local V = dofile(A.lib .. "/verification.lua")(A)
+local verification = V.context(issueObj, history)
+if mode == "edit" or mode == "confirm" then
+    A.atomic(A.out .. "/verification.txt", verification.platform .. " " .. V.before_review(verification))
+end
+if not minimal and (verification.previous or verification.platform ~= "none") then
+    sb[#sb+1] = "## Verification (task_context: verification)\n" .. A.json.encode(verification)
+end
 if mode ~= "translate-dict" then
     local rows, base = C.read()
     local head = A.trim((A.capture({ "git", "rev-parse", "HEAD" })))
     local methods = C.methods(rows, base)
-    local state = { methods = A.json.array(methods), issue = issue, head = head, base = base, directive = directive,
+    local state = { verification = verification, methods = A.json.array(methods), issue = issue, head = head, base = base, directive = directive,
         changes = A.json.array(rows or {}), history = A.json.array(history), body = issueObj and issueObj.body or "" }
     A.atomic(A.out .. "/context.json", A.json.encode(state))
     sb[#sb + 1] = "## Branch changes from " .. base .. " to " .. head

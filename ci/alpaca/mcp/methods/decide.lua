@@ -193,4 +193,14 @@ local feeling_tool = {
     end,
 }
 
-return { commit_tool, answer_tool, open_tool, tests_tool, job_tool, feeling_tool }
+local yax = {
+    name = "request_yaxunit",
+    description = "Добавить проверку 1С к выбранным наборам. Jenkins после сессии обновит серверные базы через BigFloppa и запустит YAxUnit RU/EN. Для Полины укажи набор через test_job.",
+    inputSchema = schema({}),
+    call = function()
+        R.record("request_yaxunit", "server\n")
+        return "Проверка 1С запрошена. Результат будет после сборки."
+    end,
+}
+
+return { commit_tool, answer_tool, open_tool, tests_tool, job_tool, feeling_tool, yax }

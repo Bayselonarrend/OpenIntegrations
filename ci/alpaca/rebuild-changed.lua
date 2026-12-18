@@ -4,6 +4,7 @@ local A = dofile(dir .. "/lib/alpaca.lua")
 local countText, countCode = A.capture({ "git", "rev-list", "--count", "origin/main..HEAD" })
 if countCode ~= 0 then os.exit(countCode) end
 local ahead = tonumber(A.trim(countText)) or 0
+if ahead == 0 and arg[1] == "--check" then os.exit(3) end
 if ahead == 0 then A.die("Branch is not ahead of main") end
 
 local text, code = A.capture({

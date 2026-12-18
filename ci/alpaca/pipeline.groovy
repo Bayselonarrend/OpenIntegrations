@@ -173,11 +173,38 @@ def failureComment(String fallback, int code) {
     writeFile file: 'ci/alpaca/out/comment.md', text: fallback
 }
 
+// Work and Test share the same server infobases on the Windows worker.
+// Keep this lease separate from T3 so unrelated model sessions can proceed.
+def acquireDatabase() {
+    if (env.ALPACA_PLATFORM != 'server') return
+    lua(args: 'acquire yaxunit', 'ci/alpaca/lease.lua')
+    env.ALPACA_DB_LOCKED = 'true'
+}
+
+def releaseDatabase() {
+    if (env.ALPACA_DB_LOCKED != 'true') return
+    lua(args: 'release yaxunit', 'ci/alpaca/lease.lua')
+    env.ALPACA_DB_LOCKED = 'false'
+    env.ALPACA_DB_READY = ''
+}
+
+def verificationPlan() {
+    def plan = readFile('ci/alpaca/out/verification.txt').trim()
+    if (!(plan ==~ /(none|server) (none|finish|retest)/)) error 'Invalid verification plan'
+    def requested = fileExists('ci/alpaca/out/yaxunit.txt')
+    if (requested && readFile('ci/alpaca/out/yaxunit.txt').trim() != 'server') error 'Invalid YAxUnit request'
+    env.ALPACA_PLATFORM = requested || plan.startsWith('server ') ? 'server' : 'none'
+    return [requested: requested, finish: plan.endsWith(' finish'), retest: plan.endsWith(' retest')]
+}
+
 // One test-run loop for Work and Test: each RU job plus its EN pair, a summary
 // file with failure logs, invalid-name and did-not-start handling.
 def runTestJobs(List jobs, String branch, String addins) {
     if (!jobs || jobs.any { !(it ==~ /^OPITest\/(OpiFullTest|OpiSplitTests\/[A-Za-z0-9]+)\/OpiOsWinRu$/) }) {
         error 'Invalid OneScript RU test selection'
+    }
+    if (env.ALPACA_PLATFORM == 'server' && (env.ALPACA_DB_LOCKED != 'true' || env.ALPACA_DB_READY != branch)) {
+        error 'Server YAxUnit requires a successful database update for this branch'
     }
     def expanded = []
     for (int i = 0; i < jobs.size(); i++) {
@@ -185,10 +212,12 @@ def runTestJobs(List jobs, String branch, String addins) {
         if (expanded.contains(jobName)) {
             continue
         }
-        expanded << jobName
-        def enJob = jobName.replaceAll(/OpiOsWinRu$/, 'OpiOsWinEn')
-        if (enJob != jobName && !expanded.contains(enJob)) {
-            expanded << enJob
+        def platforms = ['Os']
+        if (env.ALPACA_PLATFORM == 'server') platforms << '1c'
+        for (def platform in platforms) {
+            for (def language in ['Ru','En']) {
+                expanded << jobName.replace('OpiOsWinRu', "Opi${platform}Win${language}".toString())
+            }
         }
     }
     def summaryFile = 'ci/alpaca/out/tests-summary.md'
@@ -232,6 +261,7 @@ def runTestJobs(List jobs, String branch, String addins) {
             break
         }
     }
+    env.ALPACA_TEST_LINKS = links
     return [anyFailed: anyFailed, blocked: blocked, links: links, blockNote: blockNote, summaryFile: summaryFile]
 }
 

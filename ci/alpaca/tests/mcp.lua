@@ -59,6 +59,7 @@ for i, case in ipairs(cases) do
             assert(schema.properties.page.type == "string" and schema.properties.part.type == "integer")
         end
     end
+    assert((names.request_yaxunit == true) == (case[2] == "edit" or case[2] == "confirm"))
     assert(names[case[3]], case[2])
 end
 assert(json.encode(json.decode(output[#output]).result.tools) == "[]")

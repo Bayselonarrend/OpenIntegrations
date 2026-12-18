@@ -24,3 +24,5 @@
 ## CSpell
 
 Проверка орфографии смотрит `src/ru/BSL/OpenIntegrations/**/*.bsl`, `docs/**/md/Instructions/*.md` и `docs/**/md/Start/*.md`. Конфиг `service/cspell.json`, свои слова — `service/dictionaries/knownWords.txt`, по одному слову на строку. Русский словарь подключён отдельно. Новое слово из BSL библиотеки, которого нет ни там, ни в `knownWords.txt`, допиши в `knownWords.txt` в той же форме, что в коде. Посмотри файл и не дублируй строку. Опечатку в словарь не добавляй: исправь текст. Тестовые модули эта проверка не читает.
+
+Для сбоя в 1С одного прогона OneScript недостаточно. При verification.platform=server Jenkins сам обновит серверные базы и добавит YAxUnit RU/EN к выбранным тестам. Если 1С нужна, но не определена, вызови MCP request_yaxunit. Это заявка на прогон после сессии.

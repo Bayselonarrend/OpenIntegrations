@@ -80,7 +80,7 @@ io.stdout:flush()
 local quotaSkipped = false
 local function try_models()
     for _, want in ipairs(models) do
-        local instance = T.instance(want.provider)
+        local instance = T.instance(want.provider, usage.blocked)
         if instance and usage.blocked(instance) then
             quotaSkipped = true
             print("Model skipped: provider quota cooldown " .. instance)

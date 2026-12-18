@@ -14,6 +14,51 @@ local files = {}
 local read = A.read
 A.read = function(path) return files[path] end
 A.atomic = function(path, data) files[path] = data end
+local V = dofile(A.lib .. "/verification.lua")(A)
+local issue = {number=144, author={login="Bayselonarrend"}, body="OpiFullTest/job/Opi1cWinRu/1"}
+eq(V.context(issue, {}).platform, "server")
+issue.body = "Opi1cfWinEn"
+eq(V.context(issue, {}).platform, "server")
+issue.author.login = "guest"
+eq(V.context(issue, {}).platform, "none")
+eq(V.context(issue, {{role="owner",author="owner",body="YAxUnit"}}).platform, "server")
+local marker = {author="VitalyTheAlpaca", at="01",
+    body='<!-- alpaca-handoff: {"issue":144,"source":"abc","light":true,"platform":"server","outcome":"pass"} -->'}
+V.source = function() return "abc" end
+eq(V.context(issue, {marker}).previous.current, true)
+eq(V.before_review(V.context(issue, {marker})), "finish")
+eq(V.before_review({platform="server"}), "retest")
+eq(V.before_review({platform="none"}), "none")
+V.source = function() return "def" end
+eq(V.context(issue, {marker}).previous.current, false)
+eq(V.before_review(V.context(issue, {marker})), "retest")
+eq(V.context({number=145}, {marker}).previous, nil)
+marker.author = "guest"
+eq(V.context(issue, {marker}).previous, nil)
+-- Exercise the handoff writer without posting a comment.
+local env = {ALPACA_AGENT="vitaly", ALPACA_ISSUE="144", BUILD_NUMBER="2", ALPACA_LIGHT="true",
+    ALPACA_PLATFORM="server", ALPACA_TEST_LINKS="OPITest/OpiFullTest/Opi1cWinRu SUCCESS mock\nOPITest/OpiFullTest/Opi1cWinEn SUCCESS mock\n"}
+local mock = setmetatable({
+    env=function(name) return env[name] or "" end, issue=function() return "144" end,
+    agent=function() return {tester="PolinaTheAlpaca"} end,
+    write=A.atomic, run=function() return 0 end, capture=function() return "def",0 end
+}, {__index=A})
+local file = "ci/alpaca/ask-polina.lua"
+local ask = assert(loadfile(file))
+setfenv(ask, setmetatable({arg={[0]=file,"pass"},os={exit=function(code) eq(code,0) end},
+    dofile=function(path)
+        if path:match("/lib/alpaca%.lua$") then return mock end
+        return dofile(path)
+    end}, {__index=_G}))
+ask()
+local actual = V.context(issue, {{author="VitalyTheAlpaca",at="01",body=files[A.out .. "/comment.md"]}})
+eq(V.before_review(actual),"finish")
+eq(actual.previous.tests,"OPITest/OpiFullTest/Opi1cWinRu SUCCESS, OPITest/OpiFullTest/Opi1cWinEn SUCCESS")
+files[A.out .. "/comment.md"] = nil
+local startup = {error="Cursor Agent SDK agent.create failed."}
+for _, delay in ipairs({300,600,1200,2400,3600,3600}) do eq(U.update("cursor", startup),delay) end
+U.update("cursor", {status="completed"})
+eq(U.update("cursor", startup),300)
 local owner = { id = "1", login = "bayselonarrend", at = "01", body = "@VitalyTheAlpaca" }
 local outsider = { id = "2", login = "guest", at = "02", body = "@RuslanTheAlpaca" }
 local agent = { login = "VitalyTheAlpaca", reactTo = { owner.login, "RuslanTheAlpaca" } }
@@ -76,6 +121,14 @@ eq(U.cooldown("request limit for this turn"), nil)
 eq(U.cooldown("Weekly credits. Your credits are expected to reset in 2 days and 2 hours."), 180000)
 eq(U.cooldown("Cursor Agent SDK agent.create failed."), 300)
 
+files.env = "ALPACA_RUN=yax\nALPACA_AGENT=polina\nALPACA_MODE=confirm\nALPACA_HEAD=abc\n"
+A.load_session("env")
+R.record("request_yaxunit", "server\n")
+eq(R.complete("confirm", R.read("yax")),true)
+R.export("yax","polina","confirm","abc",true)
+eq(files[A.out .. "/yaxunit.txt"],"server\n")
+R.record("request_yaxunit","file\n")
+eq(pcall(R.export,"yax","polina","confirm","abc",true),false)
 files.env = "ALPACA_RUN=r1\nALPACA_AGENT=ruslan\nALPACA_MODE=review\nALPACA_HEAD=abc\n"
 A.load_session("env")
 R.record("say", "needs work")
@@ -140,6 +193,9 @@ eq(pcall(P.verify, {testedSha=string.rep("a", 40)}, "HEAD"), true)
 -- T3 settings, binaries, environment variables or credentials are involved.
 local T = dofile(A.lib .. "/t3.lua")(A)
 T.settings_file = function() return "mock-settings" end
+files["mock-settings"] = '{"providerInstances":{"cursor":{},"second":{}}}'
+eq(T.instance({"cursor","second"}, U.blocked), "second")
+eq(T.instance({"cursor"}, U.blocked), "cursor")
 files["mock-settings"] = '{"providerInstances":{"test":{"environment":[{"name":"PATH","value":"original"}]}}}'
 local rename = os.rename
 os.rename = function(from,to)
