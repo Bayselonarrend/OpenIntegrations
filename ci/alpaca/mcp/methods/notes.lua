@@ -235,7 +235,7 @@ local search_tool = {
 
 local read_tool = {
     name = "notes_read",
-    description = "Читает одну страницу заметок целиком.",
+    description = "Читает заметку по имени page. Для длинной заметки part задаёт номер части с 1.",
     inputSchema = schema({ agent = agent_prop, page = page_prop }, { "agent", "page" }),
     call = function(args, ctx)
         local id = agent_id(args.agent)
