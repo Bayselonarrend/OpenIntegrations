@@ -1,9 +1,16 @@
 -- JSON encode/decode for Lua 5.1. Objects stay objects; arrays keep their shape.
 local json = {}
-local null = {}
+-- MCP method files load their own copy via dofile. Share JSON type identities
+-- across copies so an empty array or null cannot become {} on the wire.
+local types = package.loaded["alpaca.json.types"]
+if not types then
+    types = { null = {}, array = { __jsontype = "array" } }
+    package.loaded["alpaca.json.types"] = types
+end
+local null = types.null
 json.null = null
 
-local array_mt = { __jsontype = "array" }
+local array_mt = types.array
 
 local function utf8_char(cp)
     if not cp or cp < 0 then return "?" end

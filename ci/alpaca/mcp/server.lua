@@ -31,13 +31,19 @@ local by_name = {}
 local paged = { jenkins_report = true, git_file = true, git_diff = true, notes_read = true, bsl_method = true,
     dictionary_lookup = true, task_context = true, changed_methods = true, read_range = true, find_text = true }
 
+local function page_key(name)
+    return name == "notes_read" and "part" or "page"
+end
+
 local function add_tool(tool)
     if type(tool) ~= "table" or type(tool.name) ~= "string" or type(tool.call) ~= "function" then
         error("bad tool in methods")
     end
     if by_name[tool.name] then error("duplicate tool " .. tool.name) end
     if paged[tool.name] then
-        tool.inputSchema.properties.page = { type = "integer", minimum = 1 }
+        local key = page_key(tool.name)
+        assert(not tool.inputSchema.properties[key], "Pagination conflict: " .. tool.name)
+        tool.inputSchema.properties[key] = { type = "integer", minimum = 1 }
     end
     tools[#tools + 1] = tool
     by_name[tool.name] = tool
@@ -187,7 +193,8 @@ local function handle(message)
         local ok, text, err = pcall(tool.call, args, ctx)
         local failed = not ok or not text
         text = tostring(text or err or "error")
-        local page = paged[tool.name] and math.max(1, math.floor(tonumber(args.page) or 1)) or 1
+        local key = page_key(tool.name)
+        local page = paged[tool.name] and math.max(1, math.floor(tonumber(args[key]) or 1)) or 1
         local offset = 1
         for i = 2, page do
             if offset > #text then break end
@@ -195,7 +202,7 @@ local function handle(message)
         end
         text = text:sub(offset)
         if #text > 11900 then
-            local tail = paged[tool.name] and ("page=" .. tostring(page + 1)) or "truncated"
+            local tail = paged[tool.name] and (key .. "=" .. tostring(page + 1)) or "truncated"
             text = A.clip(text, 11900) .. "\n... (" .. tail .. ")"
         end
         count(tool.name, #text, failed)
