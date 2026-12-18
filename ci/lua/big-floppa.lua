@@ -69,6 +69,7 @@ if mode=="check" then
         run("git","--version")
         run("oscript","-version")
         run("gpg","--version")
+        run("lua","ci/lua/tests/big-floppa.lua")
         run("lua","ci/alpaca/tests/run.lua")
         run("lua","ci/alpaca/tests/access.lua")
         run("lua","ci/alpaca/tests/mcp.lua")
