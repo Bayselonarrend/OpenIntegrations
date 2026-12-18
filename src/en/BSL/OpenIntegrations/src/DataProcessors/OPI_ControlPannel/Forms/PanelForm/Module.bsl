@@ -270,7 +270,7 @@ Procedure InstallCFE(Document = Undefined)
         QuestionText         = StrTemplate("Install OpenIntegrations version %1?", VersionNumber);
         ErrInfo              = New CallbackDescription("AfterConfirmationOfCFEInstallation", ThisObject, AdditionalParameters);
 
-        ShowQuestion(ErrInfo, QuestionText, QuestionDialogMode.YesNo, , , "Extension installation");
+        ShowQueryBox(ErrInfo, QuestionText, QuestionDialogMode.YesNo, , , "Extension installation");
 
     #EndIf
 
@@ -316,7 +316,7 @@ Procedure SuggestRestartAfterCFEInstallation(Val MessageText)
     ListOfButtons.Add("Closing" , "Later");
 
     ErrInfo = New CallbackDescription("AfterRequestRestartAfterCFEInstallation", ThisObject);
-    ShowQuestion(ErrInfo, QuestionText, ListOfButtons, , , "Restart required");
+    ShowQueryBox(ErrInfo, QuestionText, ListOfButtons, , , "Restart required");
 
 EndProcedure
 

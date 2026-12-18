@@ -63,7 +63,6 @@
 // #Use "../../../../tools/main"
 // #Use "../../../../tools/http"
 // #Use "../../../../api/openai"
-// #Use "../../../../api/rportal"
 // #Use "../../../../api/sqlite"
 // #Use asserts
 
@@ -807,213 +806,6 @@ Procedure LogServiceInformation(Val Text, Val Note, Val Library) Export
     Message(StrTemplate(TextTemplate, Library, Note, Text));
 
 EndProcedure
-
-#Region ReportPortal
-
-Function CreateReportPortalLaunch(Val Platform = "") Export
-
-    Token   = GetParameter("RPortal_Token");
-    Project = GetParameter("RPortal_MainProject");
-    URL     = GetParameter("RPortal_URL");
-
-    FinishLaunch();
-
-    CurrentDate = GetLaunchTime();
-    SystemInfo  = New SystemInfo;
-
-    OperatingSystem = String(SystemInfo.PlatformType);
-    CurrentDateString = Format(CurrentDate, "DF=yyyy-MM-dd");
-    UUID            = String(New UUID);
-    OPIVersion      = OPI_Tools.OPIVersion();
-
-    If Not ValueIsFilled(Platform) Then
-        Platform = ?(OPI_Tools.IsOneScript(), "OneScript", "1C:Enterprise");
-    EndIf;
-
-    LaunchName = StrTemplate("%1 | %2 | %3 | %4", CurrentDateString, OPIVersion, Platform, OperatingSystem);
-
-    LaunchStructure = New Structure;
-
-    LaunchStructure.Insert("name"     , LaunchName);
-    LaunchStructure.Insert("startTime", CurrentDate);
-    LaunchStructure.Insert("uuid"     , UUID);
-
-    Result = ReportPortal().CreateLaunch(URL, Token, Project, LaunchStructure);
-    UID    = Result["id"];
-
-    CreateLaunchFile(UID);
-
-    Message(OPI_Tools.JSONString(Result));
-
-    Return UID;
-
-EndFunction
-
-Function CreateLaunchSet(Val Name) Export
-
-    Data = GetExistingLaunch();
-
-    If Data = Undefined Then
-        Return Undefined;
-    EndIf;
-
-    ExistingSets = Data["suites"];
-    Existing     = ExistingSets.Get(Name);
-
-    If Existing <> Undefined Then
-        Return Existing;
-    EndIf;
-
-    Token   = GetParameter("RPortal_Token");
-    Project = GetParameter("RPortal_MainProject");
-    URL     = GetParameter("RPortal_URL");
-
-    CurrentDate = GetLaunchTime();
-
-    UUID = String(New UUID);
-
-    ElementStructure = New Structure;
-    ElementStructure.Insert("name"      , Name);
-    ElementStructure.Insert("startTime" , CurrentDate);
-    ElementStructure.Insert("type"      , "suite");
-    ElementStructure.Insert("launchUuid", Data["id"]);
-    ElementStructure.Insert("uuid"      , UUID);
-
-    ReportPortal().CreateItem(URL, Token, Project, ElementStructure);
-
-    ExistingSets.Insert(Name, UUID);
-
-    Data.Insert("suites", ExistingSets);
-
-    WriteLaunchFile(Data);
-
-    Return UUID;
-
-EndFunction
-
-Function CreateTestElement(Val Set, Val Library, Val Method, Val Option) Export
-
-    Data = GetExistingLaunch();
-
-    If Data = Undefined Then
-        Return Undefined;
-    EndIf;
-
-    UUID        = String(New UUID);
-    CurrentDate = GetLaunchTime();
-
-    If OPI_Tools.IsOneScript() Then
-        LaunchType        = "Common";
-        HeaderPrimaryPart = Method;
-    Else
-
-        #If Client Then
-            LaunchType = "Client";
-        #Else
-            LaunchType = "Host";
-        #EndIf
-
-        HeaderPrimaryPart = StrTemplate("%1: %2", LaunchType, Method);
-
-    EndIf;
-
-    If ValueIsFilled(Option) Then
-
-        Title      = StrTemplate("%1 (%2)", HeaderPrimaryPart, Option);
-        Identifier = StrTemplate("%1_%2_%3_%4", LaunchType, Library, Method, Option);
-
-    Else
-
-        Title      = HeaderPrimaryPart;
-        Identifier = StrTemplate("%1_%2_%3", LaunchType, Library, Method);
-
-    EndIf;
-
-    Token   = GetParameter("RPortal_Token");
-    Project = GetParameter("RPortal_MainProject");
-    URL     = GetParameter("RPortal_URL");
-
-    ElementStructure = New Structure;
-
-    ElementStructure.Insert("name"      , Title);
-    ElementStructure.Insert("startTime" , CurrentDate);
-    ElementStructure.Insert("uuid"      , UUID);
-    ElementStructure.Insert("type"      , "step");
-    ElementStructure.Insert("launchUuid", Data["id"]);
-
-    ReportPortal().CreateItem(URL, Token, Project, ElementStructure, Set);
-
-    Data["items"].Insert(UUID, Identifier);
-
-    WriteLaunchFile(Data);
-
-    Return UUID;
-
-EndFunction
-
-Procedure FinishLaunch() Export
-
-    Token   = GetParameter("RPortal_Token");
-    Project = GetParameter("RPortal_MainProject");
-    URL     = GetParameter("RPortal_URL");
-
-    CurrentDate = GetLaunchTime();
-
-    ExistingLaunch = GetExistingLaunch();
-
-    If ValueIsFilled(ExistingLaunch) Then
-
-        Sets = ExistingLaunch["suites"];
-
-        If Sets <> Undefined Then
-
-            For Each Set In Sets Do
-
-                FinishStructure = New Structure("endTime,launchUuid", CurrentDate, Set.Value);
-                ReportPortal().FinishItem(URL, Token, Project, Set.Value, FinishStructure);
-
-            EndDo;
-
-        EndIf;
-
-        // WriteMissingTests();
-
-        FinishStructure = ReportPortal().GetLaunchCompletionStructure(CurrentDate);
-        ReportPortal().FinishLaunch(URL, Token, Project, ExistingLaunch["id"], FinishStructure);
-
-        ExistingLaunch["ended"] = True;
-        WriteLaunchFile(ExistingLaunch);
-
-    EndIf;
-
-EndProcedure
-
-Function GetExecutedTestsList() Export
-
-    Tests = ReadLaunchFile()["tests"];
-
-    Return ?(Tests = Undefined, New Array, Tests);
-
-EndFunction
-
-Function GetFullTestList() Export
-
-    Lang = OPI_Tools.OPILanguage();
-
-    Tests = StrTemplate(
-        "https://raw.githubusercontent.com/Bayselonarrend/OpenIntegrations/refs/heads/main/service/tests_%1.json", Lang);
-
-    OPI_TypeConversion.GetCollection(Tests);
-
-    If Tests.Count() = 1 Or Not OPI_Tools.ThisIsCollection(Tests[0], True) Then
-        Return New Array;
-    Else
-        Return Tests;
-    EndIf;
-
-EndFunction
-
-#EndRegion
 
 #Region Parameterization
 
@@ -18210,282 +18002,6 @@ EndFunction
 
 #EndRegion
 
-#Region ReportPortal
-
-Procedure WriteMissingTests()
-
-    AllTests      = GetFullTestList();
-    ExecutedTests = New ValueList;
-    ExecutedTests.LoadValues(GetExecutedTestsList());
-
-    If ExecutedTests.Count() / AllTests.Count() > 0.8 Then
-
-        For Each Test In AllTests Do
-
-            If ValueIsFilled(Test["variant"]) Then
-                TestFunctionName = StrTemplate("%1_%2_%3", Test["lib"], Test["name"], Test["variant"]);
-            Else
-                TestFunctionName = StrTemplate("%1_%2"   , Test["lib"], Test["name"]);
-            EndIf;
-
-            If ExecutedTests.FindByValue(TestFunctionName) = Undefined Then
-                WriteMissingTest(Test["lib"], Test["name"], Test["variant"]);
-            EndIf;
-
-        EndDo;
-
-    EndIf;
-
-EndProcedure
-
-Procedure WriteMissingTest(Val Library, Val Method, Val Option)
-
-    Data = GetExistingLaunch();
-
-    If Data = Undefined Then
-        Return;
-    EndIf;
-
-    SetID     = CreateLaunchSet(Library);
-    ElementID = CreateTestElement(SetID, Library, Method, Option);
-
-    Token   = GetParameter("RPortal_Token");
-    Project = GetParameter("RPortal_MainProject");
-    URL     = GetParameter("RPortal_URL");
-
-    CurrentDate = GetLaunchTime();
-
-    ElementStructure = New Structure;
-
-    ElementStructure.Insert("endTime"   , CurrentDate);
-    ElementStructure.Insert("launchUuid", Data["id"]);
-    ElementStructure.Insert("status"    , "skipped");
-
-    ReportPortal().FinishItem(URL, Token, Project, ElementID, ElementStructure);
-
-EndProcedure
-
-Procedure WriteTestLog(Val Test, Val Text, Val Level)
-
-    Data = GetExistingLaunch();
-
-    If Data = Undefined Then
-        Return;
-    EndIf;
-
-    CurrentDate = GetLaunchTime();
-
-    Token   = GetParameter("RPortal_Token");
-    Project = GetParameter("RPortal_MainProject");
-    URL     = GetParameter("RPortal_URL");
-
-    LogStructure = New Structure;
-    LogStructure.Insert("launchUuid", Data["id"]);
-    LogStructure.Insert("itemUuid"  , Test);
-    LogStructure.Insert("time"      , CurrentDate);
-    LogStructure.Insert("message"   , Text);
-    LogStructure.Insert("level"     , Level);
-
-    ReportPortal().WriteLog(URL, Token, Project, LogStructure);
-
-EndProcedure
-
-Procedure FinishTestElement(Val UUID, Val Status, Val Attributes = Undefined)
-
-    Data = GetExistingLaunch();
-
-    If Data = Undefined Then
-        Return;
-    EndIf;
-
-    Token   = GetParameter("RPortal_Token");
-    Project = GetParameter("RPortal_MainProject");
-    URL     = GetParameter("RPortal_URL");
-
-    CurrentDate = GetLaunchTime();
-
-    ElementStructure = New Structure;
-
-    ElementStructure.Insert("endTime"   , CurrentDate);
-    ElementStructure.Insert("launchUuid", Data["id"]);
-    ElementStructure.Insert("status"    , Status);
-
-    If Attributes <> Undefined Then
-        ElementStructure.Insert("attributes", Attributes);
-    EndIf;
-
-    ReportPortal().FinishItem(URL, Token, Project, UUID, ElementStructure);
-
-    FoundTest = Data["items"].Get(UUID);
-
-    If ValueIsFilled(FoundTest) Then
-        Data["tests"].Add(FoundTest);
-    EndIf;
-
-    WriteLaunchFile(Data);
-
-EndProcedure
-
-Procedure WriteLaunchFile(Val Data)
-
-    Actual = ReadLaunchFile();
-
-    If Actual.Count() > 0 Then
-        Data = MergeStartupState(Actual, Data);
-    EndIf;
-
-    WriteParameter("RPortal_MainLaunch", OPI_Tools.JSONString(Data));
-
-EndProcedure
-
-Function MergeStartupState(Val Base, Val Changes)
-
-    If Base = Undefined Or Base.Count() = 0 Then
-        Return Changes;
-    EndIf;
-
-    Result = OPI_Tools.CopyCollection(Base);
-
-    Sets = Changes["suites"];
-
-    If Sets <> Undefined Then
-
-        For Each KeyValue In Sets Do
-            Result["suites"].Insert(KeyValue.Key, KeyValue.Value);
-        EndDo;
-
-    EndIf;
-
-    Items = Changes["items"];
-
-    If Items <> Undefined Then
-
-        For Each KeyValue In Items Do
-            Result["items"].Insert(KeyValue.Key, KeyValue.Value);
-        EndDo;
-
-    EndIf;
-
-    Tests = Changes["tests"];
-
-    If Tests <> Undefined Then
-
-        For Each Test In Tests Do
-
-            If Result["tests"].Find(Test) = Undefined Then
-                Result["tests"].Add(Test);
-            EndIf;
-
-        EndDo;
-
-    EndIf;
-
-    If Changes["ended"] = True Then
-        Result.Insert("ended", True);
-    EndIf;
-
-    Return Result;
-
-EndFunction
-
-Procedure CreateLaunchFile(Val UUID)
-
-    DataStructure = New Structure;
-    DataStructure.Insert("id"    , UUID);
-    DataStructure.Insert("ended" , False);
-    DataStructure.Insert("suites", New Map);
-    DataStructure.Insert("tests" , New Array);
-    DataStructure.Insert("items" , New Map);
-
-    WriteParameter("RPortal_MainLaunch", OPI_Tools.JSONString(DataStructure));
-
-EndProcedure
-
-Function GetExistingLaunch()
-
-    Data      = ReadLaunchFile();
-    UID       = Data["id"];
-    Completed = Data["ended"];
-
-    If Not ValueIsFilled(UID) Or Completed Then
-        Return Undefined;
-    Else
-        Return Data;
-    EndIf;
-
-EndFunction
-
-Function GetLaunchTime()
-
-    Shift       = ?(OPI_Tools.IsWindows(), 3600 * 3, 0);
-    CurrentDate = OPI_Tools.GetCurrentDate() - Shift;
-
-    Return CurrentDate;
-
-EndFunction
-
-Function ReadLaunchFile()
-
-    JSONText = GetParameter("RPortal_MainLaunch");
-
-    If Not ValueIsFilled(JSONText) Then
-        Return New Map;
-    EndIf;
-
-    If Not StrStartWith(TrimAll(JSONText), "{") Then
-
-        LaunchObject = New File(JSONText);
-
-        If LaunchObject.Exists() Then
-            Return OPI_Tools.ReadJSONFile(JSONText, True);
-        EndIf;
-
-        Return New Map;
-
-    EndIf;
-
-    Try
-        Return OPI_Tools.JsonToStructure(JSONText);
-    Except
-        Return New Map;
-    EndTry;
-
-EndFunction
-
-Function ReportPortal()
-
-    Try
-
-        // BSLLS:CommonModuleAssign-off
-
-        //@skip-check property-not-writable
-        //@skip-check bsl-legacy-check-static-feature-access
-        OPI_ReportPortal = Undefined;
-
-        // BSLLS:CommonModuleAssign-on
-
-        // !OInt CurrentDirectory = StrReplace(CurrentScript().Path, "\", "/");
-        // !OInt PathArray = StrSplit(CurrentDirectory, "/");
-        // !OInt PathArray.Delete(PathArray.UBound());
-        // !OInt PathArray.Delete(PathArray.UBound());
-        // !OInt PathArray.Add("api");
-        // !OInt PathArray.Add("Modules");
-        // !OInt PathArray.Add("OPI_ReportPortal.os");
-        // !OInt AttachScript(StrConcat(PathArray, "/"), "ReportPortal");
-        // !OInt OPI_ReportPortal = New("ReportPortal");
-
-        Return OPI_ReportPortal;
-
-    Except
-
-        Return OPI_ReportPortal;
-
-    EndTry;
-
-EndFunction
-
-#EndRegion
-
 #Region Miscellaneous
 
 Procedure ProcessTestingResult(Val Result
@@ -18505,9 +18021,6 @@ Procedure ProcessTestingResult(Val Result
 
     IsVariant  = ValueIsFilled(Option);
     LogsMethod = ?(IsVariant, StrTemplate("%1 (%2)", Method, Option), Method);
-
-    SetID     = CreateLaunchSet(Library);
-    ElementID = CreateTestElement(SetID, Library, Method, Option);
 
     Try
 
@@ -18535,7 +18048,7 @@ Procedure ProcessTestingResult(Val Result
         //@skip-check server-execution-safe-mode
         Execute(CheckCall);
 
-        Text = PrintLog(Result, LogsMethod, Library);
+        PrintLog(Result, LogsMethod);
 
         If Not ValueIsFilled(Option) And Not IsCLITest() Then
 
@@ -18550,16 +18063,10 @@ Procedure ProcessTestingResult(Val Result
 
         EndIf;
 
-        WriteTestLog(ElementID, Text, "info");
-        FinishTestElement(ElementID, "passed");
-
     Except
 
         ErrInfo = DetailErrorDescription(ErrorInfo());
-        Text    = PrintLog(Result, LogsMethod, Library, ErrInfo);
-
-        WriteTestLog(ElementID, Text, "error");
-        FinishTestElement(ElementID, "failed");
+        PrintLog(Result, LogsMethod, ErrInfo);
 
         Raise ErrInfo;
 
@@ -19163,7 +18670,7 @@ Function ReadCLIResponse(Val ResultFile)
 
 EndFunction
 
-Function PrintLog(Val Result, Val Method, Val Library, Val ErrorDescription = Undefined)
+Procedure PrintLog(Val Result, Val Method, Val ErrorDescription = Undefined)
 
     Header = String(OPI_Tools.GetCurrentDate()) + " | " + Method;
 
@@ -19180,9 +18687,7 @@ Function PrintLog(Val Result, Val Method, Val Library, Val ErrorDescription = Un
 
     Message(Text);
 
-    Return Text;
-
-EndFunction
+EndProcedure
 
 Function TestResultAsText(Val Result, Val ForFile = False)
 
