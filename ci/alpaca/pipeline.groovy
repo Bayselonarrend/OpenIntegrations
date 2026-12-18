@@ -167,14 +167,11 @@ def useMainScripts() {
 // Bind credentials only to preparation and remove plaintext before any push.
 def runAgent() {
     def mode = readFile('ci/alpaca/out/mode.txt').trim()
-    def labels = (env.NODE_LABELS ?: '').tokenize()
     if (mode == 'maintenance') {
-        if (env.JOB_NAME != 'Alpaca/Nikita/AlpacaAdmin' || env.ALPACA_AGENT != 'nikita' ||
-            !labels.contains('alpaca-admin') || labels.contains('alpaca-isolated')) error 'Invalid maintenance node'
+        if (env.JOB_NAME != 'Alpaca/Nikita/AlpacaAdmin' || env.ALPACA_AGENT != 'nikita') {
+            error 'Invalid maintenance job or agent'
+        }
     } else {
-        if (!labels.contains('alpaca-isolated') || labels.contains('alpaca-admin') ||
-            env.NODE_NAME in ['master', 'built-in'] || labels.contains('built-in')) error 'Isolated worker required'
-        lua('ci/alpaca/check-worker.lua')
         prepareReports()
     }
     def localTests = mode in ['edit', 'confirm']
@@ -207,17 +204,17 @@ def failureComment(String fallback, int code) {
     writeFile file: 'ci/alpaca/out/comment.md', text: fallback
 }
 
-// Work and Test run on separate VMs. Jenkins owns the lease across both jobs.
+// Work and Test share T3CODE_HOME on the same Windows host.
 def withDatabase(boolean required, Closure body) {
     if (!required) return body()
-    lock(resource: 'alpaca-yaxunit') {
+    lua(args: 'acquire yaxunit', 'ci/alpaca/lease.lua')
+    try {
         env.ALPACA_DB_LOCKED = 'true'
-        try {
-            body()
-        } finally {
-            env.ALPACA_DB_READY = ''
-            env.ALPACA_DB_LOCKED = 'false'
-        }
+        body()
+    } finally {
+        env.ALPACA_DB_READY = ''
+        env.ALPACA_DB_LOCKED = 'false'
+        lua(args: 'release yaxunit', 'ci/alpaca/lease.lua')
     }
 }
 

@@ -28,7 +28,7 @@ pipeline {
             }
         }
         stage('Server maintenance') {
-            agent { label 'alpaca-admin' }
+            agent { label 'windows' }
             steps {
                 script {
                     deleteDir()

@@ -61,7 +61,7 @@ def alpacaPost(String target) {
 }
 
 pipeline {
-    agent { label 'alpaca-isolated' }
+    agent { label 'windows' }
 
     options {
         skipDefaultCheckout()

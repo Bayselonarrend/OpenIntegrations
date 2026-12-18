@@ -1,11 +1,12 @@
 // Run with Groovy from the repository root. No Jenkins calls.
 def calls = []
+def leases = []
 def files = [:]
 def env = [ALPACA_BRANCH:'alpaca/144', ALPACA_ADDINS:'addins-alpaca-144']
 def params = [ALPACA_LIGHT:true, UPLOAD_ARTIFACTS:false]
 def fail
 def shell = new GroovyShell(new Binding([
-    env:env, params:params, lock:{ args, body -> assert args.resource == 'alpaca-yaxunit'; body() }, echo:{}, error:{ throw new IllegalStateException(it) },
+    env:env, params:params, isUnix:{ false }, bat:{ leases << it.script }, echo:{}, error:{ throw new IllegalStateException(it) },
     fileExists:{ files.containsKey(it) }, readFile:{ files[it] }, writeFile:{ files[it.file] = it.text },
     build:{ args ->
         calls << args
@@ -63,6 +64,20 @@ pipe.withDatabase(true) {
     calls.clear()
 }
 assert env.ALPACA_DB_LOCKED == 'false'
+def pair = ['acquire', 'release'].collect { 'lua "ci/alpaca/lease.lua" ' + it + ' yaxunit' }
+assert leases == pair
+pipe.withDatabase(false) { assert leases == pair }
+try {
+    pipe.withDatabase(true) { throw new IllegalStateException('interrupted') }
+} catch (IllegalStateException expected) { assert expected.message == 'interrupted' }
+assert leases == pair + pair
+assert env.ALPACA_DB_LOCKED == 'false'
+files['ci/alpaca/out/mode.txt'] = 'maintenance'
+env.ALPACA_AGENT = 'nikita'
+env.JOB_NAME = 'Alpaca/Nikita/AlpacaPipelines'
+try { pipe.runAgent(); assert false } catch (IllegalStateException expected) {
+    assert expected.message == 'Invalid maintenance job or agent'
+}
 builder.finishBuild()
 assert !flag('UPLOAD_ARTIFACTS')
 assert calls*.job == ['OpiBuild/OpiRelease','OpiDocs/OpiDocsTestRu','OpiDocs/OpiDocsTestEn']

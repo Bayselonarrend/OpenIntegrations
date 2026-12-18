@@ -11,7 +11,7 @@ def lua(Map opts = [:], String scriptPath) {
 // Folder display name: Alpaca | Виталий. Jenkins rejects "|" in an item name.
 // Pipeline from SCM, branch */main, credentials gitalpaca.
 // Script path: ci/pipelines/alpaca_work.jenkinsfile
-// Agent label: alpaca-isolated. Dedicated Windows VM with gh and its own T3 service.
+// Agent label: windows. Shared Windows worker with gh and T3.
 // gh and git use the credential from ci/alpaca/agents/vitaly/agent.json.
 
 def alpacaClearSkip() {
@@ -351,7 +351,7 @@ def alpacaTestBranch() {
 }
 
 pipeline {
-    agent { label 'alpaca-isolated' }
+    agent { label 'windows' }
 
     options {
         skipDefaultCheckout()
