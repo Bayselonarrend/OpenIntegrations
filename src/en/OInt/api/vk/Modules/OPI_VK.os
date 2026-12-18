@@ -516,7 +516,22 @@ Function UploadPhotoToServer(Val Image, Val Parameters = "", Val View = "Post") 
 
         // !IRPSkip
         // !IRPSkip
-        Response = OPI_HTTPRequests.PostMultipart(UploadURL, , Files);
+        Try
+
+            If N > 0 Then
+
+                ServerAddress = ExecuteAPIMethod(UploadWay.UploadURL, Parameters_);
+                UploadURL     = OPI_Tools.GetOr(ServerAddress, "response.upload_url", UploadURL);
+
+            EndIf;
+
+            Response = OPI_HTTPRequests.PostMultipart(UploadURL, , Files);
+
+        Except
+            Response = ErrorDescription();
+            Continue;
+        EndTry;
+
         Response = OPI_AdvancedCall.NormalizeIntermediateResult(Response);
 
         If TypeOf(Response) <> Type("Map") Then

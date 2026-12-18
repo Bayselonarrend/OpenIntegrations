@@ -96,6 +96,12 @@
                 "description_en": "The library now uses VK API 5.199: the product category list includes nested categories; attachment formation, reposts, post statistics and photo upload have been fixed. `CreateCompositePost` no longer closes comments when marking a post as an ad #139"
             },
             {
+                "lib": "VK",
+                "icon": "media/VK.png",
+                "description_ru": "Загрузка фото повторяется при временных ошибках upload-сервера: исключения HTTP не прерывают попытки, а адрес загрузки обновляется #144",
+                "description_en": "Photo upload now retries temporary upload server errors: HTTP exceptions no longer stop the attempts, and the upload URL is refreshed #144"
+            },
+            {
                 "lib": "GRPC",
                 "icon": "media/GRPC.png",
                 "description_ru": "В параметрах соединения можно задать User-Agent канала",
