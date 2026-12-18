@@ -1,0 +1,57 @@
+spec:
+  inputs:
+    mode:
+      options: [check, build]
+      default: check
+      description: "check — проверка без публикации. build — сборка с записью сгенерированных файлов в Git."
+    branch:
+      default: main
+      regex: '^[a-zA-Z0-9_][a-zA-Z0-9_./-]*$'
+      description: "Доверенная ветка исходного кода. Сам пайплайн запускается на main."
+    addins_branch:
+      default: addins
+      regex: '^addins(-alpaca-[0-9]+)?$'
+    upload_artifacts:
+      type: boolean
+      default: false
+      description: "Внешняя публикация релизных файлов (только для main)."
+    skip_db_update:
+      type: boolean
+      default: false
+    alpaca_light:
+      type: boolean
+      default: false
+    rebuild_addins:
+      type: boolean
+      default: false
+---
+workflow:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" && $CI_COMMIT_REF_PROTECTED == "true" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api")'
+
+BigFloppa:
+  tags: [opi-windows]
+  resource_group: opi-windows-stand
+  timeout: 6h
+  variables:
+    GIT_DEPTH: "1"
+    GIT_STRATEGY: fetch
+    GIT_CONFIG_NOSYSTEM: "1"
+    GIT_CONFIG_GLOBAL: "NUL"
+    FF_ENABLE_JOB_CLEANUP: "true"
+    OPI_MODE: "$[[ inputs.mode ]]"
+    BRANCH: "$[[ inputs.branch ]]"
+    ADDINS_BRANCH: "$[[ inputs.addins_branch ]]"
+    UPLOAD_ARTIFACTS: "$[[ inputs.upload_artifacts ]]"
+    SKIP_DB_UPDATE: "$[[ inputs.skip_db_update ]]"
+    ALPACA_LIGHT: "$[[ inputs.alpaca_light ]]"
+    REBUILD_ADDINS: "$[[ inputs.rebuild_addins ]]"
+  script:
+    - lua ci/lua/big-floppa.lua
+  after_script:
+    - lua -e "os.remove('data.sqlite')"
+  artifacts:
+    expire_in: 7 days
+    paths:
+      - big-floppa.txt
+      - "[0-9]*.[0-9]*.[0-9]*/*"
