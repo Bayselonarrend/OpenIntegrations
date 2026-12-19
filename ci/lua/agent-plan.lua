@@ -49,6 +49,7 @@ return function(O,add,check)
     paths: [pipeline.yml]
     expire_in: 1 day]],id,issue,id))
                 add("Build_"..id,"package","bridge",string.format([[  needs: [%s]
+  resource_group: opi-windows-stand
   trigger:
     include:
       - artifact: pipeline.yml

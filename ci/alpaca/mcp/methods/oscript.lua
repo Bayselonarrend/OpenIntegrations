@@ -1,4 +1,4 @@
--- Fast OneScript checks for Vitaly and Polina. The full BigFloppa build stays on Jenkins.
+-- Fast OneScript checks for Vitaly and Polina. The full BigFloppa build stays in GitLab CI.
 local src = debug.getinfo(1, "S").source
 if src:sub(1, 1) == "@" then src = src:sub(2) end
 src = src:gsub("\\", "/")
@@ -173,7 +173,7 @@ local convert_tool = {
 local run_tool = {
     name = "run_os",
     agents = runners,
-    description = "Запускает oscript из корня репозитория. Либо path — файл .os внутри репозитория, либо code — текст сценария. Это не сборка и не тест Jenkins. Сценарий может идти дольше таймаута MCP: тогда вызов отвечает running, повтори его, чтобы дождаться результата.",
+    description = "Запускает oscript из корня репозитория. Либо path — файл .os внутри репозитория, либо code — текст сценария. Это не сборка и не тест GitLab CI. Сценарий может идти дольше таймаута MCP: тогда вызов отвечает running, повтори его, чтобы дождаться результата.",
     inputSchema = schema({
         path = { type = "string", description = "путь к .os от корня репозитория, например ci/os/ConvertRu.os" },
         code = { type = "string", description = "текст сценария OneScript, если файла нет" },

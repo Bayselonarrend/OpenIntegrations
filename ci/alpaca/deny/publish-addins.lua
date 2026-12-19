@@ -1,2 +1,2 @@
-io.stderr:write("Alpaca: publish-addins is disabled for the agent. Jenkins publishes components.\n")
+io.stderr:write("Alpaca: publish-addins is disabled for the agent. The job publishes components.\n")
 os.exit(1)

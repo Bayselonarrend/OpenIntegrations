@@ -110,32 +110,43 @@ Plan:
 
 .run:
   stage: run
-  variables:
-    STAND: opi-windows-stand
-  resource_group: "$STAND"
   trigger:
     include:
       - artifact: pipeline.yml
         job: Plan
     strategy: mirror
 
-BigFloppa:
+.stand:
   extends: .run
+  variables:
+    STAND: opi-windows-stand
+  resource_group: "$STAND"
+
+BigFloppa:
+  extends: .stand
   rules:
     - if: '$OPI_MODE == "build"'
 
 "$[[ inputs.mode ]]":
-  extends: .run
+  extends: .stand
   rules:
     - if: '$OPI_MODE == "build"'
       when: never
     - if: '$OPI_MODE == "watch" || $OPI_MODE == "agents" || $OPI_MODE == "release-step"'
+      when: never
+    - if: '$OPI_MODE == "agent" && ($SELECTED_AGENT == "vitaly" || $SELECTED_AGENT == "polina")'
       when: never
     - if: '$OPI_MODE == "agent" && ($SELECTED_AGENT == "ksenia" || $SELECTED_AGENT == "ruslan" || ($SELECTED_AGENT == "nikita" && $MAINTENANCE_NOTE == ""))'
       variables: { STAND: opi-analysis }
     - if: '$OPI_MODE == "agent-check" || $OPI_MODE == "check"'
       variables: { STAND: opi-read-check }
     - when: on_success
+
+# Code and tests can start while BigFloppa holds the stand. Verification takes it later.
+AlpacaWrite:
+  extends: .run
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "pipeline" && $OPI_MODE == "agent" && ($SELECTED_AGENT == "vitaly" || $SELECTED_AGENT == "polina")'
 
 # Publish waits for an explicit confirmation so a public release cannot start by accident.
 # Build and package with upload_artifacts run without this gate: agents need an unattended BigFloppa.

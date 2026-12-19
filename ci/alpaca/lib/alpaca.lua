@@ -148,7 +148,7 @@ function A.brief(text)
     local kept = {}
     for i = 1, 40 do kept[#kept + 1] = rows[i] end
     kept[#kept + 1] = ""
-    kept[#kept + 1] = "Длинный лог в комментарий не входит. Полный лог смотрят в Jenkins."
+    kept[#kept + 1] = "Длинный лог в комментарий не входит. Полный лог смотрят в GitLab CI."
     local mentions = {}
     for i = 41, #rows do
         if rows[i]:find("@", 1, true) then

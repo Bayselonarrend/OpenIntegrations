@@ -195,7 +195,7 @@ local feeling_tool = {
 
 local yax = {
     name = "request_yaxunit",
-    description = "Добавить проверку 1С к выбранным наборам. Jenkins после сессии обновит серверные базы через BigFloppa и запустит YAxUnit RU/EN. Для Полины укажи набор через test_job.",
+    description = "Добавить проверку 1С к выбранным наборам. GitLab CI после сессии обновит серверные базы через BigFloppa и запустит YAxUnit RU/EN. Для Полины укажи набор через test_job.",
     inputSchema = schema({}),
     call = function()
         R.record("request_yaxunit", "server\n")

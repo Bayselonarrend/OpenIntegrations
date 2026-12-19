@@ -25,7 +25,12 @@ for _,agent in ipairs(A.agents()) do
     assert(yaml:find("on_new_commit: none",1,true))
     assert(yaml:find("Alpaca_"..id..":") and not yaml:find("Idle:"))
     assert(select(2,yaml:gsub("Alpaca_%a+:",""))==1)
-    if id=="polina" or id=="vitaly" then assert(yaml:find("Build_"..id..":") and yaml:find("Finish_"..id..":") and yaml:find("[lua ci/alpaca/gitlab-finish.lua]",1,true)) end
+    if id=="polina" or id=="vitaly" then
+        assert(yaml:find("Build_"..id..":") and yaml:find("Finish_"..id..":") and yaml:find("[lua ci/alpaca/gitlab-finish.lua]",1,true))
+        assert(yaml:find("resource_group: opi-windows-stand",1,true))
+    else
+        assert(not yaml:find("opi-windows-stand",1,true))
+    end
     assert(render(id,"",true):find("alpaca-watch",1,true))
 end
 assert(render("nikita","i65_123"):find('COMMENT: "i65_123"'))
@@ -34,6 +39,9 @@ assert(not pcall(render,"polina","i65_123"))
 assert(not pcall(render,"all"))
 assert(not pcall(render,"unknown"))
 assert(select(2,render("all","",true):gsub("Alpaca_%a+:",""))==5)
+local root=assert(io.open(".gitlab-ci.yml")):read("*a")
+assert(root:find("AlpacaWrite:",1,true) and root:find('$SELECTED_AGENT == "vitaly"',1,true))
+assert(root:find("extends: .stand",1,true) and not root:find("AlpacaWrite:\n  extends: .stand",1,true))
 -- Exercise dispatch without calling GitLab or reading a real token.
 local function scan(trigger,status,release)
     local env={OPI_MODE="agents",CI_JOB_NAME="AlpacaWatch",CI_COMMIT_BRANCH="main",
