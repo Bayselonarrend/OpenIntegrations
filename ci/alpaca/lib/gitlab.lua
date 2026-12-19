@@ -13,7 +13,7 @@ return function(A)
             and not tostring(body):find("<!-- opi-sync:",1,true)
     end
 
-    function G.api(path, method, payload, allow404)
+    function G.api(path, method, payload, allow404, asText)
         local token = os.getenv("ALPACA_GITLAB_TOKEN") or ""
         assert(token~="" and not token:find("[\r\n]"),"Missing ALPACA_GITLAB_TOKEN")
         assert(path:match("^/[%w_/%-%.%?&=]+$"),"Invalid GitLab path")
@@ -34,6 +34,7 @@ return function(A)
         for s in headers:gmatch("HTTP/%S+%s+(%d%d%d)") do status=tonumber(s) end
         if allow404 and status==404 then return nil end
         assert(status>=200 and status<300,"GitLab "..(method or "GET").." "..path.." HTTP "..status)
+        if asText then return raw end
         if raw~="" then return A.decode(raw,"GitLab "..path) end
     end
     function G.list(path)

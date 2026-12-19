@@ -144,6 +144,9 @@ end
 local directive = A.decode(A.read(A.out .. "/directive.json") or "{}", "directive")
 local reports = dofile(A.lib .. "/reports.lua")(A)
 local refs = minimal and {} or reports.references(directive.body or "", issueObj and issueObj.body or "")
+if not minimal and A.env("GITLAB_CI")=="true" then
+    refs=dofile(A.lib.."/gitlab-reports.lua")(A,G,directive,prObj,issueObj)
+end
 A.atomic(A.out .. "/report-refs.txt", table.concat(refs, "\n"))
 local sb = {}
 local function sb_bytes()
@@ -178,12 +181,12 @@ if not minimal then
     end
 end
 sb[#sb + 1] = "Reason: " .. A.env("ALPACA_REASON")
-sb[#sb + 1] = "Cycle: " .. A.env("ALPACA_CYCLE") .. " of " .. A.env("ALPACA_MAX")
+sb[#sb + 1] = "Cycle: " .. (A.read(A.out.."/attempt.txt") or A.env("ALPACA_CYCLE")) .. " of " .. A.env("ALPACA_MAX")
 sb[#sb + 1] = "Branch: " .. A.env("ALPACA_BRANCH")
 if mode == "edit" or mode == "confirm" then
     sb[#sb + 1] = "MR: " .. (prObj and ("!" .. prText) or "none")
 end
-if #refs > 0 then sb[#sb + 1] = "MCP jenkins_report: " .. table.concat(refs, ", ") end
+if #refs > 0 then sb[#sb + 1] = "MCP gitlab_report: " .. table.concat(refs, ", ") end
 sb[#sb + 1] = ""
 local prompts_bytes = sb_bytes()
 if not minimal then
@@ -225,7 +228,7 @@ if mode ~= "translate-dict" then
     local state = { verification = verification, methods = A.json.array(methods), issue = issue, head = head, base = base, directive = directive,
         changes = A.json.array(rows or {}), history = A.json.array(history), body = issueObj and issueObj.body or "" }
     A.atomic(A.out .. "/context.json", A.json.encode(state))
-    sb[#sb + 1] = "## Branch changes from " .. base .. " to " .. head
+    sb[#sb + 1] = "## Branch changes from " .. (base or "unknown") .. " to " .. head
     sb[#sb + 1] = rows and C.summary(rows) or "Diff unavailable, inspect git history."
     if #methods > 0 then sb[#sb + 1] = "BSL (partial): " .. A.clip(table.concat(methods, ", "), 1200) end
 end

@@ -1,6 +1,5 @@
 {
   "mcpServers": {
-    "jenkins": { "environment": true },
     "docker": {
       "type": "stdio",
       "command": "docker",

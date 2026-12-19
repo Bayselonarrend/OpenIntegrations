@@ -24,7 +24,7 @@ for _,agent in ipairs(A.agents()) do
     local yaml=render(id)
     assert(yaml:find("Alpaca_"..id..":") and not yaml:find("Idle:"))
     assert(select(2,yaml:gsub("Alpaca_%a+:",""))==1)
-    if id=="polina" or id=="vitaly" then assert(yaml:find("Build_"..id..":")) end
+    if id=="polina" or id=="vitaly" then assert(yaml:find("Build_"..id..":") and yaml:find("Finish_"..id..":") and yaml:find("[lua ci/alpaca/gitlab-finish.lua]",1,true)) end
     assert(render(id,"",true):find("alpaca-watch",1,true))
 end
 assert(render("nikita","i65_123"):find('COMMENT: "i65_123"'))

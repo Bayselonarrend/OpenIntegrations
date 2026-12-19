@@ -151,8 +151,7 @@ add("changed_methods", "Изменённые методы BSL по сохран�
     return table.concat(ctx.methods or {}, "\n")
 end)
 
-add("jenkins_report", "Сводки сборок из задачи. Без ref перечисляет доступные job#номер. text фильтрует ошибки по подстроке.",
-    { ref = "string", text = "string" }, {}, function(args)
+local function report(args)
         local refs = A.lines(A.read(A.out .. "/report-refs.txt") or "")
         if not args.ref then return #refs > 0 and table.concat(refs, "\n") or "Нет сборок в задаче" end
         for i, ref in ipairs(refs) do
@@ -168,7 +167,9 @@ add("jenkins_report", "Сводки сборок из задачи. Без ref �
             end
         end
         return nil, "unknown build reference"
-    end)
+    end
+add("gitlab_report","Результат GitLab CI, задания и упавшие тесты. Без ref перечисляет pipeline#номер.",{ref="string",text="string"},{},report)
+add("jenkins_report","Совместимость с историческими сеансами.",{ref="string",text="string"},{},report)
 
 add("session_info", "Метрики провайдеров по номеру сборки и роли agent или release.",
     { agent = "string", build = "integer" }, {"agent", "build"}, function(args)

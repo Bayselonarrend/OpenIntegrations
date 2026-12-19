@@ -31,27 +31,40 @@ return function(O,add,check)
     ALPACA_REASON: "%s"
     ALPACA_BRANCH: "alpaca/%s"
     ALPACA_CYCLE: "1"
-    ALPACA_MAX: "1"
+    ALPACA_MAX: "3"
+    ALPACA_ADDINS: "addins-alpaca-%s"
     JOB_NAME: "%s"
     BUILD_NUMBER: "$CI_JOB_ID"
     BUILD_TAG: "gitlab-$CI_JOB_ID"
 %s  script: [lua ci/alpaca/gitlab-worker.lua]
-]]..((not check and (id=="polina" or id=="vitaly")) and "  artifacts: { paths: [verification.txt], expire_in: 1 day }" or ""),environment,id,id,issue,reason,issue,job,extra))
+]]..((not check and (id=="polina" or id=="vitaly")) and "  artifacts: { paths: [verification.txt, claim.json], expire_in: 1 day }" or ""),environment,id,id,issue,reason,issue,issue,job,extra))
             if not check and (id=="polina" or id=="vitaly") then
                 local name="Verify_"..id
                 add(name,"verify","job",string.format([[  environment: null
   needs: [Alpaca_%s]
-  variables: { VERIFY_ISSUE: "%s" }
+  variables: { VERIFY_ISSUE: "%s", VERIFY_AGENT: "%s" }
   script: [lua ci/lua/plan.lua verify]
   artifacts:
     paths: [pipeline.yml]
-    expire_in: 1 day]],id,issue))
+    expire_in: 1 day]],id,issue,id))
                 add("Build_"..id,"package","bridge",string.format([[  needs: [%s]
   trigger:
     include:
       - artifact: pipeline.yml
         job: %s
     strategy: mirror]],name,name))
+                add("Finish_"..id,"finish","job",string.format([[  when: always
+  environment: { name: alpaca-%s, action: verify }
+  dependencies: [Alpaca_%s]
+  variables:
+    ALPACA_AGENT: "%s"
+    ALPACA_ISSUE: "%s"
+    ALPACA_BRANCH: "alpaca/%s"
+    JOB_NAME: "%s"
+    BUILD_NUMBER: "$CI_JOB_ID"
+    GIT_STRATEGY: clone
+  script: [lua ci/alpaca/gitlab-finish.lua]
+]],id,id,id,issue,issue,job))
             end
             count=count+1
         end

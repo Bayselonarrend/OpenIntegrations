@@ -10,7 +10,7 @@ local function pending(id,issue)
     local title="Alpaca · "..id.." · #"..issue.." · agent"
     local done={success=true,failed=true,canceled=true,skipped=true}
     for _,p in ipairs(G.api("/pipelines?source=pipeline&per_page=100")) do
-        if p.name==title and not done[p.status] then return p.id end
+        if (p.name==title or (type(p.name)=="string" and p.name:match("^Alpaca · %a+ · #"..issue.." · agent$"))) and not done[p.status] then return p.id end
     end
 end
 local function start(inputs)

@@ -14,7 +14,11 @@ return function(A)
         local header,text,nonce=body:gsub("\r\n","\n"):match("^([^\n]+)\n\n(.-)\n\n<!%-%- opi%-sync:(%x+) %-%->$")
         if not nonce or #nonce~=32 or text=="" then return end
         local name,at=header:lower():match("^%[github%]%(https://github%.com/bayselonarrend/openintegrations/issues/%d+#issuecomment%-%d+%) · %*%*([%w_%-]+)%*%* · (%d%d%d%d%-%d%d%-%d%dt%d%d:%d%d:%d%dz)$")
-        if not name or at:upper()<cutoff then return end
+        if not name then
+            name,at=header:lower():match("^sourcecraft · %*%*([%w_%-]+)%*%* · (%d%d%d%d%-%d%d%-%d%dt%d%d:%d%d:%d%d%.?%d*z)$")
+            if not name or not G.trusted(user,text) or user.username:lower()~=name then return end
+        end
+        if A.timekey(at:upper())<cutoff then return end
         if name=="bayselonarrend" and ((user.id==10 and user.username=="OpiSync")
             or (user.id==1 and user.username:lower()==name)) then
             return name,text,true

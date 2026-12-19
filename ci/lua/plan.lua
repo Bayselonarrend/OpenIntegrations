@@ -16,12 +16,12 @@ if verify then
     local platform,lib=request:match("^(%w+) ([%w_]+)$")
     assert((platform=="os" or platform=="1c") and lib)
     mode="build"
-    vars={BRANCH="alpaca/"..issue,ADDINS_BRANCH="addins-alpaca-"..issue,ALPACA_LIGHT="true",
+    vars={BRANCH="alpaca/"..issue,ADDINS_BRANCH="addins-alpaca-"..issue,ALPACA_LIGHT=tostring(O.env("VERIFY_AGENT")=="vitaly"),
         UPLOAD_ARTIFACTS="false",REBUILD_ADDINS="false",SKIP_DB_UPDATE=tostring(platform=="os"),
         TEST_SUITE=platform,TEST_LANGUAGE="ru",TEST_LIBRARY=lib,OPI_MODE="build",
         GIT_DEPTH="1",GIT_CONFIG_GLOBAL="NUL",GIT_CONFIG_NOSYSTEM="1"}
 end
-local yaml = {[[stages: [prepare, process, commit, verify, package, docs, test_setup, core, tests, save]
+local yaml = {[[stages: [prepare, process, commit, verify, package, docs, test_setup, core, tests, core_en, tests_en, server_ru_core, server_ru, server_en_core, server_en, save, finish]
 .bridge:
   stage: package
 default:
@@ -62,9 +62,11 @@ local function testJobs(libs,prefix)
   after_script: []
   timeout: 6h
 ]]
-    for _,lib in ipairs(libs) do
-        add(prefix..lib,lib=="Core" and "core" or "tests","test_slot",
-            "  variables: { OPI_LIBRARY: "..lib.." }\n"..[[
+    local function batch(names,label,core,tests,suite,lang)
+        for _,lib in ipairs(names) do
+            local selection=suite and (', TEST_SUITE: "'..suite..'", TEST_LANGUAGE: "'..lang..'"') or ""
+            add(label..lib,lib=="Core" and core or tests,"test_slot",
+            '  variables: { OPI_LIBRARY: "'..lib..'"'..selection..' }\n'..[[
   script:
     - Set-Location -LiteralPath "$env:CI_BUILDS_DIR/opi-tests"
     - lua ci/lua/run-tests.lua
@@ -72,6 +74,18 @@ local function testJobs(libs,prefix)
     when: always
     reports: { junit: test-results.xml }
     expire_in: 7 days]])
+    end
+    end
+    if verify then
+        local en=dofile("ci/lua/test-catalog.lua").select("en",vars.TEST_LIBRARY)
+        batch(libs,"os_ru_","core","tests","os","ru")
+        batch(en,"os_en_","core_en","tests_en","os","en")
+        if vars.TEST_SUITE=="1c" then
+            batch(libs,"server_ru_","server_ru_core","server_ru","1c","ru")
+            batch(en,"server_en_","server_en_core","server_en","1c","en")
+        end
+    else
+        batch(libs,prefix,"core","tests")
     end
     add("SaveTestData","save","test_slot",[[  when: always
   environment: { name: bigfloppa, action: verify }
@@ -139,6 +153,7 @@ elseif mode=="build" or mode=="generate" or mode=="package" or mode=="docs" then
         end
         assert(seen.Dependencies and seen.JenkinsTestsMethods and seen.SbslGenerator)
         add("Commit","commit","shared",[[  artifacts:
+    paths: [generated.env]
     reports: { dotenv: generated.env }
     expire_in: 1 day]])
         if mode=="generate" then O.write("pipeline.yml",table.concat(yaml,"\n").."\n");return end

@@ -17,8 +17,25 @@ local count = 0
 for _, stamp in ipairs(stamps) do
     if A.wakes(agent, stamp, latest, directive) and stamp.id ~= "" and not seen[stamp.id] then
         seen[stamp.id] = true
-        T.eyes(stamp.id)
-        print("eyes " .. stamp.id)
+        if A.env("GITLAB_CI")=="true" then
+            -- A reaction is a durable acknowledgement. Leave interrupted work eligible.
+            local G=dofile(A.lib.."/gitlab.lua")(A)
+            local marker="<!-- alpaca-attempt: "..stamp.id.." -->"
+            local attempts=0
+            for _,row in ipairs(stamps) do
+                if row.login==agent.login and row.body:find(marker,1,true) then attempts=attempts+1 end
+            end
+            if attempts>=3 or (not A.ieq(stamp.login,"bayselonarrend") and A.hops(stamps)>=16) then
+                G.comment(false,issue,"<!-- alpaca -->\nЛимит попыток исчерпан. @bayselonarrend, проверь задание и вызови меня повторно.",true)
+                T.eyes(stamp.id)
+                os.exit(2)
+            end
+            G.comment(false,issue,marker.."\n"..agent.login.." · GitLab job #"..A.env("CI_JOB_ID").." · попытка "..(attempts+1),true)
+            A.write(A.out.."/attempt.txt",tostring(attempts+1))
+        else
+            T.eyes(stamp.id)
+        end
+        print("Claim " .. stamp.id)
         count = count + 1
     end
 end

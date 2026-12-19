@@ -13,7 +13,8 @@ local function graph(verify)
         dofile=function(path) if path=="ci/lib/os.lua" then return mock end return dofile(path) end
     },{__index=_G}))
     plan()
-    local prefix=verify and "Test_" or "os_ru_"
+    local prefix="os_ru_"
+    if verify then assert(yaml:find("os_en_Core:",1,true)) end
     local count=0
     for lib,stage in yaml:gmatch("\n"..prefix.."([%w_]+):\n  stage: (%w+)") do
         assert(stage==(lib=="Core" and "core" or "tests"),lib)

@@ -167,6 +167,7 @@ if mode=="check" and not testing then
         run("lua","ci/alpaca/release-run.lua","check")
         run("lua","ci/alpaca/tests/run.lua")
         run("lua","ci/alpaca/tests/access.lua")
+        run("lua","ci/alpaca/tests/gitlab.lua")
         run("lua","ci/alpaca/tests/mcp.lua")
     end)
     step("Sync add-ins",sync)

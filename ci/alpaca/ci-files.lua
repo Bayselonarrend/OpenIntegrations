@@ -18,7 +18,7 @@ for _, line in ipairs(A.lines(text)) do
         if arrow then path = arrow end
         path = path:gsub("^\"", ""):gsub("\"$", "")
         if (path:match("^ci/") and not A.is_feelings(path)) or path:match("^%.agents/skills/")
-            or path == "AGENTS.md" or path == "service/release-checklist.json" then sensitive = true end
+            or path == ".gitlab-ci.yml" or path == "AGENTS.md" or path == "service/release-checklist.json" then sensitive = true end
         if not allowed(path) then bad[#bad + 1] = path end
     end
 end

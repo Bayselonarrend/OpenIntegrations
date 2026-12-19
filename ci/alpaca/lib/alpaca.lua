@@ -1006,7 +1006,7 @@ end
 function A.nikita_path(path)
     path = tostring(path or ""):gsub("\\", "/")
     if path:match("^ci/alpaca/out/") or path:match("^%.agents/mcp/cache/") then return false end
-    if path == "AGENTS.md" then return true end
+    if path == "AGENTS.md" or path == ".gitlab-ci.yml" then return true end
     if path:match("^%.agents/") or path:match("^ci/") or path:match("^service/") then return true end
     return false
 end

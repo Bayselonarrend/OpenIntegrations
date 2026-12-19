@@ -44,7 +44,7 @@ end
 local workspace = A.cwd()
 local fullTask = A.abspath(taskFile)
 local prompt = "Read and follow " .. fullTask
-    .. ". git, gh and publish-addins are forbidden, including by full path. Jenkins runs them."
+    .. ". git, gh and publish-addins are forbidden, including by full path. The CI job runs them."
 if agent.readThreads then
     -- Nikita reads the sessions of the other agents to analyze failures; read-only.
     prompt = prompt .. " Reading other T3 Code threads is allowed for analysis: thread list and thread read only."

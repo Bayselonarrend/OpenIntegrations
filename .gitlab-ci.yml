@@ -131,6 +131,8 @@ BigFloppa:
       when: never
     - if: '$OPI_MODE == "watch" || $OPI_MODE == "agents" || $OPI_MODE == "release-step"'
       when: never
+    - if: '$OPI_MODE == "agent" && ($SELECTED_AGENT == "ksenia" || $SELECTED_AGENT == "ruslan")'
+      variables: { STAND: opi-analysis }
     - if: '$OPI_MODE == "agent-check" || $OPI_MODE == "check"'
       variables: { STAND: opi-read-check }
     - when: on_success

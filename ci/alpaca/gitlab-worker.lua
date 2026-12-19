@@ -23,6 +23,11 @@ if A.env("ALPACA_REASON")=="maintenance" then
     session()
     return
 end
+local CI=dofile(A.lib.."/agent-ci.lua")(A)
+local directive
+local function ack()
+    CI.ack(directive.id)
+end
 local function idle()
     A.write("verification.txt","none")
 end
@@ -39,10 +44,11 @@ if not check then
     local claim=call("react-eyes")
     if claim==2 then return idle() end
     assert(claim==0,"Cannot claim mention")
+    directive=A.decode(A.read(A.out.."/directive.json"),"directive")
     if mode=="review" and not mr then
         A.write(A.out.."/comment.md","Для ревью нужен открытый MR. Позовите меня после его создания.")
         run("comment-pr",A.out.."/comment.md","issue")
-        return
+        return ack()
     end
     run("began")
 end
@@ -56,29 +62,115 @@ if check then
     return
 end
 session()
-if mode=="review" or mode=="analyze" then
-    run("restore-tree")
-    if mode=="review" and A.trim(A.read(A.out.."/verdict.txt") or "")=="approve" then
-        run("approve-pr")
-        return
-    end
-else
-    if mode=="pipelines" then run("ci-files")
-    elseif mode=="confirm" then run("polina-files")
-    else run("drop-author-tests") end
-    local committed=call("commit-push")
-    assert(committed==0 or committed==2,"Cannot commit agent changes")
-    if committed==0 then run("ensure-pr") end
-    local request="none"
-    if (mode=="edit" or mode=="confirm") and (committed==0 or A.isfile(A.out.."/run-tests.txt")) then
-        local C=dofile(A.lib.."/changes.lua")(A)
-        local rows=C.read()
-        local selected=C.pick(rows,true) or C.full
-        local library=selected:match("/OpiSplitTests/([%w_]+)/") or "all"
-        local platform=(A.read(A.out.."/verification.txt") or ""):match("^server") and "1c" or "os"
-        request=platform.." "..library
-    end
-    A.write("verification.txt",request)
+local function output(name) return A.trim(A.read(A.out.."/"..name) or "") end
+local function changed()
+    local code=call("commit-push")
+    assert(code==0 or code==2,"Cannot commit agent changes")
+    return code==0
 end
-if A.isfile(A.out.."/comment.md") then run("comment-pr",A.out.."/comment.md","discussion") end
-if A.isfile(A.out.."/issue-reply.md") then run("comment-pr",A.out.."/issue-reply.md","issue") end
+local function newer()
+    local code=call("newer-mention")
+    assert(code==0 or code==2,"Cannot check newer directives")
+    return code==0
+end
+local function post()
+    if output("answer.md")~="" then run("comment-pr",A.out.."/answer.md","issue") end
+    if output("comment.md")~="" then run("comment-pr",A.out.."/comment.md","auto") end
+end
+local function handoff(text)
+    A.write(A.out.."/comment.md",text)
+    run("comment-pr",A.out.."/comment.md","discussion")
+end
+local function head()
+    local sha,code=A.capture({"git","rev-parse","HEAD"})
+    assert(code==0 and #A.trim(sha)==40)
+    return A.trim(sha)
+end
+local function ensure()
+    run("ensure-pr")
+    mr=assert(output("pr.txt"):match("^%d+$"))
+end
+if newer() then
+    run("restore-tree")
+    idle()
+    return ack()
+end
+if mode=="review" or mode=="analyze" then
+    local verdict=output("verdict.txt")
+    local accept=mode=="analyze" and verdict=="accept"
+    local approve=mode=="review" and verdict=="approve"
+    assert(accept or approve or verdict=="talk" or verdict=="changes" or verdict=="rework","Missing verdict")
+    if accept then
+        run("release-files")
+        if changed() then
+            ensure()
+            handoff("@RuslanTheAlpaca проверь обновлённое описание релиза и текущий коммит.")
+            return ack()
+        end
+    else
+        run("restore-tree")
+    end
+    if output("open-pr.txt")=="yes" and not mr then ensure() end
+    if (approve or accept) and mr then
+        if not CI.checked(mr,head()) then
+            handoff("@PolinaTheAlpaca нужна успешная проверка текущей версии перед одобрением.")
+            return ack()
+        end
+        if newer() then return ack() end
+        run("approve-pr")
+        if accept then
+            local ready=call("mark-ready")
+            assert(ready==0 or ready==2,"Cannot mark ready")
+            if ready==0 then run("comment-pr",A.out.."/comment.md","accepted") end
+        end
+    else
+        post()
+    end
+    return ack()
+end
+if mode=="pipelines" then run("ci-files")
+elseif mode=="confirm" then run("polina-files")
+else run("drop-author-tests") end
+if mode~="pipelines" and call("git-dirty")==0 then
+    local function dictionary() return A.run({"oscript","./ci/os/internal/Classes/DictionariesMethods.os"}) end
+    local code=dictionary()
+    if code==111 then
+        A.write(A.out.."/mode.txt","translate-dict")
+        run("prepare-task","translate-dict")
+        session()
+        A.write(A.out.."/mode.txt",mode)
+        code=dictionary()
+    end
+    assert(code==0,"Dictionary validation failed")
+    if mode=="edit" then run("drop-author-tests") end
+end
+local committed=changed()
+if committed or output("open-pr.txt")=="yes" then ensure() end
+if mode=="pipelines" then
+    if committed and not newer() then run("mention-reviewer") end
+    post()
+    return ack()
+end
+local request=CI.request(mode,committed,output("comment.md"))
+A.write("verification.txt",request)
+if request=="none" then
+    post()
+    return ack()
+end
+if mode=="edit" then
+    local stale=call("rebuild-changed","--check")
+    assert(stale==0 or stale==3,"Cannot inspect add-ins")
+    if stale==0 then
+        run("rebuild-changed")
+        assert(A.run({"lua","src/addins/publish-addins.lua","addins-alpaca-"..A.issue()})==0,"Add-in publication failed")
+        run("overlay")
+    end
+end
+if not mr then
+    -- Explicit test-only requests also need an isolated target for generated data.
+    assert(A.run({"git","push","origin","HEAD:"..A.branch()})==0)
+end
+if output("comment.md")~="" and A.mentions_agent(output("comment.md")) then run("strip-mentions","quiet") end
+post()
+A.write("claim.json",A.json.encode({id=directive.id,attempt=tonumber(output("attempt.txt")),head=head(),
+    issue=A.issue(),mr=mr,agent=agent.id,began=output("began.txt"),source=dofile(A.lib.."/verification.lua")(A).source()}))

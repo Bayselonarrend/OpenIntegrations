@@ -18,6 +18,13 @@ G.notes=function()return {node} end
 G.list=function()return {} end
 local T=dofile(A.lib.."/targets.lua")(A)
 local original=node.body
+node.body="SourceCraft · **bayselonarrend** · 2026-12-19T13:00:00.123Z\n\n"..original.."\n\n<!-- opi-sync:"..string.rep("a",32).." -->"
+check(T.tail(144,0)[1].login=="bayselonarrend")
+check(not M.task(T.tail(144,0)[1],now))
+node.user={id=9,username="SourceCraftUser"}
+check(#T.tail(144,0)==0)
+node.user=owner
+node.body=original
 local function imported(name,text,at)
     node.body="[GitHub](https://github.com/Bayselonarrend/OpenIntegrations/issues/140#issuecomment-123) · **"
         ..name.."** · "..(at or "2026-12-18T13:00:00Z").."\n\n"..text.."\n\n<!-- opi-sync:"..string.rep("a",32).." -->"
