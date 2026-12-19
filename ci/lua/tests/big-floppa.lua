@@ -37,7 +37,7 @@ local function expect(job, cmd, opts)
     return has
 end
 expect("Prepare","sync-addins.bat")
-expect("Prepare","publish-addins.lua",{REBUILD_ADDINS="true"})
+expect("RebuildAddins","publish-addins.lua",{REBUILD_ADDINS="true"})
 expect("Versioning","MainProcessingScript.os",{OPI_PROCESS_STEP="Versioning"})
 expect("Commit","HEAD:refs/heads/alpaca/71",{BRANCH="alpaca/71"})
 expect("OpiCliCheck","CLIOutputInspector.os")

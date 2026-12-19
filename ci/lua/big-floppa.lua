@@ -102,7 +102,7 @@ step("Checkout "..branch,function()
     run("git","fetch","--no-tags","--depth=1","origin","+"..ref..":refs/remotes/origin/"..branch)
     -- Pin main to the reviewed pipeline revision even when another push arrives.
     local target=branch=="main" and env("CI_COMMIT_SHA") or "origin/"..branch
-    if mode=="build" and job~="Prepare" then
+    if mode=="build" and job~="Prepare" and job~="RebuildAddins" then
         target=env("OPI_REVISION")
         assert(#target==40 and target:match("^%x+$"),"Missing generated revision")
         run("git","fetch","--depth=1","origin",target)
@@ -143,23 +143,25 @@ if mode=="tests" then
     return
 end
 if mode=="package" then assert(not upload and not rebuild and branch=="main") end
-if job=="Prepare" then
-    if rebuild then
-        step("Rebuild add-ins",function()
-            assert(O.windows,"Windows toolchain required for release.bat")
-            sync()
-            local names="crypto ftp grpc http_server ldap lua mongodb mssql mysql postgres rar rcon sevenz sqlite ssh tar tcp_client tcp_server ws_client ws_server zeromq"
-            for name in names:gmatch("%S+") do
-                print("Building "..name)
-                local command="cd /d src\\addins\\"..name.." && call release.bat"
-                if O.exec(command)~=0 then
-                    O.sleep(10)
-                    assert(O.exec(command)==0,"Rebuild failed: "..name)
-                end
+if job=="RebuildAddins" then
+    assert(rebuild and mode=="build")
+    step("Rebuild add-ins",function()
+        assert(O.windows,"Windows toolchain required for release.bat")
+        sync()
+        local names="crypto ftp grpc http_server ldap lua mongodb mssql mysql postgres rar rcon sevenz sqlite ssh tar tcp_client tcp_server ws_client ws_server zeromq"
+        for name in names:gmatch("%S+") do
+            print("Building "..name)
+            local command="cd /d src\\addins\\"..name.." && call release.bat"
+            if O.exec(command)~=0 then
+                O.sleep(10)
+                assert(O.exec(command)==0,"Rebuild failed: "..name)
             end
-            run("lua","src/addins/publish-addins.lua",addins)
-        end)
-    end
+        end
+        run("lua","src/addins/publish-addins.lua",addins)
+    end)
+    return
+end
+if job=="Prepare" then
     step("Sync add-ins",sync)
     overlay(env("CI_COMMIT_SHA"))
     O.write(marker,env("CI_PIPELINE_ID"))

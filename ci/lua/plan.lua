@@ -58,6 +58,7 @@ elseif mode=="tests" then
     end
 elseif mode=="build" or mode=="package" then
     if mode=="build" then
+        if O.env("REBUILD_ADDINS")=="true" then add("RebuildAddins",".pre","job") end
         add("Prepare","prepare","shared",'  variables: { GIT_CHECKOUT: "true" }')
         local previous = "Prepare"
         local seen = {}
