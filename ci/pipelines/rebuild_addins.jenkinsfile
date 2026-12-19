@@ -152,19 +152,19 @@ pipeline {
                     // The junction keeps release.bat, cargo and Docker on one short root.
                     bat '''
 @echo off
-if not exist C:\\j mkdir C:\\j
-if exist C:\\j\\RebuildAddins rmdir C:\\j\\RebuildAddins
-mklink /J C:\\j\\RebuildAddins "%WORKSPACE%" || exit /b 1
+if not exist C:\\Temp\\j mkdir C:\\Temp\\j
+if exist C:\\Temp\\j\\RebuildAddins rmdir C:\\Temp\\j\\RebuildAddins
+mklink /J C:\\Temp\\j\\RebuildAddins "%WORKSPACE%" || exit /b 1
 '''
                     for (name in selectedAddins()) {
                         echo "Rebuilding ${name}"
-                        def code = bat(script: "pushd C:\\j\\RebuildAddins\\src\\addins\\${name} && call release.bat", returnStatus: true)
+                        def code = bat(script: "pushd C:\\Temp\\j\\RebuildAddins\\src\\addins\\${name} && call release.bat", returnStatus: true)
                         if (code != 0) {
                             // copy sometimes returns "Access is denied" while a new DLL
                             // is still unreadable. One pause and a second pass.
                             echo "Retrying ${name}"
                             sleep 10
-                            code = bat(script: "pushd C:\\j\\RebuildAddins\\src\\addins\\${name} && call release.bat", returnStatus: true)
+                            code = bat(script: "pushd C:\\Temp\\j\\RebuildAddins\\src\\addins\\${name} && call release.bat", returnStatus: true)
                         }
                         if (code != 0) {
                             error "release.bat failed for ${name}: ${code}"

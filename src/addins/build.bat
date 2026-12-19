@@ -18,7 +18,13 @@ if errorlevel 1 goto :error
 for %%I in ("%CD%") do set "ADDIN_FOLDER=%%~nxI"
 
 :: Один target/ для host и Docker (иначе Cursor sandbox CARGO_TARGET_DIR разъезжается с volume)
-if not defined CARGO_TARGET_DIR set "CARGO_TARGET_DIR=%CD%\target"
+if defined OPI_ADDIN_CACHE (
+    if not exist "%OPI_ADDIN_CACHE%\%ADDIN_FOLDER%" mkdir "%OPI_ADDIN_CACHE%\%ADDIN_FOLDER%"
+    set "CARGO_TARGET_DIR=%OPI_ADDIN_CACHE%\%ADDIN_FOLDER%"
+) else if not defined CARGO_TARGET_DIR (
+    set "CARGO_TARGET_DIR=%CD%\target"
+)
+if not exist "%CARGO_TARGET_DIR%" mkdir "%CARGO_TARGET_DIR%"
 
 :: Создать папку для артефактов
 set "OUTPUT_DIR=artifacts"
@@ -55,16 +61,16 @@ set "SO_LIN64=AddIn_%FILE_PREFIX%_x64_linux.so"
 set "SO_LIN86=AddIn_%FILE_PREFIX%_x86_linux.so"
 
 :: Копирование файлов .dll и .so
-copy /y "target\x86_64-pc-windows-msvc\release\%CARGO_NAME%.dll" "%OUTPUT_DIR%\%DLL_WIN64%"
+copy /y "%CARGO_TARGET_DIR%\x86_64-pc-windows-msvc\release\%CARGO_NAME%.dll" "%OUTPUT_DIR%\%DLL_WIN64%"
 if errorlevel 1 goto :error
 
-copy /y "target\i686-pc-windows-msvc\release\%CARGO_NAME%.dll" "%OUTPUT_DIR%\%DLL_WIN86%"
+copy /y "%CARGO_TARGET_DIR%\i686-pc-windows-msvc\release\%CARGO_NAME%.dll" "%OUTPUT_DIR%\%DLL_WIN86%"
 if errorlevel 1 goto :error
 
-copy /y "target\x86_64-unknown-linux-gnu\release\lib%CARGO_NAME%.so" "%OUTPUT_DIR%\%SO_LIN64%"
+copy /y "%CARGO_TARGET_DIR%\x86_64-unknown-linux-gnu\release\lib%CARGO_NAME%.so" "%OUTPUT_DIR%\%SO_LIN64%"
 if errorlevel 1 goto :error
 
-copy /y "target\i686-unknown-linux-gnu\release\lib%CARGO_NAME%.so" "%OUTPUT_DIR%\%SO_LIN86%"
+copy /y "%CARGO_TARGET_DIR%\i686-unknown-linux-gnu\release\lib%CARGO_NAME%.so" "%OUTPUT_DIR%\%SO_LIN86%"
 if errorlevel 1 goto :error
 
 (
@@ -136,6 +142,9 @@ exit /b %ERRORLEVEL%
 :docker_env_args
 set "DOCKER_ENV_ARGS="
 if defined CARGO_FEATURE_ZLIB_NG_COMPAT set "DOCKER_ENV_ARGS=-e CARGO_FEATURE_ZLIB_NG_COMPAT=%CARGO_FEATURE_ZLIB_NG_COMPAT%"
+if /i not "%CARGO_TARGET_DIR%"=="%CD%\target" (
+    set "DOCKER_ENV_ARGS=%DOCKER_ENV_ARGS% -v %CARGO_TARGET_DIR%:/cargo-target -e CARGO_TARGET_DIR=/cargo-target"
+)
 exit /b 0
 
 :docker_zigbuild_x64

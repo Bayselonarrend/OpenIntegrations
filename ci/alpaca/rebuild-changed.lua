@@ -85,8 +85,8 @@ if not A.windows then A.die("Add-in release.bat runs on Windows") end
 -- vendored OpenSSL tree in ssh longer than MAX_PATH, and Configure reports
 -- those sources as missing. release.bat, cargo and Docker all use this root.
 local function short_root()
-    local link = "C:\\j\\alpaca-addins"
-    A.mkdirs("C:\\j")
+    local link = "C:\\Temp\\j\\alpaca-addins"
+    A.mkdirs("C:\\Temp\\j")
     A.exec("rmdir " .. A.quote(link) .. " >nul 2>&1")
     local code = A.exec("mklink /J " .. A.quote(link) .. " " .. A.quote(A.cwd()))
     if code ~= 0 then A.die("short path for release.bat was not created") end

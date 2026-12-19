@@ -28,8 +28,8 @@ local function component_name(value)
 end
 
 local function short_root(repo)
-    local link = "C:\\j\\alpaca-addins"
-    A.mkdirs("C:\\j")
+    local link = "C:\\Temp\\j\\alpaca-addins"
+    A.mkdirs("C:\\Temp\\j")
     A.exec("rmdir " .. A.quote(link) .. " >nul 2>&1")
     local code = A.exec("mklink /J " .. A.quote(link) .. " " .. A.quote(repo))
     if code ~= 0 then return nil end
