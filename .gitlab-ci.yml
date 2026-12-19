@@ -1,7 +1,7 @@
 spec:
   inputs:
     mode:
-      options: [check, build]
+      options: [check, build, package]
       default: check
       description: "check — проверка без публикации. build — сборка с записью сгенерированных файлов в Git."
     branch:

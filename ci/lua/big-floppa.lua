@@ -11,7 +11,7 @@ local branch, addins = env("BRANCH"), env("ADDINS_BRANCH")
 local mode = env("OPI_MODE")
 assert(env("GITLAB_CI")=="true" and env("CI_COMMIT_REF_PROTECTED")=="true"
     and env("CI_COMMIT_BRANCH")=="main" and env("CI_JOB_NAME")=="BigFloppa", "Expected protected BigFloppa job")
-assert(mode=="check" or mode=="build", "Invalid mode")
+assert(mode=="check" or mode=="build" or mode=="package", "Invalid mode")
 assert(branch:match("^[%w_][%w_./%-]*$") and not branch:find("..",1,true), "Invalid branch")
 assert(addins=="addins" or addins:match("^addins%-alpaca%-%d+$"), "Invalid add-ins branch")
 assert(branch:lower()~=addins and not branch:lower():match("^addins%-?"), "Expected a code branch")
@@ -85,6 +85,10 @@ if mode=="check" then
     return
 end
 
+if mode=="package" then
+    assert(not upload and not rebuild and branch=="main")
+    step("Sync add-ins",sync)
+else
 if rebuild then
     step("Rebuild add-ins",function()
         assert(O.windows,"Windows toolchain required for release.bat")
@@ -124,6 +128,7 @@ end)
 step("OpiCliCheck",function() oscript("internal/Classes/CLIOutputInspector") end)
 if not skip then
     step("OpiBaseUpdate",function() oscript("internal/Classes/IBUpdater") end)
+end
 end
 if not light then
     step("OpiRelease",function()
