@@ -22,6 +22,7 @@ end
 for _,agent in ipairs(A.agents()) do
     local id=agent.id
     local yaml=render(id)
+    assert(yaml:find("on_new_commit: none",1,true))
     assert(yaml:find("Alpaca_"..id..":") and not yaml:find("Idle:"))
     assert(select(2,yaml:gsub("Alpaca_%a+:",""))==1)
     if id=="polina" or id=="vitaly" then assert(yaml:find("Build_"..id..":") and yaml:find("Finish_"..id..":") and yaml:find("[lua ci/alpaca/gitlab-finish.lua]",1,true)) end

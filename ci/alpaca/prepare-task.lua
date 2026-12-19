@@ -214,7 +214,7 @@ if mode ~= "translate-dict" and directive.body and not usedBodies[directive.body
 end
 local threads_bytes = sb_bytes()
 local V = dofile(A.lib .. "/verification.lua")(A)
-local verification = V.context(issueObj, history)
+local verification = V.context(issueObj, history, directive)
 if mode == "edit" or mode == "confirm" then
     A.atomic(A.out .. "/verification.txt", verification.platform .. " " .. V.before_review(verification))
 end

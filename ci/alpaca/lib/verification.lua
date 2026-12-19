@@ -12,8 +12,9 @@ return function(A)
         if code == 0 then return A.trim(hash) end
     end
 
-    function V.context(issue, history)
+    function V.context(issue, history, directive)
         local platform, handoff = "none", nil
+        if directive and A.ieq(directive.login,"bayselonarrend") then platform=detect(directive.body) or platform end
         if issue and issue.author and A.ieq(issue.author.login,"bayselonarrend") then
             platform = detect((issue.title or "") .. "\n" .. (issue.body or "")) or platform
         end

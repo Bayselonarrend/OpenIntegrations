@@ -10,7 +10,7 @@ if verify then
     assert(issue:match("^[1-9]%d*$"))
     local request=O.trim(assert(O.read("verification.txt")))
     if request=="none" then
-        O.write("pipeline.yml","Idle: { tags: [opi-windows], script: [echo Idle] }\n")
+        O.write("pipeline.yml","workflow: { auto_cancel: { on_new_commit: none } }\nIdle: { tags: [opi-windows], script: [echo Idle] }\n")
         return
     end
     local platform,lib=request:match("^(%w+) ([%w_]+)$")
@@ -21,7 +21,10 @@ if verify then
         TEST_SUITE=platform,TEST_LANGUAGE="ru",TEST_LIBRARY=lib,OPI_MODE="build",
         GIT_DEPTH="1",GIT_CONFIG_GLOBAL="NUL",GIT_CONFIG_NOSYSTEM="1"}
 end
-local yaml = {[[stages: [prepare, process, commit, verify, package, docs, test_setup, core, tests, core_en, tests_en, server_ru_core, server_ru, server_en_core, server_en, save, finish]
+local yaml = {[[workflow:
+  auto_cancel:
+    on_new_commit: none
+stages: [prepare, process, commit, verify, package, docs, test_setup, core, tests, core_en, tests_en, server_ru_core, server_ru, server_en_core, server_en, save, finish]
 .bridge:
   stage: package
 default:
@@ -47,7 +50,7 @@ local function add(name, stage, base, options)
 end
 local function testJobs(libs,prefix)
     -- The parent trigger leases the stand, including this checkout, until SaveTestData.
-    add("PrepareTests","test_setup","job",[[  variables:
+    add("PrepareTests","test_setup","job",(verify and "  dependencies: [Commit]\n" or "")..[[  variables:
     GIT_CLONE_PATH: "$CI_BUILDS_DIR/opi-tests"
     GIT_STRATEGY: fetch
     FF_ENABLE_JOB_CLEANUP: "false"
