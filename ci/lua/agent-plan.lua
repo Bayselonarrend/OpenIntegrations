@@ -48,25 +48,6 @@ return function(O,add,check)
   artifacts:
     paths: [pipeline.yml]
     expire_in: 1 day]],id,issue,id))
-                add("Build_"..id,"package","bridge",string.format([[  needs: [%s]
-  resource_group: opi-windows-stand
-  trigger:
-    include:
-      - artifact: pipeline.yml
-        job: %s
-    strategy: mirror]],name,name))
-                add("Finish_"..id,"finish","job",string.format([[  when: always
-  environment: { name: alpaca-%s, action: verify }
-  dependencies: [Alpaca_%s]
-  variables:
-    ALPACA_AGENT: "%s"
-    ALPACA_ISSUE: "%s"
-    ALPACA_BRANCH: "alpaca/%s"
-    JOB_NAME: "%s"
-    BUILD_NUMBER: "$CI_JOB_ID"
-    GIT_STRATEGY: clone
-  script: [lua ci/alpaca/gitlab-finish.lua]
-]],id,id,id,issue,issue,job))
             end
             count=count+1
         end

@@ -7,6 +7,7 @@ local pipeline=A.env("CI_PIPELINE_ID")
 assert(A.env("CI_COMMIT_BRANCH")=="main" and A.env("CI_COMMIT_REF_PROTECTED")=="true")
 assert((agent=="vitaly" or agent=="polina") and A.env("CI_ENVIRONMENT_NAME")=="alpaca-"..agent)
 assert(A.env("CI_JOB_NAME")=="Finish_"..agent and pipeline:match("^%d+$"))
+assert(A.env("CI_PIPELINE_SOURCE")=="pipeline")
 local request=A.trim(A.read("verification.txt") or "")
 if request=="" or request=="none" then return end
 local claim=A.decode(assert(A.read("claim.json")),"claim")

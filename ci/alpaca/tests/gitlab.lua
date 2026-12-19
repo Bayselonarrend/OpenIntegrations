@@ -2,7 +2,7 @@
 local A=dofile("ci/alpaca/lib/alpaca.lua")
 local files={}
 local env={CI_PIPELINE_ID="30",CI_JOB_NAME="Finish_polina",CI_COMMIT_BRANCH="main",
-    CI_COMMIT_REF_PROTECTED="true",ALPACA_AGENT="polina",ALPACA_ISSUE="65",CI_ENVIRONMENT_NAME="alpaca-polina"}
+    CI_COMMIT_REF_PROTECTED="true",CI_PIPELINE_SOURCE="pipeline",ALPACA_AGENT="polina",ALPACA_ISSUE="65",CI_ENVIRONMENT_NAME="alpaca-polina"}
 A.env=function(k) return env[k] or "" end
 A.read=function(path) return files[path] end
 A.capture=function() return "",1 end

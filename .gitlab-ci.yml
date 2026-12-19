@@ -148,6 +148,99 @@ AlpacaWrite:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "pipeline" && $OPI_MODE == "agent" && ($SELECTED_AGENT == "vitaly" || $SELECTED_AGENT == "polina")'
 
+# Verification is a child of the agent pipeline, not a grandchild of AlpacaWatch.
+.collect:
+  stage: run
+  tags: [opi-windows]
+  needs: [AlpacaWrite]
+  variables:
+    GIT_STRATEGY: clone
+    GIT_CLONE_PATH: "$CI_BUILDS_DIR/opi-collect"
+  artifacts:
+    paths: [pipeline.yml, verification.txt, claim.json]
+    expire_in: 1 day
+  script: [lua ci/alpaca/collect-verify.lua]
+
+Collect_vitaly:
+  extends: .collect
+  variables:
+    GIT_STRATEGY: clone
+    GIT_CLONE_PATH: "$CI_BUILDS_DIR/opi-collect"
+    VERIFY_AGENT: vitaly
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "pipeline" && $OPI_MODE == "agent" && $SELECTED_AGENT == "vitaly"'
+
+Collect_polina:
+  extends: .collect
+  variables:
+    GIT_STRATEGY: clone
+    GIT_CLONE_PATH: "$CI_BUILDS_DIR/opi-collect"
+    VERIFY_AGENT: polina
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "pipeline" && $OPI_MODE == "agent" && $SELECTED_AGENT == "polina"'
+
+.agent_build:
+  stage: run
+  resource_group: opi-windows-stand
+  trigger:
+    include:
+      - artifact: pipeline.yml
+        job: Collect_vitaly
+    strategy: mirror
+
+Build_vitaly:
+  extends: .agent_build
+  needs: [Collect_vitaly]
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "pipeline" && $OPI_MODE == "agent" && $SELECTED_AGENT == "vitaly"'
+
+Build_polina:
+  extends: .agent_build
+  needs: [Collect_polina]
+  trigger:
+    include:
+      - artifact: pipeline.yml
+        job: Collect_polina
+    strategy: mirror
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "pipeline" && $OPI_MODE == "agent" && $SELECTED_AGENT == "polina"'
+
+.agent_finish:
+  stage: run
+  tags: [opi-windows]
+  when: always
+  variables:
+    GIT_STRATEGY: clone
+    GIT_CLONE_PATH: "$CI_BUILDS_DIR/opi-finish"
+    BUILD_NUMBER: "$CI_JOB_ID"
+  script: [lua ci/alpaca/gitlab-finish.lua]
+
+Finish_vitaly:
+  extends: .agent_finish
+  needs: [Collect_vitaly, Build_vitaly]
+  environment: { name: alpaca-vitaly, action: verify }
+  dependencies: [Collect_vitaly]
+  variables:
+    ALPACA_AGENT: vitaly
+    ALPACA_ISSUE: "$CHECK_ISSUE"
+    ALPACA_BRANCH: "alpaca/$CHECK_ISSUE"
+    JOB_NAME: Alpaca/Vitaly/AlpacaWork
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "pipeline" && $OPI_MODE == "agent" && $SELECTED_AGENT == "vitaly"'
+
+Finish_polina:
+  extends: .agent_finish
+  needs: [Collect_polina, Build_polina]
+  environment: { name: alpaca-polina, action: verify }
+  dependencies: [Collect_polina]
+  variables:
+    ALPACA_AGENT: polina
+    ALPACA_ISSUE: "$CHECK_ISSUE"
+    ALPACA_BRANCH: "alpaca/$CHECK_ISSUE"
+    JOB_NAME: Alpaca/Polina/AlpacaTest
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "pipeline" && $OPI_MODE == "agent" && $SELECTED_AGENT == "polina"'
+
 # Publish waits for an explicit confirmation so a public release cannot start by accident.
 # Build and package with upload_artifacts run without this gate: agents need an unattended BigFloppa.
 ConfirmRelease:
