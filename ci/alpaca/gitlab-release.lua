@@ -68,7 +68,7 @@ local function downstream(inputs)
         elseif input.mode=="build" or input.mode=="package" then
             local found
             for _,bridge in ipairs(G.list(path.."/bridges")) do
-                if bridge.name=="BigFloppa" then
+                if (bridge.name=="BigFloppa" or bridge.name==input.mode) and bridge.downstream_pipeline then
                     for _,job in ipairs(G.list("/pipelines/"..bridge.downstream_pipeline.id.."/jobs")) do
                         if job.name=="OpiRelease" and job.status=="success" then found=job.id end
                     end

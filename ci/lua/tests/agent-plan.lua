@@ -33,4 +33,42 @@ assert(not pcall(render,"polina","i65_123"))
 assert(not pcall(render,"all"))
 assert(not pcall(render,"unknown"))
 assert(select(2,render("all","",true):gsub("Alpaca_%a+:",""))==5)
-print("Agent plan checks passed")
+-- Exercise dispatch without calling GitLab or reading a real token.
+local function scan(trigger,status)
+    local env={OPI_MODE="agents",CI_JOB_NAME="AlpacaWatch",CI_COMMIT_BRANCH="main",
+        CI_COMMIT_REF_PROTECTED="true",CI_PROJECT_ID="1",CI_JOB_TOKEN="test-secret",CI_API_V4_URL="local"}
+    local calls=0
+    local function mock(path)
+        if path=="ci/alpaca/lib/gitlab.lua" then
+            return function() return {api=function()
+                return {{name="Alpaca · nikita · #65 · agent",status=status,id=999}}
+            end} end
+        end
+        if path~="ci/lib/os.lua" then return real(path) end
+        return setmetatable({
+            env=function(k) return env[k] or "" end,
+            run=function(args) assert(args[2]=="ci/alpaca/watch.lua");return 0 end,
+            isfile=function(path) return trigger and path:find("trigger-nikita",1,true) end,
+            read=function() return trigger end,
+            capture=function(args)
+                local line=table.concat(args," ")
+                assert(not line:find("test-secret",1,true))
+                for _,key in ipairs({"mode]=agent","agent]=nikita","issue]=65","maintenance_note]=i65_123"}) do
+                    assert(line:find(key,1,true))
+                end
+                calls=calls+1
+                return '{"id":123}',0
+            end
+        },{__index=O})
+    end
+    local script=assert(loadfile("ci/lua/dispatch.lua"))
+    setfenv(script,setmetatable({dofile=mock,print=function() end},{__index=_G}))
+    script()
+    return calls
+end
+local trigger="issue=65\nreason=maintenance\ncomment=i65_123"
+assert(scan(nil)==0)
+assert(scan(trigger,"waiting_for_resource")==0)
+assert(scan(trigger,"success")==1)
+assert(not pcall(scan,trigger:gsub("i65","i66"),"success"))
+print("Agent plan and dispatch checks passed")
