@@ -249,12 +249,22 @@ Function PrepareValueForJSONJanx(Val Data, ArrayOfBinary, Offset)
         And ((DataType   = Type("Structure") And Data.Property("BYTES"))
         Or (DataType     = Type("Map") And Data.Get("BYTES") <> Undefined)) Then
 
-        BinaryData            = Data["BYTES"];
+        BinaryData = Data["BYTES"];
+
         If TypeOf(BinaryData) = Type("String") Then
-            BinaryData        = GetBinaryDataFromBase64String(BinaryData);
+
+            If StrStartWith(BinaryData, "BASE64:") Then
+                BinaryData = GetBinaryDataFromBase64String(Mid(BinaryData, 8));
+            Else
+                BinaryData = GetBinaryDataFromBase64String(BinaryData);
+            EndIf;
+
         EndIf;
 
-        Return CreateBinaryMarkerJanx(BinaryData, ArrayOfBinary, Offset);
+        Result = New(DataType);
+        Result.Insert("BYTES", PrepareValueForJSONJanx(BinaryData, ArrayOfBinary, Offset));
+
+        Return Result;
     EndIf;
 
     If DataType = Type("Structure") Or DataType = Type("Map") Then

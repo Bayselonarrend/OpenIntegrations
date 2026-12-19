@@ -92,15 +92,21 @@ EndFunction
 Procedure CheckIBToLastBuildCompliance() Export
 
     BuildSum = OPI_Tools.GetLastBuildHashSum();
-    Branch   = OPI_BuildHash.GetBranch();
+    File     = New File("./service/last_build_hash.txt");
 
-    URL = StrTemplate("https://raw.githubusercontent.com/Bayselonarrend/OpenIntegrations/refs/heads/%1/service/last_build_hash.txt", Branch);
+    If File.Exists() Then
+        LastSum = TrimAll(GetStringFromBinaryData(New BinaryData(File.FullName)));
+    Else
+        Branch  = OPI_BuildHash.GetBranch();
 
-    LastSum = OPI_HTTPRequests
-        .NewRequest()
-        .Initialize(URL)
-        .ProcessRequest("GET")
-        .ReturnResponseAsString(False, True);
+        URL = StrTemplate("https://raw.githubusercontent.com/Bayselonarrend/OpenIntegrations/refs/heads/%1/service/last_build_hash.txt", Branch);
+
+        LastSum = OPI_HTTPRequests
+            .NewRequest()
+            .Initialize(URL)
+            .ProcessRequest("GET")
+            .ReturnResponseAsString(False, True);
+    EndIf;
 
     OPI_TestDataRetrieval.Process(BuildSum, "Core", "CheckIBToLastBuildCompliance", , LastSum);
 

@@ -73,9 +73,12 @@
 Function ExecuteTestCLI(Val Library, Val Method, Val Options, Val Record = True) Export
 
     If OPI_Tools.IsWindows() Then
-        Oint = """C:\Program Files (x86)\OInt\bin\oint.bat""";
+        Oint          = """C:\Program Files (x86)\OInt\bin\oint.bat""";
+        // !OInt If ValueIsFilled(GetEnvironmentVariable("OINT_TESTS_CLI_PATH")) Then
+        // !OInt Oint = """" + GetEnvironmentVariable("OINT_TESTS_CLI_PATH") + """";
+        // !OInt EndIf;
     Else
-        Oint = "oint";
+        Oint          = "oint";
     EndIf;
 
     ResultFile = GetTempFileName();

@@ -92,12 +92,12 @@
 Процедура ПроверитьСоответствиеИБПоследнейСборке() Экспорт
 
     СуммаСборки = OPI_Инструменты.ПолучитьХешСуммуПоследнейСборки();
-    Файл = Новый Файл("./service/last_build_hash.txt");
+    Файл        = Новый Файл("./service/last_build_hash.txt");
 
     Если Файл.Существует() Тогда
         СуммаПоследний = СокрЛП(ПолучитьСтрокуИзДвоичныхДанных(Новый ДвоичныеДанные(Файл.ПолноеИмя)));
     Иначе
-        Ветка = OPI_BuildHash.GetBranch();
+        Ветка          = OPI_BuildHash.GetBranch();
 
         URL = СтрШаблон("https://raw.githubusercontent.com/Bayselonarrend/OpenIntegrations/refs/heads/%1/service/last_build_hash.txt", Ветка);
 
