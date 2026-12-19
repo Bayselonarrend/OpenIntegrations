@@ -1,7 +1,7 @@
 -- Exercise the build plan without touching Git, the stand or external APIs.
 local function simulate(options, failure)
     local vars={GITLAB_CI="true",CI_COMMIT_REF_PROTECTED="true",CI_COMMIT_BRANCH="main",
-        CI_JOB_NAME="BigFloppa",CI_COMMIT_SHA="abc",CI_JOB_ID="7",CI_PROJECT_DIR="workspace",
+        CI_JOB_NAME="Prepare",CI_PIPELINE_SOURCE="parent_pipeline",CI_PIPELINE_ID="42",OPI_PROCESS_STEP="",OPI_REVISION=string.rep("a",40),CI_COMMIT_SHA="abc",CI_JOB_ID="7",CI_PROJECT_DIR="workspace",
         BRANCH="main",ADDINS_BRANCH="addins",GPGKEY="test",OPI_MODE="build",
         UPLOAD_ARTIFACTS="false",SKIP_DB_UPDATE="false",ALPACA_LIGHT="false",REBUILD_ADDINS="false"}
     for k,v in pairs(options) do vars[k]=v end
@@ -12,8 +12,9 @@ local function simulate(options, failure)
         return failure and line:find(failure,1,true) and 1 or 0
     end
     local function noop() end
-    local O={windows=true,isfile=function() return true end,env=function(k) return vars[k] end,exec=command,write=noop,mkdirs=noop,
-        read=function() return '{"primary":{"value":{"version":{"value":"2.4.0"}}}}' end,
+    local O={windows=true,trim=function(s) return s end,isfile=function() return true end,env=function(k) return vars[k] end,exec=command,write=noop,mkdirs=noop,
+        capture=function() return string.rep("a",40),0 end,
+        read=function(path) if path==".git/opi-pipeline" then return "42" end return '{"primary":{"value":{"version":{"value":"2.4.0"}}}}' end,
         run=function(args) return command(table.concat(args," ")) end}
     local job=assert(loadfile("ci/lua/big-floppa.lua"))
     setfenv(job,setmetatable({
@@ -26,21 +27,29 @@ local function simulate(options, failure)
     return ok,function(s) return log:find(s,1,true) end,err
 end
 
-local ok,has,err=simulate({})
-assert(ok,err)
-assert(has("MainProcessingScript.os")<has("git push origin HEAD:refs/heads/main"))
-assert(has("CLIOutputInspector.os")<has("IBUpdater.os"))
-assert(has("ReleaseFactory.os 0")<has("DocsDeployScript.os test ru"))
-assert(has("DocsDeployScript.os test en"))
-ok,has=simulate({BRANCH="alpaca/71",ALPACA_LIGHT="true",SKIP_DB_UPDATE="true"})
-assert(ok and has("HEAD:refs/heads/alpaca/71") and has("CLIOutputInspector.os"))
-assert(not has("ReleaseFactory") and not has("DocsDeploy") and not has("IBUpdater"))
-ok,has=simulate({REBUILD_ADDINS="true",UPLOAD_ARTIFACTS="true"})
-assert(ok and has("publish-addins.lua")<has("MainProcessingScript") and has("ReleaseFactory.os 1"))
-ok,has=simulate({OPI_MODE="check",REBUILD_ADDINS="true",UPLOAD_ARTIFACTS="true"})
-assert(ok and not has("git push") and not has("release.bat") and not has("oscript ./ci/os/"))
-ok,has=simulate({},"MainProcessingScript")
-assert(not ok and not has("git push") and not has("IBUpdater"))
+local function expect(job, cmd, opts)
+    opts=opts or {}
+    opts.CI_JOB_NAME=job
+    local ok,has,err=simulate(opts)
+    assert(ok,err)
+    assert(has(cmd),cmd)
+    assert(job=="Commit" or not has("git push"))
+    return has
+end
+expect("Prepare","sync-addins.bat")
+expect("Prepare","publish-addins.lua",{REBUILD_ADDINS="true"})
+expect("Versioning","MainProcessingScript.os",{OPI_PROCESS_STEP="Versioning"})
+expect("Commit","HEAD:refs/heads/alpaca/71",{BRANCH="alpaca/71"})
+expect("OpiCliCheck","CLIOutputInspector.os")
+expect("OpiBaseUpdate","IBUpdater.os")
+expect("OpiRelease","ReleaseFactory.os 0",{OPI_MODE="package"})
+expect("OpiRelease","ReleaseFactory.os 1",{UPLOAD_ARTIFACTS="true"})
+expect("Docs_en","DocsDeployScript.os test en")
+local has=expect("Check","-check",{OPI_MODE="check",REBUILD_ADDINS="true"})
+assert(not has("release.bat") and not has("oscript ./ci/os/"))
+assert(not simulate({CI_JOB_NAME="Commit",CI_PIPELINE_ID="43"}))
+assert(not simulate({CI_JOB_NAME="OpiRelease",OPI_REVISION=""}))
+assert(not simulate({CI_JOB_NAME="Versioning",OPI_PROCESS_STEP="Versioning"},"MainProcessingScript"))
 assert(not simulate({BRANCH="alpaca/12",UPLOAD_ARTIFACTS="true"}))
 assert(not simulate({BRANCH="../main"}))
 assert(not simulate({ADDINS_BRANCH="addins & exit"}))

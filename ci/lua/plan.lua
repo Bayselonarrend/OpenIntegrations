@@ -1,0 +1,56 @@
+-- The trigger owns the stand for the entire child pipeline, including gaps between jobs.
+local O = dofile("ci/lib/os.lua")
+local mode = O.env("OPI_MODE")
+local yaml = {[[stages: [prepare, process, commit, verify, package, docs]
+default:
+  tags: [opi-windows]
+  timeout: 3h
+  after_script:
+    - lua -e "os.remove('data.sqlite')"
+.job:
+  environment: { name: bigfloppa, action: verify }
+  script: [lua ci/lua/big-floppa.lua]
+  variables:
+    FF_ENABLE_JOB_CLEANUP: "true"
+.shared:
+  extends: .job
+  variables:
+    GIT_CLONE_PATH: "$CI_BUILDS_DIR/opi-main"
+    GIT_STRATEGY: fetch
+    GIT_CHECKOUT: "false"
+    FF_ENABLE_JOB_CLEANUP: "false"
+]]}
+local function add(name, stage, base, options)
+    yaml[#yaml+1] = name..":\n  stage: "..stage.."\n  extends: ."..base.."\n"..(options or "")
+end
+if mode=="check" then
+    add("Check","prepare","job")
+elseif mode=="build" or mode=="package" then
+    if mode=="build" then
+        add("Prepare","prepare","shared",'  variables: { GIT_CHECKOUT: "true" }')
+        local previous = "Prepare"
+        local seen = {}
+        for name in O.read("ci/os/MainProcessingScript.os"):gmatch('Или Шаг = "([%w_]+)"') do
+            assert(not seen[name], name)
+            seen[name] = true
+            add(name,"process","shared","  needs: ["..previous.."]\n  variables: { OPI_PROCESS_STEP: "..name.." }")
+            previous = name
+        end
+        assert(seen.Dependencies and seen.JenkinsTestsMethods and seen.SbslGenerator)
+        add("Commit","commit","shared",[[  artifacts:
+    reports: { dotenv: generated.env }
+    expire_in: 1 day]])
+        add("OpiCliCheck","verify","job")
+        if O.env("SKIP_DB_UPDATE")~="true" then add("OpiBaseUpdate","verify","job") end
+    end
+    if mode=="package" or not (O.env("ALPACA_LIGHT")=="true" and O.env("BRANCH"):match("^alpaca/%d+$")) then
+        add("OpiRelease","package","job",[[  artifacts:
+    expire_in: 7 days
+    paths: [big-floppa-out/]
+]])
+        for _,lang in ipairs({"ru","en"}) do
+            add("Docs_"..lang,"docs","job", "  dependencies: "..(mode=="build" and "[Commit]" or "[]"))
+        end
+    end
+else error("Unknown mode") end
+O.write("pipeline.yml",table.concat(yaml,"\n").."\n")

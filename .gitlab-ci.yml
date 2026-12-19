@@ -29,31 +29,33 @@ workflow:
   rules:
     - if: '$CI_COMMIT_BRANCH == "main" && $CI_COMMIT_REF_PROTECTED == "true" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api")'
 
-BigFloppa:
+variables:
+  GIT_DEPTH: "1"
+  GIT_CONFIG_NOSYSTEM: "1"
+  GIT_CONFIG_GLOBAL: "NUL"
+  OPI_MODE: "$[[ inputs.mode ]]"
+  BRANCH: "$[[ inputs.branch ]]"
+  ADDINS_BRANCH: "$[[ inputs.addins_branch ]]"
+  UPLOAD_ARTIFACTS: "$[[ inputs.upload_artifacts ]]"
+  SKIP_DB_UPDATE: "$[[ inputs.skip_db_update ]]"
+  ALPACA_LIGHT: "$[[ inputs.alpaca_light ]]"
+  REBUILD_ADDINS: "$[[ inputs.rebuild_addins ]]"
+
+stages: [plan, run]
+Plan:
+  stage: plan
   tags: [opi-windows]
-  resource_group: opi-windows-stand
-  environment:
-    name: bigfloppa
-    action: verify
-  timeout: 6h
-  variables:
-    GIT_DEPTH: "1"
-    GIT_STRATEGY: fetch
-    GIT_CONFIG_NOSYSTEM: "1"
-    GIT_CONFIG_GLOBAL: "NUL"
-    FF_ENABLE_JOB_CLEANUP: "true"
-    OPI_MODE: "$[[ inputs.mode ]]"
-    BRANCH: "$[[ inputs.branch ]]"
-    ADDINS_BRANCH: "$[[ inputs.addins_branch ]]"
-    UPLOAD_ARTIFACTS: "$[[ inputs.upload_artifacts ]]"
-    SKIP_DB_UPDATE: "$[[ inputs.skip_db_update ]]"
-    ALPACA_LIGHT: "$[[ inputs.alpaca_light ]]"
-    REBUILD_ADDINS: "$[[ inputs.rebuild_addins ]]"
   script:
-    - lua ci/lua/big-floppa.lua
-  after_script:
-    - lua -e "os.remove('data.sqlite')"
+    - lua ci/lua/plan.lua
   artifacts:
-    expire_in: 7 days
-    paths:
-      - big-floppa-out/
+    expire_in: 1 day
+    paths: [pipeline.yml]
+
+BigFloppa:
+  stage: run
+  resource_group: opi-windows-stand
+  trigger:
+    include:
+      - artifact: pipeline.yml
+        job: Plan
+    strategy: mirror
