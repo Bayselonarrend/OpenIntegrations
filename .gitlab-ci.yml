@@ -159,6 +159,7 @@ AlpacaWatch:
   variables:
     FF_ENABLE_JOB_CLEANUP: "true"
   script:
+    - lua ci/lua/cleanup-schedule.lua
     - lua ci/lua/dispatch.lua
 
 ReleaseStep:

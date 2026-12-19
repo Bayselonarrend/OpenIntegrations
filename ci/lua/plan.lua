@@ -121,7 +121,17 @@ elseif mode=="tests" then
     testJobs(libs,suite.."_"..O.env("TEST_LANGUAGE").."_")
 elseif mode=="build" or mode=="generate" or mode=="package" or mode=="docs" then
     if mode=="build" or mode=="generate" then
-        if get("REBUILD_ADDINS")=="true" then add("RebuildAddins",".pre","job") end
+        if get("REBUILD_ADDINS")=="true" then
+            -- Keep ignored cargo target/ between rebuilds. GitLab clean -ffdx and
+            -- job cleanup would otherwise force a full compile from scratch.
+            add("RebuildAddins",".pre","job",[[  timeout: 4h
+  variables:
+    GIT_CLONE_PATH: "$CI_BUILDS_DIR/opi-addins-build"
+    GIT_STRATEGY: fetch
+    GIT_CLEAN_FLAGS: "-ffd"
+    FF_ENABLE_JOB_CLEANUP: "false"
+]])
+        end
         add("Prepare","prepare","shared",'  variables: { GIT_CHECKOUT: "true" }')
         local previous = "Prepare"
         local seen = {}

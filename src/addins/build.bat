@@ -18,7 +18,7 @@ if errorlevel 1 goto :error
 for %%I in ("%CD%") do set "ADDIN_FOLDER=%%~nxI"
 
 :: Один target/ для host и Docker (иначе Cursor sandbox CARGO_TARGET_DIR разъезжается с volume)
-set "CARGO_TARGET_DIR=%CD%\target"
+if not defined CARGO_TARGET_DIR set "CARGO_TARGET_DIR=%CD%\target"
 
 :: Создать папку для артефактов
 set "OUTPUT_DIR=artifacts"
