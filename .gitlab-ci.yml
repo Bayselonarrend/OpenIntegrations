@@ -1,7 +1,7 @@
 spec:
   inputs:
     mode:
-      options: [check, build, package, tests]
+      options: [check, build, package, tests, sonar, publish, watch]
       default: check
       description: "check — проверка без публикации. build — сборка с записью сгенерированных файлов в Git."
     suite:
@@ -62,6 +62,10 @@ variables:
 stages: [plan, run]
 Plan:
   stage: plan
+  rules:
+    - if: '$OPI_MODE == "watch"'
+      when: never
+    - when: on_success
   tags: [opi-windows]
   script:
     - lua ci/lua/plan.lua
@@ -71,9 +75,29 @@ Plan:
 
 BigFloppa:
   stage: run
+  rules:
+    - if: '$OPI_MODE == "watch"'
+      when: never
+    - if: '$OPI_MODE == "publish" || $UPLOAD_ARTIFACTS == "true"'
+      when: manual
+      allow_failure: false
+    - when: on_success
   resource_group: opi-windows-stand
   trigger:
     include:
       - artifact: pipeline.yml
         job: Plan
     strategy: mirror
+
+AlpacaWatch:
+  stage: plan
+  tags: [opi-windows]
+  resource_group: opi-watch
+  timeout: 30m
+  rules:
+    - if: '$OPI_MODE == "watch"'
+  environment: { name: alpaca-watch, action: verify }
+  variables:
+    FF_ENABLE_JOB_CLEANUP: "true"
+  script:
+    - lua ci/alpaca/watch.lua

@@ -25,6 +25,19 @@ local function add(name, stage, base, options)
 end
 if mode=="check" then
     add("Check","prepare","job")
+elseif mode=="sonar" then
+    add("Sonar","verify","job")
+elseif mode=="publish" then
+    assert(O.env("BRANCH")=="main" and tonumber(O.env("RELEASE_JOB"))>0,"Specify release_job on main")
+    add("ValidateRelease","prepare","job",[[  artifacts:
+    paths: [big-floppa-out/]
+    expire_in: 1 day
+]])
+    add("PublishDocs_ru","process","job","  dependencies: []")
+    add("PublishDocs_en","process","job","  dependencies: []\n  needs: [{ job: PublishDocs_ru, artifacts: false }]")
+    add("PublishGit","commit","job","  dependencies: []")
+    add("PublishOPM","verify","job","  dependencies: []\n  environment: { name: opi-opm, action: verify }")
+    add("SourceForge","package","job","  dependencies: [ValidateRelease]")
 elseif mode=="tests" then
     local tests=dofile("ci/lua/test-catalog.lua")
     local libs=tests.select(O.env("TEST_LANGUAGE"),O.env("TEST_LIBRARY"))

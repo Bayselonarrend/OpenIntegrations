@@ -11,14 +11,14 @@ local branch, addins = env("BRANCH"), env("ADDINS_BRANCH")
 local mode = env("OPI_MODE")
 assert(env("GITLAB_CI")=="true" and env("CI_COMMIT_REF_PROTECTED")=="true"
     and env("CI_COMMIT_BRANCH")=="main" and env("CI_PIPELINE_SOURCE")=="parent_pipeline", "Expected protected BigFloppa job")
-assert(mode=="check" or mode=="build" or mode=="package" or mode=="tests", "Invalid mode")
+assert(mode=="check" or mode=="build" or mode=="package" or mode=="tests" or mode=="sonar" or mode=="publish", "Invalid mode")
 assert(branch:match("^[%w_][%w_./%-]*$") and not branch:find("..",1,true), "Invalid branch")
 assert(addins=="addins" or addins:match("^addins%-alpaca%-%d+$"), "Invalid add-ins branch")
 assert(branch:lower()~=addins and not branch:lower():match("^addins%-?"), "Expected a code branch")
 local upload = flag("UPLOAD_ARTIFACTS")
 local rebuild = flag("REBUILD_ADDINS")
 assert(not upload or branch=="main", "External uploads require main")
-assert(env("GPGKEY")~="", "Missing protected GPGKEY")
+assert(env("CI_JOB_NAME")=="PublishOPM" or env("GPGKEY")~="", "Missing protected GPGKEY")
 local output="big-floppa-out"
 O.mkdirs(output)
 local function run(...)
@@ -67,6 +67,17 @@ if job=="Commit" or env("OPI_PROCESS_STEP")~="" then
     local sha,code=O.capture({"git","rev-parse","HEAD"})
     assert(code==0 and O.trim(sha):match("^%x+$"))
     O.write("generated.env","OPI_REVISION="..O.trim(sha).."\n")
+    return
+end
+if mode=="publish" then
+    assert(branch=="main" and addins=="addins")
+    sync()
+    dofile("ci/lua/publish.lua")
+    return
+end
+if mode=="sonar" then
+    sync()
+    oscript("internal/Classes/SonarQubeMethods")
     return
 end
 -- Verify the protected variable before running code from a selected branch.

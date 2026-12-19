@@ -32,6 +32,15 @@ local function job_name(rootDir, jobDir)
 end
 
 local function other_jobs()
+    if A.env("GITLAB_CI")=="true" then
+        local running={}
+        for _,job in ipairs(G.list("/jobs?scope=running")) do
+            if tostring(job.id)~=A.env("CI_JOB_ID") and job.name~="Plan" then
+                running[#running+1]="BigFloppa #"..tostring(job.id)
+            end
+        end
+        return running
+    end
     local home = jenkins_home()
     if not home then error("Jenkins home not found") end
     local dirs = {}
@@ -133,6 +142,7 @@ for _,agent in ipairs(A.agents()) do os.remove(A.out.."/trigger-"..agent.id..".p
 
 local ok, running = pcall(other_jobs)
 if not ok then
+    if A.env("GITLAB_CI")=="true" then error(running) end
     print("Cannot see running Jenkins jobs, cycle not started: " .. tostring(running))
     os.exit(0)
 end
