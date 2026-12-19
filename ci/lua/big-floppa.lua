@@ -44,6 +44,7 @@ local function oscript(path,...)
 end
 
 local job=env("CI_JOB_NAME")
+local testing=mode=="tests" or job:match("^Test_")~=nil
 local marker=".git/opi-pipeline"
 -- Older issue branches may predate split builds. Run the orchestration from the
 -- protected revision and restore the branch's own files before staging changes.
@@ -92,7 +93,7 @@ step("Encrypted build data",function()
     local key=env("CI_PROJECT_DIR")..".tmp/opi-"..env("CI_JOB_ID")..".key"
     O.write(key,env("GPGKEY"))
     local code=O.run({"gpg","--batch","--quiet","--yes","--no-symkey-cache","--pinentry-mode","loopback",
-        "--passphrase-file",key,"--decrypt","--output",mode=="tests" and "data.sqlite" or (O.windows and "NUL" or "/dev/null"),"data.sqlite.gpg"})
+        "--passphrase-file",key,"--decrypt","--output",testing and "data.sqlite" or (O.windows and "NUL" or "/dev/null"),"data.sqlite.gpg"})
     assert(os.remove(key),"Cannot remove temporary passphrase file")
     assert(code==0,"Cannot decrypt build data")
 end)
@@ -134,7 +135,7 @@ if mode=="check" then
     return
 end
 
-if mode=="tests" then
+if testing then
     sync()
     if branch~="main" then
         run("git","checkout",env("CI_COMMIT_SHA"),"--","ci/lua/test-catalog.lua","ci/lua/run-tests.lua","ci/lua/ensure-stand.lua")

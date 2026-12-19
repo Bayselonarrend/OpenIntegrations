@@ -15,8 +15,11 @@ local function run(name,...)
     assert(code==0,name.." failed: "..code)
 end
 A.mkdirs(A.out)
+local function idle()
+    A.write("verification.txt","none")
+end
 local state=call("issue-open")
-if state==3 and not check then return end
+if state==3 and not check then return idle() end
 assert(state==0,"Expected open issue")
 if not check then
     assert(A.env("OPI_MODE")=="agents")
@@ -26,7 +29,7 @@ run("ensure-pr","--lookup")
 local mr=A.trim(A.read(A.out.."/pr.txt") or ""):match("^%d+$")
 if not check then
     local claim=call("react-eyes")
-    if claim==2 then return end
+    if claim==2 then return idle() end
     assert(claim==0,"Cannot claim mention")
     if mode=="review" and not mr then
         A.write(A.out.."/comment.md","Для ревью нужен открытый MR. Позовите меня после его создания.")
@@ -66,6 +69,16 @@ else
     local committed=call("commit-push")
     assert(committed==0 or committed==2,"Cannot commit agent changes")
     if committed==0 then run("ensure-pr") end
+    local request="none"
+    if (mode=="edit" or mode=="confirm") and (committed==0 or A.isfile(A.out.."/run-tests.txt")) then
+        local C=dofile(A.lib.."/changes.lua")(A)
+        local rows=C.read()
+        local selected=C.pick(rows,true) or C.full
+        local library=selected:match("/OpiSplitTests/([%w_]+)/") or "all"
+        local platform=(A.read(A.out.."/verification.txt") or ""):match("^server") and "1c" or "os"
+        request=platform.." "..library
+    end
+    A.write("verification.txt",request)
 end
 if A.isfile(A.out.."/comment.md") then run("comment-pr",A.out.."/comment.md","discussion") end
 if A.isfile(A.out.."/issue-reply.md") then run("comment-pr",A.out.."/issue-reply.md","issue") end

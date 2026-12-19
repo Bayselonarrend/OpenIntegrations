@@ -29,7 +29,23 @@ return function(O,add,check)
     BUILD_NUMBER: "$CI_JOB_ID"
     BUILD_TAG: "gitlab-$CI_JOB_ID"
   script: [lua ci/alpaca/gitlab-worker.lua]
-]],environment,id,issue,reason,issue,agent.job))
+]]..(check and "" or "  artifacts: { paths: [verification.txt], expire_in: 1 day }"),environment,id,issue,reason,issue,agent.job))
+            if not check and (id=="polina" or id=="vitaly") then
+                local name="Verify_"..id
+                add(name,"verify","job",string.format([[  environment: null
+  needs: [Alpaca_%s]
+  variables: { VERIFY_ISSUE: "%s" }
+  script: [lua ci/lua/plan.lua verify]
+  artifacts:
+    paths: [pipeline.yml]
+    expire_in: 1 day]],id,issue))
+                add("Build_"..id,"package","bridge",string.format([[  needs: [%s]
+  trigger:
+    include:
+      - artifact: pipeline.yml
+        job: %s
+    strategy: mirror]],name,name))
+            end
             count=count+1
         end
     end

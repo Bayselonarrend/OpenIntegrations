@@ -1,7 +1,29 @@
 -- The trigger owns the stand for the entire child pipeline, including gaps between jobs.
 local O = dofile("ci/lib/os.lua")
 local mode = O.env("OPI_MODE")
+local verify=arg[1]=="verify"
+local vars={}
+local function get(k) return vars[k] or O.env(k) end
+if verify then
+    -- Only the trusted checkout translates the worker's data into executable YAML.
+    local issue=O.env("VERIFY_ISSUE")
+    assert(issue:match("^[1-9]%d*$"))
+    local request=O.trim(assert(O.read("verification.txt")))
+    if request=="none" then
+        O.write("pipeline.yml","Idle: { tags: [opi-windows], script: [echo Idle] }\n")
+        return
+    end
+    local platform,lib=request:match("^(%w+) ([%w_]+)$")
+    assert((platform=="os" or platform=="1c") and lib)
+    mode="build"
+    vars={BRANCH="alpaca/"..issue,ADDINS_BRANCH="addins-alpaca-"..issue,ALPACA_LIGHT="true",
+        UPLOAD_ARTIFACTS="false",REBUILD_ADDINS="false",SKIP_DB_UPDATE=tostring(platform=="os"),
+        TEST_SUITE=platform,TEST_LANGUAGE="ru",TEST_LIBRARY=lib,OPI_MODE="build",
+        GIT_DEPTH="1",GIT_CONFIG_GLOBAL="NUL",GIT_CONFIG_NOSYSTEM="1"}
+end
 local yaml = {[[stages: [prepare, process, commit, verify, package, docs]
+.bridge:
+  stage: package
 default:
   tags: [opi-windows]
   timeout: 3h
@@ -30,7 +52,7 @@ elseif mode=="agents" or mode=="agent-check" then
 elseif mode=="sonar" then
     add("Sonar","verify","job")
 elseif mode=="publish" then
-    assert(O.env("BRANCH")=="main" and tonumber(O.env("RELEASE_JOB"))>0,"Specify release_job on main")
+    assert(get("BRANCH")=="main" and tonumber(O.env("RELEASE_JOB"))>0,"Specify release_job on main")
     add("CheckOPM","prepare","job","  environment: { name: opi-opm, action: verify }\n  script: [lua ci/lua/publish.lua]")
     add("ValidateRelease","prepare","job",[[  artifacts:
     paths: [big-floppa-out/]
@@ -58,7 +80,7 @@ elseif mode=="tests" then
     end
 elseif mode=="build" or mode=="package" then
     if mode=="build" then
-        if O.env("REBUILD_ADDINS")=="true" then add("RebuildAddins",".pre","job") end
+        if get("REBUILD_ADDINS")=="true" then add("RebuildAddins",".pre","job") end
         add("Prepare","prepare","shared",'  variables: { GIT_CHECKOUT: "true" }')
         local previous = "Prepare"
         local seen = {}
@@ -73,16 +95,25 @@ elseif mode=="build" or mode=="package" then
     reports: { dotenv: generated.env }
     expire_in: 1 day]])
         add("OpiCliCheck","verify","job")
-        if O.env("SKIP_DB_UPDATE")~="true" then add("OpiBaseUpdate","verify","job") end
+        if get("SKIP_DB_UPDATE")~="true" then add("OpiBaseUpdate","verify","job") end
     end
-    if mode=="package" or not (O.env("ALPACA_LIGHT")=="true" and O.env("BRANCH"):match("^alpaca/%d+$")) then
+    if mode=="package" or not (get("ALPACA_LIGHT")=="true" and get("BRANCH"):match("^alpaca/%d+$")) then
         add("OpiRelease","package","job",[[  artifacts:
     expire_in: 7 days
     paths: [big-floppa-out/]
 ]])
         for _,lang in ipairs({"ru","en"}) do
-            add("Docs_"..lang,"docs","job", "  dependencies: "..(mode=="build" and "[Commit]" or "[]"))
+            add("Docs_"..lang,"docs","job", "  resource_group: opi-docs\n  dependencies: "..(mode=="build" and "[Commit]" or "[]"))
         end
     end
 else error("Unknown mode") end
+if verify then
+    yaml[#yaml+1]="variables:"
+    for key,value in pairs(vars) do yaml[#yaml+1]='  '..key..': "'..value..'"' end
+    local libs=dofile("ci/lua/test-catalog.lua").select("ru",vars.TEST_LIBRARY)
+    for _,lib in ipairs(libs) do
+        add("Test_"..lib,lib=="Core" and "package" or "docs","job",
+            "  resource_group: opi-test-data\n  variables: { OPI_LIBRARY: "..lib.." }\n  artifacts: { when: always, reports: { junit: test-results.xml } }")
+    end
+end
 O.write("pipeline.yml",table.concat(yaml,"\n").."\n")
