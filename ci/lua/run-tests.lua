@@ -38,7 +38,8 @@ local function installPackage()
         local package="oint-cli-"..version..".ospx"
         assert(os.rename(file,package))
         assert(O.exec("call opm install -f "..package)==0,"CLI package installation failed")
-        run("where","oint")
+        -- Convert the registered test helpers from source even before the next full build.
+        run("oscript","ci/os/internal/Classes/ConversionMethods.os")
     end
 end
 local function setup()
@@ -98,12 +99,18 @@ local function execute()
     if suite=="1c" or suite=="1cf" then record(lib,onec()); return end
     setup()
     local module="./src/"..lang.."/OInt/tests/Modules/"..(cli and "OPItc_" or "OPIt_")..lib..".os"
+    local prefix=""
+    if cli and not dist then
+        local bin=json.decode(O.read("ci/config_global.json"))["local"].value.osPath.value.."/bin/oint.bat"
+        assert(O.isfile(bin),"OPM did not install the CLI wrapper")
+        prefix="$env:OINT_TESTS_CLI_PATH='"..bin:gsub("'","''").."'; "
+    end
     for _,method in ipairs(methods) do
         -- Pass Unicode arguments through a UTF-8 file, independent of the Windows ANSI code page.
         O.write("method.txt",method)
         local cmd=dist and ("docker exec "..container.." 1testrunner") or "1testrunner"
         local code=O.run({"powershell","-NoProfile","-NonInteractive","-Command",
-            "$m=Get-Content -Raw -Encoding UTF8 method.txt; & "..cmd.." -run "..module.." $m; exit $LASTEXITCODE"})
+            prefix.."$m=Get-Content -Raw -Encoding UTF8 method.txt; & "..cmd.." -run "..module.." $m; exit $LASTEXITCODE"})
         record(method,code==0)
         if code~=0 and lib=="Core" then break end
     end

@@ -74,6 +74,9 @@
 
     Если OPI_Инструменты.ЭтоWindows() Тогда
         Oint = """C:\Program Files (x86)\OInt\bin\oint.bat""";
+        // !OInt Если ЗначениеЗаполнено(ПолучитьПеременнуюСреды("OINT_TESTS_CLI_PATH")) Тогда
+        // !OInt     Oint = """" + ПолучитьПеременнуюСреды("OINT_TESTS_CLI_PATH") + """";
+        // !OInt КонецЕсли;
     Иначе
         Oint = "oint";
     КонецЕсли;
