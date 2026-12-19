@@ -53,6 +53,41 @@ local controls={"ci/lua/big-floppa.lua","ci/os/MainProcessingScript.os","ci/os/i
 local function overlay(revision)
     if branch~="main" then run("git","checkout",revision,"--",unpack(controls)) end
 end
+local function revision(ref)
+    local sha,code=O.capture({"git","rev-parse","--verify",ref})
+    sha=O.trim(sha)
+    assert(code==0 and #sha==40 and sha:match("^%x+$"),"Cannot resolve "..ref)
+    return sha
+end
+
+-- Replay only the single local generation commit. Never force-push or resolve conflicts automatically.
+local function pushGenerated()
+    local ref="refs/heads/"..branch
+    local previous
+    for attempt=1,5 do
+        run("git","fetch","--no-tags","--depth=1","origin",ref)
+        local upstream=revision("FETCH_HEAD")
+        if upstream==revision("HEAD") then return end
+        assert(upstream~=previous,"Push failed without a concurrent branch update")
+        local base=revision("HEAD~1")
+        if upstream~=base then
+            -- Runner checkouts are shallow. Establish ancestry before replaying anything.
+            run("git","fetch","--no-tags","--depth=64","origin",ref)
+            upstream=revision("FETCH_HEAD")
+            assert(O.run({"git","merge-base","--is-ancestor",base,upstream})==0,
+                "Cannot verify branch ancestry. Start a fresh build.")
+            if O.run({"git","rebase","--onto",upstream,base})~=0 then
+                O.run({"git","rebase","--abort"})
+                error("Generated changes conflict with "..branch..". Resolve the conflict before retrying.")
+            end
+            if revision("HEAD")==upstream then return end
+        end
+        if O.run({"git","push","origin","HEAD:"..ref})==0 then return end
+        previous=upstream
+    end
+    error("Could not push generated changes after five attempts")
+end
+
 if job=="Commit" or env("OPI_PROCESS_STEP")~="" then
     assert(O.read(marker)==env("CI_PIPELINE_ID"),"Generation checkout belongs to another pipeline")
     if job~="Commit" then
@@ -64,18 +99,22 @@ if job=="Commit" or env("OPI_PROCESS_STEP")~="" then
     if O.isfile("data.sqlite") then assert(os.remove("data.sqlite")) end
     run("git","config","user.name","Альпака Никита")
     run("git","config","user.email","nikita.alpaca@openintegrations.dev")
+    if O.isfile("generated.env") then assert(os.remove("generated.env")) end
     run("git","add","-A","--",".",":(exclude)big-floppa-out")
     run("git","diff","--cached","--quiet","--","data.sqlite","data.sqlite.tmp","big-floppa-out")
     local diff=O.run({"git","diff","--cached","--quiet"})
     if diff==1 then
         run("git","commit","-m","Main build (GitLab CI)")
-        run("git","push","origin","HEAD:refs/heads/"..branch)
+        O.write(".git/opi-pending-push",env("CI_PIPELINE_ID"))
     else
         assert(diff==0,"Cannot inspect generated changes")
     end
-    local sha,code=O.capture({"git","rev-parse","HEAD"})
-    assert(code==0 and O.trim(sha):match("^%x+$"))
-    O.write("generated.env","OPI_REVISION="..O.trim(sha).."\n")
+    -- A GitLab retry after a rejected push already has a clean worktree.
+    if diff==1 or O.read(".git/opi-pending-push")==env("CI_PIPELINE_ID") then
+        pushGenerated()
+        assert(os.remove(".git/opi-pending-push"))
+    end
+    O.write("generated.env","OPI_REVISION="..revision("HEAD").."\n")
     return
 end
 if mode=="publish" then

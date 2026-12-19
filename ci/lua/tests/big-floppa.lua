@@ -1,20 +1,35 @@
 -- Exercise the build plan without touching Git, the stand or external APIs.
-local function simulate(options, failure)
+local function simulate(options, failure, scenario)
     local vars={GITLAB_CI="true",CI_COMMIT_REF_PROTECTED="true",CI_COMMIT_BRANCH="main",
         CI_JOB_NAME="Prepare",CI_PIPELINE_SOURCE="parent_pipeline",CI_PIPELINE_ID="42",OPI_PROCESS_STEP="",OPI_REVISION=string.rep("a",40),CI_COMMIT_SHA="abc",CI_JOB_ID="7",CI_PROJECT_DIR="workspace",
         BRANCH="main",ADDINS_BRANCH="addins",GPGKEY="test",OPI_MODE="build",
         UPLOAD_ARTIFACTS="false",SKIP_DB_UPDATE="false",ALPACA_LIGHT="false",REBUILD_ADDINS="false"}
     for k,v in pairs(options) do vars[k]=v end
     local calls={}
+    local base,head,remote="a","b","a"
+    if scenario=="conflict" or scenario=="advanced" then remote="c" end
     local function command(line)
         calls[#calls+1]=line
-        if line=="git diff --cached --quiet" then return 1 end
+        if line=="git diff --cached --quiet" then return scenario=="retry" and 0 or 1 end
+        if line:find("git rebase --onto",1,true) then
+            if scenario=="conflict" then return 1 end
+            base,head=remote,"d"
+        end
+        if line:find("git push ",1,true) and scenario=="race" and remote=="a" then
+            remote="c"
+            return 1
+        end
         return failure and line:find(failure,1,true) and 1 or 0
     end
     local function noop() end
     local O={windows=true,trim=function(s) return s end,isfile=function() return true end,env=function(k) return vars[k] end,exec=command,write=noop,mkdirs=noop,
-        capture=function() return string.rep("a",40),0 end,
-        read=function(path) if path==".git/opi-pipeline" then return "42" end return '{"primary":{"value":{"version":{"value":"2.4.0"}}}}' end,
+        capture=function(args)
+            local refs={HEAD=head,FETCH_HEAD=remote,["HEAD~1"]=base}
+            return string.rep(refs[args[4]] or "a",40),0
+        end,
+        read=function(path)
+            if path==".git/opi-pipeline" or (scenario=="retry" and path==".git/opi-pending-push") then return "42" end
+            return '{"primary":{"value":{"version":{"value":"2.4.0"}}}}' end,
         run=function(args) return command(table.concat(args," ")) end}
     local job=assert(loadfile("ci/lua/big-floppa.lua"))
     setfenv(job,setmetatable({
@@ -40,6 +55,20 @@ expect("Prepare","sync-addins.bat")
 expect("RebuildAddins","publish-addins.lua",{REBUILD_ADDINS="true"})
 expect("Versioning","MainProcessingScript.os",{OPI_PROCESS_STEP="Versioning"})
 expect("Commit","HEAD:refs/heads/alpaca/71",{BRANCH="alpaca/71"})
+local commit={CI_JOB_NAME="Commit"}
+for _,scenario in ipairs({"advanced","race","conflict","retry"}) do
+    local ok,has,err=simulate(commit,nil,scenario)
+    if scenario=="conflict" then
+        assert(not ok and has("git rebase --abort") and not has("git push"))
+    else
+        assert(ok,err)
+        assert(has("git push origin HEAD:refs/heads/main"))
+        if scenario=="retry" then assert(not has("git commit -m"))
+        else assert(has("git rebase --onto")) end
+    end
+end
+assert(not simulate(commit,"git push"))
+assert(not simulate(commit,"git merge-base","advanced"))
 expect("OpiCliCheck","CLIOutputInspector.os")
 expect("OpiBaseUpdate","IBUpdater.os")
 expect("OpiRelease","ReleaseFactory.os 0",{OPI_MODE="package"})
