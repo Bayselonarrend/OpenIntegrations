@@ -42,7 +42,7 @@ return function(A)
         end
         local args = { "git", "diff", "--quiet", tested, head, "--", "." }
         for _, path in ipairs({
-            "docs", "README.md", "README_ENG.md", "service/releases.json",
+            "data.sqlite.gpg", "docs", "README.md", "README_ENG.md", "service/releases.json",
             "src/en", "src/ru/OInt", "src/ru/cli/data/Classes/index/*.json",
             "ci/installer_set/share/oint/.versionhash", "service/last_build_hash.txt",
             "src/ru/BSL/OpenIntegrations/src/CommonModules/OPI_BuildHash/Module.bsl",

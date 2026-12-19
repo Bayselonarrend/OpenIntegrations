@@ -42,6 +42,10 @@ local function digest()
     return sum
 end
 local function prepare()
+    -- Queued runs pin the code, but must consume updates saved by earlier runs.
+    local source="refs/remotes/origin/"..branch
+    run("git","restore","--source="..source,"--worktree","--",encrypted)
+    O.write(".git/opi-tests-base",capture("git","rev-parse",source..":"..encrypted))
     if linux then O.mkdirs(dir) end
     gpg("--output",db,"--decrypt",encrypted)
     O.write(".git/opi-tests-before",digest())
@@ -69,7 +73,7 @@ local function save()
     local url=env("CI_PROJECT_URL")..".git"
     remote("fetch","--no-tags","--depth=1",url,ref)
     local head=capture("git","rev-parse","FETCH_HEAD")
-    assert(capture("git","rev-parse","HEAD:"..encrypted)==capture("git","rev-parse",head..":"..encrypted),
+    assert(O.read(".git/opi-tests-base")==capture("git","rev-parse",head..":"..encrypted),
         "Remote test data changed. Encrypted result retained, no overwrite.")
     -- Use a private index based on the latest remote tree, never stage test output.
     assert(env("GIT_INDEX_FILE")~="")
