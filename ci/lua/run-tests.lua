@@ -39,7 +39,12 @@ local function installPackage()
         assert(os.rename(file,package))
         assert(O.exec("call opm install -f "..package)==0,"CLI package installation failed")
         -- Convert the registered test helpers from source even before the next full build.
-        run("oscript","ci/os/internal/Classes/ConversionMethods.os")
+        local helper=lang=="ru" and "OPI_ПолучениеДанныхТестов" or "OPI_TestDataRetrieval"
+        local path="src/"..lang.."/OInt/tests/Modules/internal/Modules/"..helper..".os"
+        if not (O.read(path) or ""):find("OINT_TESTS_CLI_PATH",1,true) then
+            run("oscript","ci/os/internal/Classes/ConversionMethods.os")
+            if lang=="en" then run("oscript","ci/os/internal/Classes/LocalizationMethods.os") end
+        end
     end
 end
 local function setup()
