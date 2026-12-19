@@ -19,7 +19,7 @@ local function installPackage()
     assert(id:match("^%d+$") and tonumber(id)>0)
     local names={deb="oint_"..version.."_all_"..lang..".deb",
         rpm="oint-"..version.."-1.noarch_"..lang..".rpm",
-        win="oint_"..version.."_installer_"..lang..".exe"}
+        win="oint-cli-"..version.."_"..lang..".ospx"}
     local file=names[dist or "win"]
     local url=env("CI_API_V4_URL").."/projects/"..env("CI_PROJECT_ID").."/jobs/"..id..
         "/artifacts/big-floppa-out/"..version.."/"..file
@@ -33,7 +33,12 @@ local function installPackage()
         if dist=="deb" then run("docker","exec",container,"dpkg","-i","/tmp/"..file)
         else run("docker","exec",container,"rpm","-ivh","--replacepkgs","/tmp/"..file) end
     else
-        run(file,"/VERYSILENT","/NORESTART")
+        -- The machine-wide Inno installer needs interactive UAC. The Windows
+        -- Runner uses the CLI package built by the same release job.
+        local package="oint-cli-"..version..".ospx"
+        assert(os.rename(file,package))
+        run("opm","install","-f",package)
+        run("where","oint")
     end
 end
 local function setup()
