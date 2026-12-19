@@ -47,10 +47,10 @@ local function setup()
             run("docker","cp",file,container..":/work/")
         end
         run("docker","exec","-w","/work/"..dir,container,"opm","build")
-        run("docker","exec","-w","/work/"..dir,container,"opm","install",package)
+        run("docker","exec","-w","/work/"..dir,container,"opm","install","-f",package)
     else
         run("lua","ci/lua/ensure-stand.lua")
-        assert(O.exec("cd /d "..dir.." && call opm build && call opm install "..package)==0,"opm failed")
+        assert(O.exec("cd /d "..dir.." && call opm build && call opm install -f "..package)==0,"opm failed")
     end
     if cli then installPackage() end
 end

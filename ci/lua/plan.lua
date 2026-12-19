@@ -31,6 +31,7 @@ elseif mode=="sonar" then
     add("Sonar","verify","job")
 elseif mode=="publish" then
     assert(O.env("BRANCH")=="main" and tonumber(O.env("RELEASE_JOB"))>0,"Specify release_job on main")
+    add("CheckOPM","prepare","job","  environment: { name: opi-opm, action: verify }\n  script: [lua ci/lua/publish.lua]")
     add("ValidateRelease","prepare","job",[[  artifacts:
     paths: [big-floppa-out/]
     expire_in: 1 day

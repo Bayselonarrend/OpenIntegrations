@@ -7,7 +7,9 @@ assert(version:match("^%d+%.%d+%.%d+$"))
 local function run(...)
     assert(O.run({...})==0,tostring((...)).." failed")
 end
-if job=="ValidateRelease" then
+if job=="CheckOPM" then
+    assert(env("OPM_TOKEN")~="","Missing OPM_TOKEN")
+elseif job=="ValidateRelease" then
     local id=env("RELEASE_JOB")
     assert(id:match("^%d+$"))
     local root="big-floppa-out/"..version.."/"

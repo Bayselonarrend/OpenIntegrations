@@ -45,6 +45,12 @@ end
 
 local job=env("CI_JOB_NAME")
 local marker=".git/opi-pipeline"
+-- Older issue branches may predate split builds. Run the orchestration from the
+-- protected revision and restore the branch's own files before staging changes.
+local controls={"ci/lua/big-floppa.lua","ci/os/MainProcessingScript.os","ci/os/internal/Classes/JenkinsTestsMethods.os"}
+local function overlay(revision)
+    if branch~="main" then run("git","checkout",revision,"--",unpack(controls)) end
+end
 if job=="Commit" or env("OPI_PROCESS_STEP")~="" then
     assert(O.read(marker)==env("CI_PIPELINE_ID"),"Generation checkout belongs to another pipeline")
     if job~="Commit" then
@@ -52,6 +58,7 @@ if job=="Commit" or env("OPI_PROCESS_STEP")~="" then
         oscript("MainProcessingScript")
         return
     end
+    overlay("HEAD")
     if O.isfile("data.sqlite") then assert(os.remove("data.sqlite")) end
     run("git","config","user.name","Альпака Никита")
     run("git","config","user.email","nikita.alpaca@openintegrations.dev")
@@ -129,6 +136,9 @@ end
 
 if mode=="tests" then
     sync()
+    if branch~="main" then
+        run("git","checkout",env("CI_COMMIT_SHA"),"--","ci/lua/test-catalog.lua","ci/lua/run-tests.lua","ci/lua/ensure-stand.lua")
+    end
     dofile("ci/lua/run-tests.lua")
     return
 end
@@ -151,6 +161,7 @@ if job=="Prepare" then
         end)
     end
     step("Sync add-ins",sync)
+    overlay(env("CI_COMMIT_SHA"))
     O.write(marker,env("CI_PIPELINE_ID"))
     return
 end
