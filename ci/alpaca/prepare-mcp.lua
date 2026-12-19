@@ -68,8 +68,15 @@ end
 cacheDir = A.norm(cacheDir)
 local downloads = node(node(mcp, "downloads"), "value")
 if type(downloads) ~= "table" or downloads == A.json.null then downloads = {} end
+-- Skip heavyweight downloads when the selected profile does not use them.
+local required={}
+for _,entry in ipairs(servers) do
+    for _,value in ipairs(entry.server.args or {}) do
+        if type(value)=="string" then required[url_name(value) or ""]=true end
+    end
+end
 for _, url in ipairs(downloads) do
-    if type(url) == "string" and url ~= "" then
+    if type(url) == "string" and url ~= "" and required[url_name(url)] then
         local name = url_name(url)
         if not name or name == "" then A.die("URL has no file name: " .. url) end
         local dest = cacheDir .. "/" .. name
@@ -96,7 +103,7 @@ end
 
 -- T3 Code starts the MCP servers of a thread. ci/alpaca/agents/<id>/mcp.json says which
 -- ones; here they are saved for the project of this workspace, with workspace paths
--- and commands resolved on this agent. The Jenkins token is not stored in the repository.
+-- and commands resolved on this agent.
 local function fill(text)
     return (text:gsub("%${workspaceFolder}", function() return rootUrl end))
 end

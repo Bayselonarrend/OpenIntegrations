@@ -11,7 +11,10 @@ if owner == "" then A.die("Missing Jenkins BUILD_TAG") end
 local file = path .. "/owner"
 if arg[1]=="cleanup" then
     -- The Runner also calls after_script for a cancelled job. Never touch another session.
-    os.remove("data.sqlite")
+    if A.env("CI_PROJECT_DIR")~="" then
+        os.remove(A.env("CI_PROJECT_DIR")..".tmp/opi-"..A.env("CI_JOB_ID")..".key")
+    end
+    assert(A.run({"lua","ci/alpaca/clear-secrets.lua"})==0)
     if A.read(file)~=owner then return end
     A.run({"lua","ci/alpaca/scrub-t3.lua"})
     arg[1]="release"

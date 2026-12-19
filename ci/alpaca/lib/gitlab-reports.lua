@@ -8,7 +8,7 @@ return function(A,G,directive,mr,issue)
                 refs[#refs+1]="pipeline#"..id
             end
         end
-        for id in tostring(body or ""):gmatch("/%-%/pipelines/(%d+)") do
+        for id in tostring(body or ""):gmatch("/%-/pipelines/(%d+)") do
             if not seen[id] and #refs<4 then
                 seen[id]=true
                 refs[#refs+1]="pipeline#"..id

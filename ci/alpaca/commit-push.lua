@@ -46,6 +46,8 @@ if #exclude > 0 then
     print("Excluded generated files: " .. #exclude)
 end
 
+assert(A.run({"git","diff","--cached","--quiet","--","data.sqlite","data.sqlite-*","data.sqlite.tmp"})==0,
+    "Unencrypted test data cannot be committed")
 local quiet = A.run({ "git", "diff", "--cached", "--quiet" })
 if quiet == 0 then
     print("NO_CHANGES")

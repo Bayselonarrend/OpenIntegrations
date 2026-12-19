@@ -67,7 +67,7 @@ end
 -- Job status comments ("Начинаю сборку", cycle markers) are noise for the next
 -- session; substantive job comments and all human/peer comments stay.
 local function status_noise(body)
-    if body:find("alpaca-start", 1, true) then return true end
+    if body:find("alpaca-start", 1, true) or body:find("<!-- alpaca-attempt:",1,true) then return true end
     local cleaned = A.trim((body:gsub("<!%-%-.-%-%->", "")))
     if cleaned == "" then return true end
     return cleaned:find("^Начинаю сборку%.") ~= nil
@@ -143,7 +143,7 @@ end
 
 local directive = A.decode(A.read(A.out .. "/directive.json") or "{}", "directive")
 local reports = dofile(A.lib .. "/reports.lua")(A)
-local refs = minimal and {} or reports.references(directive.body or "", issueObj and issueObj.body or "")
+local refs = (minimal or A.env("GITLAB_CI")=="true") and {} or reports.references(directive.body or "", issueObj and issueObj.body or "")
 if not minimal and A.env("GITLAB_CI")=="true" then
     refs=dofile(A.lib.."/gitlab-reports.lua")(A,G,directive,prObj,issueObj)
 end
@@ -294,6 +294,12 @@ if mode == "release" then
     sb[#sb + 1] = A.clip(A.limit(latestStat, 60), 3000)
 end
 
+if A.env("GITLAB_CI")=="true" and not minimal then
+    local attempt=tonumber(A.read(A.out.."/attempt.txt")) or 1
+    if attempt>1 then
+        sb[#sb+1]="Повтор после прерывания или сбоя CI. Сначала проверь сохранённые изменения и gitlab_report. Исправь причину сбоя без дублирования прошлых действий. Если изменений больше не нужно, но проверка не завершилась, явно запроси её через request_tests (Виталий) или test_job (Полина)."
+    end
+end
 local task = table.concat(sb, "\n") .. "\n"
 A.write(A.out .. "/task.md", task)
 print("Wrote task.md for " .. mode .. " (" .. #task .. " bytes; prompts=" .. prompts_bytes

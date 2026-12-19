@@ -1,0 +1,75 @@
+-- Exercise the actual GitLab entry point. All Git, T3 and network operations are in memory.
+local real=dofile
+local base=real("ci/alpaca/lib/alpaca.lua")
+local function worker(id,decision,opt)
+    opt=opt or {}
+    local env={ALPACA_AGENT=id,ALPACA_ISSUE="65",ALPACA_BRANCH="alpaca/65",
+        CI_ENVIRONMENT_NAME="alpaca-"..id,CI_COMMIT_REF_PROTECTED="true",CI_COMMIT_BRANCH="main",
+        CI_PIPELINE_SOURCE="parent_pipeline",CI_JOB_NAME="Alpaca_"..id,OPI_MODE="agent"}
+    local calls,files={},{}
+    local function write(k,v) files[k]=v end
+    local function out(k,v) write(base.out.."/"..k,v) end
+    local function event(key) calls[#calls+1]=key end
+    local translations=0
+    local function command(args)
+        if args[1]=="oscript" then
+            translations=translations+1
+            if opt.translate and translations==1 then return 111 end
+            return 0
+        end
+        local name=assert(args[2]:match("([^/]+)%.lua$"))
+        event(name)
+        if name=="ensure-pr" then out("pr.txt",args[3] and opt.pending and "pending" or "7") end
+        if name=="react-eyes" then out("directive.json",'{"id":"i65_10"}');out("attempt.txt","1") end
+        if name=="newer-mention" then return opt.newer and 0 or 2 end
+        if name=="commit-push" or name=="git-dirty" then return opt.edited and 0 or 2 end
+        if name=="prepare-task" then out("task.md","task") end
+        if name=="rebuild-changed" and args[3] and not opt.addin then return 3 end
+        return 0
+    end
+    local a={agent=base.agent,issue=function()return "65" end,trim=base.trim,decode=base.decode,
+        json=base.json,out=base.out,lib=base.lib,mkdirs=function()end,run=command,
+        env=function(k)return env[k] or "" end,write=write,read=function(k)return files[k] end,
+        isfile=function(k)return files[k]~=nil end,
+        capture=function(args)
+            if args[2]=="rev-parse" then return string.rep("a",40),0 end
+            return "",1
+        end}
+    local function mock(p)
+        if p:match("/alpaca.lua$") then return a end
+        if p:match("/agent%-ci.lua$") then return function()
+            local ci=real(p)(a)
+            ci.ack=function(note)assert(note=="i65_10");event("ack")end
+            ci.checked=function()return not opt.stale end
+            return ci
+        end end
+        if p:match("/ci%-session.lua$") then return function()
+            local mode=files[a.out.."/mode.txt"]
+            event(mode)
+            if opt.crash then error("Mock interruption") end
+            if mode~="translate-dict" then
+                for key,value in pairs(decision) do out(key,value) end
+            end
+        end end
+        return real(p)
+    end
+    local script=assert(loadfile("ci/alpaca/gitlab-worker.lua"))
+    setfenv(script,setmetatable({dofile=mock},{__index=_G}))
+    local ok,err=pcall(script)
+    if opt.crash then assert(not ok and tostring(err):find("Mock interruption")) else assert(ok,err) end
+    return table.concat(calls," "),files["verification.txt"]
+end
+local accept={["verdict.txt"]="accept",["comment.md"]="ok"}
+local approve={["verdict.txt"]="approve",["comment.md"]="ok"}
+assert(worker("ksenia",accept):find("release%-files commit%-push newer%-mention approve%-pr mark%-ready"))
+assert(not worker("ksenia",accept,{edited=true}):find("approve%-pr"))
+assert(worker("ruslan",approve):find("approve%-pr ack"))
+assert(not worker("ruslan",approve,{newer=true}):find("approve%-pr"))
+assert(not worker("ruslan",approve,{stale=true}):find("approve%-pr"))
+assert(not worker("ruslan",approve,{crash=true}):find("ack"))
+assert(worker("nikita",{["open-pr.txt"]="yes"},{pending=true}):find("commit%-push ensure%-pr"))
+local events,request=worker("polina",{["test-job.txt"]="OPITest/OpiSplitTests/Tar/OpiOsWinRu"})
+assert(request=="os Tar" and not events:find("ack"))
+events,request=worker("vitaly",{["yaxunit.txt"]="server"},{edited=true,translate=true,addin=true})
+assert(request=="1c all" and events:find("translate%-dict") and events:find("publish%-addins overlay"))
+print("Five agent worker scenarios passed")

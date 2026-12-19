@@ -74,7 +74,7 @@ local function newer()
     return code==0
 end
 local function post()
-    if output("answer.md")~="" then run("comment-pr",A.out.."/answer.md","issue") end
+    if output("answer.md")~="" and output("answer.md")~=output("issue-reply.md") then run("comment-pr",A.out.."/answer.md","issue") end
     if output("comment.md")~="" then run("comment-pr",A.out.."/comment.md","auto") end
 end
 local function handoff(text)
@@ -131,7 +131,9 @@ end
 if mode=="pipelines" then run("ci-files")
 elseif mode=="confirm" then run("polina-files")
 else run("drop-author-tests") end
-if mode~="pipelines" and call("git-dirty")==0 then
+local dirty=call("git-dirty")
+assert(dirty==0 or dirty==2,"Cannot inspect changes")
+if mode~="pipelines" and dirty==0 then
     local function dictionary() return A.run({"oscript","./ci/os/internal/Classes/DictionariesMethods.os"}) end
     local code=dictionary()
     if code==111 then
@@ -142,12 +144,19 @@ if mode~="pipelines" and call("git-dirty")==0 then
         code=dictionary()
     end
     assert(code==0,"Dictionary validation failed")
-    if mode=="edit" then run("drop-author-tests") end
+    if mode=="edit" then run("drop-author-tests") else run("polina-files") end
 end
 local committed=changed()
 if committed or output("open-pr.txt")=="yes" then ensure() end
 if mode=="pipelines" then
-    if committed and not newer() then run("mention-reviewer") end
+    if committed and not newer() then
+        A.write(A.out.."/started.txt","gitlab")
+        if output("issue-reply.md")~="" then
+            run("comment-pr",A.out.."/issue-reply.md","issue")
+            A.write(A.out.."/comment.md","Черновик MR открыт. Проверь изменения CI.")
+        end
+        run("mention-reviewer")
+    end
     post()
     return ack()
 end
