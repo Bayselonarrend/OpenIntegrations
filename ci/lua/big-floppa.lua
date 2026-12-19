@@ -45,7 +45,7 @@ local function oscript(path,...)
 end
 
 local job=env("CI_JOB_NAME")
-local testing=mode=="tests" or job:match("^Test_")~=nil
+local testing=job=="PrepareTests"
 local marker=".git/opi-pipeline"
 -- Older issue branches may predate split builds. Run the orchestration from the
 -- protected revision and restore the branch's own files before staging changes.
@@ -90,14 +90,14 @@ if mode=="sonar" then
     return
 end
 -- Verify the protected variable before running code from a selected branch.
-step("Encrypted build data",function()
+if not testing then step("Encrypted build data",function()
     local key=env("CI_PROJECT_DIR")..".tmp/opi-"..env("CI_JOB_ID")..".key"
     O.write(key,env("GPGKEY"))
     local code=O.run({"gpg","--batch","--quiet","--yes","--no-symkey-cache","--pinentry-mode","loopback",
-        "--passphrase-file",key,"--decrypt","--output",testing and "data.sqlite" or (O.windows and "NUL" or "/dev/null"),"data.sqlite.gpg"})
+        "--passphrase-file",key,"--decrypt","--output",O.windows and "NUL" or "/dev/null","data.sqlite.gpg"})
     assert(os.remove(key),"Cannot remove temporary passphrase file")
     assert(code==0,"Cannot decrypt build data")
-end)
+end) end
 step("Checkout "..branch,function()
     run("git","check-ref-format","--branch",branch)
     local ref="refs/heads/"..branch
@@ -115,7 +115,7 @@ step("Checkout "..branch,function()
     run("git","config","user.email","nikita.alpaca@openintegrations.dev")
 end)
 
-if mode=="check" then
+if mode=="check" and not testing then
     step("Runner tools",function()
         run("git","--version")
         run("oscript","-version")
@@ -123,6 +123,7 @@ if mode=="check" then
         run("lua","ci/lua/tests/big-floppa.lua")
         run("lua","ci/lua/tests/edt.lua")
         run("lua","ci/lua/tests/agent-plan.lua")
+        run("lua","ci/lua/tests/parallel.lua")
         run("lua","ci/lua/tests/release-ci.lua")
         run("lua","ci/alpaca/release-run.lua","check")
         run("lua","ci/alpaca/tests/run.lua")
@@ -143,9 +144,9 @@ end
 if testing then
     sync()
     if branch~="main" then
-        run("git","checkout",env("CI_COMMIT_SHA"),"--","ci/lua/test-catalog.lua","ci/lua/run-tests.lua","ci/lua/ensure-stand.lua")
+        run("git","checkout",env("CI_COMMIT_SHA"),"--","ci/lua/test-catalog.lua","ci/lua/run-tests.lua","ci/lua/ensure-stand.lua","ci/lua/test-data.lua")
     end
-    dofile("ci/lua/run-tests.lua")
+    run("lua","ci/lua/test-data.lua","prepare")
     return
 end
 if mode=="package" then assert(not rebuild and ((not upload and branch=="main") or (upload and releaseBranch))) end

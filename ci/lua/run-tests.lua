@@ -4,6 +4,8 @@ local json=dofile("ci/alpaca/lib/json.lua")
 local catalog=dofile("ci/lua/test-catalog.lua")
 local env=O.env
 local lib,lang,suite=env("OPI_LIBRARY"),env("TEST_LANGUAGE"),env("TEST_SUITE")
+assert(O.read(".git/opi-tests-ready")==env("CI_PIPELINE_ID"),"Test workspace is not ready for this pipeline")
+local slot=env("CI_PROJECT_DIR"):gsub("\\","/").."/"
 local methods=catalog.methods(lang,lib)
 local cfg=json.decode(O.read("ci/config.json"))
 local version=cfg.primary.value.version.value
@@ -21,23 +23,52 @@ local function installPackage()
         rpm="oint-"..version.."-1.noarch_"..lang..".rpm",
         win="oint-cli-"..version.."_"..lang..".ospx"}
     local file=names[dist or "win"]
+    local download=slot..file
     local url=env("CI_API_V4_URL").."/projects/"..env("CI_PROJECT_ID").."/jobs/"..id..
         "/artifacts/big-floppa-out/"..version.."/"..file
     local header=env("CI_PROJECT_DIR")..".tmp/job-"..env("CI_JOB_ID")
     O.write(header,"JOB-TOKEN: "..env("CI_JOB_TOKEN").."\n")
-    local code=O.run({"curl.exe","--fail","--silent","--show-error","-H","@"..header,"-o",file,url})
+    local code=O.run({"curl.exe","--fail","--silent","--show-error","-H","@"..header,"-o",download,url})
     assert(os.remove(header))
     assert(code==0,"Release artifact not available")
     if dist then
-        run("docker","cp",file,container..":/tmp/"..file)
+        run("docker","cp",download,container..":/tmp/"..file)
         if dist=="deb" then run("docker","exec",container,"dpkg","-i","/tmp/"..file)
         else run("docker","exec",container,"rpm","-ivh","--replacepkgs","/tmp/"..file) end
     else
         -- The machine-wide Inno installer needs interactive UAC. The Windows
         -- Runner uses the CLI package built by the same release job.
         local package="oint-cli-"..version..".ospx"
-        assert(os.rename(file,package))
+        assert(os.rename(download,package))
         assert(O.exec("call opm install -f "..package)==0,"CLI package installation failed")
+    end
+end
+local function setup()
+    local dir="src/"..lang.."/OInt"
+    local package="oint-"..version..".ospx"
+    if dist then
+        assert(dist=="rpm" or dist=="deb")
+        local root=O.cwd()
+        run("docker","run","-d","--name",container,"--entrypoint","sleep","-w","/work",
+            "--mount","type=bind,source="..root.."/.git/opi-linux,target=/shared",
+            "--mount","type=bind,source="..root.."/src,target=/work/src,readonly",
+            "--mount","type=bind,source="..root.."/ci,target=/work/ci,readonly",
+            "--mount","type=bind,source="..root.."/service,target=/work/service,readonly",
+            "agents-jenkins-agent-"..dist,"infinity")
+        run("docker","exec",container,"ln","-s","/shared/data.sqlite","/work/data.sqlite")
+        run("docker","exec",container,"cp","-r","/work/"..dir,"/build")
+        run("docker","exec","-w","/build",container,"opm","build")
+        run("docker","exec","-w","/build",container,"opm","install","-f",package)
+    else
+        -- Core is the only writer to the shared Windows OPM installation.
+        -- The parent holds the stand until all library jobs finish.
+        if lib=="Core" then
+            run("lua","ci/lua/ensure-stand.lua")
+            assert(O.exec("cd /d "..dir.." && call opm build && call opm install -f "..package)==0,"opm failed")
+        end
+    end
+    if cli and (dist or lib=="Core") then installPackage() end
+    if cli and not dist and lib=="Core" then
         -- Convert the registered test helpers from source even before the next full build.
         local helper=lang=="ru" and "OPI_ПолучениеДанныхТестов" or "OPI_TestDataRetrieval"
         local path="src/"..lang.."/OInt/tests/Modules/internal/Modules/"..helper..".os"
@@ -46,24 +77,6 @@ local function installPackage()
             if lang=="en" then run("oscript","ci/os/internal/Classes/LocalizationMethods.os") end
         end
     end
-end
-local function setup()
-    local dir="src/"..lang.."/OInt"
-    local package="oint-"..version..".ospx"
-    if dist then
-        assert(dist=="rpm" or dist=="deb")
-        run("docker","run","-d","--name",container,"--entrypoint","sleep","-w","/work",
-            "agents-jenkins-agent-"..dist,"infinity")
-        for _,file in ipairs({"src","ci","service","data.sqlite"}) do
-            run("docker","cp",file,container..":/work/")
-        end
-        run("docker","exec","-w","/work/"..dir,container,"opm","build")
-        run("docker","exec","-w","/work/"..dir,container,"opm","install","-f",package)
-    else
-        run("lua","ci/lua/ensure-stand.lua")
-        assert(O.exec("cd /d "..dir.." && call opm build && call opm install -f "..package)==0,"opm failed")
-    end
-    if cli then installPackage() end
 end
 local function onec()
     local localCfg=json.decode(O.read("ci/config_global.json"))["local"].value
@@ -97,7 +110,7 @@ local function record(name,ok)
     local xml=name:gsub("&","&amp;"):gsub('"',"&quot;"):gsub("<","&lt;")
     results[#results+1]='<testcase classname="'..suite..'.'..lang..'.'..lib..'" name="'..xml..'">'..
         (ok and "" or '<failure message="Test failed"/>')..'</testcase>'
-    O.write("test-results.xml",'<testsuite name="'..lib..'" tests="'..#results..'" failures="'..failed..'">'..
+    O.write(slot.."test-results.xml",'<testsuite name="'..lib..'" tests="'..#results..'" failures="'..failed..'">'..
         table.concat(results,"\n")..'</testsuite>')
 end
 local function execute()
@@ -112,10 +125,10 @@ local function execute()
     end
     for _,method in ipairs(methods) do
         -- Pass Unicode arguments through a UTF-8 file, independent of the Windows ANSI code page.
-        O.write("method.txt",method)
+        O.write(slot.."method.txt",method)
         local cmd=dist and ("docker exec "..container.." 1testrunner") or "1testrunner"
         local code=O.run({"powershell","-NoProfile","-NonInteractive","-Command",
-            prefix.."$m=Get-Content -Raw -Encoding UTF8 method.txt; & "..cmd.." -run "..module.." $m; exit $LASTEXITCODE"})
+            prefix.."$m=Get-Content -Raw -Encoding UTF8 ($env:CI_PROJECT_DIR + '/method.txt'); & "..cmd.." -run "..module.." $m; exit $LASTEXITCODE"})
         record(method,code==0)
         if code~=0 and lib=="Core" then break end
     end

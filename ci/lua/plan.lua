@@ -21,7 +21,7 @@ if verify then
         TEST_SUITE=platform,TEST_LANGUAGE="ru",TEST_LIBRARY=lib,OPI_MODE="build",
         GIT_DEPTH="1",GIT_CONFIG_GLOBAL="NUL",GIT_CONFIG_NOSYSTEM="1"}
 end
-local yaml = {[[stages: [prepare, process, commit, verify, package, docs]
+local yaml = {[[stages: [prepare, process, commit, verify, package, docs, test_setup, core, tests, save]
 .bridge:
   stage: package
 default:
@@ -45,8 +45,54 @@ default:
 local function add(name, stage, base, options)
     yaml[#yaml+1] = name..":\n  stage: "..stage.."\n  extends: ."..base.."\n"..(options or "")
 end
+local function testJobs(libs,prefix)
+    -- The parent trigger leases the stand, including this checkout, until SaveTestData.
+    add("PrepareTests","test_setup","job",[[  variables:
+    GIT_CLONE_PATH: "$CI_BUILDS_DIR/opi-tests"
+    GIT_STRATEGY: fetch
+    FF_ENABLE_JOB_CLEANUP: "false"
+    FF_GIT_URLS_WITHOUT_TOKENS: "true"
+  after_script: []
+]])
+    yaml[#yaml+1]=[[.test_slot:
+  variables:
+    GIT_CLONE_PATH: "$CI_BUILDS_DIR/opi-slot-$CI_CONCURRENT_ID"
+    GIT_STRATEGY: empty
+  dependencies: []
+  after_script: []
+  timeout: 6h
+]]
+    for _,lib in ipairs(libs) do
+        add(prefix..lib,lib=="Core" and "core" or "tests","test_slot",
+            "  variables: { OPI_LIBRARY: "..lib.." }\n"..[[
+  script:
+    - Set-Location -LiteralPath "$env:CI_BUILDS_DIR/opi-tests"
+    - lua ci/lua/run-tests.lua
+  artifacts:
+    when: always
+    reports: { junit: test-results.xml }
+    expire_in: 7 days]])
+    end
+    add("SaveTestData","save","test_slot",[[  when: always
+  environment: { name: bigfloppa, action: verify }
+  script:
+    - Set-Location -LiteralPath "$env:CI_BUILDS_DIR/opi-tests"
+    - if (!(Test-Path .git/opi-tests-ready)) { exit 0 }
+    - |
+      $env:OPI_AUTH = 'Authorization: Basic ' + [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("gitlab-ci-token:$env:CI_JOB_TOKEN"))
+    - $env:GIT_INDEX_FILE = "$env:CI_PROJECT_DIR/test-index"
+    - lua ci/lua/test-data.lua save
+]])
+end
 if mode=="check" then
     add("Check","prepare","job")
+    local suite=get("TEST_SUITE")
+    if suite=="os_deb" or suite=="os_rpm" then
+        assert(get("BRANCH")=="main" and get("ADDINS_BRANCH")=="addins")
+        testJobs({"Core","Tar","7z"},suite.."_"..get("TEST_LANGUAGE").."_")
+        -- A read-only rehearsal can run alongside the real stand.
+        for i,chunk in ipairs(yaml) do yaml[i]=chunk:gsub("/opi%-tests","/opi-test-check") end
+    end
 elseif mode=="agent" or mode=="agent-check" then
     dofile("ci/lua/agent-plan.lua")(O,add,mode=="agent-check")
 elseif mode=="edt" then
@@ -71,15 +117,7 @@ elseif mode=="tests" then
     local suite=O.env("TEST_SUITE")
     assert(suite:match("^[%w_]+$"))
     if suite:match("^cli") then assert(tonumber(O.env("RELEASE_JOB"))>0,"Specify release_job") end
-    for _,lib in ipairs(libs) do
-        add(suite.."_"..O.env("TEST_LANGUAGE").."_"..lib,lib=="Core" and "prepare" or "verify","job",
-            "  resource_group: opi-test-data\n  variables: { OPI_LIBRARY: "..lib.." }\n"..[[
-  timeout: 6h
-  artifacts:
-    when: always
-    reports: { junit: test-results.xml }
-    expire_in: 7 days]])
-    end
+    testJobs(libs,suite.."_"..O.env("TEST_LANGUAGE").."_")
 elseif mode=="build" or mode=="generate" or mode=="package" or mode=="docs" then
     if mode=="build" or mode=="generate" then
         if get("REBUILD_ADDINS")=="true" then add("RebuildAddins",".pre","job") end
@@ -114,9 +152,6 @@ if verify then
     yaml[#yaml+1]="variables:"
     for key,value in pairs(vars) do yaml[#yaml+1]='  '..key..': "'..value..'"' end
     local libs=dofile("ci/lua/test-catalog.lua").select("ru",vars.TEST_LIBRARY)
-    for _,lib in ipairs(libs) do
-        add("Test_"..lib,lib=="Core" and "package" or "docs","job",
-            "  resource_group: opi-test-data\n  variables: { OPI_LIBRARY: "..lib.." }\n  artifacts: { when: always, reports: { junit: test-results.xml } }")
-    end
+    testJobs(libs,"Test_")
 end
 O.write("pipeline.yml",table.concat(yaml,"\n").."\n")
