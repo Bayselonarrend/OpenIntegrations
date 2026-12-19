@@ -131,7 +131,7 @@ BigFloppa:
       when: never
     - if: '$OPI_MODE == "watch" || $OPI_MODE == "agents" || $OPI_MODE == "release-step"'
       when: never
-    - if: '$OPI_MODE == "agent" && ($SELECTED_AGENT == "ksenia" || $SELECTED_AGENT == "ruslan")'
+    - if: '$OPI_MODE == "agent" && ($SELECTED_AGENT == "ksenia" || $SELECTED_AGENT == "ruslan" || ($SELECTED_AGENT == "nikita" && $MAINTENANCE_NOTE == ""))'
       variables: { STAND: opi-analysis }
     - if: '$OPI_MODE == "agent-check" || $OPI_MODE == "check"'
       variables: { STAND: opi-read-check }
@@ -167,7 +167,7 @@ AlpacaWatch:
 ReleaseStep:
   stage: run
   tags: [opi-windows]
-  resource_group: opi-release
+  resource_group: opi-alpaca-session
   environment: { name: alpaca-ksenia, action: verify }
   rules:
     - if: '$OPI_MODE == "release-step" && $CI_PIPELINE_SOURCE == "pipeline"'
@@ -184,3 +184,4 @@ ReleaseStep:
     ALPACA_AGENT: ksenia
   script:
     - lua ci/alpaca/gitlab-release.lua
+  after_script: [lua ci/alpaca/lease.lua cleanup]

@@ -37,6 +37,7 @@ return function(O,add,check)
     BUILD_NUMBER: "$CI_JOB_ID"
     BUILD_TAG: "gitlab-$CI_JOB_ID"
 %s  script: [lua ci/alpaca/gitlab-worker.lua]
+  after_script: [lua ci/alpaca/lease.lua cleanup]
 ]]..((not check and (id=="polina" or id=="vitaly")) and "  artifacts: { paths: [verification.txt, claim.json], expire_in: 1 day }" or ""),environment,id,id,issue,reason,issue,issue,job,extra))
             if not check and (id=="polina" or id=="vitaly") then
                 local name="Verify_"..id
