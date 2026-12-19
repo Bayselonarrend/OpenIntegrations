@@ -11,7 +11,7 @@ local branch, addins = env("BRANCH"), env("ADDINS_BRANCH")
 local mode = env("OPI_MODE")
 assert(env("GITLAB_CI")=="true" and env("CI_COMMIT_REF_PROTECTED")=="true"
     and env("CI_COMMIT_BRANCH")=="main" and env("CI_PIPELINE_SOURCE")=="parent_pipeline", "Expected protected BigFloppa job")
-assert(mode=="check" or mode=="build" or mode=="package" or mode=="tests" or mode=="sonar" or mode=="publish" or mode=="generate" or mode=="docs", "Invalid mode")
+assert(mode=="check" or mode=="build" or mode=="package" or mode=="tests" or mode=="sonar" or mode=="publish" or mode=="generate" or mode=="docs" or mode=="edt", "Invalid mode")
 assert(branch:match("^[%w_][%w_./%-]*$") and not branch:find("..",1,true), "Invalid branch")
 assert(addins=="addins" or addins:match("^addins%-alpaca%-%d+$"), "Invalid add-ins branch")
 assert(branch:lower()~=addins and not branch:lower():match("^addins%-?"), "Expected a code branch")
@@ -121,6 +121,7 @@ if mode=="check" then
         run("oscript","-version")
         run("gpg","--version")
         run("lua","ci/lua/tests/big-floppa.lua")
+        run("lua","ci/lua/tests/edt.lua")
         run("lua","ci/lua/tests/agent-plan.lua")
         run("lua","ci/lua/tests/release-ci.lua")
         run("lua","ci/alpaca/release-run.lua","check")
@@ -175,7 +176,7 @@ end
 step("Sync add-ins",sync)
 if job=="OpiCliCheck" then
     oscript("internal/Classes/CLIOutputInspector")
-elseif job=="OpiBaseUpdate" then
+elseif job=="OpiBaseUpdate" or job=="CheckEDT" then
     oscript("internal/Classes/IBUpdater")
 elseif job=="OpiRelease" then
     step("OpiRelease",function()

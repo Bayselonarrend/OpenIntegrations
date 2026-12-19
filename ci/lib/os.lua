@@ -125,6 +125,8 @@ function O.temp(tag)
     local base = O.env("TEMP")
     if base == "" then base = O.env("TMPDIR") end
     if base == "" then base = "/tmp" end
+    local job=O.env("CI_JOB_ID")
+    if job:match("^%d+$") then tag=job.."-"..tag end
     return base:gsub("\\", "/") .. "/oi-" .. tag .. "-" .. seq .. ".txt"
 end
 

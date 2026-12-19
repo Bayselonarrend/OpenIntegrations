@@ -1,7 +1,7 @@
 spec:
   inputs:
     mode:
-      options: [check, build, package, tests, sonar, publish, watch, agent-check, agents, generate, docs, release-step]
+      options: [check, build, package, tests, sonar, publish, watch, agent-check, agents, generate, docs, edt, release-step]
       default: check
       description: "check — проверка без публикации. build — сборка с записью сгенерированных файлов в Git."
     release_version:
