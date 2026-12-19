@@ -37,7 +37,7 @@ local function installPackage()
         -- Runner uses the CLI package built by the same release job.
         local package="oint-cli-"..version..".ospx"
         assert(os.rename(file,package))
-        run("opm","install","-f",package)
+        assert(O.exec("call opm install -f "..package)==0,"CLI package installation failed")
         run("where","oint")
     end
 end
