@@ -3,7 +3,7 @@
 #define MyAppPublisher "bayselonarrend"
 #define MyAppURL "https://github.com/Bayselonarrend/OpenIntegrations"
 #define MyAppExeName "oint.bat"
-#define Repo "C:\Users\bayselonarrend\AppData\Local\Jenkins\.jenkins\workspace\OpiBuild\OpiRelease"
+#define Repo SourcePath + "\..\.."
 #define Engine "C:\engine"
 
 [Setup]
