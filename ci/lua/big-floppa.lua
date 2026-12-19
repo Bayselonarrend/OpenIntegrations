@@ -11,7 +11,7 @@ local branch, addins = env("BRANCH"), env("ADDINS_BRANCH")
 local mode = env("OPI_MODE")
 assert(env("GITLAB_CI")=="true" and env("CI_COMMIT_REF_PROTECTED")=="true"
     and env("CI_COMMIT_BRANCH")=="main" and env("CI_PIPELINE_SOURCE")=="parent_pipeline", "Expected protected BigFloppa job")
-assert(mode=="check" or mode=="build" or mode=="package", "Invalid mode")
+assert(mode=="check" or mode=="build" or mode=="package" or mode=="tests", "Invalid mode")
 assert(branch:match("^[%w_][%w_./%-]*$") and not branch:find("..",1,true), "Invalid branch")
 assert(addins=="addins" or addins:match("^addins%-alpaca%-%d+$"), "Invalid add-ins branch")
 assert(branch:lower()~=addins and not branch:lower():match("^addins%-?"), "Expected a code branch")
@@ -74,7 +74,7 @@ step("Encrypted build data",function()
     local key=env("CI_PROJECT_DIR")..".tmp/opi-"..env("CI_JOB_ID")..".key"
     O.write(key,env("GPGKEY"))
     local code=O.run({"gpg","--batch","--quiet","--yes","--no-symkey-cache","--pinentry-mode","loopback",
-        "--passphrase-file",key,"--decrypt","--output",O.windows and "NUL" or "/dev/null","data.sqlite.gpg"})
+        "--passphrase-file",key,"--decrypt","--output",mode=="tests" and "data.sqlite" or (O.windows and "NUL" or "/dev/null"),"data.sqlite.gpg"})
     assert(os.remove(key),"Cannot remove temporary passphrase file")
     assert(code==0,"Cannot decrypt build data")
 end)
@@ -116,6 +116,11 @@ if mode=="check" then
     return
 end
 
+if mode=="tests" then
+    sync()
+    dofile("ci/lua/run-tests.lua")
+    return
+end
 if mode=="package" then assert(not upload and not rebuild and branch=="main") end
 if job=="Prepare" then
     if rebuild then

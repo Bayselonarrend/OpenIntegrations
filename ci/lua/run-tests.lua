@@ -1,0 +1,109 @@
+-- One library per job. All environments use the same list as YAxUnit.
+local O=dofile("ci/lib/os.lua")
+local json=dofile("ci/alpaca/lib/json.lua")
+local catalog=dofile("ci/lua/test-catalog.lua")
+local env=O.env
+local lib,lang,suite=env("OPI_LIBRARY"),env("TEST_LANGUAGE"),env("TEST_SUITE")
+local methods=catalog.methods(lang,lib)
+local cfg=json.decode(O.read("ci/config.json"))
+local version=cfg.primary.value.version.value
+assert(version:match("^%d+%.%d+%.%d+$"))
+local dist=suite:match("_(%a+)$")
+local cli=suite:match("^cli")~=nil
+local container="opi-tests-"..env("CI_JOB_ID")
+local function run(...)
+    assert(O.run({...})==0,select(1,...).." failed")
+end
+local function installPackage()
+    local id=env("RELEASE_JOB")
+    assert(id:match("^%d+$") and tonumber(id)>0)
+    local names={deb="oint_"..version.."_all_"..lang..".deb",
+        rpm="oint-"..version.."-1.noarch_"..lang..".rpm",
+        win="oint_"..version.."_installer_"..lang..".exe"}
+    local file=names[dist or "win"]
+    local url=env("CI_API_V4_URL").."/projects/"..env("CI_PROJECT_ID").."/jobs/"..id..
+        "/artifacts/big-floppa-out/"..version.."/"..file
+    local header=env("CI_PROJECT_DIR")..".tmp/job-"..env("CI_JOB_ID")
+    O.write(header,"JOB-TOKEN: "..env("CI_JOB_TOKEN").."\n")
+    local code=O.run({"curl.exe","--fail","--silent","--show-error","-H","@"..header,"-o",file,url})
+    assert(os.remove(header))
+    assert(code==0,"Release artifact not available")
+    if dist then
+        run("docker","cp",file,container..":/tmp/"..file)
+        if dist=="deb" then run("docker","exec",container,"dpkg","-i","/tmp/"..file)
+        else run("docker","exec",container,"rpm","-ivh","--replacepkgs","/tmp/"..file) end
+    else
+        run(file,"/VERYSILENT","/NORESTART")
+    end
+end
+local function setup()
+    local dir="src/"..lang.."/OInt"
+    local package="oint-"..version..".ospx"
+    if dist then
+        assert(dist=="rpm" or dist=="deb")
+        run("docker","run","-d","--name",container,"--entrypoint","sleep","-w","/work",
+            "agents-jenkins-agent-"..dist,"infinity")
+        for _,file in ipairs({"src","ci","service","data.sqlite"}) do
+            run("docker","cp",file,container..":/work/")
+        end
+        run("docker","exec","-w","/work/"..dir,container,"opm","build")
+        run("docker","exec","-w","/work/"..dir,container,"opm","install",package)
+    else
+        run("lua","ci/lua/ensure-stand.lua")
+        assert(O.exec("cd /d "..dir.." && call opm build && call opm install "..package)==0,"opm failed")
+    end
+    if cli then installPackage() end
+end
+local function onec()
+    local localCfg=json.decode(O.read("ci/config_global.json"))["local"].value
+    local ib=cfg.localization.value.langsVars.value[lang].value.ib_name.value
+    local connection=suite=="1c" and "/S"..localCfg.serverName.value.."/"..ib
+        or "/F"..cfg.tests.value.testIbPath.value.."OpenIntegrationsIB_"..lang
+    local config=O.cwd().."/service/yaxunit_conf/"..lang.."/"..lib..".json"
+    O.mkdirs("test_results")
+    local result="test_results/"..lib..".code"
+    for attempt=1,60 do
+        os.remove(result)
+        local log,code=O.capture({localCfg.vrunnerPath.value,"run","--v8version",localCfg["1cVersion"].value,
+            "--nocacheuse","--ibconnection",connection,"--command","RunUnitTests="..config})
+        if log:find("Не найдена лицензия") or log:find("Сеанс отсутствует или удален")
+            or log:find("Операция не может быть выполнена с текущим составом лицензий") then
+            if attempt<60 then O.sleep(60) end
+        else
+            if code~=0 or log:find("Ошибка HTTP при обращении к серверу") or log:find("Не могу установить соединение") then return false end
+            for i=1,100 do
+                if O.isfile(result) then return O.read(result):gsub("^\239\187\191",""):match("^%s*0%s*$")~=nil end
+                O.sleep(3)
+            end
+            return false
+        end
+    end
+    return false
+end
+local results,failed={},0
+local function record(name,ok)
+    if not ok then failed=failed+1 end
+    local xml=name:gsub("&","&amp;"):gsub('"',"&quot;"):gsub("<","&lt;")
+    results[#results+1]='<testcase classname="'..suite..'.'..lang..'.'..lib..'" name="'..xml..'">'..
+        (ok and "" or '<failure message="Test failed"/>')..'</testcase>'
+    O.write("test-results.xml",'<testsuite name="'..lib..'" tests="'..#results..'" failures="'..failed..'">'..
+        table.concat(results,"\n")..'</testsuite>')
+end
+local function execute()
+    if suite=="1c" or suite=="1cf" then record(lib,onec()); return end
+    setup()
+    local module="./src/"..lang.."/OInt/tests/Modules/"..(cli and "OPItc_" or "OPIt_")..lib..".os"
+    for _,method in ipairs(methods) do
+        -- Pass Unicode arguments through a UTF-8 file, independent of the Windows ANSI code page.
+        O.write("method.txt",method)
+        local cmd=dist and ("docker exec "..container.." 1testrunner") or "1testrunner"
+        local code=O.run({"powershell","-NoProfile","-NonInteractive","-Command",
+            "$m=Get-Content -Raw -Encoding UTF8 method.txt; & "..cmd.." -run "..module.." $m; exit $LASTEXITCODE"})
+        record(method,code==0)
+        if code~=0 and lib=="Core" then break end
+    end
+end
+local ok,err=pcall(execute)
+if dist then O.run({"docker","rm","-f",container}) end
+assert(ok,err)
+assert(failed==0,tostring(failed).." tests failed")

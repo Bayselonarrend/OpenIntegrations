@@ -25,6 +25,21 @@ local function add(name, stage, base, options)
 end
 if mode=="check" then
     add("Check","prepare","job")
+elseif mode=="tests" then
+    local tests=dofile("ci/lua/test-catalog.lua")
+    local libs=tests.select(O.env("TEST_LANGUAGE"),O.env("TEST_LIBRARY"))
+    local suite=O.env("TEST_SUITE")
+    assert(suite:match("^[%w_]+$"))
+    if suite:match("^cli") then assert(tonumber(O.env("RELEASE_JOB"))>0,"Specify release_job") end
+    for _,lib in ipairs(libs) do
+        add(suite.."_"..O.env("TEST_LANGUAGE").."_"..lib,lib=="Core" and "prepare" or "verify","job",
+            "  resource_group: opi-test-data\n  variables: { OPI_LIBRARY: "..lib.." }\n"..[[
+  timeout: 6h
+  artifacts:
+    when: always
+    reports: { junit: test-results.xml }
+    expire_in: 7 days]])
+    end
 elseif mode=="build" or mode=="package" then
     if mode=="build" then
         add("Prepare","prepare","shared",'  variables: { GIT_CHECKOUT: "true" }')
