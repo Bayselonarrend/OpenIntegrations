@@ -77,7 +77,6 @@ local function testJobs(libs,prefix)
   environment: { name: bigfloppa, action: verify }
   script:
     - Set-Location -LiteralPath "$env:CI_BUILDS_DIR/opi-tests"
-    - if (!(Test-Path .git/opi-tests-ready)) { exit 0 }
     - |
       $env:OPI_AUTH = 'Authorization: Basic ' + [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("gitlab-ci-token:$env:CI_JOB_TOKEN"))
     - $env:GIT_INDEX_FILE = "$env:CI_PROJECT_DIR/test-index"
@@ -91,7 +90,9 @@ if mode=="check" then
         assert(get("BRANCH")=="main" and get("ADDINS_BRANCH")=="addins")
         testJobs({"Core","Tar","7z"},suite.."_"..get("TEST_LANGUAGE").."_")
         -- A read-only rehearsal can run alongside the real stand.
-        for i,chunk in ipairs(yaml) do yaml[i]=chunk:gsub("/opi%-tests","/opi-test-check") end
+        for i,chunk in ipairs(yaml) do
+            yaml[i]=chunk:gsub("CI_BUILDS_DIR/opi%-tests","CI_BUILDS_DIR/opi-test-check")
+        end
     end
 elseif mode=="agent" or mode=="agent-check" then
     dofile("ci/lua/agent-plan.lua")(O,add,mode=="agent-check")
