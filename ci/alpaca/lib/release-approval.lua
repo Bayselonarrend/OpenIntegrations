@@ -25,7 +25,7 @@ return function(A,G)
     function M.confirm(state,step,p,input,save)
         local id=assert(tonumber(p.id))
         local ci=state.gitlab
-        assert(ci.step==step.id and ci.runs.job1==id and (input.upload_artifacts or input.mode=="publish"))
+        assert(ci.step==step.id and ci.runs.job1==id and input.mode=="publish")
         assert(p.ref=="main" and p.source=="api" and p.user.id==3 and p.name==input.mode,
             "Expected a Ksenia release pipeline on main")
         local path="/pipelines/"..id

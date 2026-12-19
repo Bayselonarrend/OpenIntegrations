@@ -70,6 +70,9 @@ end
 reply(approve)
 pipeline.user.id=4
 assert(not pcall(confirm))
+assert(not pcall(function()
+    gate.confirm(state,{id="initial-build",title="Build"},pipeline,{mode="build",upload_artifacts=true},function() end)
+end))
 pipeline.user.id=3
 assert(gate.ready(state,step) and confirm()=="played" and played==1)
 pipeline.status="running"

@@ -3,7 +3,7 @@ spec:
     mode:
       options: [check, build, package, tests, sonar, publish, watch, agent-check, agents, agent, generate, docs, edt, release-step]
       default: check
-      description: "check — проверка без публикации. build — сборка с записью сгенерированных файлов в Git."
+      description: "check — проверка без публикации. build — сборка с записью сгенерированных файлов в Git. package — упаковка артефактов. tests — прогон тестов. sonar — проверка SonarQube. publish — публикация релиза. watch — чтение упоминаний Альпак. agent-check — проверка Альпаки без модели. agents — AlpacaWatch. agent — запуск Альпаки из дочернего пайплайна. generate — генерация до Commit. docs — проверка документации. edt — экспорт EDT. release-step — шаг релизного чеклиста."
     agent:
       options: [all, vitaly, polina, nikita, ksenia, ruslan]
       default: all
@@ -44,7 +44,7 @@ spec:
     upload_artifacts:
       type: boolean
       default: false
-      description: "Внешняя публикация релизных файлов (только для main)."
+      description: "Внешняя выгрузка релизных файлов. Для build — только main. Для package — ветка release/x.y.z."
     skip_db_update:
       type: boolean
       default: false
@@ -135,14 +135,15 @@ BigFloppa:
       variables: { STAND: opi-read-check }
     - when: on_success
 
-# A regular blocking job can be played by Ksenia after an issue approval.
+# Publish waits for an explicit confirmation so a public release cannot start by accident.
+# Build and package with upload_artifacts run without this gate: agents need an unattended BigFloppa.
 ConfirmRelease:
   stage: approval
   tags: [opi-windows]
   variables: { GIT_STRATEGY: none }
   dependencies: []
   rules:
-    - if: '$OPI_MODE == "publish" || $UPLOAD_ARTIFACTS == "true"'
+    - if: '$OPI_MODE == "publish"'
       when: manual
       allow_failure: false
   script: [echo "Release action confirmed"]
