@@ -13,6 +13,24 @@ local function pending(id,issue)
         if p.name==title and not done[p.status] then return p.id end
     end
 end
+local function start(inputs)
+    local token=env("CI_JOB_TOKEN")
+    assert(token~="" and env("CI_PROJECT_ID"):match("^%d+$"))
+    local file=O.temp("trigger")
+    local args={"curl","--silent","--show-error","--fail","--max-time","45",
+        "--form","token=<"..file,"--form-string","ref=main"}
+    for key,value in pairs(inputs) do
+        args[#args+1]="--form-string"
+        args[#args+1]="inputs["..key.."]="..value
+    end
+    args[#args+1]=env("CI_API_V4_URL").."/projects/"..env("CI_PROJECT_ID").."/trigger/pipeline"
+    O.write(file,token)
+    local ok,body,code=pcall(O.capture,args)
+    assert(os.remove(file))
+    assert(ok and code==0,"Cannot dispatch "..inputs.mode)
+    local result=A.json.decode(body)
+    return assert(result.id)
+end
 local function dispatch(id,issue,note,check)
     assert(id:match("^[a-z]+$") and issue:match("^[1-9]%d*$"))
     assert(note=="" or (id=="nikita" and note:match("^i(%d+)_%d+$")==issue))
@@ -20,24 +38,9 @@ local function dispatch(id,issue,note,check)
         local existing=pending(id,issue)
         if existing then print("Already queued in pipeline "..existing); return false end
     end
-    local token=env("CI_JOB_TOKEN")
-    assert(token~="" and env("CI_PROJECT_ID"):match("^%d+$"))
-    local file=O.temp("trigger")
-    local args={"curl","--silent","--show-error","--fail","--max-time","45",
-        "--form","token=<"..file,"--form-string","ref=main",
-        "--form-string","inputs[mode]="..(check and "agent-check" or "agent"),
-        "--form-string","inputs[agent]="..id,"--form-string","inputs[issue]="..issue}
-    if note~="" then
-        args[#args+1]="--form-string"
-        args[#args+1]="inputs[maintenance_note]="..note
-    end
-    args[#args+1]=env("CI_API_V4_URL").."/projects/"..env("CI_PROJECT_ID").."/trigger/pipeline"
-    O.write(file,token)
-    local ok,body,code=pcall(O.capture,args)
-    assert(os.remove(file))
-    assert(ok and code==0,"Cannot dispatch "..id.." for issue "..issue)
-    local result=A.json.decode(body)
-    print("Dispatched "..id.." for issue "..issue.." in pipeline "..assert(result.id))
+    local pipeline=start({mode=check and "agent-check" or "agent",agent=id,issue=issue,
+        maintenance_note=note~="" and note or nil})
+    print("Dispatched "..id.." for issue "..issue.." in pipeline "..pipeline)
     return true
 end
 if mode=="watch" and env("SELECTED_AGENT")~="all" then
@@ -45,6 +48,12 @@ if mode=="watch" and env("SELECTED_AGENT")~="all" then
 end
 assert(O.run({"lua","ci/alpaca/watch.lua"})==0,"Mention scan failed")
 if mode=="watch" then return end
+local release=A.out.."/release-trigger.properties"
+if O.isfile(release) then
+    local version=assert(O.read(release):match("^version=(%d+%.%d+%.%d+)%s*$"))
+    print("Continuing release "..version.." in pipeline "..start({mode="release-step",release_version=version}))
+    return
+end
 local count=0
 for _,agent in ipairs(A.agents()) do
     local path=A.out.."/trigger-"..agent.id..".properties"

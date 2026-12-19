@@ -1,4 +1,4 @@
--- Resume once per manual invocation. No runner slot or stand lock while waiting for a human or a pipeline.
+-- Resume one step per invocation. No runner slot or stand lock while waiting for a human or a pipeline.
 local A=dofile("ci/alpaca/lib/alpaca.lua")
 local G=dofile(A.lib.."/gitlab.lua")(A)
 local translate=dofile(A.lib.."/release-ci.lua")
@@ -22,8 +22,10 @@ local function post()
 end
 A.mkdirs(A.out)
 run("release-run","check")
-release("open")
-post()
+if A.env("CI_PIPELINE_SOURCE")~="pipeline" then
+    release("open")
+    post()
+end
 local code=call("release-run","next",version)
 if code==2 or code==3 then print("No action pending");return end
 assert(code==0,"Cannot determine release step")
@@ -58,7 +60,15 @@ local function downstream(inputs)
         local p=G.api(path)
         assert(p.ref=="main" and (not step.expectHead or p.sha==state[step.expectHead]),"Unexpected release revision")
         print(step.id.." pipeline "..id.." "..p.status)
-        if p.status=="failed" or p.status=="canceled" then
+        if p.status=="manual" then
+            local gate=dofile(A.lib.."/release-approval.lua")(A,G)
+            if gate.confirm(state,step,p,input,save)=="stop" then
+                release("cancel")
+                post()
+                release("close")
+            end
+            return false
+        elseif p.status=="failed" or p.status=="canceled" then
             ci.runs["job"..i]=nil
             save()
             release("block")

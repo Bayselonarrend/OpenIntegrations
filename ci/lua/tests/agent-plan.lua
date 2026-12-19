@@ -34,7 +34,7 @@ assert(not pcall(render,"all"))
 assert(not pcall(render,"unknown"))
 assert(select(2,render("all","",true):gsub("Alpaca_%a+:",""))==5)
 -- Exercise dispatch without calling GitLab or reading a real token.
-local function scan(trigger,status)
+local function scan(trigger,status,release)
     local env={OPI_MODE="agents",CI_JOB_NAME="AlpacaWatch",CI_COMMIT_BRANCH="main",
         CI_COMMIT_REF_PROTECTED="true",CI_PROJECT_ID="1",CI_JOB_TOKEN="test-secret",CI_API_V4_URL="local"}
     local calls=0
@@ -48,12 +48,14 @@ local function scan(trigger,status)
         return setmetatable({
             env=function(k) return env[k] or "" end,
             run=function(args) assert(args[2]=="ci/alpaca/watch.lua");return 0 end,
-            isfile=function(path) return trigger and path:find("trigger-nikita",1,true) end,
+            isfile=function(path) return trigger and path:find(release and "release-trigger" or "trigger-nikita",1,true) end,
             read=function() return trigger end,
             capture=function(args)
                 local line=table.concat(args," ")
                 assert(not line:find("test-secret",1,true))
-                for _,key in ipairs({"mode]=agent","agent]=nikita","issue]=65","maintenance_note]=i65_123"}) do
+                local expected=release and {"mode]=release-step","release_version]=2.4.0"}
+                    or {"mode]=agent","agent]=nikita","issue]=65","maintenance_note]=i65_123"}
+                for _,key in ipairs(expected) do
                     assert(line:find(key,1,true))
                 end
                 calls=calls+1
@@ -68,6 +70,8 @@ local function scan(trigger,status)
 end
 local trigger="issue=65\nreason=maintenance\ncomment=i65_123"
 assert(scan(nil)==0)
+assert(scan("version=2.4.0\r\n",nil,true)==1)
+assert(not pcall(scan,"version=bad",nil,true))
 assert(scan(trigger,"waiting_for_resource")==0)
 assert(scan(trigger,"success")==1)
 assert(not pcall(scan,trigger:gsub("i65","i66"),"success"))

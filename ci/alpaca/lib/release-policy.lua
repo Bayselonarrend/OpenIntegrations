@@ -3,14 +3,19 @@ return function(A)
 
     function P.command(state, step, action)
         return "@" .. state.replyTo .. " /release " .. action .. " " .. state.version .. " " .. step.id
+            .. (state.phase=="approval" and " "..assert(state.approvalPipeline) or "")
+    end
+
+    local function timestamp(value)
+        return (tostring(value or ""):gsub("(%d%d:%d%d:%d%d)Z$","%1.000Z"))
     end
 
     function P.reply(state, step, comments)
         local latest, result
         for _, item in ipairs(comments) do
-            local at = tostring(item.createdAt or "")
+            local at = timestamp(item.createdAt)
             if type(item.author) == "table" and item.author.login == state.waitFor
-                and at > state.askedAt and (not latest or at > latest) then
+                and at > timestamp(state.askedAt) and (not latest or at > latest) then
                 local body = A.trim(item.body)
                 local action = state.phase == "blocked" and "retry" or "approve"
                 if body == P.command(state, step, "stop") then

@@ -151,6 +151,9 @@ local triggered = {}
 
 if not author_busy(running) then
     local ready = A.run({ "lua", "ci/alpaca/release-run.lua", "ready" })
+    if A.env("GITLAB_CI")=="true" then
+        assert(ready==0 or ready==2 or ready==3,"Release check failed")
+    end
     if ready == 0 and A.isfile(A.out .. "/release-version.txt") then
         local version = A.trim(A.read(A.out .. "/release-version.txt"))
         A.write(A.out .. "/release-trigger.properties", "version=" .. version .. "\r\n")

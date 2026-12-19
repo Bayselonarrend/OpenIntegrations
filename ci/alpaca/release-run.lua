@@ -218,7 +218,7 @@ local function emit(state)
     if step.expectHead and current_head() ~= tostring(state[step.expectHead] or "") then
         A.die("Unexpected HEAD at step " .. tostring(step.id) .. "; expected " .. tostring(state[step.expectHead]))
     end
-    if step.pinHead then
+    if step.pinHead and not (state.gitlab and state.gitlab.step==step.id and state[step.pinHead]) then
         state[step.pinHead] = current_head()
         save_state(state)
     end
@@ -396,6 +396,7 @@ if cmd == "open" then
         replyTo = "",
         askedAt = "",
     }
+    if A.env("GITLAB_CI")=="true" then state.gitlab={automatic=true} end
     state.issue = create_issue(state)
     save_state(state)
     comment_queue("Начинаю релиз " .. version .. ". Чеклист в `service/release-checklist.json`, состояние — в описании этого issue.")
@@ -408,8 +409,18 @@ if cmd == "ready" then
     local row = find_any()
     if not row then os.exit(2) end
     local state = load_state(row)
-    if state.phase ~= "wait" and state.phase ~= "blocked" then os.exit(3) end
-    if not reply_status(state) then os.exit(3) end
+    local gitlab=A.env("GITLAB_CI")=="true"
+    if gitlab and not (state.gitlab and state.gitlab.automatic) then os.exit(3) end
+    if gitlab and state.gitlab.controller then
+        local previous=G.api("/pipelines/"..assert(tonumber(state.gitlab.controller)))
+        if previous.status~="success" then os.exit(3) end
+    end
+    if state.phase=="wait" or state.phase=="blocked" then
+        if not reply_status(state) then os.exit(3) end
+    elseif gitlab and (state.phase=="run" or state.phase=="finishing") then
+        local _,_,step=step_at(state)
+        if not dofile(A.lib.."/release-approval.lua")(A,G).ready(state,step) then os.exit(3) end
+    else os.exit(3) end
     write_local(state)
     A.write(A.out .. "/release-version.txt", tostring(state.version) .. "\n")
     print("READY " .. tostring(state.issue) .. " " .. tostring(state.version))
@@ -421,6 +432,7 @@ if cmd == "next" then
     local row = version_ok(version) and find_issue(version) or find_any()
     if not row then os.exit(2) end
     local state = load_state(row)
+    if A.env("CI_PIPELINE_SOURCE")=="pipeline" and not (state.gitlab and state.gitlab.automatic) then os.exit(3) end
     write_local(state)
     if state.phase == "finished" or state.phase == "cancelled" then os.exit(2) end
     if state.phase == "wait" or state.phase == "blocked" then
@@ -443,8 +455,12 @@ if cmd == "next" then
             advance(state)
         end
     end
+    if A.env("CI_JOB_NAME")=="ReleaseStep" and state.gitlab then
+        state.gitlab.controller=assert(tonumber(A.env("CI_PIPELINE_ID")))
+        save_state(state)
+    end
     local branch = workspace_branch(state)
-    run_ok({ "git", "fetch", "origin", branch })
+    run_ok({ "git", "fetch", "origin", "+refs/heads/"..branch..":refs/remotes/origin/"..branch })
     run_ok({ "git", "checkout", "-B", branch, "origin/" .. branch })
     write_local(state)
     emit(state)
@@ -519,6 +535,15 @@ if cmd == "block" then
     A.write(A.out .. "/release-retry.txt", "Повторить шаг отдельным комментарием\n\n`" ..
         policy.command(state, step, "retry") .. "`\n\nОстановить\n\n`" .. policy.command(state, step, "stop") .. "`")
     print("BLOCKED")
+    os.exit(0)
+end
+
+if cmd=="cancel" then
+    assert(A.env("CI_JOB_NAME")=="ReleaseStep")
+    local state=A.decode(A.read(A.out.."/release-state.json"),"release-state")
+    state.phase="cancelled"
+    save_state(state)
+    comment_queue("Релиз "..state.version.." остановлен владельцем.")
     os.exit(0)
 end
 
