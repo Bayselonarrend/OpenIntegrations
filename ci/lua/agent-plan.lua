@@ -19,7 +19,7 @@ return function(O,add,check)
                 local note=assert(O.read(path):match("comment=(i%d+_%d+)"))
                 assert(id=="nikita" and note:match("^i(%d+)_")==issue)
                 job="Alpaca/Nikita/AlpacaAdmin"
-                extra='    GIT_STRATEGY: clone\n    COMMENT: "'..note..'"\n'
+                extra='    COMMENT: "'..note..'"\n'
             else
                 assert(reason=="review" or reason=="comments")
             end
@@ -27,6 +27,9 @@ return function(O,add,check)
             add("Alpaca_"..id,"process","job",string.format([[  environment: { name: %s, action: verify }
   resource_group: opi-alpaca-session
   variables:
+    GIT_STRATEGY: clone
+    GIT_CLONE_PATH: "$CI_BUILDS_DIR/opi-%s"
+    FF_GIT_URLS_WITHOUT_TOKENS: "true"
     ALPACA_AGENT: "%s"
     ALPACA_ISSUE: "%s"
     ALPACA_REASON: "%s"
@@ -37,7 +40,7 @@ return function(O,add,check)
     BUILD_NUMBER: "$CI_JOB_ID"
     BUILD_TAG: "gitlab-$CI_JOB_ID"
 %s  script: [lua ci/alpaca/gitlab-worker.lua]
-]]..((not check and (id=="polina" or id=="vitaly")) and "  artifacts: { paths: [verification.txt], expire_in: 1 day }" or ""),environment,id,issue,reason,issue,job,extra))
+]]..((not check and (id=="polina" or id=="vitaly")) and "  artifacts: { paths: [verification.txt], expire_in: 1 day }" or ""),environment,id,id,issue,reason,issue,job,extra))
             if not check and (id=="polina" or id=="vitaly") then
                 local name="Verify_"..id
                 add(name,"verify","job",string.format([[  environment: null

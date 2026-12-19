@@ -120,7 +120,8 @@ local function absolute(command)
 end
 
 -- The saved form of a server is the one T3 Code itself writes to settings.json.
-local project = T.project(root, "Alpaca " .. agent.id)
+local checking = arg[1]=="--check"
+local project = not checking and T.project(root, "Alpaca " .. agent.id)
 local saved = {}
 local environment = T.environment_servers()
 for _, entry in ipairs(servers) do
@@ -145,6 +146,7 @@ for _, entry in ipairs(servers) do
         saved[entry.name] = { enabled = true, transport = transport }
     end
 end
+if checking then print("Verified MCP configuration for "..agent.id); os.exit(0) end
 -- Release can switch from Ksenia to Nikita in the same project.
 for _, name in ipairs(T.project_servers(project)) do
     if not saved[name] then saved[name] = false end

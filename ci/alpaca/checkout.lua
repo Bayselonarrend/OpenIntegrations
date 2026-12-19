@@ -36,7 +36,13 @@ end
 -- the branch tips, so repeated runs stay idempotent; --deepen counted from the
 -- current shallow boundary and grew the history (and the packs) without bound.
 -- Best effort only.
-A.run({ "git", "fetch", "--depth=200", "--quiet", "origin" })
+if A.env("GITLAB_CI")=="true" then
+    local args={"git","fetch","--depth=200","--quiet","origin","main"}
+    if A.trim(remote)~="" then args[#args+1]=branch end
+    A.run(args)
+else
+    A.run({ "git", "fetch", "--depth=200", "--quiet", "origin" })
+end
 -- Pack maintenance: every fetch adds packs, and the Jenkins git plugin (JGit)
 -- loads every pack index into the controller heap. Accumulated packs caused
 -- OutOfMemoryError at checkout. gc --auto consolidates them once the pack

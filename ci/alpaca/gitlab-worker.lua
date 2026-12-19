@@ -31,8 +31,8 @@ if state==3 and not check then return idle() end
 assert(state==0,"Expected open issue")
 if not check then
     assert(A.env("OPI_MODE")=="agents")
-    run("checkout")
 end
+run("checkout")
 run("ensure-pr","--lookup")
 local mr=A.trim(A.read(A.out.."/pr.txt") or ""):match("^%d+$")
 if not check then
@@ -51,6 +51,7 @@ A.write(A.out.."/mode.txt",mode)
 run("prepare-task",mode)
 assert(#A.read(A.out.."/task.md")>0)
 if check then
+    run("prepare-mcp","--check")
     print("Prepared "..agent.id.." / "..mode..". Read-only check complete.")
     return
 end
