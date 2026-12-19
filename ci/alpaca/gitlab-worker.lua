@@ -15,6 +15,14 @@ local function run(name,...)
     assert(code==0,name.." failed: "..code)
 end
 A.mkdirs(A.out)
+local function session() return dofile("ci/alpaca/lib/ci-session.lua")(A,run,call) end
+if A.env("ALPACA_REASON")=="maintenance" then
+    assert(not check and A.env("OPI_MODE")=="agents" and agent.id=="nikita")
+    assert(A.env("GIT_STRATEGY")=="clone" and A.env("JOB_NAME")=="Alpaca/Nikita/AlpacaAdmin")
+    run("prepare-maintenance")
+    session()
+    return
+end
 local function idle()
     A.write("verification.txt","none")
 end
@@ -46,16 +54,7 @@ if check then
     print("Prepared "..agent.id.." / "..mode..". Read-only check complete.")
     return
 end
-run("lease","acquire")
-local ok,err=pcall(function()
-    run("prepare-mcp")
-    -- Keep job credentials out of model processes.
-    assert(A.exec("set ALPACA_GITLAB_TOKEN=& set CI_JOB_TOKEN=& set CI_REPOSITORY_URL=& set GPGKEY=& lua ci/alpaca/run-t3.lua ci/alpaca/out/task.md")==0,"T3 failed")
-end)
-local scrub=call("scrub-t3")
-run("lease","release")
-assert(ok,err)
-assert(scrub==0,"T3 cleanup failed")
+session()
 if mode=="review" or mode=="analyze" then
     run("restore-tree")
     if mode=="review" and A.trim(A.read(A.out.."/verdict.txt") or "")=="approve" then

@@ -78,8 +78,8 @@ elseif mode=="tests" then
     reports: { junit: test-results.xml }
     expire_in: 7 days]])
     end
-elseif mode=="build" or mode=="package" then
-    if mode=="build" then
+elseif mode=="build" or mode=="generate" or mode=="package" or mode=="docs" then
+    if mode=="build" or mode=="generate" then
         if get("REBUILD_ADDINS")=="true" then add("RebuildAddins",".pre","job") end
         add("Prepare","prepare","shared",'  variables: { GIT_CHECKOUT: "true" }')
         local previous = "Prepare"
@@ -94,14 +94,15 @@ elseif mode=="build" or mode=="package" then
         add("Commit","commit","shared",[[  artifacts:
     reports: { dotenv: generated.env }
     expire_in: 1 day]])
+        if mode=="generate" then O.write("pipeline.yml",table.concat(yaml,"\n").."\n");return end
         add("OpiCliCheck","verify","job")
         if get("SKIP_DB_UPDATE")~="true" then add("OpiBaseUpdate","verify","job") end
     end
-    if mode=="package" or not (get("ALPACA_LIGHT")=="true" and get("BRANCH"):match("^alpaca/%d+$")) then
-        add("OpiRelease","package","job",[[  artifacts:
+    if mode=="package" or mode=="docs" or not (get("ALPACA_LIGHT")=="true" and get("BRANCH"):match("^alpaca/%d+$")) then
+        if mode~="docs" then add("OpiRelease","package","job",[[  artifacts:
     expire_in: 7 days
     paths: [big-floppa-out/]
-]])
+]]) end
         for _,lang in ipairs({"ru","en"}) do
             add("Docs_"..lang,"docs","job", "  resource_group: opi-docs\n  dependencies: "..(mode=="build" and "[Commit]" or "[]"))
         end

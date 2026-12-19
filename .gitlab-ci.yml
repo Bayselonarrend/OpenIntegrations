@@ -1,9 +1,13 @@
 spec:
   inputs:
     mode:
-      options: [check, build, package, tests, sonar, publish, watch, agent-check, agents]
+      options: [check, build, package, tests, sonar, publish, watch, agent-check, agents, generate, docs, release-step]
       default: check
       description: "check — проверка без публикации. build — сборка с записью сгенерированных файлов в Git."
+    release_version:
+      default: ""
+      regex: '^([0-9]+\.[0-9]+\.[0-9]+)?$'
+      description: "Для release-step укажите версию. Первый запуск открывает релиз, последующие продолжают его."
     issue:
       default: "0"
       regex: '^[0-9]+$'
@@ -51,6 +55,7 @@ variables:
   GIT_DEPTH: "1"
   GIT_CONFIG_NOSYSTEM: "1"
   GIT_CONFIG_GLOBAL: "NUL"
+  RELEASE_VERSION: "$[[ inputs.release_version ]]"
   CHECK_ISSUE: "$[[ inputs.issue ]]"
   TEST_SUITE: "$[[ inputs.suite ]]"
   TEST_LANGUAGE: "$[[ inputs.language ]]"
@@ -71,7 +76,7 @@ Plan:
   variables:
     PLAN_ENV: ci-plan
   rules:
-    - if: '$OPI_MODE == "watch"'
+    - if: '$OPI_MODE == "watch" || $OPI_MODE == "release-step"'
       when: never
     - if: '$OPI_MODE == "agents"'
       variables: { PLAN_ENV: alpaca-watch }
@@ -86,7 +91,7 @@ Plan:
 BigFloppa:
   stage: run
   rules:
-    - if: '$OPI_MODE == "watch"'
+    - if: '$OPI_MODE == "watch" || $OPI_MODE == "release-step"'
       when: never
     - if: '$OPI_MODE == "agent-check" || $OPI_MODE == "check"'
       variables: { STAND: opi-read-check }
@@ -115,3 +120,23 @@ AlpacaWatch:
     FF_ENABLE_JOB_CLEANUP: "true"
   script:
     - lua ci/alpaca/watch.lua
+
+ReleaseStep:
+  stage: run
+  tags: [opi-windows]
+  resource_group: opi-release
+  environment: { name: alpaca-ksenia, action: verify }
+  rules:
+    - if: '$OPI_MODE == "release-step"'
+      when: manual
+      allow_failure: false
+  timeout: 3h
+  variables:
+    FF_ENABLE_JOB_CLEANUP: "true"
+    GIT_STRATEGY: clone
+    BUILD_TAG: "gitlab-$CI_JOB_ID"
+    BUILD_NUMBER: "$CI_JOB_ID"
+    JOB_NAME: Alpaca/Ksenia/AlpacaRelease
+    ALPACA_AGENT: ksenia
+  script:
+    - lua ci/alpaca/gitlab-release.lua

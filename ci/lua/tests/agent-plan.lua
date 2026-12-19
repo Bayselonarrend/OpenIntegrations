@@ -15,7 +15,8 @@ local function mock(path)
     if path=="ci/alpaca/lib/alpaca.lua" then
         local A=real(path)
         for _,a in ipairs(A.agents()) do
-            files[A.out.."/trigger-"..a.id..".properties"]="issue=65\nreason="..(a.id=="ruslan" and "review" or "comments")
+            local reason=({ruslan="review",nikita="maintenance\ncomment=i65_123"})[a.id] or "comments"
+            files[A.out.."/trigger-"..a.id..".properties"]="issue=65\nreason="..reason
         end
         return A
     end
@@ -31,5 +32,6 @@ assert(not O.isfile("pipeline.yml"))
 plan()
 local yaml=O.read("pipeline.yml")
 assert(yaml:find("Verify_vitaly:") and yaml:find("Build_polina:"))
+assert(yaml:find('COMMENT: "i65_123"') and yaml:find("GIT_STRATEGY: clone"))
 if arg[1]~="lint" then os.remove("pipeline.yml") end
 print("Agent plan checks passed")

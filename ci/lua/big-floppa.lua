@@ -11,13 +11,14 @@ local branch, addins = env("BRANCH"), env("ADDINS_BRANCH")
 local mode = env("OPI_MODE")
 assert(env("GITLAB_CI")=="true" and env("CI_COMMIT_REF_PROTECTED")=="true"
     and env("CI_COMMIT_BRANCH")=="main" and env("CI_PIPELINE_SOURCE")=="parent_pipeline", "Expected protected BigFloppa job")
-assert(mode=="check" or mode=="build" or mode=="package" or mode=="tests" or mode=="sonar" or mode=="publish", "Invalid mode")
+assert(mode=="check" or mode=="build" or mode=="package" or mode=="tests" or mode=="sonar" or mode=="publish" or mode=="generate" or mode=="docs", "Invalid mode")
 assert(branch:match("^[%w_][%w_./%-]*$") and not branch:find("..",1,true), "Invalid branch")
 assert(addins=="addins" or addins:match("^addins%-alpaca%-%d+$"), "Invalid add-ins branch")
 assert(branch:lower()~=addins and not branch:lower():match("^addins%-?"), "Expected a code branch")
 local upload = flag("UPLOAD_ARTIFACTS")
 local rebuild = flag("REBUILD_ADDINS")
-assert(not upload or branch=="main", "External uploads require main")
+local releaseBranch=branch:match("^release/%d+%.%d+%.%d+$")
+assert(not upload or branch=="main" or (mode=="package" and releaseBranch), "Invalid upload branch")
 assert(env("CI_JOB_NAME")=="PublishOPM" or env("GPGKEY")~="", "Missing protected GPGKEY")
 local output="big-floppa-out"
 O.mkdirs(output)
@@ -120,6 +121,9 @@ if mode=="check" then
         run("oscript","-version")
         run("gpg","--version")
         run("lua","ci/lua/tests/big-floppa.lua")
+        run("lua","ci/lua/tests/agent-plan.lua")
+        run("lua","ci/lua/tests/release-ci.lua")
+        run("lua","ci/alpaca/release-run.lua","check")
         run("lua","ci/alpaca/tests/run.lua")
         run("lua","ci/alpaca/tests/access.lua")
         run("lua","ci/alpaca/tests/mcp.lua")
@@ -143,7 +147,7 @@ if testing then
     dofile("ci/lua/run-tests.lua")
     return
 end
-if mode=="package" then assert(not upload and not rebuild and branch=="main") end
+if mode=="package" then assert(not rebuild and ((not upload and branch=="main") or (upload and releaseBranch))) end
 if job=="RebuildAddins" then
     assert(rebuild and mode=="build")
     step("Rebuild add-ins",function()

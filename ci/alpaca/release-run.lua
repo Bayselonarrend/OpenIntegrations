@@ -375,7 +375,7 @@ if cmd == "open" then
     local existing = find_issue(version)
     if existing then
         local state = load_state(existing)
-        if tonumber(state.step) == 1 then preflight(version) end
+        if tonumber(state.step) == 1 and not state.gitlab then preflight(version) end
         save_state(state)
         A.write(A.out .. "/release-open.txt", "resume\n")
         print("RESUME " .. tostring(state.issue))
@@ -483,6 +483,17 @@ if cmd == "merge" then
     save_state(state)
     comment_queue("MR !" .. tostring(state.mainPr) .. " влит в main: `" .. state.mergedSha .. "`.")
     print("MERGED " .. state.mergedSha)
+    os.exit(0)
+end
+
+if cmd == "ci-save" then
+    assert(A.env("GITLAB_CI")=="true" and A.env("CI_JOB_NAME")=="ReleaseStep")
+    local state=A.decode(A.read(A.out.."/release-state.json"),"release-state")
+    local current=load_state(issue_view(state.issue,false))
+    assert(current.step==state.step and current.version==state.version and current.phase==state.phase,
+        "Release changed during the job")
+    current.gitlab=state.gitlab
+    save_state(current)
     os.exit(0)
 end
 
