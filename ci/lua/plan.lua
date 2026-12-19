@@ -25,6 +25,8 @@ local function add(name, stage, base, options)
 end
 if mode=="check" then
     add("Check","prepare","job")
+elseif mode=="agents" or mode=="agent-check" then
+    dofile("ci/lua/agent-plan.lua")(O,add,mode=="agent-check")
 elseif mode=="sonar" then
     add("Sonar","verify","job")
 elseif mode=="publish" then
