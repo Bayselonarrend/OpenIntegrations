@@ -17,7 +17,7 @@ end
 A.mkdirs(A.out)
 local function session() return dofile("ci/alpaca/lib/ci-session.lua")(A,run,call) end
 if A.env("ALPACA_REASON")=="maintenance" then
-    assert(not check and A.env("OPI_MODE")=="agents" and agent.id=="nikita")
+    assert(not check and A.env("OPI_MODE")=="agent" and agent.id=="nikita")
     assert(A.env("GIT_STRATEGY")=="clone" and A.env("JOB_NAME")=="Alpaca/Nikita/AlpacaAdmin")
     run("prepare-maintenance")
     session()
@@ -30,7 +30,7 @@ local state=call("issue-open")
 if state==3 and not check then return idle() end
 assert(state==0,"Expected open issue")
 if not check then
-    assert(A.env("OPI_MODE")=="agents")
+    assert(A.env("OPI_MODE")=="agent")
 end
 run("checkout")
 run("ensure-pr","--lookup")

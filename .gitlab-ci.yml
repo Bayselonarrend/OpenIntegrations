@@ -1,9 +1,17 @@
 spec:
   inputs:
     mode:
-      options: [check, build, package, tests, sonar, publish, watch, agent-check, agents, generate, docs, edt, release-step]
+      options: [check, build, package, tests, sonar, publish, watch, agent-check, agents, agent, generate, docs, edt, release-step]
       default: check
       description: "check — проверка без публикации. build — сборка с записью сгенерированных файлов в Git."
+    agent:
+      options: [all, vitaly, polina, nikita, ksenia, ruslan]
+      default: all
+      description: "Профиль для agent-check. Для проверки запуска через API выберите watch, профиль и issue."
+    maintenance_note:
+      default: ""
+      regex: '^(i[0-9]+_[0-9]+)?$'
+      description: "Служебный идентификатор команды Никиты."
     release_version:
       default: ""
       regex: '^([0-9]+\.[0-9]+\.[0-9]+)?$'
@@ -48,13 +56,24 @@ spec:
       default: false
 ---
 workflow:
+  name: "$PIPELINE_TITLE"
   auto_cancel:
     on_new_commit: none
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main" && $CI_COMMIT_REF_PROTECTED == "true" && $CI_PIPELINE_SOURCE == "schedule" && "$[[ inputs.mode ]]" == "agents"'
-    - if: '$CI_COMMIT_BRANCH == "main" && $CI_COMMIT_REF_PROTECTED == "true" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api")'
+    - if: '$CI_COMMIT_BRANCH != "main" || $CI_COMMIT_REF_PROTECTED != "true"'
+      when: never
+    - if: '$CI_PIPELINE_SOURCE == "pipeline" && ($OPI_MODE == "agent" || $OPI_MODE == "agent-check") && $SELECTED_AGENT != "all"'
+      variables: { PIPELINE_TITLE: "Alpaca · $[[ inputs.agent ]] · #$[[ inputs.issue ]] · $[[ inputs.mode ]]" }
+    - if: '$OPI_MODE == "agents" && ($CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api")'
+      variables: { PIPELINE_TITLE: "AlpacaWatch" }
+    - if: '$OPI_MODE == "agent"'
+      when: never
+    - if: '$CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api"'
 
 variables:
+  PIPELINE_TITLE: "$[[ inputs.mode ]]"
+  SELECTED_AGENT: "$[[ inputs.agent ]]"
+  MAINTENANCE_NOTE: "$[[ inputs.maintenance_note ]]"
   GIT_DEPTH: "1"
   GIT_CONFIG_NOSYSTEM: "1"
   GIT_CONFIG_GLOBAL: "NUL"
@@ -75,14 +94,10 @@ variables:
 stages: [plan, run]
 Plan:
   stage: plan
-  environment: { name: "$PLAN_ENV", action: verify }
-  variables:
-    PLAN_ENV: ci-plan
+  environment: { name: ci-plan, action: verify }
   rules:
-    - if: '$OPI_MODE == "watch" || $OPI_MODE == "release-step"'
+    - if: '$OPI_MODE == "watch" || $OPI_MODE == "agents" || $OPI_MODE == "release-step"'
       when: never
-    - if: '$OPI_MODE == "agents"'
-      variables: { PLAN_ENV: alpaca-watch }
     - when: on_success
   tags: [opi-windows]
   script:
@@ -91,17 +106,8 @@ Plan:
     expire_in: 1 day
     paths: [pipeline.yml]
 
-BigFloppa:
+.run:
   stage: run
-  rules:
-    - if: '$OPI_MODE == "watch" || $OPI_MODE == "release-step"'
-      when: never
-    - if: '$OPI_MODE == "agent-check" || $OPI_MODE == "check"'
-      variables: { STAND: opi-read-check }
-    - if: '$OPI_MODE == "publish" || $UPLOAD_ARTIFACTS == "true"'
-      when: manual
-      allow_failure: false
-    - when: on_success
   variables:
     STAND: opi-windows-stand
   resource_group: "$STAND"
@@ -111,18 +117,40 @@ BigFloppa:
         job: Plan
     strategy: mirror
 
+BigFloppa:
+  extends: .run
+  rules:
+    - if: '$OPI_MODE == "build" && $UPLOAD_ARTIFACTS == "true"'
+      when: manual
+      allow_failure: false
+    - if: '$OPI_MODE == "build"'
+
+"$[[ inputs.mode ]]":
+  extends: .run
+  rules:
+    - if: '$OPI_MODE == "build"'
+      when: never
+    - if: '$OPI_MODE == "watch" || $OPI_MODE == "agents" || $OPI_MODE == "release-step"'
+      when: never
+    - if: '$OPI_MODE == "agent-check" || $OPI_MODE == "check"'
+      variables: { STAND: opi-read-check }
+    - if: '$OPI_MODE == "publish" || $UPLOAD_ARTIFACTS == "true"'
+      when: manual
+      allow_failure: false
+    - when: on_success
+
 AlpacaWatch:
   stage: plan
   tags: [opi-windows]
   resource_group: opi-watch
   timeout: 30m
   rules:
-    - if: '$OPI_MODE == "watch"'
+    - if: '$OPI_MODE == "watch" || $OPI_MODE == "agents"'
   environment: { name: alpaca-watch, action: verify }
   variables:
     FF_ENABLE_JOB_CLEANUP: "true"
   script:
-    - lua ci/alpaca/watch.lua
+    - lua ci/lua/dispatch.lua
 
 ReleaseStep:
   stage: run

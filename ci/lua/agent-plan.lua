@@ -1,23 +1,19 @@
 return function(O,add,check)
     local A=dofile("ci/alpaca/lib/alpaca.lua")
     local count=0
-    if not check then assert(O.run({"lua","ci/alpaca/watch.lua"})==0,"Mention scan failed") end
+    local selected=O.env("SELECTED_AGENT")
+    assert(check or selected~="all")
     for _,agent in ipairs(A.agents()) do
         local id=agent.id
-        local path=A.out.."/trigger-"..id..".properties"
-        if check or O.isfile(path) then
+        if selected==id or selected=="all" then
             local issue,reason=O.env("CHECK_ISSUE"),id=="ruslan" and "review" or "comments"
-            if not check then
-                local trigger=O.read(path)
-                issue=trigger:match("issue=(%d+)")
-                reason=trigger:match("reason=(%w+)")
-            end
+            local note=O.env("MAINTENANCE_NOTE")
+            if not check and note~="" then reason="maintenance" end
             assert(issue and issue:match("^[1-9]%d*$"),"Specify an open issue")
             assert(id:match("^[a-z]+$") and agent.job:match("^[%a/]+$"))
             local job,extra=agent.job,""
             if reason=="maintenance" then
-                local note=assert(O.read(path):match("comment=(i%d+_%d+)"))
-                assert(id=="nikita" and note:match("^i(%d+)_")==issue)
+                assert(id=="nikita" and note:match("^i(%d+)_%d+$")==issue)
                 job="Alpaca/Nikita/AlpacaAdmin"
                 extra='    COMMENT: "'..note..'"\n'
             else
@@ -60,5 +56,5 @@ return function(O,add,check)
             count=count+1
         end
     end
-    if count==0 then add("Idle","prepare","job","  environment: null\n  script: [echo Idle]") end
+    assert(count>0,"Unknown agent")
 end
