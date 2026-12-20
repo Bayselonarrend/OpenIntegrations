@@ -1,0 +1,89 @@
+-- Collect only standalone main runs. Agent verification and release jobs have their own owners.
+return function(G)
+    local M={}
+    local suites={os=true,os_deb=true,os_rpm=true,cli=true,cli_deb=true,cli_rpm=true,["1c"]=true,["1cf"]=true}
+    local terminal={failed=true,success=true,canceled=true,skipped=true}
+    function M.groups(since)
+        assert(since:match("^%d%d%d%d%-%d%d%-%d%d$"))
+        local groups,bySha={},{}
+        for _,p in ipairs(G.list("/pipelines?name=tests&ref=main&created_after="..since)) do
+            if p.name=="tests" and p.ref=="main" and (p.source=="api" or p.source=="web") then
+                assert(#p.sha==40 and p.sha:match("^%x+$"))
+                local group=bySha[p.sha]
+                if not group then
+                    group={sha=p.sha,failed={},active=0}
+                    groups[#groups+1]=group
+                    bySha[p.sha]=group
+                end
+                if not terminal[p.status] then group.active=group.active+1 end
+                if p.status=="failed" then group.failed[#group.failed+1]=p.id end
+            end
+        end
+        return groups
+    end
+
+    function M.collect(group)
+        local rows,byLib={},{}
+        local function add(lib,job,pid)
+            if not byLib[lib] then
+                byLib[lib]={lib=lib,jobs={}}
+                rows[#rows+1]=byLib[lib]
+            end
+            local jobs=byLib[lib].jobs
+            jobs[#jobs+1]={name=job.name,id=job.id,pipeline=pid,methods=job.methods or {}}
+        end
+        for _,id in ipairs(group.failed) do
+            local child
+            for _,b in ipairs(G.list("/pipelines/"..id.."/bridges")) do
+                if b.name=="tests" and type(b.downstream_pipeline)=="table" then child=b.downstream_pipeline end
+            end
+            if child then
+                assert(child.sha==group.sha and child.ref=="main" and child.status=="failed")
+                local path="/pipelines/"..child.id
+                local report=G.api(path.."/test_report","GET",nil,true)
+                local methods={}
+                for _,suite in ipairs(report and report.test_suites or {}) do
+                    for _,case in ipairs(suite.test_cases or {}) do
+                        if case.status=="failed" or case.status=="error" then
+                            local key=tostring(case.classname):gsub("%.","_")
+                            methods[key]=methods[key] or {}
+                            -- Only identifiers, never messages, output, URLs or commands.
+                            if type(case.name)=="string" and #case.name<=240 and case.name:match("^[%w_\128-\255]+$") then
+                                table.insert(methods[key],case.name)
+                            end
+                        end
+                    end
+                end
+                for _,job in ipairs(G.list(path.."/jobs?scope=failed")) do
+                    local suite,lang,lib=job.name:match("^([%w_]+)_([a-z][a-z])_([%w_]+)$")
+                    if job.status=="failed" then
+                        if suites[suite] and (lang=="ru" or lang=="en") then
+                            if suite~="1c" and suite~="1cf" then job.methods=methods[job.name] end
+                            add(lib,job,child.id)
+                        elseif job.name=="PrepareTests" or job.name=="SaveTestData" then
+                            add("CI",job,child.id)
+                        else error("Unknown failed job #"..job.id) end
+                    end
+                end
+            else
+                add("CI",{name="tests",id=0},id)
+            end
+        end
+        table.sort(rows,function(a,b) return #a.jobs>#b.jobs or (#a.jobs==#b.jobs and a.lib<b.lib) end)
+        return rows
+    end
+    function M.summary(row)
+        local lines={}
+        for _,j in ipairs(row.jobs) do
+            local text="- pipeline #"..j.pipeline.." · `"..j.name.."`"
+            if j.id>0 then text=text.." · job #"..j.id end
+            if #j.methods>0 then
+                text=text.." · `"..table.concat(j.methods,"`, `",1,math.min(#j.methods,8)).."`"
+                if #j.methods>8 then text=text.." (+"..(#j.methods-8)..")" end
+            else text=text.." · нет детализации по методам" end
+            lines[#lines+1]=text
+        end
+        return table.concat(lines,"\n")
+    end
+    return M
+end

@@ -272,6 +272,39 @@ AlpacaWatch:
     - lua ci/lua/cleanup-schedule.lua
     - lua ci/lua/dispatch.lua
 
+PolinaPreview:
+  stage: run
+  tags: [opi-control]
+  allow_failure: true
+  environment: { name: alpaca-watch, action: verify }
+  variables:
+    GIT_CONFIG_GLOBAL: "/dev/null"
+    OPI_CONTROL_DOCKER: "1"
+    FF_ENABLE_JOB_CLEANUP: "true"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $OPI_MODE == "agents" && $OPI_TRIAGE != "publish"'
+  script:
+    - lua ci/alpaca/triage.lua preview
+  artifacts:
+    expire_in: 1 day
+    paths: [ci/alpaca/out/triage.md]
+
+PolinaTriage:
+  stage: run
+  tags: [opi-agents]
+  needs:
+    - job: AlpacaWatch
+      artifacts: false
+  resource_group: opi-triage
+  environment: { name: alpaca-ksenia, action: verify }
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $OPI_MODE == "agents" && $OPI_TRIAGE == "publish"'
+  script:
+    - lua ci/alpaca/triage.lua publish
+  artifacts:
+    expire_in: 1 day
+    paths: [ci/alpaca/out/triage.md]
+
 ReleaseStep:
   stage: run
   tags: [opi-agents]
