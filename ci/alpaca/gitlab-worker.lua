@@ -20,6 +20,7 @@ if A.env("ALPACA_REASON")=="maintenance" then
     assert(not check and A.env("OPI_MODE")=="agent" and agent.id=="nikita")
     assert(A.env("GIT_STRATEGY")=="clone" and A.env("JOB_NAME")=="Alpaca/Nikita/AlpacaAdmin")
     run("prepare-maintenance")
+    run("checkout-env")
     session()
     return
 end
@@ -38,6 +39,7 @@ if not check then
     assert(A.env("OPI_MODE")=="agent")
 end
 run("checkout")
+run("checkout-env")
 run("ensure-pr","--lookup")
 local mr=A.trim(A.read(A.out.."/pr.txt") or ""):match("^%d+$")
 if not check then

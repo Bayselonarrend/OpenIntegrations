@@ -48,25 +48,54 @@ end
 
 assert(A.run({"git","diff","--cached","--quiet","--","data.sqlite","data.sqlite-*","data.sqlite.tmp"})==0,
     "Unencrypted test data cannot be committed")
+local function commit_message()
+    local msgFile = A.out .. "/commit-msg.txt"
+    local msg = A.trim(A.read(msgFile) or "")
+    if #msg > 4000 then msg = A.trim(A.clip(msg, 4000)) end
+    if msg == "" then
+        local title=A.trim(G.view(false,issue).title:gsub("[\r\n]+"," "))
+        if title == "" then title = "Issue " .. issue end
+        msg = title
+    end
+    local redacted
+    msg, redacted = A.redact(A.trim(msg))
+    if redacted > 0 then print("Removed MCP token from the commit message") end
+    A.write(msgFile, msg .. "\n")
+    return msgFile
+end
+
+local function push_env(msgFile)
+    if A.env("ALPACA_AGENT") ~= "nikita" then return 2 end
+    local dest = A.abspath("../openintegrations-env")
+    if not A.isdir(dest) then return 2 end
+    local function git_env(args)
+        local cmd = { "git", "-C", dest }
+        for _, arg in ipairs(args) do cmd[#cmd + 1] = arg end
+        return A.run(cmd)
+    end
+    if git_env({ "add", "-A" }) ~= 0 then os.exit(1) end
+    local envQuiet = git_env({ "diff", "--cached", "--quiet" })
+    if envQuiet == 0 then return 2 end
+    if envQuiet > 1 then os.exit(envQuiet) end
+    local agent = A.agent(A.env("ALPACA_AGENT"))
+    if git_env({ "config", "user.name", agent.name }) ~= 0 then os.exit(1) end
+    if git_env({ "config", "user.email", agent.email }) ~= 0 then os.exit(1) end
+    local code = git_env({ "commit", "-F", msgFile })
+    if code ~= 0 then os.exit(code) end
+    if git_env({ "push", "origin", "HEAD:" .. branch }) ~= 0 then os.exit(1) end
+    print("PUSHED_ENV")
+    return 0
+end
+
 local quiet = A.run({ "git", "diff", "--cached", "--quiet" })
+if quiet > 1 then os.exit(quiet) end
+local msgFile = commit_message()
+local envCode = push_env(msgFile)
 if quiet == 0 then
+    if envCode == 0 then os.exit(0) end
     print("NO_CHANGES")
     os.exit(2)
 end
-if quiet > 1 then os.exit(quiet) end
-
-local msgFile = A.out .. "/commit-msg.txt"
-local msg = A.trim(A.read(msgFile) or "")
-if #msg > 4000 then msg = A.trim(A.clip(msg, 4000)) end
-if msg == "" then
-    local title=A.trim(G.view(false,issue).title:gsub("[\r\n]+"," "))
-    if title == "" then title = "Issue " .. issue end
-    msg = title
-end
-local redacted
-msg, redacted = A.redact(A.trim(msg))
-if redacted > 0 then print("Removed MCP token from the commit message") end
-A.write(msgFile, msg .. "\n")
 
 local agent = A.agent(A.env("ALPACA_AGENT"))
 local code = A.with_identity(agent, function()
