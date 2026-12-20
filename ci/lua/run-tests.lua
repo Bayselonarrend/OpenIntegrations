@@ -50,6 +50,8 @@ local function setup()
         assert(dist=="rpm" or dist=="deb")
         local root=O.cwd()
         run("docker","run","-d","--name",container,"--entrypoint","sleep","-w","/work",
+            "--network","openintegrations-edge","--dns","172.34.0.54",
+            "--add-host","host.docker.internal:host-gateway",
             "--mount","type=bind,source="..root.."/.git/opi-linux,target=/shared",
             "--mount","type=bind,source="..root.."/src,target=/work/src,readonly",
             "--mount","type=bind,source="..root.."/ci,target=/work/ci,readonly",

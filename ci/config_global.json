@@ -87,6 +87,19 @@
     "description": "Host header names accepted by the test docs MCP",
     "value": "127.0.0.1,localhost,100.74.74.9"
    },
+   "docsTestPublish": {
+    "description": "Host directories mounted into the stand nginx container for test documentation",
+    "value": {
+     "ru": {
+      "description": "Published Russian test docs root",
+      "value": "C:/Users/bayselonarrend/Documents/Repos/OpenIntegrations-Env/edge/www/docs-ru"
+     },
+     "en": {
+      "description": "Published English test docs root",
+      "value": "C:/Users/bayselonarrend/Documents/Repos/OpenIntegrations-Env/edge/www/docs-en"
+     }
+    }
+   },
    "releaseWorkspace": {
     "description": "Artifacts root folder",
     "value": "./big-floppa-out"
