@@ -30,12 +30,21 @@ local target=assert(tags[ref.."^{}"] or tags[ref],"Missing published tag")
 assert(#target==40 and target:match("^%x+$"))
 local head=revision("HEAD")
 assert(head==env("CI_COMMIT_SHA") and (mode~="publish" or target==head),"Release SHA mismatch")
-assert(O.run({"git","merge-base","--is-ancestor",target,head})==0,"Release is outside main")
+-- Parent variables can override job-level GIT_DEPTH on a reused Runner checkout.
+local function ancestor(old,new)
+    if old==new then return true end
+    if capture("git","rev-parse","--is-shallow-repository")=="true" then
+        assert(O.run({"git","fetch","--no-tags","--unshallow","origin","refs/heads/main"})==0,
+            "Cannot fetch main history")
+    end
+    return O.run({"git","merge-base","--is-ancestor",old,new})==0
+end
+assert(ancestor(target,head),"Release is outside main")
 local stable="refs/heads/stable"
 local current=capture("git","ls-remote","--exit-code","origin",stable):match("^(%x+)%s")
 assert(current and #current==40,"Missing stable branch")
 if current~=target then
-    assert(O.run({"git","merge-base","--is-ancestor",current,target})==0,"Refusing to rewind stable")
+    assert(ancestor(current,target),"Refusing to rewind stable")
     assert(O.run({"git","push","origin",target..":"..stable})==0,"Stable push rejected")
 end
 print("stable "..tag.." "..target)

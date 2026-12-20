@@ -9,11 +9,13 @@ local function simulate(opts)
         read=function()return '{"primary":{"value":{"version":{"value":"2.4.0"}}}}' end,
         capture=function(args)
             if args[1]=="oscript" then return "stable-version="..(opts.version or "2.4.0"),0 end
+            if args[3]=="--is-shallow-repository" then return "true",0 end
             if args[2]=="rev-parse" then return b,0 end
             if args[4]=="origin" then return (opts.current or a).."\trefs/heads/stable",0 end
             return a.."\trefs/tags/2.4.0\n"..(opts.tag or b).."\trefs/tags/2.4.0^{}",0
         end,
         run=function(args)
+            if args[2]=="fetch" then assert(args[4]=="--unshallow");return 0 end
             if args[2]=="merge-base" then return opts.block and 1 or 0 end
             assert(args[2]=="push" and args[3]=="origin" and args[4]==b..":refs/heads/stable" and #args==4)
             pushes=pushes+1
@@ -32,5 +34,6 @@ simulate({pushes=1})
 simulate({mode="stable",current=b})
 simulate({version="2.3.0",reject=true})
 simulate({tag=a,reject=true})
+simulate({mode="stable",tag=a,current=a})
 simulate({block=true,reject=true})
 print("Stable release checks passed")
