@@ -14,7 +14,7 @@ return function(step,state)
     elseif step.kind=="publish" then
         assert(step.job=="Publish" and state.mergedSha)
         inputs[1]={mode="publish",release_job=tostring(assert(state.gitlab.package))}
-    elseif step.kind=="jenkins" then
+    elseif step.kind=="gitlab" then
         local mode=({BigFloppa="build",["OpiBuild/OpiMain"]="generate",["OpiBuild/OpiRelease"]="package"})[step.job]
         if step.id=="docs-test" then
             assert(table.concat(step.jobs,",")=="OpiDocs/OpiDocsTestRu,OpiDocs/OpiDocsTestEn")

@@ -49,9 +49,11 @@ local testing=job=="PrepareTests"
 local marker=".git/opi-pipeline"
 -- Older issue branches may predate split builds. Run the orchestration from the
 -- protected revision and restore the branch's own files before staging changes.
-local controls={"ci/lua/big-floppa.lua","ci/os/MainProcessingScript.os","ci/os/internal/Classes/JenkinsTestsMethods.os"}
+local controls={"ci/lua/big-floppa.lua","ci/os/MainProcessingScript.os","ci/os/internal/Classes/TestCatalog.os"}
 local function overlay(revision)
-    if branch~="main" then run("git","checkout",revision,"--",unpack(controls)) end
+    if branch=="main" then return end
+    -- Older issue branches have no TestCatalog class. Restore the exact tree, including deletions.
+    run("git","restore","--source="..revision,"--staged","--worktree","--",unpack(controls))
 end
 local function revision(ref)
     local sha,code=O.capture({"git","rev-parse","--verify",ref})
@@ -163,6 +165,7 @@ if mode=="check" and not testing then
         run("lua","ci/lua/tests/edt.lua")
         run("lua","ci/lua/tests/agent-plan.lua")
         run("lua","ci/lua/tests/parallel.lua")
+        run("lua","ci/lua/tests/catalog.lua")
         run("lua","ci/lua/tests/release-ci.lua")
         run("lua","ci/alpaca/release-run.lua","check")
         run("lua","ci/alpaca/tests/run.lua")

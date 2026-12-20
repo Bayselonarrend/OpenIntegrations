@@ -1,4 +1,4 @@
--- Session decisions. The Jenkins job still commits, opens the PR and starts tests
+-- Session decisions. The GitLab CI job still commits, opens the PR and starts tests
 -- after the session. These tools only record that decision.
 local src = debug.getinfo(1, "S").source
 if src:sub(1, 1) == "@" then src = src:sub(2) end

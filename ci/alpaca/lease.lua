@@ -7,7 +7,7 @@ local resource = arg[2] or "provider"
 if resource ~= "provider" and resource ~= "yaxunit" then A.die("Unknown lease") end
 local path = T.home() .. "/alpaca-" .. resource .. ".lock"
 local owner = A.env("BUILD_TAG")
-if owner == "" then A.die("Missing Jenkins BUILD_TAG") end
+if owner == "" then A.die("Missing GitLab CI BUILD_TAG") end
 local file = path .. "/owner"
 if arg[1]=="cleanup" then
     -- The Runner also calls after_script for a cancelled job. Never touch another session.

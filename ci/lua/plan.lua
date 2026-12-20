@@ -154,7 +154,7 @@ elseif mode=="build" or mode=="generate" or mode=="package" or mode=="docs" then
             add(name,"process","shared","  needs: ["..previous.."]\n  variables: { OPI_PROCESS_STEP: "..name.." }")
             previous = name
         end
-        assert(seen.Dependencies and seen.JenkinsTestsMethods and seen.SbslGenerator)
+        assert(seen.Dependencies and seen.TestCatalog and seen.SbslGenerator)
         add("Commit","commit","shared",[[  artifacts:
     paths: [generated.env]
     reports: { dotenv: generated.env }

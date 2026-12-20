@@ -1,4 +1,4 @@
--- Queue a GitLab comment or approve. The Jenkins job publishes the queue after the session.
+-- Queue a GitLab comment or approve. The GitLab CI job publishes the queue after the session.
 local src = debug.getinfo(1, "S").source
 if src:sub(1, 1) == "@" then src = src:sub(2) end
 src = src:gsub("\\", "/")

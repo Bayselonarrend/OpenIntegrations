@@ -1,10 +1,10 @@
 {
-  "note": "Полный выпуск релиза. Состояние и подтверждения хранятся в release issue. kind: jenkins (задание с BRANCH/ADDINS_BRANCH), tests (все Full tests), publish (корневой Publish с CONFIRM_RUN=true), agent (сессия с комментарием), gate (сессия, которая должна вызвать approve), ask (ждать точную команду владельца с версией и идентификатором шага), open (создать release-ветку и PR), merge (проверить releaseSha и влить PR). branch: main или release; ADDINS_BRANCH всегда addins. onFail — кого звать вместе с владельцем при ошибке. Melezh в релиз не входит.",
+  "note": "Полный выпуск релиза. Состояние и подтверждения хранятся в release issue. kind: gitlab (задание с BRANCH/ADDINS_BRANCH), tests (все Full tests), publish (корневой Publish с CONFIRM_RUN=true), agent (сессия с комментарием), gate (сессия, которая должна вызвать approve), ask (ждать точную команду владельца с версией и идентификатором шага), open (создать release-ветку и PR), merge (проверить releaseSha и влить PR). branch: main или release; ADDINS_BRANCH всегда addins. onFail — кого звать вместе с владельцем при ошибке. Melezh в релиз не входит.",
   "steps": [
     {
       "id": "initial-build",
       "title": "Основная сборка с обновлением баз, артефактами и компонентами",
-      "kind": "jenkins",
+      "kind": "gitlab",
       "job": "BigFloppa",
       "branch": "main",
       "flags": ["UPLOAD_ARTIFACTS=true", "REBUILD_ADDINS=true", "SKIP_DB_UPDATE=false"],
@@ -41,7 +41,7 @@
       "title": "Сводка полного прогона",
       "kind": "agent",
       "agent": "ksenia",
-      "instruction": "Опубликуй через say вердикт по всем 16 прогонам: задание, результат, что упало, одна строка ошибки. Отдельно укажи общий вердикт о готовности релиза, даже если есть красные тесты. Упомяни @bayselonarrend. Если все прогоны успешны, напиши это явно. Консоль Jenkins не копируй."
+      "instruction": "Опубликуй через say вердикт по всем 16 прогонам: задание, результат, что упало, одна строка ошибки. Отдельно укажи общий вердикт о готовности релиза, даже если есть красные тесты. Упомяни @bayselonarrend. Если все прогоны успешны, напиши это явно. Лог GitLab CI не копируй."
     },
     {
       "id": "tests-confirm",
@@ -54,7 +54,7 @@
     {
       "id": "docs-rebuild",
       "title": "Обновление данных документации",
-      "kind": "jenkins",
+      "kind": "gitlab",
       "job": "OpiBuild/OpiMain",
       "branch": "main",
       "onFail": "NikitaTheAlpaca"
@@ -70,7 +70,7 @@
     {
       "id": "docs-test",
       "title": "Тестовый деплой документации RU и EN",
-      "kind": "jenkins",
+      "kind": "gitlab",
       "branch": "main",
       "jobs": ["OpiDocs/OpiDocsTestRu", "OpiDocs/OpiDocsTestEn"],
       "onFail": "NikitaTheAlpaca"
@@ -111,7 +111,7 @@
     {
       "id": "release-build",
       "title": "Финальная сборка и загрузка артефактов релизной ветки",
-      "kind": "jenkins",
+      "kind": "gitlab",
       "job": "OpiBuild/OpiRelease",
       "branch": "release",
       "flags": ["UPLOAD_ARTIFACTS=true"],

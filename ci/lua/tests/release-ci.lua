@@ -13,7 +13,7 @@ for _,step in ipairs(checklist.steps) do
             assert(not seen[k],k)
             seen[k]=true
         end
-    elseif step.kind=="jenkins" or step.kind=="publish" then
+    elseif step.kind=="gitlab" or step.kind=="publish" then
         assert(#plan==1)
         local job=plan[1]
         if step.id=="initial-build" then assert(job.rebuild_addins and job.upload_artifacts and not job.skip_db_update) end
@@ -21,7 +21,7 @@ for _,step in ipairs(checklist.steps) do
         if step.kind=="publish" then assert(job.mode=="publish" and job.release_job=="106") end
     else assert(#plan==0) end
 end
-assert(not pcall(translate,{kind="jenkins",job="unknown"},state))
+assert(not pcall(translate,{kind="gitlab",job="unknown"},state))
 assert(not pcall(translate,{kind="tests",jobs={"invalid"}},state))
 print("Release checklist mapped: "..#checklist.steps)
 

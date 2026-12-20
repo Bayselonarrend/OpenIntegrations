@@ -4,7 +4,7 @@ description: >-
   Пересобирает нативные компоненты OpenIntegrations через release.bat или
   build_all.bat и публикует бинарники через publish-addins.lua. Использовать,
   когда менялся Rust-код add-in, пользователь просит пересобрать компоненту,
-  или Jenkins должен увидеть новые zip.
+  или GitLab CI должен увидеть новые zip.
 ---
 
 # Пересборка компонент
@@ -16,7 +16,7 @@ description: >-
 
 `release.bat` кросс-компилирует бинарники и кладёт zip в `src/ru/OInt/addins`, `src/en/OInt/addins` и `Template.addin` в ru/en `CommonTemplates`. `Template.addin` в git не коммитится.
 
-После сборки Jenkins увидит бинарники только когда они попадут в ветку компонент. Для main это `origin/addins`, её и обновляет `src/addins/publish-addins.lua` без аргумента. Аргумент или переменная `ADDINS_BRANCH` публикует в другую ветку: Alpaca использует `addins-alpaca-<номер>`.
+После сборки GitLab CI увидит бинарники только когда они попадут в ветку компонент. Для main это `origin/addins`, её и обновляет `src/addins/publish-addins.lua` без аргумента. Аргумент или переменная `ADDINS_BRANCH` публикует в другую ветку: Alpaca использует `addins-alpaca-<номер>`.
 
 ## publish-addins затирает незакоммиченные правки
 

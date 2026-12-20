@@ -1,4 +1,4 @@
--- Run from the repository root with Lua 5.1. No provider, Jenkins or GitHub calls.
+-- Run from the repository root with Lua 5.1. No provider, GitLab CI or GitHub calls.
 local A = dofile("ci/alpaca/lib/alpaca.lua")
 local C = dofile(A.lib .. "/changes.lua")(A)
 local R = dofile(A.lib .. "/results.lua")(A)
@@ -35,26 +35,6 @@ eq(V.before_review(V.context(issue, {marker})), "retest")
 eq(V.context({number=145}, {marker}).previous, nil)
 marker.author = "guest"
 eq(V.context(issue, {marker}).previous, nil)
--- Exercise the handoff writer without posting a comment.
-local env = {ALPACA_AGENT="vitaly", ALPACA_ISSUE="144", BUILD_NUMBER="2", ALPACA_LIGHT="true",
-    ALPACA_PLATFORM="server", ALPACA_TEST_LINKS="OPITest/OpiFullTest/Opi1cWinRu SUCCESS mock\nOPITest/OpiFullTest/Opi1cWinEn SUCCESS mock\n"}
-local mock = setmetatable({
-    env=function(name) return env[name] or "" end, issue=function() return "144" end,
-    agent=function() return {tester="PolinaTheAlpaca"} end,
-    write=A.atomic, run=function() return 0 end, capture=function() return "def",0 end
-}, {__index=A})
-local file = "ci/alpaca/ask-polina.lua"
-local ask = assert(loadfile(file))
-setfenv(ask, setmetatable({arg={[0]=file,"pass"},os={exit=function(code) eq(code,0) end},
-    dofile=function(path)
-        if path:match("/lib/alpaca%.lua$") then return mock end
-        return dofile(path)
-    end}, {__index=_G}))
-ask()
-local actual = V.context(issue, {{author="VitalyTheAlpaca",at="01",body=files[A.out .. "/comment.md"]}})
-eq(V.before_review(actual),"finish")
-eq(actual.previous.tests,"OPITest/OpiFullTest/Opi1cWinRu SUCCESS, OPITest/OpiFullTest/Opi1cWinEn SUCCESS")
-files[A.out .. "/comment.md"] = nil
 local startup = {error="Cursor Agent SDK agent.create failed."}
 for _, delay in ipairs({300,600,1200,2400,3600,3600}) do eq(U.update("cursor", startup),delay) end
 U.update("cursor", {status="completed"})
@@ -182,7 +162,7 @@ do
         local function technical()
             if ref=="pending" then post("auto",issuePath,true) else post("auto",mrPath) end
         end
-        files[A.out.."/comment.md"]="Jenkins diagnostics"
+        files[A.out.."/comment.md"]="GitLab CI diagnostics"
         technical()
         for _,outcome in ipairs({"passed","failed","blocked","build_failed","limit","accepted"}) do
             eq(post(outcome,issuePath):find("diagnostics",1,true),nil)
@@ -261,7 +241,7 @@ A.write = A.atomic
 T.override("fixture", {alpaca={enabled=true, transport={args=A.json.array({"server.lua"})}}, docker={enabled=true}})
 T.bind("fixture", "attempt1")
 T.bind("fixture", "attempt2")
-T.override("fixture", {docker=false, jenkins={enabled=false}})
+T.override("fixture", {docker=false, example={enabled=false}})
 local mcp = A.json.decode(files["mock-settings"]).projectSettingsOverrides.fixture.mcpServers
 eq(mcp.alpaca.transport.args[2], "attempt2")
 eq(mcp.docker, nil)

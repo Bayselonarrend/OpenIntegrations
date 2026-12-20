@@ -225,7 +225,7 @@ local function emit(state)
 
     local kind = tostring(step.kind or "")
     A.write(A.out .. "/release-onfail.txt", tostring(step.onFail or "NikitaTheAlpaca") .. "\n")
-    if kind == "jenkins" or kind == "tests" or kind == "publish" then
+    if kind == "gitlab" or kind == "tests" or kind == "publish" then
         local lines = { kind }
         for _, row in ipairs(job_lines(step)) do lines[#lines + 1] = row end
         write_action(lines)
@@ -350,7 +350,7 @@ end
 
 local cmd = arg[1]
 if cmd == "check" then
-    local known = { jenkins = true, tests = true, agent = true, gate = true, ask = true, open = true, merge = true, publish = true }
+    local known = { gitlab = true, tests = true, agent = true, gate = true, ask = true, open = true, merge = true, publish = true }
     local ids = {}
     for i, step in ipairs(checklist()) do
         if not tostring(step.id or ""):match("^[%w%-_]+$") then A.die("Bad step id at " .. tostring(i)) end
@@ -362,7 +362,7 @@ if cmd == "check" then
         if (step.kind == "agent" or step.kind == "gate") and not tostring(step.agent or ""):match("^[%w%-]+$") then
             A.die("Bad agent at " .. step.id)
         end
-        if step.kind == "jenkins" or step.kind == "tests" or step.kind == "publish" then job_lines(step) end
+        if step.kind == "gitlab" or step.kind == "tests" or step.kind == "publish" then job_lines(step) end
         if step.kind == "publish" and step.job ~= "Publish" then A.die("Publish step must use the Publish job") end
         print(i .. " " .. tostring(step.id) .. " " .. tostring(step.kind))
     end

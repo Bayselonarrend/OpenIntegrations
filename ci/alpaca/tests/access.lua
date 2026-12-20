@@ -1,7 +1,6 @@
 -- Run with lua ci/alpaca/tests/access.lua. No network or filesystem mutations.
 local A = dofile("ci/alpaca/lib/alpaca.lua")
 local M = dofile(A.lib .. "/maintenance.lua")(A)
-local R = dofile(A.lib .. "/reports.lua")(A)
 local policy = dofile(A.lib .. "/results.lua")(A)
 local n = 0
 local function check(value)
@@ -72,33 +71,28 @@ for _, fetch in ipairs({T.tail,T.stamps}) do
     end
 end
 for agent,mode in pairs({ksenia="analyze",polina="confirm",nikita="pipelines",vitaly="edit",ruslan="review"}) do
-    check(policy.permits(agent,mode,"jenkins_report"))
+    check(policy.permits(agent,mode,"gitlab_report"))
 end
 check(not policy.permits("nikita","maintenance","open_pr"))
 check(not policy.permits("nikita","maintenance","say"))
-check(not policy.permits("ksenia","maintenance","jenkins_report"))
-local job = "OPITest/OpiFullTest/Opi1cWinRu"
-local refs = R.references(job .. " №1", "OpiFullTest/job/Opi1cWinRu/1",
-    "https://example.invalid/job/OPITest/job/OpiSplitTests/job/VK/job/OpiOsWinRu/23/console")
-check(#refs==2 and refs[1]==job.."#1" and refs[2]=="OPITest/OpiSplitTests/VK/OpiOsWinRu#23")
-check(#R.references("BigFloppa #1 BigFloppa #2 BigFloppa #3 BigFloppa #4 BigFloppa #5")==4)
-for _,bad in ipairs({"../jobs","OPITest/OpiSplitTests/../OpiOsWinRu", "Other/Job", "Alpaca/Nikita/AlpacaAdmin",job.."/log"}) do
-    check(not R.valid(bad,1))
-end
-for _,bad in ipairs({"0","lastBuild","1.0", "../1","2/3", "2\n","1234567890"}) do check(not R.valid(job,bad)) end
-local report = R.summary(([[
-"Стек": "OPIt_VK.Модуль(425) <html><title>405 Not Allowed</title> client_secret"
-"Сообщение": "secret@example.org"
-"ПолноеИмяМетода": "OPIt_VK.ВК_СоздатьПост",
-"Стек": "OPIt_GRPC.Модуль(683) Поле объекта недоступно для записи (Метаданные)"
-"ПолноеИмяМетода": "OPIt_GRPC.GR_Тест",
-"ПолноеИмяМетода": "OPIt_GRPC.GR_Другой",
-Finished: FAILURE
-]]):gmatch("[^\n]+"))
-for _,s in ipairs({"status=FAILURE","methods=3","errorRecords=2","OPIt_VK:425","HTTP 405","read-only property","OPIt_GRPC:683"}) do
-    check(report:find(s,1,true))
-end
-check(not report:find("secret"))
+check(not policy.permits("ksenia","maintenance","gitlab_report"))
+local reports={}
+local refs=dofile(A.lib.."/gitlab-reports.lua")({
+    atomic=function(path,text) reports[path]=text end,out="out",trusted=A.trusted
+},{
+    api=function(path)
+        if path=="/pipelines/42" then return {status="failed",sha="abc"} end
+        assert(path=="/pipelines/42/test_report")
+        return {test_suites={}}
+    end,
+    list=function(path)
+        if path=="/pipelines/42/jobs" then return {{id=2,status="failed",name="Core",trace="secret"}} end
+        return {}
+    end
+},{body="pipeline #42 /-/pipelines/42"})
+check(#refs==1 and refs[1]=="pipeline#42")
+check(reports["out/report-1.txt"]:find("Core #2 failed"))
+check(not reports["out/report-1.txt"]:find("secret"))
 -- Exercise the admin entry point with a fresh GitLab read and durable claim.
 local load = dofile
 local vars = {JOB_NAME="Alpaca/Nikita/AlpacaAdmin", COMMENT="i144_123", ALPACA_ISSUE="144", T3CODE_HOME="mock"}

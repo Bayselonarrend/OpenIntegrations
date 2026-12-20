@@ -4,108 +4,9 @@ local G = dofile(A.lib .. "/gitlab.lua")(A)
 local T = dofile(A.lib .. "/targets.lua")(A)
 local admin = dofile(A.lib .. "/maintenance.lua")(A)
 
-local function fwd(path)
-    return (tostring(path or ""):gsub("\\", "/"))
-end
-
-local function jenkins_home()
-    return A.jenkins_home()
-end
-
-local function add_jobs(dir, bag)
-    local jobs = dir .. "/jobs"
-    if not A.isdir(jobs) then return end
-    for _, name in ipairs(A.listdirs(jobs)) do
-        local child = jobs .. "/" .. name
-        if A.isdir(child .. "/builds") then bag[#bag + 1] = child end
-        add_jobs(child, bag)
-    end
-end
-
-local function job_name(rootDir, jobDir)
-    local rel = fwd(jobDir):sub(#fwd(rootDir) + 1):gsub("^/+", "")
-    local parts = {}
-    for seg in rel:gmatch("[^/]+") do
-        if seg ~= "jobs" then parts[#parts + 1] = seg end
-    end
-    return table.concat(parts, "/")
-end
-
-local function other_jobs()
-    if A.env("GITLAB_CI")=="true" then
-        local running={}
-        for _,job in ipairs(G.list("/jobs?scope=running")) do
-            if tostring(job.id)~=A.env("CI_JOB_ID") and job.name~="Plan" then
-                running[#running+1]="BigFloppa #"..tostring(job.id)
-            end
-        end
-        return running
-    end
-    local home = jenkins_home()
-    if not home then error("Jenkins home not found") end
-    local dirs = {}
-    add_jobs(home, dirs)
-    local selfName = A.env("JOB_NAME")
-    local selfNumber = A.env("BUILD_NUMBER")
-    local found = {}
-    for _, jobDir in ipairs(dirs) do
-        local perms = jobDir .. "/builds/permalinks"
-        if A.isfile(perms) then
-            local lastBuild, lastCompleted = 0, 0
-            for _, line in ipairs(A.lines(A.read(perms))) do
-                local build = line:match("^lastBuild%s+(%d+)%s*$")
-                local completed = line:match("^lastCompletedBuild%s+(-?%d+)%s*$")
-                if build then lastBuild = tonumber(build) end
-                if completed then lastCompleted = tonumber(completed) end
-            end
-            if lastBuild >= 1 and lastBuild ~= lastCompleted then
-                local name = job_name(home, jobDir)
-                if not (name == selfName and tostring(lastBuild) == selfNumber) then
-                    found[#found + 1] = name .. " #" .. lastBuild
-                end
-            end
-        end
-    end
-    return found
-end
-
--- Writers share the test stand, so one Alpaca writer still waits for another.
--- An unrelated Jenkins job does not hold that stand and does not block the queue.
--- Writer jobs come from the agent profiles; the release job and the build/test
--- folders are the stand itself.
-local writer_jobs = { "Alpaca/Ksenia/AlpacaRelease", "Alpaca/Nikita/AlpacaAdmin" }
-for _, agent in ipairs(A.agents()) do
-    if not A.ieq(agent.role, "reviewer") and type(agent.job) == "string" then
-        writer_jobs[#writer_jobs + 1] = agent.job
-    end
-end
-
-local function blocks_writer(name)
-    if name:find("AlpacaWatch", 1, true) then return false end
-    if name:find("AlpacaAddins", 1, true) then return false end
-    for _, job in ipairs(writer_jobs) do
-        if name:find(job, 1, true) then return true end
-    end
-    if name:find("BigFloppa", 1, true) then return true end
-    if name:find("OPITest", 1, true) then return true end
-    if name:find("OpiBuild", 1, true) then return true end
-    if name:find("OpiMain", 1, true) then return true end
-    return false
-end
-
-local function author_busy(running)
-    for _, row in ipairs(running) do
-        local name = row:gsub("%s+#%d+$", "")
-        if blocks_writer(name) then
-            return true
-        end
-    end
-    return false
-end
-
-local function reviewer_busy(agent, running)
-    for _, row in ipairs(running) do
-        if row:gsub("%s+#%d+$", "") == tostring(agent.job) then return true end
+local function stand_busy()
+    for _,job in ipairs(G.list("/jobs?scope=running")) do
+        if tostring(job.id)~=A.env("CI_JOB_ID") and job.name~="Plan" then return true end
     end
     return false
 end
@@ -119,19 +20,6 @@ local function wake_any(agent, stamps, fallback)
     return false
 end
 
-local function writer_busy(running)
-    for _, row in ipairs(running) do
-        local name = row:gsub("%s+#%d+$", "")
-        if name:find("AlpacaWork", 1, true)
-            or name:find("AlpacaTest", 1, true)
-            or name:find("AlpacaAnalyze", 1, true)
-            or name:find("BigFloppa", 1, true) then
-            return true
-        end
-    end
-    return false
-end
-
 A.rmtree(A.out)
 A.mkdirs(A.out)
 -- A reused workspace must not dispatch a previous poll again.
@@ -140,16 +28,8 @@ os.remove(A.out.."/release-trigger.properties")
 os.remove(A.out.."/release-version.txt")
 for _,agent in ipairs(A.agents()) do os.remove(A.out.."/trigger-"..agent.id..".properties") end
 
-local ok, running = pcall(other_jobs)
-if not ok then
-    if A.env("GITLAB_CI")=="true" then error(running) end
-    print("Cannot see running Jenkins jobs, cycle not started: " .. tostring(running))
-    os.exit(0)
-end
-
 local triggered = {}
-
-if not author_busy(running) then
+if not stand_busy() then
     local ready = A.run({ "lua", "ci/alpaca/release-run.lua", "ready" })
     if A.env("GITLAB_CI")=="true" then
         assert(ready==0 or ready==2 or ready==3,"Release check failed")
@@ -172,10 +52,6 @@ end
 
 local function writer(agent)
     return A.ieq(agent.role, "author") or A.ieq(agent.role, "tester") or A.ieq(agent.role, "analyst")
-end
-
-local function pipelines(agent)
-    return A.ieq(agent.role, "pipelines")
 end
 
 local claimed = {}
@@ -231,20 +107,12 @@ end
 local fresh = fresh_items()
 
 for _, agent in ipairs(A.agents()) do
-    if A.env("GITLAB_CI")~="true" and writer(agent) and author_busy(running) then
-        print("agent=" .. agent.id .. " waits, another job is running: " .. table.concat(running, ", "))
-    elseif A.env("GITLAB_CI")~="true" and pipelines(agent) and author_busy(running) then
-        print("agent=" .. agent.id .. " waits to push main, another job is running: " .. table.concat(running, ", "))
-    elseif A.env("GITLAB_CI")~="true" and A.ieq(agent.role, "reviewer") and (reviewer_busy(agent, running) or writer_busy(running)) then
-        print("agent=" .. agent.id .. " waits until the current writing, build or tests finish")
-    else
-        local woke = false
-        for _, item in ipairs(fresh) do
-            if woke then break end
-            if trigger_from(agent, item.issue, item.pull) then woke = true end
-        end
-        if not woke then print("agent=" .. agent.id .. " has no new mentions") end
+    local woke = false
+    for _, item in ipairs(fresh) do
+        if woke then break end
+        if trigger_from(agent, item.issue, item.pull) then woke = true end
     end
+    if not woke then print("agent=" .. agent.id .. " has no new mentions") end
 end
 
 if #triggered > 0 then

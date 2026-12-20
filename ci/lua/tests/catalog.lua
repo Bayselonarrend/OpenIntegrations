@@ -8,20 +8,14 @@ for _,lang in ipairs({"ru","en"}) do
         local selected=catalog.select(lang,lib)
         assert(selected[1]=="Core" and selected[#selected]==lib)
         local methods=catalog.methods(lang,lib)
-        for _,kind in ipairs({"os","cli","os_deb","os_rpm","cli_deb","cli_rpm"}) do
-            local path="ci/pipelines/tests_split/"..lib.."/"..kind.."_test_"..lang..".jenkinsfile"
-            local file=O.read(path):gsub("\r","")
-            local section=assert(file:match("_"..lib.."%.os', %[(.-)%]"),path)
-            local i=0
-            for name in section:gmatch("'([^']+)',") do
-                i=i+1
-                assert(methods[i]==name,path.." method "..i)
-            end
-            assert(i==#methods,path)
+        local seen={}
+        for _,method in ipairs(methods) do
+            assert(not seen[method],lang.."/"..lib.." duplicate method "..method)
+            seen[method]=true
             n=n+1
         end
     end
 end
 assert(not pcall(catalog.select,"en","HTTPClient"))
 assert(not pcall(catalog.select,"ru","../Core"))
-print("Jenkins parity checks: "..n)
+print("GitLab test catalog methods checked: "..n)

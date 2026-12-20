@@ -81,7 +81,7 @@ if checkOnly then
 end
 if not A.windows then A.die("Add-in release.bat runs on Windows") end
 
--- Strawberry Perl is not long-path aware. A Jenkins workspace makes the
+-- Strawberry Perl is not long-path aware. A GitLab CI workspace makes the
 -- vendored OpenSSL tree in ssh longer than MAX_PATH, and Configure reports
 -- those sources as missing. release.bat, cargo and Docker all use this root.
 local function short_root()

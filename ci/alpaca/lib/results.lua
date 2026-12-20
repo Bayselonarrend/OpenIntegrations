@@ -1,5 +1,5 @@
 -- One atomic decision per model attempt. Only the launcher materializes
--- validated fields for the existing post-session Jenkins steps.
+-- validated fields for the existing post-session GitLab CI steps.
 return function(A)
     local R = {}
     local C = dofile(A.lib .. "/changes.lua")(A)

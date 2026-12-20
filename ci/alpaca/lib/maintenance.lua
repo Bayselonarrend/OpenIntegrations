@@ -1,5 +1,5 @@
 -- Only original issue comments can authorize server work. The actor comes from
--- GitLab, never from a quoted login, an issue description or Jenkins parameters.
+-- GitLab, never from a quoted login, an issue description or GitLab CI parameters.
 return function(A)
     local M = {}
     function M.command(body)

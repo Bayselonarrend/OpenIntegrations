@@ -43,10 +43,6 @@ if A.env("GITLAB_CI")=="true" then
 else
     A.run({ "git", "fetch", "--depth=200", "--quiet", "origin" })
 end
--- Pack maintenance: every fetch adds packs, and the Jenkins git plugin (JGit)
--- loads every pack index into the controller heap. Accumulated packs caused
--- OutOfMemoryError at checkout. gc --auto consolidates them once the pack
--- limit is reached; run it synchronously and prune unreachable objects.
 A.run({ "git", "config", "gc.autoPackLimit", "8" })
 A.run({ "git", "config", "gc.autoDetach", "false" })
 A.run({ "git", "config", "gc.reflogExpire", "now" })

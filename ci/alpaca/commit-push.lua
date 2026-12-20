@@ -65,7 +65,7 @@ if msg == "" then
 end
 local redacted
 msg, redacted = A.redact(A.trim(msg))
-if redacted > 0 then print("Removed Jenkins MCP token from the commit message") end
+if redacted > 0 then print("Removed MCP token from the commit message") end
 A.write(msgFile, msg .. "\n")
 
 local agent = A.agent(A.env("ALPACA_AGENT"))

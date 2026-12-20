@@ -54,7 +54,7 @@ local function setup()
             "--mount","type=bind,source="..root.."/src,target=/work/src,readonly",
             "--mount","type=bind,source="..root.."/ci,target=/work/ci,readonly",
             "--mount","type=bind,source="..root.."/service,target=/work/service,readonly",
-            "agents-jenkins-agent-"..dist,"infinity")
+            "opi-tests-"..dist,"infinity")
         run("docker","exec",container,"ln","-s","/shared/data.sqlite","/work/data.sqlite")
         run("docker","exec",container,"cp","-r","/work/"..dir,"/build")
         run("docker","exec","-w","/build",container,"opm","build")

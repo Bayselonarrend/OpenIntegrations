@@ -142,8 +142,7 @@ if not minimal then
 end
 
 local directive = A.decode(A.read(A.out .. "/directive.json") or "{}", "directive")
-local reports = dofile(A.lib .. "/reports.lua")(A)
-local refs = (minimal or A.env("GITLAB_CI")=="true") and {} or reports.references(directive.body or "", issueObj and issueObj.body or "")
+local refs = {}
 if not minimal and A.env("GITLAB_CI")=="true" then
     refs=dofile(A.lib.."/gitlab-reports.lua")(A,G,directive,prObj,issueObj)
 end

@@ -1,4 +1,4 @@
--- Only fixed platform identifiers cross from issue text or MCP to Jenkins.
+-- Only fixed platform identifiers cross from issue text or MCP to GitLab CI.
 return function(A)
     local V = {}
     local function detect(text)

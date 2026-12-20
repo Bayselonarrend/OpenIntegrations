@@ -71,10 +71,6 @@
     "description": "EDT projects directory",
     "value": "C:/Users/bayselonarrend/AppData/Local/1C/1cedtstart/projects"
    },
-   "jenkinsHost": {
-    "description": "Jenkins API for builds on this machine. The public name on port 443 accepts a connection and returns no response; the controller answers on local HTTP.",
-    "value": "http://127.0.0.1:8080"
-   },
    "rcloneConf": {
     "description": "rclone configuration name for web site deploying",
     "value": "hoster"
@@ -93,7 +89,7 @@
    },
    "releaseWorkspace": {
     "description": "Artifacts root folder",
-    "value": "C:/Users/bayselonarrend/AppData/Local/Jenkins/.jenkins/workspace/OpiBuild/OpiRelease"
+    "value": "./big-floppa-out"
    },
    "yadiskPath": {
     "description": "Yandex Disk mount path",

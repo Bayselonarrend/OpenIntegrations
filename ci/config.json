@@ -43,10 +43,6 @@
                 "description": "GitHub Actions workflows directory",
                 "value": "./.github/workflows/"
             },
-            "jenkinsSrc": {
-                "description": "Jenkinsfiles directory",
-                "value": "./ci/pipelines/"
-            },
             "paramsExamplesSrc": {
                 "description": "CLI tips directory",
                 "value": "./service/params_examples/"
@@ -110,14 +106,6 @@
                 "description": "YaxUnit configurations directory",
                 "value": "./service/yaxunit_conf/"
             },
-            "jenkinsSplit": {
-                "description": "Jenkins path for split tests",
-                "value": "/job/OPITest/job/OpiSplitTests"
-            },
-            "jenkinsFull": {
-                "description": "Jenkins path for full tests",
-                "value": "/job/OPITest/job/OpiFullTest"
-            },
             "testIbPath": {
                 "description": "Base path for rest IBs",
                 "value": "D:/TEST_IB/"
@@ -174,7 +162,7 @@
                                 "value": "ПолучитьТаблицуТестов"
                             },
                             "testsSectionsMethod": {
-                                "description": "Test selections array retrieve method (for Jenkins)",
+                                "description": "Test selections array retrieve method",
                                 "value": "ПолучитьСоответствиеРазделовТестирования"
                             },
                             "docsMdSrc": {
@@ -281,7 +269,7 @@
                                 "value": "GetTestTable"
                             },
                             "testsSectionsMethod": {
-                                "description": "Test selections array retrieve method (for Jenkins)",
+                                "description": "Test selections array retrieve method",
                                 "value": "GetTestingSectionMapping"
                             },
                             "testsSectionsMethodGA": {

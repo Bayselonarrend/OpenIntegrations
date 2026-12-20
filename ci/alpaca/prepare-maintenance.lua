@@ -1,4 +1,4 @@
--- Never accept a task body from Jenkins, an issue description or the model.
+-- Never accept a task body from GitLab CI, an issue description or the model.
 local A = dofile("ci/alpaca/lib/alpaca.lua")
 local G = dofile(A.lib .. "/gitlab.lua")(A)
 local T = dofile(A.lib .. "/targets.lua")(A)

@@ -60,7 +60,7 @@ add("find_text", "Ищет подстроку в отслеживаемом фа
         for p in pairs(paths(path)) do
             if p == path or (p:sub(1, #path + 1) == path .. "/" and not C.generated(p)
                 and (p:match("%.bsl$") or p:match("%.os$") or p:match("%.lua$") or p:match("%.rs$")
-                    or p:match("%.md$") or p:match("%.json$") or p:match("%.groovy$") or p:match("%.jenkinsfile$"))) then
+                    or p:match("%.md$") or p:match("%.json$") or p:match("%.yml$"))) then
                 files[#files + 1] = p
             end
         end
@@ -169,7 +169,6 @@ local function report(args)
         return nil, "unknown build reference"
     end
 add("gitlab_report","Результат GitLab CI, задания и упавшие тесты. Без ref перечисляет pipeline#номер.",{ref="string",text="string"},{},report)
-add("jenkins_report","Совместимость с историческими сеансами.",{ref="string",text="string"},{},report)
 
 add("session_info", "Метрики провайдеров по номеру сборки и роли agent или release.",
     { agent = "string", build = "integer" }, {"agent", "build"}, function(args)

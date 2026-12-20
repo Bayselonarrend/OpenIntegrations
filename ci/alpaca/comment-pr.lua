@@ -26,7 +26,7 @@ if target~="pr" and target~="issue" and target~="internal" then A.die("Bad comme
 local id = target=="pr" and pr or A.issue()
 local redacted
 text, redacted = A.redact(text)
-if redacted > 0 then print("Removed Jenkins MCP token from the GitLab comment") end
+if redacted > 0 then print("Removed MCP token from the GitLab comment") end
 if not text:find("<!-- alpaca -->", 1, true) then
     text = "<!-- alpaca -->\r\n\r\n" .. text
 end

@@ -92,7 +92,7 @@ function A.ieq(a, b)
     return tostring(a or ""):lower() == tostring(b or ""):lower()
 end
 
--- The agent session is started by T3 Code, not by Jenkins, so its process knows
+-- The agent session is started by T3 Code, not by GitLab CI, so its process knows
 -- none of the job variables. They travel in ci/alpaca/out/session.env instead.
 -- Every method file loads this library again, so the table is shared by name.
 local session = rawget(_G, "ALPACA_SESSION") or {}
@@ -193,7 +193,7 @@ function A.timekey(s)
     return (tostring(s or ""):gsub("(%d%d:%d%d:%d%d)%.%d+", "%1"))
 end
 
--- Hidden Jenkins origin of a published comment or review.
+-- Hidden GitLab CI origin of a published comment or review.
 -- JOB_NAME and BUILD_NUMBER belong to the job that posts the text.
 -- The session model comes from t3-model.txt written by run-t3.lua of the same build.
 function A.stamp_job(text)
@@ -294,7 +294,7 @@ function A.secret_needles()
         seen[value] = true
         list[#list + 1] = value
     end
-    -- The Jenkins MCP header is saved in the T3 Code settings of this user.
+    -- The MCP header is saved in the T3 Code settings of this user.
     local t3home = A.env("T3CODE_HOME")
     if t3home == "" then
         t3home = (A.windows and A.env("USERPROFILE") or A.env("HOME")) .. "/.t3"
@@ -325,7 +325,7 @@ function A.redact(text)
             found = true
             count = count + 1
             out[#out + 1] = text:sub(from, at - 1)
-            out[#out + 1] = "[jenkins-mcp]"
+            out[#out + 1] = "[mcp]"
             from = at + #needle
         end
         if found then text = table.concat(out) end
@@ -339,7 +339,7 @@ function A.redact_file(path)
     local nextText, count = A.redact(text)
     if count > 0 then
         A.write(path, nextText)
-        print("Removed Jenkins MCP token from " .. tostring(path):gsub("\\", "/"))
+        print("Removed MCP token from " .. tostring(path):gsub("\\", "/"))
     end
     return count
 end
@@ -683,28 +683,6 @@ function A.which(name)
         local found = A.trim(line)
         if found ~= "" and not found:lower():match("%.ps1$") and A.isfile(found) then
             return found
-        end
-    end
-    return nil
-end
-
-function A.jenkins_home()
-    local home = A.env("JENKINS_HOME")
-    if home ~= "" and A.isdir(home) then return home end
-    local ws = A.env("WORKSPACE")
-    if ws ~= "" then
-        local parent = ws:gsub("[/\\]+$", ""):gsub("[/\\][^/\\]+$", ""):gsub("[/\\][^/\\]+$", "")
-        if parent ~= "" and A.isdir(parent .. "/jobs") then return parent end
-    end
-    if A.windows then
-        local localapp = A.env("LOCALAPPDATA")
-        if localapp ~= "" and A.isdir(localapp .. "/Jenkins/.jenkins") then
-            return localapp .. "/Jenkins/.jenkins"
-        end
-    else
-        local homeDir = A.env("HOME")
-        if homeDir ~= "" and A.isdir(homeDir .. "/.jenkins") then
-            return homeDir .. "/.jenkins"
         end
     end
     return nil

@@ -18,7 +18,7 @@ local easyModes = { ["translate-dict"] = true, ["pick-tests"] = true, ["explain-
 local level = easyModes[mode] and "easy" or "hard"
 local models = (agent.models or {})[level] or {}
 
--- The MCP server is started by T3 Code, not by Jenkins, so the session context travels in a file.
+-- The MCP server is started by T3 Code, not by GitLab CI, so the session context travels in a file.
 local context = {}
 for _, name in ipairs({
     "ALPACA_AGENT", "ALPACA_ISSUE", "ALPACA_BRANCH", "ALPACA_REASON", "ALPACA_CYCLE", "ALPACA_MAX", "PATH",

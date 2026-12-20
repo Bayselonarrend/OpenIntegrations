@@ -1,4 +1,4 @@
--- One add-in build for Vitaly. Same release.bat as the Jenkins job, without publishing the branch.
+-- One add-in build for Vitaly. Same release.bat as the GitLab CI job, without publishing the branch.
 local src = debug.getinfo(1, "S").source
 if src:sub(1, 1) == "@" then src = src:sub(2) end
 src = src:gsub("\\", "/")

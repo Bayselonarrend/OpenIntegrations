@@ -168,7 +168,7 @@ return function(A)
         assert(os.remove(path))
     end
 
-    -- The project of a checkout. Each Jenkins workspace is its own project.
+    -- The project of a checkout. Each GitLab CI workspace is its own project.
     -- The id is resolved through T3 Code every time, not taken from the remembered
     -- file alone: the record of an id T3 no longer knows is dropped from the settings
     -- on the next start, and an override written for it never reaches the session.

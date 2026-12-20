@@ -2,7 +2,7 @@
 
 Справочник `ci/config.json` и `ci/config_global.json`. Правила, которые действуют в каждом сеансе, остаются в `AGENTS.md`.
 
-Оба файла читает `ProjectData.ПолучитьЗначениеНастройки` (`ci/os/internal/Classes/internal/Classes/internal/Classes/ProjectData.os`). Сначала `./ci/config.json`, затем `./ci/config_global.json`. Имя настройки — путь через точку, например `local.onecConfig` или `paths.jenkinsSrc`. На каждом шаге берётся поле `value`. Первый файл, в котором путь находится целиком, и есть ответ. Если один и тот же путь есть в обоих, побеждает `config.json`.
+Оба файла читает `ProjectData.ПолучитьЗначениеНастройки` (`ci/os/internal/Classes/internal/Classes/internal/Classes/ProjectData.os`). Сначала `./ci/config.json`, затем `./ci/config_global.json`. Имя настройки — путь через точку, например `local.onecConfig` или `paths.templatesSrc`. На каждом шаге берётся поле `value`. Первый файл, в котором путь находится целиком, и есть ответ. Если один и тот же путь есть в обоих, побеждает `config.json`.
 
 Узел везде один и тот же: `description` и `value`. В `value` строка, массив или снова такие же узлы. В dotted-имени нет ни `description`, ни `value`.
 
@@ -17,9 +17,9 @@
 | Раздел | Что внутри |
 | --- | --- |
 | `primary` | `version`, `repoUrl` |
-| `paths` | каталоги репозитория: исходники, словари, Jenkinsfile (`paths.jenkinsSrc`), шаблоны, `secretDataSrc` |
+| `paths` | каталоги репозитория: исходники, словари, шаблоны (`paths.templatesSrc`), `secretDataSrc` |
 | `docs` | каталоги Docusaurus |
-| `tests` | каталог YAxUnit, пути заданий Jenkins, каталог тестовых баз |
+| `tests` | каталог YAxUnit, каталог тестовых баз |
 | `localization.langsVars` | имена EDT-проекта, баз и прочие данные языка |
 | `packaging` | `postinst` / `postrm` |
 | `ai`, `sonar`, `sourceforge` | имена полей секретов и имя проекта SourceForge |
@@ -33,7 +33,7 @@
 | Раздел | Что внутри |
 | --- | --- |
 | `primary` | `ointCurrentVersion`, `ointPreviousVersion`. Их пишет `Versioning.os` |
-| `local` | платформа 1С (`onecConfig`, `onecClient`, `1cVersion`), OneScript, vrunner, ibsrv, gh, Inno Setup, `jenkinsHost`, каталоги движков и артефактов |
+| `local` | платформа 1С (`onecConfig`, `onecClient`, `1cVersion`), OneScript, vrunner, ibsrv, gh, Inno Setup, каталоги движков и артефактов |
 | `localization` | `mainLang`, список `langs`, короткие `langsVars` |
 | `packaging` | maintainer и WSL-дистрибутивы deb/rpm/appimage |
 | `ai` | `useAi`, `openAiUrl`, `textModel`, блок `mcp` |
