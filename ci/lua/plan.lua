@@ -177,7 +177,7 @@ elseif mode=="build" or mode=="generate" or mode=="package" or mode=="docs" then
 else error("Unknown mode") end
 if mode=="publish" or mode=="stable" then
     add("UpdateStable","verify","job",[[  dependencies: []
-  variables: { GIT_STRATEGY: clone, GIT_DEPTH: "0" }
+  variables: { GIT_CLONE_PATH: "$CI_BUILDS_DIR/opi-stable", GIT_STRATEGY: fetch, GIT_DEPTH: "0" }
   script: [lua ci/lua/stable.lua]
 ]])
 end
