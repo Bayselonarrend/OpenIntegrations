@@ -16087,6 +16087,10 @@ EndFunction
 Function NormalizeCLIBinaryData(Val Value)
 
     If TypeOf(Value) = Type("String") Then
+        // The CLI prefixes nested binary data. Earlier versions returned plain Base64.
+        If StrStartsWith(Value, "BASE64:") Then
+            Value    = Mid(Value, 8);
+        EndIf;
         Value        = GetBinaryDataFromBase64String(Value);
     EndIf;
 
