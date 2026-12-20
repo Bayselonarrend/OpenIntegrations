@@ -30,7 +30,7 @@ local target=assert(tags[ref.."^{}"] or tags[ref],"Missing published tag")
 assert(#target==40 and target:match("^%x+$"))
 local head=revision("HEAD")
 assert(head==env("CI_COMMIT_SHA") and (mode~="publish" or target==head),"Release SHA mismatch")
--- Parent variables can override job-level GIT_DEPTH on a reused Runner checkout.
+-- Parent variables can override job-level GIT_DEPTH even with a fresh checkout.
 local function ancestor(old,new)
     if old==new then return true end
     if capture("git","rev-parse","--is-shallow-repository")=="true" then
