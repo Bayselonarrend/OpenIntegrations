@@ -22,6 +22,9 @@ local function graph(verify)
     end
     assert(count>2 and not yaml:find("opi-test-data",1,true))
     assert(yaml:find("PrepareTests:\n  stage: test_setup",1,true))
+    assert(yaml:find("default:\n  tags: [opi-build]",1,true))
+    assert(yaml:find(".test_slot:\n  tags: [opi-tests]",1,true))
+    assert(yaml:find("PrepareTests:\n  stage: test_setup\n  extends: .job\n"..(verify and "  dependencies: [Commit]\n" or "").."  tags: [opi-tests]",1,true))
     assert(yaml:find("GIT_STRATEGY: empty",1,true))
     assert(yaml:find("SaveTestData:\n  stage: save\n  extends: .test_slot\n  when: always",1,true))
     return count

@@ -20,7 +20,8 @@ return function(O,add,check)
                 assert(reason=="review" or reason=="comments")
             end
             local environment=check and "alpaca-watch" or "alpaca-"..id
-            add("Alpaca_"..id,"process","job",string.format([[  environment: { name: %s, action: verify }
+            add("Alpaca_"..id,"process","job",string.format([[  tags: [opi-agents]
+  environment: { name: %s, action: verify }
   resource_group: opi-alpaca-session
   variables:
     GIT_STRATEGY: clone
@@ -41,7 +42,8 @@ return function(O,add,check)
 ]]..((not check and (id=="polina" or id=="vitaly")) and "  artifacts: { paths: [verification.txt, claim.json], expire_in: 1 day }" or ""),environment,id,id,issue,reason,issue,issue,job,extra))
             if not check and (id=="polina" or id=="vitaly") then
                 local name="Verify_"..id
-                add(name,"verify","job",string.format([[  environment: null
+                add(name,"verify","job",string.format([[  tags: [opi-agents]
+  environment: null
   needs: [Alpaca_%s]
   variables: { VERIFY_ISSUE: "%s", VERIFY_AGENT: "%s" }
   script: [lua ci/lua/plan.lua verify]

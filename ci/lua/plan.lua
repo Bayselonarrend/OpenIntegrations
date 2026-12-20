@@ -10,7 +10,7 @@ if verify then
     assert(issue:match("^[1-9]%d*$"))
     local request=O.trim(assert(O.read("verification.txt")))
     if request=="none" then
-        O.write("pipeline.yml","workflow: { auto_cancel: { on_new_commit: none } }\nIdle: { tags: [opi-windows], script: [echo Idle] }\n")
+        O.write("pipeline.yml","workflow: { auto_cancel: { on_new_commit: none } }\nIdle: { tags: [opi-build], script: [echo Idle] }\n")
         return
     end
     local platform,lib=request:match("^(%w+) ([%w_]+)$")
@@ -28,7 +28,7 @@ stages: [prepare, process, commit, verify, package, docs, test_setup, core, test
 .bridge:
   stage: package
 default:
-  tags: [opi-windows]
+  tags: [opi-build]
   timeout: 3h
   after_script:
     - lua -e "os.remove('data.sqlite')"
@@ -50,7 +50,8 @@ local function add(name, stage, base, options)
 end
 local function testJobs(libs,prefix)
     -- The parent trigger leases the stand, including this checkout, until SaveTestData.
-    add("PrepareTests","test_setup","job",(verify and "  dependencies: [Commit]\n" or "")..[[  variables:
+    add("PrepareTests","test_setup","job",(verify and "  dependencies: [Commit]\n" or "")..[[  tags: [opi-tests]
+  variables:
     GIT_CLONE_PATH: "$CI_BUILDS_DIR/opi-tests"
     GIT_STRATEGY: fetch
     FF_ENABLE_JOB_CLEANUP: "false"
@@ -58,6 +59,7 @@ local function testJobs(libs,prefix)
   after_script: []
 ]])
     yaml[#yaml+1]=[[.test_slot:
+  tags: [opi-tests]
   variables:
     GIT_CLONE_PATH: "$CI_BUILDS_DIR/opi-slot-$CI_CONCURRENT_ID"
     GIT_STRATEGY: empty

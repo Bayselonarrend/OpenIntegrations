@@ -22,6 +22,7 @@ end
 for _,agent in ipairs(A.agents()) do
     local id=agent.id
     local yaml=render(id)
+    assert(yaml:find("tags: [opi-agents]",1,true))
     assert(yaml:find("on_new_commit: none",1,true))
     assert(yaml:find("Alpaca_"..id..":") and not yaml:find("Idle:"))
     assert(select(2,yaml:gsub("Alpaca_%a+:",""))==1)
@@ -39,6 +40,7 @@ assert(not pcall(render,"all"))
 assert(not pcall(render,"unknown"))
 assert(select(2,render("all","",true):gsub("Alpaca_%a+:",""))==5)
 local root=assert(io.open(".gitlab-ci.yml")):read("*a")
+assert(root:find("AlpacaWatch:\n  stage: plan\n  tags: [opi-control]",1,true))
 assert(root:find("AlpacaWrite:",1,true) and root:find('$SELECTED_AGENT == "vitaly"',1,true))
 assert(root:find("extends: .stand",1,true) and not root:find("AlpacaWrite:\n  extends: .stand",1,true))
 assert(root:find("Collect_vitaly:",1,true) and root:find("Build_vitaly:",1,true) and root:find("Finish_vitaly:",1,true))

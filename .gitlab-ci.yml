@@ -101,7 +101,7 @@ Plan:
     - if: '$OPI_MODE == "watch" || $OPI_MODE == "agents" || $OPI_MODE == "release-step"'
       when: never
     - when: on_success
-  tags: [opi-windows]
+  tags: [opi-build]
   script:
     - lua ci/lua/plan.lua
   artifacts:
@@ -151,7 +151,7 @@ AlpacaWrite:
 # Verification is a child of the agent pipeline, not a grandchild of AlpacaWatch.
 .collect:
   stage: run
-  tags: [opi-windows]
+  tags: [opi-agents]
   needs: [AlpacaWrite]
   variables:
     GIT_STRATEGY: clone
@@ -207,7 +207,7 @@ Build_polina:
 
 .agent_finish:
   stage: run
-  tags: [opi-windows]
+  tags: [opi-agents]
   when: always
   variables:
     GIT_STRATEGY: clone
@@ -245,7 +245,7 @@ Finish_polina:
 # Build and package with upload_artifacts run without this gate: agents need an unattended BigFloppa.
 ConfirmRelease:
   stage: approval
-  tags: [opi-windows]
+  tags: [opi-build]
   variables: { GIT_STRATEGY: none }
   dependencies: []
   rules:
@@ -256,13 +256,17 @@ ConfirmRelease:
 
 AlpacaWatch:
   stage: plan
-  tags: [opi-windows]
+  tags: [opi-control]
+  before_script:
+    - export CI_API_V4_URL=http://gitlab:8929/api/v4
   resource_group: opi-watch
   timeout: 30m
   rules:
     - if: '$OPI_MODE == "watch" || $OPI_MODE == "agents"'
   environment: { name: alpaca-watch, action: verify }
   variables:
+    GIT_CONFIG_GLOBAL: "/dev/null"
+    OPI_CONTROL_DOCKER: "1"
     FF_ENABLE_JOB_CLEANUP: "true"
   script:
     - lua ci/lua/cleanup-schedule.lua
@@ -270,7 +274,7 @@ AlpacaWatch:
 
 ReleaseStep:
   stage: run
-  tags: [opi-windows]
+  tags: [opi-agents]
   resource_group: opi-alpaca-session
   environment: { name: alpaca-ksenia, action: verify }
   rules:
