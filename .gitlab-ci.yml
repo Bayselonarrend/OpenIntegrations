@@ -1,9 +1,9 @@
 spec:
   inputs:
     mode:
-      options: [check, build, package, tests, sonar, publish, watch, agent-check, agents, agent, generate, docs, edt, release-step]
+      options: [check, build, package, tests, sonar, publish, stable, watch, agent-check, agents, agent, generate, docs, edt, release-step]
       default: check
-      description: "check — проверка без публикации. build — сборка с записью сгенерированных файлов в Git. package — упаковка артефактов. tests — прогон тестов. sonar — проверка SonarQube. publish — публикация релиза. watch — чтение упоминаний Альпак. agent-check — проверка Альпаки без модели. agents — AlpacaWatch. agent — запуск Альпаки из дочернего пайплайна. generate — генерация до Commit. docs — проверка документации. edt — экспорт EDT. release-step — шаг релизного чеклиста."
+      description: "check — проверка без публикации. build — сборка с записью сгенерированных файлов в Git. package — упаковка артефактов. tests — прогон тестов. sonar — проверка SonarQube. publish — публикация релиза. stable — сверить stable с последним опубликованным релизом и обновить вперёд. watch — чтение упоминаний Альпак. agent-check — проверка Альпаки без модели. agents — AlpacaWatch. agent — запуск Альпаки из дочернего пайплайна. generate — генерация до Commit. docs — проверка документации. edt — экспорт EDT. release-step — шаг релизного чеклиста."
     agent:
       options: [all, vitaly, polina, nikita, ksenia, ruslan]
       default: all

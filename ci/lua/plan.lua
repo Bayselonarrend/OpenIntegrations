@@ -117,6 +117,8 @@ elseif mode=="edt" then
     add("CheckEDT","verify","job")
 elseif mode=="sonar" then
     add("Sonar","verify","job")
+elseif mode=="stable" then
+    assert(get("BRANCH")=="main")
 elseif mode=="publish" then
     assert(get("BRANCH")=="main" and tonumber(O.env("RELEASE_JOB"))>0,"Specify release_job on main")
     add("CheckOPM","prepare","job","  environment: { name: opi-opm, action: verify }\n  script: [lua ci/lua/publish.lua]")
@@ -173,6 +175,12 @@ elseif mode=="build" or mode=="generate" or mode=="package" or mode=="docs" then
         end
     end
 else error("Unknown mode") end
+if mode=="publish" or mode=="stable" then
+    add("UpdateStable","verify","job",[[  dependencies: []
+  variables: { GIT_DEPTH: "0" }
+  script: [lua ci/lua/stable.lua]
+]])
+end
 if verify then
     yaml[#yaml+1]="variables:"
     for key,value in pairs(vars) do yaml[#yaml+1]='  '..key..': "'..value..'"' end
