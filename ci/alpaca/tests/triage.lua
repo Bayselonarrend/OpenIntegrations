@@ -12,7 +12,8 @@ function G.list(path)
         return {{name="tests",downstream_pipeline={id=5,ref="main",sha=sha,status="failed"}}}
     end
     if path=="/pipelines/5/jobs?scope=failed" then
-        return {{id=11,name="cli_deb_ru_S3",status="failed"},{id=12,name="1c_en_S3",status="failed"}}
+        return {{id=11,name="cli_deb_ru_S3",status="failed"},{id=12,name="1c_en_S3",status="failed"},
+            {id=13,name="1c_en_MySQL",status="failed",failure_reason="server_timeout_running"}}
     end
     if path:match("^/issues%?") then return issues end
     assert(path=="/issues/42/notes")
@@ -45,6 +46,7 @@ local queue=dofile("ci/alpaca/lib/triage-issues.lua")(G,T)
 local group=T.groups("2026-12-20")[1]
 assert(group.active==1 and #group.failed==1)
 local rows=T.collect(group)
+assert(#group.interrupted==1 and group.interrupted[1]==13)
 assert(#rows==1 and #rows[1].jobs==2 and #rows[1].jobs[2].methods==0)
 local summary=T.summary(rows[1])
 assert(summary:find("Test_1") and not summary:find("secret") and not summary:find("@"))

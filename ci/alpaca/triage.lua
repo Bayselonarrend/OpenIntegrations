@@ -18,6 +18,9 @@ for _,group in ipairs(T.groups(since)) do
         report[#report+1]="## "..group.sha.." · незавершённых прогонов "..group.active
         if group.active==0 or arg[1]=="preview" then
             local rows=T.collect(group)
+            if #group.interrupted>0 then
+                report[#report+1]="Без результата (server_timeout_running), задания GitLab: "..table.concat(group.interrupted,", ")
+            end
             for _,row in ipairs(rows) do
                 report[#report+1]="### "..row.lib
                 report[#report+1]=T.summary(row)

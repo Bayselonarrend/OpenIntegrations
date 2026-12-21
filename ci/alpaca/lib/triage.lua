@@ -24,6 +24,7 @@ return function(G)
 
     function M.collect(group)
         local rows,byLib={},{}
+        group.interrupted={}
         local function add(lib,job,pid)
             if not byLib[lib] then
                 byLib[lib]={lib=lib,jobs={}}
@@ -57,7 +58,10 @@ return function(G)
                 for _,job in ipairs(G.list(path.."/jobs?scope=failed")) do
                     local suite,lang,lib=job.name:match("^([%w_]+)_([a-z][a-z])_([%w_]+)$")
                     if job.status=="failed" then
-                        if suites[suite] and (lang=="ru" or lang=="en") then
+                        if job.failure_reason=="server_timeout_running" then
+                            -- GitLab lost the runner. There is no test verdict to delegate.
+                            table.insert(group.interrupted,job.id)
+                        elseif suites[suite] and (lang=="ru" or lang=="en") then
                             if suite~="1c" and suite~="1cf" then job.methods=methods[job.name] end
                             add(lib,job,child.id)
                         elseif job.name=="PrepareTests" or job.name=="SaveTestData" then
