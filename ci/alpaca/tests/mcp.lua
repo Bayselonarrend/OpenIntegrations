@@ -63,9 +63,28 @@ for i, case in ipairs(cases) do
         end
     end
     assert((names.request_yaxunit == true) == (case[2] == "edit" or case[2] == "confirm"))
+    local primary={edit=true,confirm=true,review=true,analyze=true,pipelines=true}
+    assert(names.wait_for_human==primary[case[2]])
     assert((names.compare_failures==true)==(case[1]=="polina" and case[2]=="confirm"))
     assert((names.probe_http_echo==true)==(case[1]=="polina" and case[2]=="confirm"))
     assert(names[case[3]], case[2])
 end
 assert(json.encode(json.decode(output[#output]).result.tools) == "[]")
+local talk=assert(loadfile("ci/alpaca/mcp/methods/talk.lua"))
+local recorded
+setfenv(talk,setmetatable({dofile=function(path)
+    if path:match("/lib/alpaca%.lua$") then return A end
+    if path:match("/results%.lua$") then return function()
+        return {record=function(name,text)
+            assert(name=="wait_for_human")
+            recorded=text
+        end}
+    end end
+    error(path)
+end},{__index=_G}))
+A.redact=function(text)return text:gsub("token","***") end
+local wait
+for _,tool in ipairs(talk()) do if tool.name=="wait_for_human" then wait=tool.call end end
+assert(not wait({text="  "}) and not wait({text="@PolinaTheAlpaca"}) and not recorded)
+assert(wait({text=" QR token "}) and recorded=="QR ***")
 print("Alpaca MCP profiles passed: " .. #cases)

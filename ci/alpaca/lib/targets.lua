@@ -41,7 +41,8 @@ return function(A)
                         if award.name=="eyes" then eyes[#eyes+1]=award.user.username end
                     end
                 end
-                bag[#bag+1]={login=login,ownerId=note.user.id,at=note.created_at,
+                bag[#bag+1]={login=login,ownerId=note.user.id,at=note.created_at,internal=note.internal==true,
+                    nativeIssue=not imported and not mr,
                     unedited=not imported and not mr and note.created_at==note.updated_at,kind=kind,body=body,eyes=eyes,
                     id=(mr and "m" or "i")..iid.."_"..note.id}
             end
@@ -51,7 +52,8 @@ return function(A)
         local bag={}
         add(bag,false,issue)
         if tonumber(mr) and tonumber(mr)>0 then add(bag,true,mr) end
-        table.sort(bag,function(a,b)return a.at<b.at end)
+        table.sort(bag,function(a,b)return a.at<b.at or (a.at==b.at and a.id<b.id) end)
+        dofile(A.lib.."/human.lua")(A).annotate(bag)
         return bag
     end
     T.tail=T.stamps

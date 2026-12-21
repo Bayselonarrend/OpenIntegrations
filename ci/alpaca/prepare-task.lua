@@ -144,7 +144,9 @@ end
 local directive = A.decode(A.read(A.out .. "/directive.json") or "{}", "directive")
 local refs = {}
 local triage=issueObj and issueObj.confidential and issueObj.body:find("<!-- opi-triage ",1,true)
-A.atomic(A.out.."/triage.txt",triage and "team" or "")
+local recovery=mode=="pipelines" and directive.nativeIssue and directive.internal
+    and directive.body:match("^<!%-%- alpaca%-stop: [im]%d+_%d+ nikita %-%->")
+A.atomic(A.out.."/triage.txt",(triage or recovery) and "team" or "")
 if not minimal and A.env("GITLAB_CI")=="true" then
     refs=dofile(A.lib.."/gitlab-reports.lua")(A,G,directive,prObj,issueObj,mode~="maintenance")
 end
@@ -161,6 +163,15 @@ sb[#sb + 1] = "# Режим сессии: " .. mode
 sb[#sb + 1] = ""
 local modePrompt = A.trim(A.read(promptPath) or "")
 sb[#sb + 1] = modePrompt
+if recovery then
+    sb[#sb+1]="Оркестратор передал сбой запуска агента. Сначала проверь указанные задания через gitlab_report и актуальное состояние инфраструктуры. Не выполняй исходную работу коллеги. Только после подтверждения восстановления вызови автора поручения один раз через say с audience=team, укажи исходную задачу. Если требуется участие владельца, вызови wait_for_human. Не запрашивай /admin от имени агента."
+end
+if mode=="edit" or mode=="confirm" or mode=="review" or mode=="analyze" or mode=="pipelines" then
+    sb[#sb+1]="Если подтверждено, что продолжение требует действия владельца (например, повторный вход по QR в GreenAPI или GreenMax), вызови только wait_for_human до правок. Кратко укажи доказательство и действие. Не проси присылать код, QR или секреты. Одного падения теста недостаточно. Пауза заменяет say, передачу коллегам и проверки. После вызова заверши сессию."
+    if directive.resume then
+        sb[#sb+1]="Владелец сообщил о выполнении запроса. Проверь устранение причины из последней заметки ожидания и продолжи исходное поручение. Старое падение не доказывает, что проблема осталась."
+    end
+end
 if mode=="edit" or mode=="confirm" or mode=="analyze" or mode=="pipelines" then
     sb[#sb + 1] = "Ответ пользователю и итог работы отправляй через say с audience=user. Они видны в Issue и могут попасть на GitHub. Не включай логи, внутренние ссылки и поручения агентам. Для технического обсуждения и вызова коллег используй audience=team. Метод answer всегда отвечает в Issue."
 end

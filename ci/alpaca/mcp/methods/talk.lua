@@ -97,4 +97,18 @@ local approve_tool = {
     end,
 }
 
-return { say_tool, approve_tool }
+local wait_tool = {
+    name = "wait_for_human",
+    description = "Остановить работу до ответа владельца. Отменяет другие решения и правки сессии. Укажи подтверждённую причину и требуемое действие без секретов и упоминаний.",
+    inputSchema = schema({text={type="string",description="Что проверено и что должен сделать владелец"}},{"text"}),
+    call = function(args)
+        local text = type(args.text)=="string" and A.trim(args.text) or ""
+        if text=="" or #text>2000 or text:find("@",1,true) then
+            return nil,"Нужен текст без упоминаний до 2000 байт"
+        end
+        R.record("wait_for_human",(A.redact(text)))
+        return "Запрошена пауза. Заверши сессию."
+    end,
+}
+
+return { say_tool, approve_tool, wait_tool }

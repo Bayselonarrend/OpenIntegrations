@@ -1,5 +1,6 @@
 -- GitLab worker decision and completion regression cases. No network or checkout.
 local A=dofile("ci/alpaca/lib/alpaca.lua")
+A.agents()
 local files={}
 local env={CI_PIPELINE_ID="30",CI_JOB_NAME="Finish_polina",CI_COMMIT_BRANCH="main",
     CI_COMMIT_REF_PROTECTED="true",CI_PIPELINE_SOURCE="pipeline",ALPACA_AGENT="polina",ALPACA_ISSUE="65",CI_ENVIRONMENT_NAME="alpaca-polina"}
@@ -62,4 +63,94 @@ assert(not ack and posted:find("alpaca%-retry"))
 claim.attempt=3
 finish()
 assert(ack and posted:find("@bayselonarrend"))
+env.CI_PROJECT_PATH="main/openintegrations"
+env.CI_JOB_ID="2056"
+local agent={id="polina",login="PolinaTheAlpaca"}
+local marker="<!-- alpaca-attempt: i130_659 -->"
+local attempts=dofile(A.lib.."/attempts.lua")(A,G)
+G.api=function(path,method,data,optional,raw)
+    assert(method=="GET" and not data and optional)
+    if path=="/jobs/2069" then error("secret API response") end
+    if path=="/jobs/2056" then return {name="Alpaca_polina",status="canceled"} end
+    if path=="/jobs/2043" then return {name="Alpaca_polina",status="failed"} end
+    assert(raw and path=="/jobs/2043/trace")
+    return "curl: (28) secret\nEmpty download: https://example.org/mcp-bsl-context-0.3.2.jar\nprepare-mcp failed: 1"
+end
+local history={{body=marker.."\nPolinaTheAlpaca · GitLab job #2043 · попытка 1"}}
+local retry,stop=attempts.message(agent,marker,history,false)
+assert(not stop and retry:find("[GitLab job #2056](/main/openintegrations/-/jobs/2056)",1,true))
+assert(retry:find("попытка 2 из 3",1,true) and retry:find("BSL MCP",1,true))
+history[2]={body=retry}
+env.CI_JOB_ID="2069"
+history[3]={body=attempts.message(agent,marker,history,false)}
+local final,done=attempts.message(agent,marker,history,false)
+assert(done and final:find("BSL MCP") and final:find("отменено") and final:find("диагностику"))
+assert(not final:find("secret") and not final:find("example.org") and not final:find(marker,1,true))
+for _,id in ipairs({2043,2056,2069}) do assert(final:find("/-/jobs/"..id..")",1,true)) end
+local limit,blocked=attempts.message(agent,marker,{},true)
+assert(blocked and limit:find("16 запусков"))
+-- Replay a failed claim through the worker's actual dispatch path.
+local nikita=A.agent("nikita")
+local function internal(id,who,body)
+    return {id="i130_"..id,login=who,internal=true,nativeIssue=true,body=body,at=tostring(id),eyes={}}
+end
+local rows={internal(659,"KseniaTheAlpaca","@PolinaTheAlpaca разбери S3"),
+    internal(663,agent.login,history[1].body),internal(664,agent.login,retry)}
+local trace=G.api
+G.api=function(path,...)
+    if path=="/jobs/2056" then return {name="Alpaca_polina",status="failed",pipeline={id=123}} end
+    if path=="/jobs/2056/trace" then return trace("/jobs/2043/trace",...) end
+    return trace(path,...)
+end
+env.ALPACA_ISSUE="130"
+env.GITLAB_CI="true"
+local calls,acks=0,0
+local function replay()
+    local script=assert(loadfile("ci/alpaca/react-eyes.lua"))
+    G.comment=function(mr,id,body,private)
+        assert(not mr and tostring(id)=="130" and private)
+        calls=calls+1
+        rows[#rows+1]=internal(665,agent.login,body)
+    end
+    setfenv(script,setmetatable({arg={[0]="ci/alpaca/react-eyes.lua"},
+        os={exit=function(code)error(code,0)end},dofile=function(path)
+            if path:match("/alpaca.lua$") then return A end
+            if path:match("/targets.lua$") then return function()
+                return {stamps=function()return rows end,eyes=function(id)
+                    assert(id=="i130_659")
+                    acks=acks+1
+                end}
+            end end
+            return dofile(path)
+        end},{__index=_G}))
+    local ok,code=pcall(script)
+    assert(not ok and code==2,tostring(code))
+end
+replay()
+local escalation=rows[4]
+assert(calls==1 and acks==1 and escalation.body:find("pipeline #123",1,true))
+assert(escalation.body:find("@NikitaTheAlpaca",1,true) and not escalation.body:find("secret"))
+assert(A.wakes(nikita,escalation,nil,A.latest_directive(rows,nikita)))
+replay()
+assert(calls==1 and acks==2)
+local _,sent=attempts.history(rows,agent,"i130_700")
+assert(sent)
+local pair={history[1],history[2]}
+local function ownerOnly(who,hops,prior)
+    local body,stop=attempts.message(who,marker,pair,hops,prior)
+    assert(stop and body:find("@bayselonarrend") and not body:find("@NikitaTheAlpaca"))
+end
+ownerOnly(agent,false,sent)
+ownerOnly(agent,true,false)
+rows[#rows+1]=internal(701,"bayselonarrend","@PolinaTheAlpaca повтори")
+local _,reset=attempts.history(rows,agent,"i130_701")
+assert(not reset)
+G.api=function()return {name="Alpaca_nikita",status="failed",failure_reason="runner_system_failure"}end
+ownerOnly(nikita,false,false)
+G.api=function(path)
+    if path:find("/trace") then return "Missing required MCP decision" end
+    return {name="Alpaca_polina",status="failed"}
+end
+local normal,halt=attempts.message(agent,marker,pair,false,false)
+assert(not halt and normal:find("попытка 3 из 3",1,true))
 print("GitLab verification, retry, stale SHA and handoff checks passed")

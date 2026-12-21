@@ -945,8 +945,17 @@ function A.hops(stamps)
 end
 
 function A.latest_directive(stamps, agent)
+    if stamps.waiting then
+        if stamps.ready and (not agent or A.mentioned(agent,stamps.ready.body)) then return stamps.ready end
+        return nil
+    end
     local best = nil
     for _, stamp in ipairs(stamps) do
+        if stamp.resumeBoundary then
+            best=nil
+            local ready=stamp.resumeBoundary
+            if type(ready)=="table" and (not agent or A.mentioned(agent,ready.body)) then best=ready end
+        end
         if stamp.kind ~= "start" and A.mentions_agent(stamp.body) then
             if (not agent or A.reacts(agent, stamp.login)) and not (agent and A.ieq(stamp.login, agent.login)) then
                 if not best or A.timekey(stamp.at) > A.timekey(best.at) then best = stamp end

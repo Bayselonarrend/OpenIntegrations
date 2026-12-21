@@ -21,17 +21,22 @@ for _, stamp in ipairs(stamps) do
             -- A reaction is a durable acknowledgement. Leave interrupted work eligible.
             local G=dofile(A.lib.."/gitlab.lua")(A)
             local marker="<!-- alpaca-attempt: "..stamp.id.." -->"
-            local attempts=0
-            for _,row in ipairs(stamps) do
-                if row.login==agent.login and row.body:find(marker,1,true) then attempts=attempts+1 end
-            end
-            if attempts>=3 or (not A.ieq(stamp.login,"bayselonarrend") and A.hops(stamps)>=16) then
-                G.comment(false,issue,"<!-- alpaca -->\nЛимит попыток исчерпан. @bayselonarrend, проверь задание и вызови меня повторно.",true)
+            local attempts=dofile(A.lib.."/attempts.lua")(A,G)
+            local previous,escalated,stopped=attempts.history(stamps,agent,stamp.id)
+            if stopped then
                 T.eyes(stamp.id)
                 os.exit(2)
             end
-            G.comment(false,issue,marker.."\n"..agent.login.." · GitLab job #"..A.env("CI_JOB_ID").." · попытка "..(attempts+1),true)
-            A.write(A.out.."/attempt.txt",tostring(attempts+1))
+            if stamp.resume then marker=marker.."\n<!-- alpaca-resume: "..stamp.resume.." -->" end
+            local hops=not A.ieq(stamp.login,"bayselonarrend") and A.hops(stamps)>=16
+            local message,stop=attempts.message(agent,marker,previous,hops,escalated)
+            G.comment(false,issue,message,true)
+            if stop then
+                T.eyes(stamp.id)
+                os.exit(2)
+            end
+            if stamp.resume then dofile(A.lib.."/human.lua")(A).label(G,issue,false) end
+            A.write(A.out.."/attempt.txt",tostring(#previous+1))
         else
             T.eyes(stamp.id)
         end

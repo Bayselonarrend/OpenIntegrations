@@ -55,6 +55,8 @@ group.active=0
 assert(not pcall(queue,group,rows) and #issues==1)
 broken=false
 assert(queue(group,rows) and not queue(group,rows))
+issues[1].labels={"opi-triage","waiting-for-human"}
+assert(not queue({active=0,sha=string.rep("b",40)},rows) and #issues==1 and #notes==1)
 issues[1].state="closed"
 assert(not queue(group,rows) and #issues==1 and #notes==1)
 local groupCauses=dofile("ci/alpaca/lib/triage-causes.lua")

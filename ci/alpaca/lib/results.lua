@@ -16,7 +16,10 @@ return function(A)
         ["pick-tests"] = { "test_job" }, ["judge-tests"] = { "say" },
         ["explain-build"] = { "say" }, ["translate-dict"] = { "dictionary_apply" },
     }
-    local fields = { request_yaxunit = "yaxunit.txt", commit_message = "commit-msg.txt", answer = "answer.md", test_job = "test-job.txt",
+    for _,mode in ipairs({"edit","confirm","review","analyze","pipelines"}) do
+        table.insert(decisions[mode],"wait_for_human")
+    end
+    local fields = { wait_for_human = "wait-for-human.txt", request_yaxunit = "yaxunit.txt", commit_message = "commit-msg.txt", answer = "answer.md", test_job = "test-job.txt",
         request_tests = "run-tests.txt", open_pr = "open-pr.txt", say = "comment.md", approve = "comment.md" }
 
     function R.permits(agent, mode, name)
@@ -54,6 +57,8 @@ return function(A)
         local r = R.read(id) or { id = id, mode = A.session("ALPACA_MODE"), agent = A.session("ALPACA_AGENT"),
             head = A.session("ALPACA_HEAD"), actions = {} }
         assert(R.permits(r.agent, r.mode, action) and fields[action], "invalid decision")
+        assert(not r.actions.wait_for_human, "session already paused")
+        if action=="wait_for_human" then r.actions,r.audience={},nil end
         if action == "say" or action == "approve" then r.actions.say, r.actions.approve = nil, nil end
         if action == "say" then
             assert(not audience or audience=="user" or audience=="team", "invalid audience")
@@ -83,6 +88,7 @@ return function(A)
 
     function R.complete(mode, r)
         local a = r and r.actions or {}
+        if a.wait_for_human then return true end
         if mode == "pick-tests" then return a.test_job ~= nil end
         if mode == "confirm" then return a.test_job ~= nil or a.say ~= nil or a.request_yaxunit ~= nil end
         if mode == "edit" or mode == "translate-dict" or mode == "maintenance" then return true end
@@ -96,6 +102,7 @@ return function(A)
         local actions = r.actions
         assert(not (actions.say and actions.approve), "conflicting verdicts")
         for key, text in pairs(actions) do
+            assert(not actions.wait_for_human or key=="wait_for_human","conflicting pause")
             assert(fields[key] and R.permits(agent, mode, key), "unexpected decision")
             assert(type(text) == "string" and A.trim(text) ~= "" and #text <= 30100, "invalid text")
             if key == "test_job" then assert(C.valid_job(A.trim(text)), "invalid job") end

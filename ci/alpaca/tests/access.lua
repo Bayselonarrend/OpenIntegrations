@@ -154,4 +154,46 @@ assert(ok,err)
 check(sent and claimed and task:find("Проверь службу",1,true))
 check(not prepare())
 dofile=load
+do
+    local A=dofile("ci/alpaca/lib/alpaca.lua")
+    local G=dofile(A.lib.."/gitlab.lua")(A)
+    local T=dofile(A.lib.."/targets.lua")(A)
+    local agent=A.agent("polina")
+    local function note(id,user,body)
+        local at="2026-12-21T12:00:0"..id.."Z"
+        return {user=user,id=id,body=body,internal=true,created_at=at,updated_at=at}
+    end
+    local notes={note(1,owner,"@VitalyTheAlpaca fix")}
+    local mr={}
+    G.notes=function(pull) return pull and mr or notes end
+    G.list=function()return {} end
+    G.comment=function(pull,iid,body,internal)
+        assert(not pull and internal and iid==144)
+        notes[2]=note(2,{id=5,username=agent.login},body)
+        return notes[2]
+    end
+    G.api=function()error("label unavailable")end
+    local H=dofile(A.lib.."/human.lua")(A)
+    H.pause(G,144,agent,"QR")
+    local ready="@PolinaTheAlpaca готово"
+    mr[1]=note(3,owner,ready)
+    notes[3]=note(4,{id=4,username="NikitaTheAlpaca"},ready)
+    notes[4]=note(5,owner,"@PolinaTheAlpaca ещё не готово")
+    check(not A.latest_directive(T.tail(144,7),agent))
+    check(not A.latest_directive(T.stamps(144,7),vitaly))
+    notes[5]=note(6,owner,ready)
+    notes[5].updated_at="edited"
+    check(T.stamps(144,7).waiting)
+    notes[5].updated_at=notes[5].created_at
+    local resumed=T.stamps(144,7)
+    local d=A.latest_directive(resumed,agent)
+    check(d.resume=="i144_2" and A.wakes(agent,d,nil,d))
+    check(not A.latest_directive(resumed,vitaly))
+    notes[6]=note(7,notes[2].user,"<!-- alpaca-attempt: i144_6 -->\n<!-- alpaca-resume: i144_2 -->")
+    check(A.latest_directive(T.stamps(144,7),agent).id=="i144_6")
+    notes[5].updated_at="reaction"
+    check(not T.stamps(144,7).waiting)
+    notes[7]=note(8,owner,"@VitalyTheAlpaca продолжай")
+    check(A.latest_directive(T.stamps(144,7),vitaly).id=="i144_8")
+end
 print("Alpaca access checks passed: " .. n)

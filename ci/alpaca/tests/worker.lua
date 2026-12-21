@@ -36,6 +36,19 @@ local function worker(id,decision,opt)
             return "",1
         end}
     local function mock(p)
+        if p:match("/gitlab.lua$") then return function()
+            return {
+                path=function(mr,iid) assert(not mr and iid=="65");return "/issues/65" end,
+                comment=function(mr,iid,body,internal)
+                    assert(not mr and iid=="65" and internal and body:find("QR",1,true))
+                    event("private")
+                    return {internal=true,body=body}
+                end,
+                api=function(path,method,data)
+                    if path=="/issues/65" and method=="PUT" and data.add_labels=="waiting-for-human" then event("label") end
+                end,
+            }
+        end end
         if p:match("/alpaca.lua$") then return a end
         if p:match("/agent%-ci.lua$") then return function()
             local ci=real(p)(a)
@@ -60,6 +73,10 @@ local function worker(id,decision,opt)
     return table.concat(calls," "),files["verification.txt"]
 end
 local accept={["verdict.txt"]="accept",["comment.md"]="ok"}
+for _,id in ipairs({"polina","vitaly","nikita","ruslan","ksenia"}) do
+    local events,request=worker(id,{["wait-for-human.txt"]="QR"},{edited=true})
+    assert(request=="none" and events:find("restore%-tree private label ack$") and not events:find("commit%-push"))
+end
 local approve={["verdict.txt"]="approve",["comment.md"]="ok"}
 assert(worker("ksenia",accept):find("release%-files commit%-push newer%-mention approve%-pr mark%-ready"))
 assert(not worker("ksenia",accept,{edited=true}):find("approve%-pr"))

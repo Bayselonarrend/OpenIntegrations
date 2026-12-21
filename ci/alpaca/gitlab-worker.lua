@@ -97,6 +97,13 @@ if newer() then
     idle()
     return ack()
 end
+local wait=output("wait-for-human.txt")
+if wait~="" then
+    run("restore-tree")
+    idle()
+    dofile(A.lib.."/human.lua")(A).pause(dofile(A.lib.."/gitlab.lua")(A),A.issue(),agent,wait)
+    return ack()
+end
 if mode=="review" or mode=="analyze" then
     local verdict=output("verdict.txt")
     local accept=mode=="analyze" and verdict=="accept"
