@@ -2,7 +2,8 @@
 local causes={
     EdgeHTTPS={title="HTTPS стенда",detail="Отказ соединения с HTTPS-входом стенда на порту 443.",stand=true},
     LinuxLoopback={title="Локальные сервисы Linux CI",detail="Из тестового контейнера недоступны локальные сервисы. Проверь адреса loopback и маршрутизацию к хосту.",stand=true},
-    GoogleOAuth={title="Google OAuth",detail="Google вернул invalid_grant. Проверь, общие ли учётные данные. Если требуется согласие владельца, запроси его без передачи секретов."},
+    GoogleServiceJSON={title="Google Service Account",detail="Авторизация сервисного аккаунта получила невалидный JSON. Проверь загрузку файла стенда, HTTPS и HTTP-статус без публикации содержимого. Не делай вывод о refresh_token по обмену одноразового кода.",stand=true},
+    GoogleOAuth={title="Google OAuth",detail="Google вернул invalid_grant при обновлении токена. Проверь, общие ли учётные данные. Если требуется согласие владельца, запроси его без передачи секретов."},
     OneCFile={title="Файловая 1С",detail="Массовые падения без детализации методов. Общая причина не установлена. Проверь связь с другими средами до передачи."},
     OneCServer={title="Серверная 1С",detail="Массовые падения без детализации методов. Общая причина не установлена. Проверь связь с другими средами до передачи."}
 }
@@ -15,7 +16,20 @@ local function classify(G,lib,j)
     if suite=="1c" then return "OneCServer" end
     local ok,text=pcall(G.api,"/jobs/"..j.id.."/trace","GET",nil,true,true)
     if not ok or type(text)~="string" then return end
-    if google[lib] and text:find('"error"%s*:%s*"invalid_grant"') then return "GoogleOAuth" end
+    if google[lib] then
+        if text:find("service account data is not valid JSON",1,true)
+            or text:find("данные service аккаунта не являются валидным JSON",1,true) then
+            return "GoogleServiceJSON"
+        end
+        -- Invalid authorization codes are expected. Inspect only the refresh step.
+        local refresh=false
+        for line in text:gmatch("[^\r\n]+") do
+            local method=line:match(" | ([^%s]+)%s*$")
+            if method then refresh=method=="RefreshToken" or method=="ОбновитьТокен" end
+            if refresh and line:find('"access_token"%s*:') then refresh=false end
+            if refresh and line:find('"error"%s*:%s*"invalid_grant"') then return "GoogleOAuth" end
+        end
+    end
     for _,ip in ipairs({"192.168.65.254","172.34.0.55","127.0.0.1"}) do
         local addr=ip:gsub("%.","%%.")
         if text:find("Connection refused %[%:%:ffff:"..addr.."%]:443%f[%D]")

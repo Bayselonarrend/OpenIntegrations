@@ -107,13 +107,13 @@ local function onec()
     end
     return false
 end
-local results,failed={},0
+local results,failed={},{}
 local function record(name,ok)
-    if not ok then failed=failed+1 end
+    if not ok then failed[#failed+1]=name end
     local xml=name:gsub("&","&amp;"):gsub('"',"&quot;"):gsub("<","&lt;")
     results[#results+1]='<testcase classname="'..suite..'.'..lang..'.'..lib..'" name="'..xml..'">'..
         (ok and "" or '<failure message="Test failed"/>')..'</testcase>'
-    O.write(slot.."test-results.xml",'<testsuite name="'..lib..'" tests="'..#results..'" failures="'..failed..'">'..
+    O.write(slot.."test-results.xml",'<testsuite name="'..lib..'" tests="'..#results..'" failures="'..#failed..'">'..
         table.concat(results,"\n")..'</testsuite>')
 end
 local function execute()
@@ -139,4 +139,5 @@ end
 local ok,err=pcall(execute)
 if dist then O.run({"docker","rm","-f",container}) end
 assert(ok,err)
-assert(failed==0,tostring(failed).." tests failed")
+print(("Job total: %d tests, %d failed"):format(#results,#failed))
+assert(#failed==0,"Failed tests: "..table.concat(failed,", "))

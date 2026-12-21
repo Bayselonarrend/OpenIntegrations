@@ -62,7 +62,8 @@ local traces={
     [1]="Connection refused [::ffff:192.168.65.254]:443 secret",
     [2]="Connection refused [::ffff:192.168.65.254]:443",
     [3]="Connection refused 127.0.0.1:4430",
-    [4]='{"error":"invalid_grant"}',
+    [4]='time | RefreshToken\n{"error":"invalid_grant"}',
+    [8]='time | GetTokenByCode\n{"error":"invalid_grant"}\ntime | RefreshToken\n{"access_token":"secret"}',
     [5]="Connection refused 127.0.0.1:3306",
     [6]="127.0.0.1:5432 error connecting to server"
 }
@@ -88,6 +89,10 @@ end
 assert(counts.EdgeHTTPS==2 and counts.S3==1 and counts.GoogleOAuth==2)
 assert(counts.LinuxLoopback==2 and counts.Other==1 and counts.NoTrace==1)
 assert(groupCauses(fake,{sample("S3",1,2)})[1].lib=="S3")
+local google={sample("GoogleSheets",8),sample("GoogleDrive",8)}
+assert(#groupCauses(fake,google)==2)
+traces[8]=traces[8].."\nThe passed service account data is not valid JSON"
+assert(groupCauses(fake,google)[1].lib=="GoogleServiceJSON")
 local opaque={}
 for i=1,5 do opaque[i]={lib="Lib"..i,jobs={{name="1cf_ru_Lib"..i,id=i,pipeline=10}}} end
 assert(groupCauses(fake,opaque)[1].lib=="OneCFile")
