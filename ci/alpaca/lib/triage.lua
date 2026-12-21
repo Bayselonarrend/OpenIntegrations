@@ -1,4 +1,4 @@
--- Collect only standalone main runs. Agent verification and release jobs have their own owners.
+-- Keep verification of an agent branch separate from standalone runs on main.
 return function(G)
     local M={}
     local suites={os=true,os_deb=true,os_rpm=true,cli=true,cli_deb=true,cli_rpm=true,["1c"]=true,["1cf"]=true}
@@ -19,6 +19,13 @@ return function(G)
                 if p.status=="failed" then group.failed[#group.failed+1]=p.id end
             end
         end
+        for _,p in ipairs(G.list("/pipelines?source=pipeline&status=failed&ref=main&created_after="..since)) do
+            local agent,issue=tostring(p.name):match("^Alpaca · (%a+) · #(%d+) · agent$")
+            if (agent=="vitaly" or agent=="polina") and p.source=="pipeline" and p.ref=="main"
+                and p.status=="failed" and #p.sha==40 and p.sha:match("^%x+$") then
+                groups[#groups+1]={sha=p.sha,failed={p.id},active=0,agent=agent,issue=tonumber(issue)}
+            end
+        end
         return groups
     end
 
@@ -35,18 +42,23 @@ return function(G)
         end
         for _,id in ipairs(group.failed) do
             local child
+            local bridge=group.agent and "Build_"..group.agent or "tests"
             for _,b in ipairs(G.list("/pipelines/"..id.."/bridges")) do
-                if b.name=="tests" and type(b.downstream_pipeline)=="table" then child=b.downstream_pipeline end
+                local c=b.downstream_pipeline
+                if b.name==bridge and type(c)=="table" and (not group.agent or
+                    (c.project_id==1 and c.source=="parent_pipeline" and c.ref=="main"
+                    and c.sha==group.sha and c.status=="failed")) then child=c end
             end
             if child then
                 assert(child.sha==group.sha and child.ref=="main" and child.status=="failed")
                 local path="/pipelines/"..child.id
                 local report=G.api(path.."/test_report","GET",nil,true)
-                local methods={}
+                local methods,failedSuites={},{}
                 for _,suite in ipairs(report and report.test_suites or {}) do
                     for _,case in ipairs(suite.test_cases or {}) do
                         if case.status=="failed" or case.status=="error" then
                             local key=tostring(case.classname):gsub("%.","_")
+                            failedSuites[key]=true
                             methods[key]=methods[key] or {}
                             -- Only identifiers, never messages, output, URLs or commands.
                             if type(case.name)=="string" and #case.name<=240 and case.name:match("^[%w_\128-\255]+$") then
@@ -61,6 +73,9 @@ return function(G)
                         if job.failure_reason=="server_timeout_running" then
                             -- GitLab lost the runner. There is no test verdict to delegate.
                             table.insert(group.interrupted,job.id)
+                        elseif group.agent and (not suites[suite] or not failedSuites[job.name]
+                            or job.failure_reason~="script_failure") then
+                            -- Finish owns preparation, runner failures and missing test verdicts.
                         elseif suites[suite] and (lang=="ru" or lang=="en") then
                             if suite~="1c" and suite~="1cf" then job.methods=methods[job.name] end
                             add(lib,job,child.id)
@@ -69,11 +84,11 @@ return function(G)
                         else error("Unknown failed job #"..job.id) end
                     end
                 end
-            else
+            elseif not group.agent then
                 add("CI",{name="tests",id=0},id)
             end
         end
-        rows=dofile("ci/alpaca/lib/triage-causes.lua")(G,rows)
+        if not group.agent then rows=dofile("ci/alpaca/lib/triage-causes.lua")(G,rows) end
         table.sort(rows,function(a,b)
             local function priority(r) return r.cause and r.cause.stand and 1 or 0 end
             if priority(a)~=priority(b) then return priority(a)>priority(b) end

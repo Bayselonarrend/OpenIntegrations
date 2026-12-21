@@ -12,12 +12,13 @@ local queue=dofile(A.lib.."/triage-issues.lua")(G,T)
 local since=os.date("!%Y-%m-%d",os.time()-6*86400)
 -- Do not open issues for historical migration checks.
 if since<"2026-12-20" then since="2026-12-20" end
-local report={"# Полина · падения тестов main"}
+local report={"# Полина · падения тестов main и проверок агентов"}
 for _,group in ipairs(T.groups(since)) do
     if group.sha==A.env("OPI_TRIAGE_SKIP_SHA") then
         report[#report+1]="Прогон заменён, поручения отключены для "..group.sha
     elseif #group.failed>0 then
-        report[#report+1]="## "..group.sha.." · незавершённых прогонов "..group.active
+        local context=group.agent and ("проверка задачи #"..group.issue.." · ") or "main · "
+        report[#report+1]="## "..context..group.sha.." · незавершённых прогонов "..group.active
         if group.active==0 or arg[1]=="preview" then
             local rows=T.collect(group)
             if #group.interrupted>0 then

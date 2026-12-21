@@ -98,4 +98,61 @@ assert(groupCauses(fake,google)[1].lib=="GoogleServiceJSON")
 local opaque={}
 for i=1,5 do opaque[i]={lib="Lib"..i,jobs={{name="1cf_ru_Lib"..i,id=i,pipeline=10}}} end
 assert(groupCauses(fake,opaque)[1].lib=="OneCFile")
+-- Verification on a task branch must not create a new main failure for its own issue.
+local function verification(agent)
+    local child={id=999,project_id=1,ref="main",source="parent_pipeline",sha=sha,status="failed"}
+    local parent={id=995,name="Alpaca · "..agent.." · #130 · agent",ref="main",source="pipeline",status="failed",sha=sha}
+    local source={iid=130,description="<!-- opi-triage "..string.rep("b",40).." S3 -->",author=owner,state="closed"}
+    local paused={iid=129,description="<!-- opi-triage "..string.rep("b",40).." HTTP -->",
+        author=owner,state="opened",labels={"waiting-for-human"}}
+    issues,notes={source,paused},{}
+    local env={path=G.path,comment=G.comment}
+    local bridge={name="Build_"..agent,downstream_pipeline=child}
+    function env.list(path)
+        if path:find("/pipelines?name=tests",1,true) then return {} end
+        if path:find("/pipelines?source=pipeline",1,true) then
+            return {parent,{name="Alpaca · nikita · #130 · agent",source="pipeline",ref="main",status="failed",sha=sha},
+                {name=parent.name,source="web",ref="main",status="failed",sha=sha}}
+        end
+        if path=="/pipelines/995/bridges" then return {bridge} end
+        if path=="/pipelines/999/jobs?scope=failed" then
+            local jobs={}
+            for i,name in ipairs({"Prepare","SaveTestData","os_ru_S3","os_ru_HTTP","os_ru_Dropbox","os_ru_NoReport","os_ru_Runner"}) do
+                jobs[i]={id=i,name=name,status="failed",failure_reason=i==7 and "runner_system_failure" or "script_failure"}
+            end
+            return jobs
+        end
+        return G.list(path)
+    end
+    function env.api(path,...)
+        if path=="/pipelines/999/test_report" then
+            local cases={}
+            for i,lib in ipairs({"S3","HTTP","Dropbox","Runner"}) do
+                cases[i]={classname="os.ru."..lib,name="Test_"..lib,status="failed"}
+            end
+            return {test_suites={{test_cases=cases}}}
+        end
+        if path=="/issues/42" then return issues[3] end
+        return G.api(path,...)
+    end
+    local scan=dofile("ci/alpaca/lib/triage.lua")(env)
+    local publish=dofile("ci/alpaca/lib/triage-issues.lua")(env,scan)
+    local groups=scan.groups("2026-12-20")
+    assert(#groups==1 and groups[1].issue==130)
+    local g=groups[1]
+    local rows=scan.collect(g)
+    assert(#rows==3 and publish(g,rows) and not publish(g,rows))
+    assert(#issues==3 and #notes==1 and issues[3].title:find("Dropbox"))
+    assert(issues[3].description:find("alpaca/130") and notes[1].body:find("pipeline #999") and notes[1].body:find("job #5"))
+    child.project_id=2
+    assert(#scan.collect(g)==0)
+    child.project_id=1
+    child.sha=string.rep("b",40)
+    assert(#scan.collect(g)==0)
+    child.sha=sha
+    bridge.name="AlpacaWrite"
+    assert(#scan.collect(g)==0)
+end
+verification("vitaly")
+verification("polina")
 print("Triage checks passed")

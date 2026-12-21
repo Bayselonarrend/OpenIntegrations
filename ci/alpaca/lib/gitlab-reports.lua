@@ -108,8 +108,25 @@ return function(A,G,directive,mr,issue,diagnose)
                 .." | "..(c.msg or "нет сообщения")..(c.exception and " | "..c.exception or "")
             current=nil
         end
+        local method,signal
+        local green=lib=="GreenAPI" or lib=="GreenMax"
         for raw in trace:gmatch("[^\r\n]+") do
             local line=raw:gsub("\27%[[%d;]*[%a]",""):gsub("^%d%d%d%d%-%d%d%-%d%dT[%d:%.]+Z%s+%d%d%a%s+","")
+            -- Match only fixed diagnostic literals. Never copy arbitrary response text.
+            if green or lib=="Dropbox" then
+                local name=line:match("^[%d%.%-/: ]+[AP]?M? |%s*([%w_\128-\255]+)%s*$")
+                if name then
+                    method,signal=name,nil
+                elseif method and green then
+                    if line:match('^%s*"instance is starting or not authorized"%s*$') then
+                        signal="instance is starting or not authorized (запуск или отсутствие авторизации)"
+                    elseif line:match('^%s*"stateInstance"%s*:%s*"notAuthorized"%s*,?%s*$') then
+                        signal="stateInstance=notAuthorized"
+                    end
+                elseif method and lib=="Dropbox" and line:match('^%s*"%.tag"%s*:%s*"download_failed"%s*,?%s*$') then
+                    signal="download_failed"
+                end
+            end
             -- OneScript can print an inner error just before the test runner
             -- reports a generic failure. Keep only a known module, line and type.
             if exception then
@@ -130,6 +147,8 @@ return function(A,G,directive,mr,issue,diagnose)
                 flush()
                 if #out>=12 then break end
                 current={test=A.clip(test,160),check=check,exception=exception}
+                current.method,current.signal=method,signal
+                method,signal=nil,nil
                 exception=nil
                 check=nil
             elseif current and not current.msg and line:find("Сообщение:",1,true)==1 then
@@ -137,7 +156,12 @@ return function(A,G,directive,mr,issue,diagnose)
             elseif current and not current.atom then
                 local name,n=line:match("^%s*%-> ([%w_\128-\255]+) %((%d+)%), ")
                 if name and #name<=160 and name:find(lib.."_",1,true)==1
-                    and line:find("OPIt",1,true) then current.atom=name.." ("..n..")" end
+                    and line:find("OPIt",1,true) then
+                    current.atom=name.." ("..n..")"
+                    if current.signal and name==lib.."_"..current.method then
+                        current.msg=(current.msg and current.msg.." | " or "")..current.signal
+                    end
+                end
             end
         end
         flush()

@@ -51,6 +51,42 @@ assert(report({ref=sha}):find("pipeline#42, pipeline#43",1,true))
 assert(compare({left=19,right=191}):find("Недостаточно",1,true))
 files["out/report-2.txt"]=files["out/report-2.txt"].."\n"..report({ref="42",text="#19"}):gsub("#19 ","#23 ")
 assert(compare({left=19,right=23}):find("Оба | GMax_Аккаунт",1,true))
+do
+    local savedRefs,savedReport=files["out/report-refs.txt"],files["out/report-1.txt"]
+    files["out/report-refs.txt"]="pipeline#42"
+    local function excerpt(lib,response,atom)
+        local trace=table.concat({
+            "2026-12-21T16:29:21.000Z 01O 12/21/2026 7:29:21 PM | Method",
+            "-----",response,"-----","ОШИБКА: Тест: <First>","Сообщение: secret",
+            " -> "..lib.."_"..(atom or "Method").." (1), OPIt_"..lib..".os",
+            "ОШИБКА: Тест: <Next>","Сообщение: secret",
+            " -> "..lib.."_Other (2), OPIt_"..lib..".os"},"\n")
+        local fake={
+            api=function(path)
+                if path=="/jobs/19/trace" then return trace end
+                return {ref="main",status="failed",sha=sha}
+            end,
+            list=function(path)
+                if path=="/pipelines/42/jobs" then return {{id=19,name="os_ru_"..lib,status="failed"}} end
+                return {}
+            end}
+        dofile(A.lib.."/gitlab-reports.lua")(A,fake,{body="pipeline #42 job #19"},nil,nil,true)
+        local text=assert(report({ref="42",text="#19"}))
+        assert(text:find("Next",1,true) and not text:find("secret"))
+        assert(not text:match("Next[^\n]*authorized") and not text:match("Next[^\n]*download_failed"))
+        return text
+    end
+    local auth='"instance is starting or not authorized"'
+    local text=excerpt("GreenAPI",auth)
+    assert(text:find("starting or not authorized",1,true) and not text:find("notAuthorized"))
+    assert(excerpt("GreenMax",' "stateInstance": "notAuthorized",'):find("stateInstance=notAuthorized",1,true))
+    assert(excerpt("Dropbox",'  ".tag": "download_failed"'):find("download_failed"))
+    assert(not excerpt("GreenAPI",auth,"Other"):find("starting"))
+    assert(not excerpt("Other",auth):find("starting"))
+    assert(not excerpt("GreenAPI",auth.." secret"):find("starting"))
+    assert(not excerpt("GreenAPI",auth.."\n12/21/2026 7:29:22 PM | Other"):find("starting"))
+    files["out/report-refs.txt"],files["out/report-1.txt"]=savedRefs,savedReport
+end
 local calls=0
 A.capture=function(args)
     assert(args[#args]=="https://bin.openintegrations.dev/get?param1=text&param2=10")
