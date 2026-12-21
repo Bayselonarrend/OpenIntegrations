@@ -1,7 +1,7 @@
     URL   = "https://hut.openintegrations.dev/localai/";
     Token = "12We34...";
 
-    Audio = "C:\Users\bayselonarrend\AppData\Local\Temp\v8_F797_23d3.wav";
+    Audio = "C:\Users\bayselonarrend\AppData\Local\Temp\v8_171E_213.wav";
     Model = "whisper-1";
 
     Result = OPI_OpenAI.CreateTranscription(URL, Token, Model, Audio, "audio/wav");

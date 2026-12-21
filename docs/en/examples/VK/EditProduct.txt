@@ -1,6 +1,6 @@
     Parameters = GetVKParameters();
 
-    Product = "14157923";
+    Product = "14171273";
 
     ProductDescription = New Map;
     ProductDescription.Insert("Name", "EditedTestProduct");

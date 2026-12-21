@@ -1,4 +1,4 @@
     Token = "y0__xCOranuBRj1uTsgs8z_iRV...";
-    Path  = "/2afc5ccb-cb6d-46cf-be4f-c2838cce258e.png";
+    Path  = "/43743abd-a61d-43ac-b3e6-85c29c3c5401.png";
 
     Result = OPI_YandexDisk.GetObject(Token, Path);

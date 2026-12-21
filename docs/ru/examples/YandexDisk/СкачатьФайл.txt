@@ -1,4 +1,4 @@
     Токен = "y0__xCOranuBRj1uTsgs8z_iRV...";
-    Путь  = "/6b78d050-2cbe-4056-adbc-5f21f40aab6e.png";
+    Путь  = "/3b38a182-be90-4371-9abc-99b4b77b8129.png";
 
     Результат = OPI_YandexDisk.СкачатьФайл(Токен, Путь);

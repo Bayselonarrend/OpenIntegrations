@@ -1,6 +1,6 @@
     URL   = "https://hut.openintegrations.dev/localai/";
     Token = "12We34...";
 
-    FileID = "file-18";
+    FileID = "file-21";
 
     Result = OPI_OpenAI.GetFileInformation(URL, Token, FileID);

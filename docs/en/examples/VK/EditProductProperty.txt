@@ -1,6 +1,6 @@
     Parameters = GetVKParameters();
 
     Name     = "Color (change.)";
-    Property = "5967";
+    Property = "5975";
 
     Result = OPI_VK.EditProductProperty(Name, Property, Parameters);

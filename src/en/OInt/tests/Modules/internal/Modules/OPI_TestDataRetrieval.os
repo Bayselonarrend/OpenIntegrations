@@ -18087,7 +18087,33 @@ Function ParameterValueFromCollection(Parameter, Data)
 
 EndFunction
 
+// The override applies only when reading test service parameters inside the container.
+Function TestServiceAddress(Key, Value, Host)
+
+    If Not ValueIsFilled(Host)
+        Or (Key <> "PG_IP" And Key <> "LDAP_URL" And Key <> "RCON_URL")
+        Or TypeOf(Value) <> Type("String") Then
+        Return Value;
+    EndIf;
+
+    Delimiter = StrFind(Value, "://");
+    HostStart = ?(Delimiter = 0, 1, Delimiter + 3);
+    Node      = Mid(Value, HostStart);
+
+    For Each Address In StrSplit("127.0.0.1,localhost", ",") Do
+        If Node = Address Or StrStartsWith(Node, Address + ":") Or StrStartsWith(Node, Address + "/") Then
+            Return Left(Value, HostStart - 1) + Host + Mid(Node, StrLen(Address) + 1);
+        EndIf;
+    EndDo;
+
+    Return Value;
+
+EndFunction
+
 Function LoadTestDataFromFile()
+
+    ServicesHost = "";
+    ServicesHost = GetEnvironmentVariable("OINT_TESTS_HOST");
 
     Path     = DataFilePath();
     PathRO = StrTemplate("file:%1?mode=ro", Path);
@@ -18115,7 +18141,7 @@ Function LoadTestDataFromFile()
 
                 Value = ?(ValeType = "Number", Number(Value), String(Value));
 
-                Collection.Insert(CurrentKey, Value);
+                Collection.Insert(CurrentKey, TestServiceAddress(CurrentKey, Value, ServicesHost));
 
             EndDo;
 

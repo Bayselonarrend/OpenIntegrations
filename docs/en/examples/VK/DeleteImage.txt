@@ -1,4 +1,4 @@
     Parameters = GetVKParameters();
-    ImageID    = "457266723";
+    ImageID    = "457266912";
 
     Result = OPI_VK.DeleteImage(ImageID, Parameters);

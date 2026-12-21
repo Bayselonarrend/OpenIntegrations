@@ -4,7 +4,7 @@
     ФайлКартинки = ПолучитьИмяВременногоФайла("png");
     Картинка.Записать(ФайлКартинки);                          // ФайлКартинки - Файл на диске
 
-    База    = "C:\Users\bayselonarrend\AppData\Local\Temp\v8_D03_66e.sqlite";
+    База    = "C:\Users\bayselonarrend\AppData\Local\Temp\v8_20E2_5e1.sqlite";
     Таблица = "test";
 
     МассивДанных = Новый Массив;

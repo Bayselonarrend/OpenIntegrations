@@ -1,5 +1,5 @@
     Token     = "xoxb-6965308400114-696804637...";
     Channel   = "C06UFNUTKUL";
-    Timestamp = "1797534534.921469";
+    Timestamp = "1797790198.614489";
 
     Result = OPI_Slack.GetMessageLink(Token, Channel, Timestamp);

@@ -1,5 +1,5 @@
     Токен        = "secret_9RsfMrRMqZwqp0Zl0B...";
-    Страница     = "43982aa7-fc4e-8139-b670-c0447e3ff675";
+    Страница     = "43c82aa7-fc4e-8109-a086-f262b1e92223";
     Иконка       = "https://releases.openintegrations.dev/test_data/picture.jpg";
     Обложка      = "https://releases.openintegrations.dev/test_data/picture2.jpg";
     Архивировать = Ложь;

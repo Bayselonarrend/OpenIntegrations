@@ -2,8 +2,8 @@
 
     Картинка1        = "https://releases.openintegrations.dev/test_data/picture.jpg";
     Картинка2        = "https://releases.openintegrations.dev/test_data/picture2.jpg";
-    ВариантСвойства1 = "11562";
-    ВариантСвойства2 = "11563";
+    ВариантСвойства1 = "11586";
+    ВариантСвойства2 = "11587";
 
     МассивКартинок = Новый Массив;
     МассивКартинок.Добавить(Картинка1);

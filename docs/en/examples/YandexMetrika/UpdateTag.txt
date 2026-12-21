@@ -1,5 +1,5 @@
     Token = "y0_AgAAAABdylaOAAy9KgAAAAEXh6i...";
-    TagID = "328747";
+    TagID = "328831";
     Name  = "New tag title";
 
     Result = OPI_YandexMetrika.UpdateTag(Token, TagID, Name);

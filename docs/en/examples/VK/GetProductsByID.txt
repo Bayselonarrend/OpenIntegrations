@@ -1,7 +1,7 @@
     Parameters = GetVKParameters();
 
-    Item1 = "14157929";
-    Item2 = "14157930";
+    Item1 = "14171276";
+    Item2 = "14171277";
 
     ProductsArray = New Array;
     ProductsArray.Add(Item1);

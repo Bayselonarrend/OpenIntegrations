@@ -1,4 +1,4 @@
     Parameters = GetVKParameters();
-    PostID     = "14751";
+    PostID     = "14863";
 
     Result = OPI_VK.DeletePost(PostID, Parameters);

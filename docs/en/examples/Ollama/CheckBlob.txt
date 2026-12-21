@@ -1,6 +1,6 @@
     URL    = "https://hut.openintegrations.dev/ollama";
     Token  = "12We34..."; // Authorization - not part API Ollama
-    SHA256 = "890e2781bfba635632f35a0a8bb23b94a70f771940c2b6039fa3573fd6430df0";
+    SHA256 = "75ea1e9466a5979ae7634d3d66a763e439bcf7735f672fcdf9874eed67d9514f";
 
     AdditionalHeaders = New Map;
     AdditionalHeaders.Insert("Authorization", StrTemplate("Bearer %1", Token));

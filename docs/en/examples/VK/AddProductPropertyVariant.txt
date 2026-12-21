@@ -1,6 +1,6 @@
     Parameters = GetVKParameters();
 
-    Property    = "5967";
+    Property    = "5975";
     OptionArray = New Array;
     OptionArray.Add("Yellow");
     OptionArray.Add("Blue");

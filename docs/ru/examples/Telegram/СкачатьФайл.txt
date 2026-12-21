@@ -1,4 +1,4 @@
-    IDФайла = "CQACAgIAAx0EcNsaZQAChVtrJDLTtdsmk3lXJtj76BnPcx6c7QACnKgAAi8YIEliaqffAnfztT0E";
+    IDФайла = "CQACAgIAAx0EcNsaZQAChixrKBvtfnHe2lZU4qx02giPfttUvwACo7QAAkX5QUlPnfPZogpB6j0E";
     Токен   = "6129457865:AAFyzNYOAFbu...";
 
     Результат = OPI_Telegram.СкачатьФайл(Токен, IDФайла);

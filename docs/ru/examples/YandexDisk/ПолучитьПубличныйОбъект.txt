@@ -1,4 +1,4 @@
     Токен = "y0__xCOranuBRj1uTsgs8z_iRV...";
-    URL   = "https://yadi.sk/d/u5YNonjmt_Fliw";
+    URL   = "https://yadi.sk/d/b1enqEFn9UEIsg";
 
     Результат = OPI_YandexDisk.ПолучитьПубличныйОбъект(Токен, URL);

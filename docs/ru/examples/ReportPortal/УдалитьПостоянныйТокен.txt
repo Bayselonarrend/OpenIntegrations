@@ -1,5 +1,5 @@
     URL            = "tests.openintegrations.dev";
-    Токен          = "test-key-2__JDKF12hSzmUkATTpMOZCfngNl...";
+    Токен          = "test-key-2_V9FMlS5VSOWMhPhkzuNECaC0ks...";
     IDПользователя = "1";
     IDКлюча        = "2...";
 

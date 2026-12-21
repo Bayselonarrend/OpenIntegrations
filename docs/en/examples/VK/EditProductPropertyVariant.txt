@@ -1,7 +1,7 @@
     Parameters = GetVKParameters();
 
-    Property = "5967";
-    Option   = "11562";
+    Property = "5975";
+    Option   = "11586";
     Value    = "New variant name";
 
     Result = OPI_VK.EditProductPropertyVariant(Value, Property, Option, Parameters);

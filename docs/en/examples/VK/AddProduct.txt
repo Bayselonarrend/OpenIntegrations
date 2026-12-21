@@ -2,7 +2,7 @@
 
     Image1    = "https://releases.openintegrations.dev/test_data/picture.jpg"; // URL, Binary or File path
     Image2    = "https://releases.openintegrations.dev/test_data/picture2.jpg"; // URL, Binary or File path
-    Selection = "121";
+    Selection = "126";
 
     ImageArray = New Array;
     ImageArray.Add(Image1);

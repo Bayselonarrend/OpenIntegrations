@@ -1,4 +1,4 @@
     Token = "secret_9RsfMrRMqZwqp0Zl0B...";
-    Base  = "43982aa7-fc4e-8194-8ec6-e2009e04568e";
+    Base  = "43c82aa7-fc4e-8166-a72f-e78fa43838f2";
 
     Result = OPI_Notion.GetDatabase(Token, Base);

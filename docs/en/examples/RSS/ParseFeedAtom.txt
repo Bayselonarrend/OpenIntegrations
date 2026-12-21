@@ -1,3 +1,3 @@
-    FeedXML = "C:\Users\bayselonarrend\AppData\Local\Temp\v8_F797_ef.xml";
+    FeedXML = "C:\Users\bayselonarrend\AppData\Local\Temp\v8_171E_1b3.xml";
 
     Result = OPI_RSS.ParseFeedAtom(FeedXML);

@@ -1,4 +1,4 @@
     Token  = "xoxb-6965308400114-696804637...";
-    FileID = "F0CTGNP75JP";
+    FileID = "F0CUF68CNMS";
 
     Result = OPI_Slack.DeleteFile(Token, FileID);

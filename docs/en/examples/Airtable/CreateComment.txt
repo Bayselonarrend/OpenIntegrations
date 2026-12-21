@@ -1,7 +1,7 @@
     Token  = "patNn4BXW66Yx3pdj.5b93c53cab554a8387de02d...";
-    Base   = "appVuQMd5u9NOjPhW";
-    Table  = "tbl2SDKxQ5nRutn9a";
-    Record = "recb2LjI53GDsfDXf";
+    Base   = "apphAdaB37JDN893I";
+    Table  = "tblrcnHqfosI6kiFq";
+    Record = "rec66k3T6ECGyQAQN";
     Text   = "TestComment";
 
     Result = OPI_Airtable.CreateComment(Token, Base, Table, Record, Text);

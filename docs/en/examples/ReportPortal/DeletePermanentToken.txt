@@ -1,5 +1,5 @@
     URL    = "tests.openintegrations.dev";
-    Token  = "test-key-2__JDKF12hSzmUkATTpMOZCfngNl...";
+    Token  = "test-key-2_V9FMlS5VSOWMhPhkzuNECaC0ks...";
     UserID = "1";
     KeyID  = "2...";
 

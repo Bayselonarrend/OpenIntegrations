@@ -1,5 +1,5 @@
     Parameters = GetVKParameters();
 
-    Option = "11562";
+    Option = "11586";
 
     Result = OPI_VK.DeleteProductPropertyVariant(Option, Parameters);

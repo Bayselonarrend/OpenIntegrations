@@ -1,6 +1,6 @@
     Parameters = GetVKParameters();
 
-    Product   = "14157923";
-    Selection = "121";
+    Product   = "14171273";
+    Selection = "126";
 
     Result = OPI_VK.AddProductToCollection(Product, Selection, Parameters);

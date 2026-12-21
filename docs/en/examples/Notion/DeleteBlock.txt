@@ -1,4 +1,4 @@
     Token = "secret_9RsfMrRMqZwqp0Zl0B...";
-    Block = "43982aa7-fc4e-816a-81f8-cf3a017e8988";
+    Block = "43c82aa7-fc4e-818f-bd08-e5b7a5ef7a34";
 
     Result = OPI_Notion.DeleteBlock(Token, Block);

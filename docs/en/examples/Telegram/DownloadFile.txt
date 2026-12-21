@@ -1,4 +1,4 @@
-    FileID = "CQACAgIAAx0EcNsaZQAChVtrJDLTtdsmk3lXJtj76BnPcx6c7QACnKgAAi8YIEliaqffAnfztT0E";
+    FileID = "CQACAgIAAx0EcNsaZQAChixrKBvtfnHe2lZU4qx02giPfttUvwACo7QAAkX5QUlPnfPZogpB6j0E";
     Token  = "6129457865:AAFyzNYOAFbu...";
 
     Result = OPI_Telegram.DownloadFile(Token, FileID);

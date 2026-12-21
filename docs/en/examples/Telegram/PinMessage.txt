@@ -1,5 +1,5 @@
     Token     = "6129457865:AAFyzNYOAFbu...";
     ChannelID = "@testsichee";
-    MessageID = "34129";
+    MessageID = "34338";
 
     Result = OPI_Telegram.PinMessage(Token, ChannelID, MessageID);

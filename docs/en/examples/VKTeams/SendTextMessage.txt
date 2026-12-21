@@ -5,7 +5,7 @@
     Result = OPI_VKTeams.SendTextMessage(Token, ChatID, Text);
 
     ChatID  = "689203963@chat.agent";
-    ReplyID = "7720352354788209931";
+    ReplyID = "7721450904343311932";
     Text    = "<b>Bold text</b>";
     Markup  = "HTML";
 
