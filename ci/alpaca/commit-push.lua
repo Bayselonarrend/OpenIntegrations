@@ -75,7 +75,13 @@ local function push_env(msgFile)
     end
     if git_env({ "add", "-A" }) ~= 0 then os.exit(1) end
     local envQuiet = git_env({ "diff", "--cached", "--quiet" })
-    if envQuiet == 0 then return 2 end
+    if envQuiet == 0 then
+        -- Recover after a successful push followed by a failed MR request.
+        local pending=git_env({"diff","--quiet","origin/main...HEAD"})
+        if pending==0 then return 2 end
+        assert(pending==1,"Cannot inspect Env branch")
+        return 0
+    end
     if envQuiet > 1 then os.exit(envQuiet) end
     local agent = A.agent(A.env("ALPACA_AGENT"))
     if git_env({ "config", "user.name", agent.name }) ~= 0 then os.exit(1) end
@@ -83,17 +89,30 @@ local function push_env(msgFile)
     -- git -C resolves -F in the Env checkout, but the message belongs to the library job.
     local code = git_env({ "commit", "-F", A.abspath(msgFile) })
     if code ~= 0 then os.exit(code) end
-    if git_env({ "push", "origin", "HEAD:" .. branch }) ~= 0 then os.exit(1) end
+    local url,command=dofile(A.lib.."/env-git.lua")(A)
+    assert(A.run(command(dest,"push",url,"HEAD:refs/heads/"..branch))==0,"Cannot push Env task branch")
     print("PUSHED_ENV")
     return 0
 end
 
-local quiet = A.run({ "git", "diff", "--cached", "--quiet" })
-if quiet > 1 then os.exit(quiet) end
+local paths,rc=A.capture({"git","diff","--cached","--name-only","--no-renames","-z"})
+assert(rc==0,"Cannot inspect library changes")
 local msgFile = commit_message()
 local envCode = push_env(msgFile)
-if quiet == 0 then
-    if envCode == 0 then os.exit(0) end
+if envCode==0 then
+    local E=dofile(A.lib.."/gitlab.lua")(A,true)
+    local iid
+    for _,mr in ipairs(E.open(true)) do
+        if mr.headRefName==branch and mr.baseRefName=="main" then iid=mr.number;break end
+    end
+    if not iid then
+        iid=E.create(branch,"OpenIntegrations #"..issue.." · "..A.trim(A.read(msgFile)):match("^[^\r\n]+"),
+            "Related to main/openintegrations#"..issue,{"RuslanTheAlpaca"})
+    end
+    assert(tostring(iid):match("^%d+$"))
+    A.write(A.out.."/env-mr.txt",tostring(iid))
+end
+if not C.substantive(paths) then
     print("NO_CHANGES")
     os.exit(2)
 end

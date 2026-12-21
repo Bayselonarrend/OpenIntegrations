@@ -35,11 +35,13 @@ local function worker(id,decision,opt)
         return 0
     end
     local a={agent=base.agent,agents=base.agents,reacts=base.reacts,mentioned=base.mentioned,
+        is_notes=base.is_notes,is_feelings=base.is_feelings,
         mentions_agent=base.mentions_agent,issue=function()return "65" end,trim=base.trim,decode=base.decode,
         json=base.json,out=base.out,lib=base.lib,mkdirs=function()end,run=command,
         env=function(k)return env[k] or "" end,write=write,read=function(k)return files[k] end,
         isfile=function(k)return files[k]~=nil end,
         capture=function(args)
+            if args[2]=="diff" then return opt.paths or "ci/lua/plan.lua\0",0 end
             if args[2]=="rev-parse" then return string.rep("a",40),0 end
             return "",1
         end}
@@ -107,21 +109,68 @@ assert(not worker("ruslan",approve,{newer=true}):find("approve%-pr"))
 assert(not worker("ruslan",approve,{stale=true}):find("approve%-pr"))
 assert(not worker("ruslan",approve,{crash=true}):find("ack"))
 assert(worker("nikita",{["open-pr.txt"]="yes"},{pending=true}):find("commit%-push ensure%-pr"))
+local notes=".agents/notes/nikita/test.md\0ci/alpaca/agents/nikita/feelings.txt\0"
+assert(not worker("nikita",{["open-pr.txt"]="yes"},{paths=notes}):find("commit%-push ensure%-pr"))
+local envOnly=worker("nikita",{["env-mr.txt"]="17",["open-pr.txt"]="yes"})
+assert(envOnly:find("openintegrations-env/-/merge_requests/17",1,true) and not envOnly:find("commit%-push ensure%-pr"))
+local C=real(base.lib.."/changes.lua")(base)
+assert(not C.substantive(notes) and C.substantive(notes.."ci/alpaca/lib/gitlab-reports.lua\0"))
 local events,request=worker("polina",{["test-job.txt"]="OPITest/OpiSplitTests/Tar/OpiOsWinRu"})
 assert(request=="os Tar" and not events:find("ack"))
 events,request=worker("vitaly",{["yaxunit.txt"]="server"},{edited=true,translate=true,addin=true})
 assert(request=="1c all" and events:find("translate%-dict") and events:find("publish%-addins overlay"))
+-- CDEK #126: stage the edited report, never unrelated files from main.
+do
+    local report="ci/alpaca/lib/gitlab-reports.lua"
+    local other="ci/alpaca/checkout.lua"
+    local feelings="ci/alpaca/agents/nikita/feelings.txt"
+    local files={[report]="main",[other]="overlay",[feelings]="old"}
+    local staged,hidden=false,false
+    local a={is_feelings=base.is_feelings,trim=base.trim,redact=function(t)return t end,
+        read=function(p)return files[p] end,write=function(p,v)files[p]=v end,
+        temp=function()return "memory" end,
+        run=function(cmd)
+            if cmd[2]=="diff" then return 0 end
+            assert(cmd[#cmd]==report and cmd[2]=="update-index")
+            if cmd[3]=="--add" then staged=cmd[6]=="abc" end
+            if cmd[3]=="--skip-worktree" then hidden=true end
+            return 0
+        end,
+        capture=function(cmd)
+            if cmd[3]=="-rz" then return table.concat({report,other,feelings},"\0"),0 end
+            if cmd[2]=="ls-tree" then return "100644 blob abc",0 end
+            assert(cmd[2]=="hash-object" and files.memory=="fix" and files[report]=="main")
+            return "abc",0
+        end}
+    local script=assert(loadfile("ci/alpaca/lib/nikita-overlay.lua"))
+    setfenv(script,setmetatable({os={remove=function(p)files[p]=nil end}},{__index=_G}))
+    local restore=script()(a)
+    files[report],files[feelings]="fix","new"
+    restore()
+    assert(staged and hidden and files[report]=="main" and files[feelings]=="new")
+end
 -- Exercise the Env commit without invoking Git or writing either checkout.
 do
-    local sent=false
+    local sent,pushed,linked,retry=false,false,false,false
     local a=setmetatable({
         issue=function()return "129" end,branch=function()return "alpaca/129" end,
-        env=function()return "nikita" end,mkdirs=function()end,isdir=function()return true end,
-        read=function()return "message" end,write=function()end,redact=function(s)return s,0 end,
+        env=function(key)return ({ALPACA_AGENT="nikita",CI_ENVIRONMENT_NAME="alpaca-nikita",ALPACA_GITLAB_TOKEN="test-credential"})[key] or "" end,
+        mkdirs=function()end,isdir=function()return true end,
+        read=function()return "message" end,write=function(path,value)
+            if path==base.out.."/env-mr.txt" then linked=value=="17" end
+        end,redact=function(s)return s,0 end,
         redact_changes=function()end,capture=function()return "",0 end,
         run=function(cmd)
             if cmd[2]=="-C" then
-                if cmd[4]=="diff" then return 1 end
+                if cmd[#cmd-2]=="push" then
+                    assert(cmd[#cmd]=="HEAD:refs/heads/alpaca/129" and cmd[#cmd-1]=="http://127.0.0.1:8929/main/openintegrations-env.git")
+                    assert(not table.concat(cmd," "):find("test-credential",1,true))
+                    pushed=true
+                end
+                if cmd[4]=="diff" then
+                    if retry and cmd[5]=="--cached" then return 0 end
+                    return 1
+                end
                 if cmd[4]=="commit" then
                     assert(cmd[5]=="-F" and cmd[6]==base.abspath(base.out.."/commit-msg.txt"))
                     sent=true
@@ -132,8 +181,23 @@ do
     },{__index=base})
     local script=assert(loadfile("ci/alpaca/commit-push.lua"))
     setfenv(script,setmetatable({arg={[0]="ci/alpaca/commit-push.lua"},print=function()end,os={exit=function(code)error(code,0)end},
-        dofile=function(path)if path:match("/alpaca.lua$") then return a end return real(path) end},{__index=_G}))
+        dofile=function(path)
+            if path:match("/alpaca.lua$") then return a end
+            if path:match("/gitlab.lua$") then return function(_,envProject)
+                if not envProject then return {} end
+                return {open=function()
+                    return retry and {{headRefName="alpaca/129",baseRefName="main",number=17}} or {}
+                end,create=function(branch)
+                    assert(pushed and branch=="alpaca/129")
+                    return 17
+                end}
+            end end
+            return real(path)
+        end},{__index=_G}))
     local ok,code=pcall(script)
-    assert(not ok and code==0 and sent,tostring(code))
+    assert(not ok and code==2 and sent and pushed and linked,tostring(code))
+    sent,pushed,linked,retry=false,false,false,true
+    ok,code=pcall(script)
+    assert(not ok and code==2 and not sent and not pushed and linked,tostring(code))
 end
 print("Five agent worker scenarios passed")

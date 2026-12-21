@@ -258,12 +258,12 @@ function A.rmtree(path)
     end
 end
 
-function A.read(path)
+function A.read(path, keepBom)
     local f = io.open(path, "rb")
     if not f then return nil end
     local text = f:read("*a") or ""
     f:close()
-    if text:sub(1, 3) == "\239\187\191" then text = text:sub(4) end
+    if not keepBom and text:sub(1, 3) == "\239\187\191" then text = text:sub(4) end
     return text
 end
 

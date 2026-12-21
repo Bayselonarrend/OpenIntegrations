@@ -14,8 +14,11 @@ return function(A,run,call,prefix)
             assert(os.remove(key))
             assert(started and code==0,"Cannot prepare local tests")
         end
+        local restore=mode=="pipelines" and dofile(A.lib.."/nikita-overlay.lua")(A)
         -- Keep job credentials out of model processes.
-        assert(A.exec((prefix or "").."set ALPACA_GITLAB_TOKEN=& set CI_JOB_TOKEN=& set CI_REPOSITORY_URL=& set GPGKEY=& lua ci/alpaca/run-t3.lua ci/alpaca/out/task.md")==0,"T3 failed")
+        local status=A.exec((prefix or "").."set ALPACA_GITLAB_TOKEN=& set CI_JOB_TOKEN=& set CI_REPOSITORY_URL=& set GPGKEY=& lua ci/alpaca/run-t3.lua ci/alpaca/out/task.md")
+        if restore then restore() end
+        assert(status==0,"T3 failed")
     end)
     local cleared=not tests or call("clear-secrets")==0
     local scrub=call("scrub-t3")

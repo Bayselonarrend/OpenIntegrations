@@ -171,9 +171,16 @@ if mode~="pipelines" and dirty==0 then
     if mode=="edit" then run("drop-author-tests") else run("polina-files") end
 end
 local committed=changed()
-if committed or output("open-pr.txt")=="yes" then ensure() end
+local envMR=mode=="pipelines" and output("env-mr.txt"):match("^%d+$")
+local openLibrary=output("open-pr.txt")=="yes" and not envMR
+if openLibrary and not committed then
+    local paths,status=A.capture({"git","diff","--name-only","--no-renames","-z","origin/main...HEAD"})
+    assert(status==0,"Cannot inspect task branch")
+    openLibrary=dofile(A.lib.."/changes.lua")(A).substantive(paths)
+end
+if committed or openLibrary then ensure() end
 local function finishDiscussion()
-    if output("failure-triage.txt")~="yes" or committed or output("open-pr.txt")=="yes"
+    if output("failure-triage.txt")~="yes" or committed or openLibrary or envMR
         or (mode~="confirm" and mode~="pipelines") then return post() end
     local text=output("comment.md")
     for _,peer in ipairs(A.agents()) do
@@ -193,6 +200,10 @@ local function finishDiscussion()
         "Разбор завершён без дальнейшего поручения. Посмотри последний отчёт и уточни следующий шаг или закрой задачу, если результат подтверждён.")
 end
 if mode=="pipelines" then
+    if envMR then
+        A.write(A.out.."/env-link.md","Изменения стенда отправлены в [Env !"..envMR.."](/main/openintegrations-env/-/merge_requests/"..envMR..").")
+        run("comment-pr",A.out.."/env-link.md","internal",directive.id,"0")
+    end
     if committed and not newer() then
         A.write(A.out.."/started.txt","gitlab")
         if messages then

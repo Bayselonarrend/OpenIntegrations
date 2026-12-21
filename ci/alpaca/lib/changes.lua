@@ -22,6 +22,13 @@ return function(A)
             or type(value) == "string" and value:match("^OPITest/OpiSplitTests/[%w]+/OpiOsWinRu$") ~= nil
     end
 
+    function C.substantive(paths)
+        for path in paths:gmatch("[^%z]+") do
+            if not A.is_notes(path) and not A.is_feelings(path) then return true end
+        end
+        return false
+    end
+
     function C.generated(p)
         return p:match("^src/en/") or p:match("^src/ru/OInt/") or p:find("/OPItc_", 1, true)
             or p:find("/OPI_BuildHash/", 1, true) or p == "service/last_build_hash.txt"

@@ -1,10 +1,12 @@
 -- GitLab REST. The API endpoint is trusted configuration, never an issue or MR field.
-return function(A)
-    if A.gitlab then return A.gitlab end
+return function(A,envProject)
+    if envProject then
+        assert(A.env("ALPACA_AGENT")=="nikita" and A.env("CI_ENVIRONMENT_NAME")=="alpaca-nikita")
+    elseif A.gitlab then return A.gitlab end
     local G = {}
-    A.gitlab = G
+    if not envProject then A.gitlab = G end
     local host = not A.windows and os.getenv("OPI_CONTROL_DOCKER")=="1" and "gitlab" or "127.0.0.1"
-    local root = "http://"..host..":8929/api/v4/projects/1"
+    local root = "http://"..host..":8929/api/v4/projects/"..(envProject and "main%2Fopenintegrations-env" or "1")
     local ids = {bayselonarrend=1, kseniathealpaca=3, nikitathealpaca=4,
         polinathealpaca=5, ruslanthealpaca=6, vitalythealpaca=7}
 
