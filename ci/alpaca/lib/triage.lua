@@ -73,11 +73,17 @@ return function(G)
                 add("CI",{name="tests",id=0},id)
             end
         end
-        table.sort(rows,function(a,b) return #a.jobs>#b.jobs or (#a.jobs==#b.jobs and a.lib<b.lib) end)
+        rows=dofile("ci/alpaca/lib/triage-causes.lua")(G,rows)
+        table.sort(rows,function(a,b)
+            local function priority(r) return r.cause and r.cause.stand and 1 or 0 end
+            if priority(a)~=priority(b) then return priority(a)>priority(b) end
+            return #a.jobs>#b.jobs or (#a.jobs==#b.jobs and a.lib<b.lib)
+        end)
         return rows
     end
     function M.summary(row)
         local lines={}
+        if row.cause then lines[1]=row.cause.detail.."\n" end
         for _,j in ipairs(row.jobs) do
             local text="- pipeline #"..j.pipeline.." · `"..j.name.."`"
             if j.id>0 then text=text.." · job #"..j.id end

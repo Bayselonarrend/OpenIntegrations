@@ -22,7 +22,7 @@ return function(G,T)
             local tag=marker(group.sha,row.lib)
             local issue=known[tag] or open[row.lib]
             if not issue then
-                issue=G.api("/issues","POST",{title="[CI] "..row.lib.." — падение тестов main",
+                issue=G.api("/issues","POST",{title="[CI] "..(row.cause and row.cause.title or row.lib).." — падение тестов main",
                     description=tag.."\n\nКоммит `"..group.sha.."`\n\n"..T.summary(row),
                     confidential=true,labels="opi-triage"})
                 known[tag]=issue
@@ -37,6 +37,9 @@ return function(G,T)
                     local current=G.api(path)
                     assert(current.confidential and current.state=="opened" and owner(current))
                     local task="@PolinaTheAlpaca Разбери падения "..row.lib.." на main. Сравни среды, проверь gitlab_report и канонические исходники. Отдели факты от гипотез. Ответь команде. Без правок и повторных прогонов на этапе разбора. Передай задачу одному коллеге только при подтверждённой причине.\n\n"
+                    if row.cause and row.cause.stand then
+                        task=task.."Проверь актуальность сбоя. Если проблема стенда подтверждена, передай Никите одно общее поручение по всем затронутым библиотекам. Не дублируй исправленное.\n\n"
+                    end
                     G.comment(false,issue.iid,task..T.summary(row).."\n\n"..tag,true)
                     print("Triage queued for issue "..issue.iid)
                     return true

@@ -57,4 +57,38 @@ broken=false
 assert(queue(group,rows) and not queue(group,rows))
 issues[1].state="closed"
 assert(not queue(group,rows) and #issues==1 and #notes==1)
+local groupCauses=dofile("ci/alpaca/lib/triage-causes.lua")
+local traces={
+    [1]="Connection refused [::ffff:192.168.65.254]:443 secret",
+    [2]="Connection refused [::ffff:192.168.65.254]:443",
+    [3]="Connection refused 127.0.0.1:4430",
+    [4]='{"error":"invalid_grant"}',
+    [5]="Connection refused 127.0.0.1:3306",
+    [6]="127.0.0.1:5432 error connecting to server"
+}
+local fake={api=function(path,method,data,optional,raw)
+    assert(raw and optional and method=="GET" and not data)
+    return traces[tonumber(path:match("^/jobs/(%d+)/trace$"))]
+end}
+local function sample(lib,...)
+    local row={lib=lib,jobs={}}
+    for _,id in ipairs({...}) do
+        table.insert(row.jobs,{name="os_deb_ru_"..lib,id=id,pipeline=9,methods={}})
+    end
+    return row
+end
+local cases=groupCauses(fake,{sample("S3",1,3),sample("ReportPortal",2),
+    sample("GoogleSheets",4),sample("GoogleDrive",4),sample("Other",4),
+    sample("MySQL",5),sample("PostgreSQL",6),sample("NoTrace",7)})
+local counts={}
+for _,r in ipairs(cases) do
+    counts[r.lib]=#r.jobs
+    assert(not T.summary(r):find("secret"))
+end
+assert(counts.EdgeHTTPS==2 and counts.S3==1 and counts.GoogleOAuth==2)
+assert(counts.LinuxLoopback==2 and counts.Other==1 and counts.NoTrace==1)
+assert(groupCauses(fake,{sample("S3",1,2)})[1].lib=="S3")
+local opaque={}
+for i=1,5 do opaque[i]={lib="Lib"..i,jobs={{name="1cf_ru_Lib"..i,id=i,pipeline=10}}} end
+assert(groupCauses(fake,opaque)[1].lib=="OneCFile")
 print("Triage checks passed")
