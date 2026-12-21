@@ -384,10 +384,10 @@ function A.temp(tag)
     return A.out .. "/_tmp_" .. tag .. "_" .. seq .. ".txt"
 end
 
-function A.capture(args)
+function A.capture(args,keepBom)
     local path = A.temp("cap")
     local code = A.exec(A.argv(args) .. " > " .. A.quote(path))
-    local text = A.read(path) or ""
+    local text = A.read(path,keepBom) or ""
     os.remove(path)
     return text, code
 end

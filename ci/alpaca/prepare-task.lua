@@ -181,6 +181,12 @@ if mode=="edit" or mode=="confirm" or mode=="analyze" or mode=="pipelines" then
 end
 sb[#sb + 1] = ""
 local skill = not minimal and A.read(A.norm(A.root .. "/../../.agents/skills/alpaca/SKILL.md")) or ""
+if mode=="pipelines" and not minimal then
+    -- Match the editing instructions to the tooling overlay on older issue branches.
+    local current,status=A.capture({"git","show","origin/main:.agents/skills/alpaca/SKILL.md"})
+    assert(status==0,"Cannot read main Alpaca skill")
+    skill=current
+end
 if skill:sub(1, 3) == "---" then
     local close = skill:find("\n---", 4, true)
     if close then

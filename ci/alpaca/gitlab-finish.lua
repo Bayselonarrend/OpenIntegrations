@@ -56,19 +56,20 @@ if status~="success" or bridge.status~="success" or #failures>0 then
         local send=not escalated and A.hops(stamps)<15 and not stamps.waiting
         local target=send and "nikita" or "owner"
         local action=send and "@NikitaTheAlpaca, проверь инфраструктуру сборки и тестовый стенд. После устранения причины один раз вызови меня для повторной проверки исходной задачи."
-            or "@bayselonarrend, автоматическая передача остановлена. Проверь сбой CI и вызови меня после исправления."
+            or "@bayselonarrend, автоматическая передача остановлена. Проверь сбой CI."
         local body="<!-- alpaca-stop: "..claim.id.." "..target.." -->\n"
             ..A.stamp_job("<!-- alpaca -->\n"..marker.."\n"..label.." · "..infrastructure.."\n\n"..action)
-        G.comment(false,claim.issue,body,true)
+        dofile(A.lib.."/human.lua")(A).stop(G,claim.issue,A.agent(agent),body)
         return CI.ack(claim.id)
     end
     local retry=claim.attempt<attempts.limit and status~="canceled"
     local details=#failures>0 and table.concat(failures,", ",1,math.min(#failures,12)) or status
-    post(label..". Проверка не пройдена. "..details..(retry and
-        "\nПовторю разбор исходной задачи при следующем опросе.\n<!-- alpaca-retry -->"
-        or "\n@bayselonarrend, автоматическая обработка остановлена."))
-    if not retry then CI.ack(claim.id) end
-    return
+    local report=label..". Проверка не пройдена. "..details
+    if retry then return post(report.."\nПовторю разбор исходной задачи при следующем опросе.\n<!-- alpaca-retry -->") end
+    dofile(A.lib.."/human.lua")(A).stop(G,claim.issue,A.agent(agent),
+        "<!-- alpaca-stop: "..claim.id.." owner -->\n"..A.stamp_job("<!-- alpaca -->\n"..marker.."\n"..report..
+        "\n@bayselonarrend, автоматическая обработка остановлена."))
+    return CI.ack(claim.id)
 end
 assert(commit,"Missing generation job")
 local artifact=G.api("/jobs/"..commit.."/artifacts/generated.env","GET",nil,false,true)

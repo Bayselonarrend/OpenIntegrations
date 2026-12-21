@@ -200,6 +200,7 @@ do
     local notes={}
     G.notes=function()return notes end
     arg={[0]=A.root.."/comment-pr.lua",A.out.."/comment.md","internal","i31_1","1"}
+    files[A.out.."/attempt.txt"]="1"
     files[arg[1]]=messages[1].text
     oldLoad(arg[0])
     eq(posted.data.internal,true)

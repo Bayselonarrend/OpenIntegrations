@@ -33,7 +33,7 @@
 
 ## Что можно менять
 
-В репозитории библиотеки можно править .gitlab-ci.yml, AGENTS.md и каталоги ci, service, .agents. Стенд правь только в `../openintegrations-env`: Compose, `gitlab/`, `images/`, README, AGENTS.md и `.agents`. Не меняй библиотеку, тесты BSL, Rust, документацию сайта и служебные файлы ci/alpaca/out. Не записывай секреты, токены Runner и `sync.db`.
+В репозитории библиотеки можно править .gitlab-ci.yml, AGENTS.md и каталоги ci, service, .agents. Стенд правь только в `../openintegrations-env`: Compose, `gitlab/`, `images/`, README, AGENTS.md и `.agents`. Не меняй библиотеку, тесты BSL, Rust, документацию сайта и служебные файлы ci/alpaca/out. В ci/alpaca/out/branch/ правь только перечисленные в задании копии. Для этих файлов используй копии вместо исходников из main, в них сохранены предыдущие изменения ветки. Не записывай секреты, токены Runner и `sync.db`.
 
 Граф GitLab CI формируется в ci/lua/plan.lua и ci/lua/agent-plan.lua. Проверяй изменения локальными тестами Lua в ci/lua/tests.
 

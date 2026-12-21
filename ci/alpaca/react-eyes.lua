@@ -30,11 +30,12 @@ for _, stamp in ipairs(stamps) do
             if stamp.resume then marker=marker.."\n<!-- alpaca-resume: "..stamp.resume.." -->" end
             local hops=not A.ieq(stamp.login,"bayselonarrend") and A.hops(stamps)>=16
             local message,stop=attempts.message(agent,marker,previous,hops,escalated)
-            G.comment(false,issue,message,true)
             if stop then
+                dofile(A.lib.."/human.lua")(A).stop(G,issue,agent,message)
                 T.eyes(stamp.id)
                 os.exit(2)
             end
+            G.comment(false,issue,message,true)
             if stamp.resume then dofile(A.lib.."/human.lua")(A).label(G,issue,false) end
             A.write(A.out.."/attempt.txt",tostring(#previous+1))
         else

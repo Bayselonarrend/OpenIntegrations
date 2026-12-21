@@ -19,6 +19,8 @@ return function(A,G)
         if failure=="runner_system_failure" then return "Системная ошибка GitLab Runner.","runner" end
         local trace=G.api(path.."/trace","GET",nil,true,true) or ""
         local function has(text) return trace:find(text,1,true) end
+        local file=trace:match("Issue branch has independent edits to (ci/[%w_./%-]+)")
+        if file then return "Конфликт при публикации "..file..". В ветке задачи уже есть изменения. Используй рабочую копию ветки.","overlay" end
         if has("prepare-mcp failed") then
             if trace:match("Empty download: [^\r\n]+/mcp%-bsl%-context%-%d+%.%d+%.%d+%.jar") and has("curl: (28)") then
                 return "До запуска модели истекло время загрузки JAR для BSL MCP.","bsl-download"
@@ -143,7 +145,7 @@ return function(A,G)
                 lines[#lines+1]="\n@NikitaTheAlpaca, проверь причину сбоя запуска "..agent.login
                     ..". После проверки исправления вызови меня один раз для продолжения исходного поручения. Если нужна помощь владельца, используй wait_for_human."
             else
-                lines[#lines+1]="\n@bayselonarrend, после устранения причины вызови меня новым комментарием."
+                lines[#lines+1]="\n@bayselonarrend, проверь причину остановки."
             end
             return table.concat(lines,"\n"),true
         end

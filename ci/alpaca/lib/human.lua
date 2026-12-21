@@ -8,7 +8,7 @@ return function(A)
         local waiting,ready
         for _,s in ipairs(stamps) do
             local internal=s.nativeIssue and s.internal and s.ownerId~=1 and A.trusted(s.login)
-            if internal and s.body:sub(1,#marker)==marker then
+            if internal and (s.body:sub(1,#marker)==marker or s.body:match("^<!%-%- alpaca%-stop: [im]%d+_%d+ owner %-%->\r?\n<!%-%- alpaca%-waiting%-for%-human %-%->")) then
                 waiting,ready=s,nil
             elseif waiting and internal and s.login==waiting.login
                 and s.body:match("^<!%-%- alpaca%-attempt: i%d+_%d+ %-%->\r?\n<!%-%- alpaca%-resume: (i%d+_%d+) %-%->")==waiting.id then
@@ -29,6 +29,15 @@ return function(A)
         local field=paused and "add_labels" or "remove_labels"
         local ok=pcall(G.api,G.path(false,issue),"PUT",{[field]=label})
         if not ok then print("Cannot update waiting-for-human label; issue notes remain authoritative") end
+    end
+
+    function H.stop(G,issue,agent,body)
+        local header,details=body:match("^(<!%-%- alpaca%-stop: [im]%d+_%d+ owner %-%->)\n(.*)$")
+        if not header then return G.comment(false,issue,body,true) end
+        local note=G.comment(false,issue,header.."\n"..marker.."\n"..details
+            .."\n\nПосле устранения причины оставь в задаче новый комментарий `@"..agent.login.." готово`.",true)
+        assert(note.internal and note.body:find(marker,1,true),"Missing internal pause note")
+        H.label(G,issue,true)
     end
 
     function H.pause(G,issue,agent,text)

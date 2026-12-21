@@ -33,14 +33,20 @@ G.list=function(path)
     assert(path=="/pipelines/31/jobs")
     return {{id=42,name="Commit",status=status}}
 end
-G.api=function(path,method)
+local paused=false
+G.api=function(path,method,data)
+    if path=="/issues/65" and method=="PUT" then paused=data.add_labels=="waiting-for-human";return end
     if method=="POST" then assert(path=="/issues/65/notes/17/award_emoji");ack=true;return end
     if path=="/pipelines/31" then return {status=status} end
     if path:match("/repository/commits/") then return {parent_ids={}} end
     assert(path=="/jobs/42/artifacts/generated.env")
     return "OPI_REVISION="..sha.."\n"
 end
-G.comment=function(mr,id,text) assert(mr and id=="7");posted=text end
+G.comment=function(mr,id,text,internal)
+    assert(mr and id=="7" or internal and id=="65")
+    posted=text
+    return {internal=internal,body=text}
+end
 local function finish()
     posted,ack=nil,false
     files["claim.json"]=A.json.encode(claim)
@@ -62,7 +68,11 @@ finish()
 assert(not ack and posted:find("alpaca%-retry"))
 claim.attempt=3
 finish()
-assert(ack and posted:find("@bayselonarrend"))
+assert(ack and paused and posted:find("@bayselonarrend"))
+local waiting={{nativeIssue=true,internal=true,login="PolinaTheAlpaca",body=posted,id="i65_10",at="1"},
+    {login="bayselonarrend",ownerId=1,unedited=true,at="2",body="@PolinaTheAlpaca готово"}}
+dofile(A.lib.."/human.lua")(A).annotate(waiting)
+assert(waiting.waiting==waiting[1] and waiting.ready==waiting[2])
 env.CI_PROJECT_PATH="main/openintegrations"
 -- Pipeline 967 returned the cleanup failure first. Escalate the root cause
 -- privately, even when the original verification discussion is in an MR.
@@ -86,6 +96,7 @@ do
     G.comment=function(mr,id,text,internal)
         assert(not mr and id=="65" and internal)
         posted=text
+        return {internal=true,body=text}
     end
     claim.attempt=1
     finish()
@@ -211,4 +222,31 @@ G.api=function(path)
 end
 local normal,halt=attempts.message(agent,marker,pair,false,false)
 assert(not halt and normal:find("попытка 3 из 3",1,true))
+G.api=function(path)
+    if path:find("/trace") then return "Issue branch has independent edits to ci/alpaca/tests/diagnostics.lua" end
+    return {name="Alpaca_nikita",status="failed"}
+end
+local conflict,blocked=attempts.message(nikita,marker,pair,false,false)
+assert(blocked and conflict:find("ci/alpaca/tests/diagnostics.lua",1,true))
+-- #130: a new attempt can hand off even when slot 1 was used by a prior attempt.
+local sentNotes={}
+G.notes=function()return sentNotes end
+G.comment=function(mr,id,text,internal)
+    assert(internal and not mr)
+    sentNotes[#sentNotes+1]={body=text,author={login=agent.login}}
+end
+local publish=assert(loadfile("ci/alpaca/comment-pr.lua"))
+setfenv(publish,setmetatable({arg={[0]="ci/alpaca/comment-pr.lua","body","internal","i130_740","1"},
+    dofile=function(path)
+        if path:match("/alpaca.lua$") then return A end
+        return dofile(path)
+    end},{__index=_G}))
+put("attempt","1")
+files.body="Summary"
+publish()
+put("attempt","3")
+files.body="@NikitaTheAlpaca check S3"
+publish()
+publish()
+assert(#sentNotes==2 and sentNotes[2].body:find("@NikitaTheAlpaca"))
 print("GitLab verification, retry, stale SHA and handoff checks passed")

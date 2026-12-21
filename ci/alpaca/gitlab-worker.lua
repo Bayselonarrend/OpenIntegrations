@@ -70,8 +70,8 @@ local function changed()
     assert(code==0 or code==2,"Cannot commit agent changes")
     return code==0
 end
-local function newer()
-    local code=call("newer-mention")
+local function newer(...)
+    local code=call("newer-mention",...)
     assert(code==0 or code==2,"Cannot check newer directives")
     return code==0
 end
@@ -180,24 +180,23 @@ if openLibrary and not committed then
 end
 if committed or openLibrary then ensure() end
 local function finishDiscussion()
-    if output("failure-triage.txt")~="yes" or committed or openLibrary or envMR
-        or (mode~="confirm" and mode~="pipelines") then return post() end
-    local text=output("comment.md")
-    for _,peer in ipairs(A.agents()) do
-        if peer.id~=agent.id and A.reacts(peer,agent.login) and A.mentioned(peer,text) then
-            return post()
-        end
+    post()
+    if not envMR and output("failure-triage.txt")~="yes" then return end
+    -- Check trusted notes in GitLab, including the MR, after publishing the queue.
+    if newer("--handoff") then return end
+    local function pause(reason)
+        dofile(A.lib.."/human.lua")(A).pause(dofile(A.lib.."/gitlab.lua")(A),A.issue(),agent,reason)
     end
-    if newer() then return end
+    if envMR then
+        return pause("Проверь [Env !"..envMR.."](/main/openintegrations-env/-/merge_requests/"..envMR.."). После одобрения, слияния и применения изменений на стенде подтверди готовность для повторной проверки.")
+    end
     if mode=="confirm" and not directive.nikitaSeen and directive.login~="NikitaTheAlpaca"
         and (directive.hops or 0)<15 then
-        post()
         A.write(A.out.."/comment.md","Оркестратор передаёт диагностику автоматически.\n\n@NikitaTheAlpaca, проверь недостающие данные по падению из этой задачи. Сверь журналы и состояние стенда. Передай результат исполнителю, а если продолжить нельзя, запроси решение владельца через wait_for_human.")
-        return run("comment-pr",A.out.."/comment.md","internal")
+        run("comment-pr",A.out.."/comment.md","internal")
+        if newer("--handoff") then return end
     end
-    post()
-    dofile(A.lib.."/human.lua")(A).pause(dofile(A.lib.."/gitlab.lua")(A),A.issue(),agent,
-        "Разбор завершён без дальнейшего поручения. Посмотри последний отчёт и уточни следующий шаг или закрой задачу, если результат подтверждён.")
+    pause("Разбор завершён без дальнейшего поручения. Посмотри последний отчёт и уточни следующий шаг или закрой задачу, если результат подтверждён.")
 end
 if mode=="pipelines" then
     if envMR then

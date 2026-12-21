@@ -11,6 +11,7 @@ local function worker(id,decision,opt)
     local function out(k,v) write(base.out.."/"..k,v) end
     local function event(key) calls[#calls+1]=key end
     local translations=0
+    local delivered=false
     local function command(args)
         if args[1]=="oscript" then
             translations=translations+1
@@ -19,6 +20,7 @@ local function worker(id,decision,opt)
         end
         local name=assert(args[2]:match("([^/]+)%.lua$"))
         event(name)
+        if name=="comment-pr" and not opt.lost and base.mentions_agent(files[args[3]]) then delivered=true end
         if name=="ensure-pr" then out("pr.txt",args[3] and opt.pending and "pending" or "7") end
         if name=="react-eyes" then out("directive.json",base.json.encode({id="i65_10",nikitaSeen=opt.seen}));out("attempt.txt","1") end
         if name=="comment-pr" and args[5] then
@@ -28,7 +30,7 @@ local function worker(id,decision,opt)
             assert(files[args[3]]:find("@NikitaTheAlpaca",1,true))
             event("diagnose")
         end
-        if name=="newer-mention" then return opt.newer and 0 or 2 end
+        if name=="newer-mention" then return (opt.newer or args[3]=="--handoff" and delivered) and 0 or 2 end
         if name=="commit-push" or name=="git-dirty" then return opt.edited and 0 or 2 end
         if name=="prepare-task" then out("task.md","task") end
         if name=="rebuild-changed" and args[3] and not opt.addin then return 3 end
@@ -86,15 +88,16 @@ local accept={["verdict.txt"]="accept",["comment.md"]="ok"}
 local pair={{target="internal",text="@VitalyTheAlpaca fix"},{target="internal",text="Summary"}}
 local multi=worker("nikita",{["failure-triage.txt"]="yes",["messages.json"]=base.json.encode(pair),
     ["comment.md"]=pair[1].text.."\n\n"..pair[2].text})
-assert(multi:find("internal1 @VitalyTheAlpaca fix comment-pr internal2 Summary ack",1,true))
+assert(multi:find("internal1 @VitalyTheAlpaca fix comment-pr internal2 Summary newer-mention ack",1,true))
 assert(not multi:find("private label"))
 local triage={["failure-triage.txt"]="yes",["comment.md"]="missing diagnostics"}
-assert(worker("polina",triage):find("diagnose ack$"))
+assert(worker("polina",triage):find("diagnose newer%-mention ack$"))
 assert(worker("polina",triage,{seen=true}):find("private label ack$"))
 assert(worker("nikita",triage):find("private label ack$"))
 assert(not worker("polina",{["comment.md"]="answer"}):find("diagnose"))
 triage["comment.md"]="@VitalyTheAlpaca fix"
-assert(worker("polina",triage):find("comment%-pr ack$"))
+assert(worker("polina",triage):find("comment%-pr newer%-mention ack$"))
+assert(worker("vitaly",triage,{lost=true}):find("private label ack$"))
 triage["test-job.txt"]="OPITest/OpiSplitTests/Tar/OpiOsWinRu"
 assert(not worker("polina",triage):find("diagnose"))
 for _,id in ipairs({"polina","vitaly","nikita","ruslan","ksenia"}) do
@@ -113,6 +116,7 @@ local notes=".agents/notes/nikita/test.md\0ci/alpaca/agents/nikita/feelings.txt\
 assert(not worker("nikita",{["open-pr.txt"]="yes"},{paths=notes}):find("commit%-push ensure%-pr"))
 local envOnly=worker("nikita",{["env-mr.txt"]="17",["open-pr.txt"]="yes"})
 assert(envOnly:find("openintegrations-env/-/merge_requests/17",1,true) and not envOnly:find("commit%-push ensure%-pr"))
+assert(envOnly:find("private label ack$"))
 local C=real(base.lib.."/changes.lua")(base)
 assert(not C.substantive(notes) and C.substantive(notes.."ci/alpaca/lib/gitlab-reports.lua\0"))
 local events,request=worker("polina",{["test-job.txt"]="OPITest/OpiSplitTests/Tar/OpiOsWinRu"})
@@ -126,7 +130,8 @@ do
     local feelings="ci/alpaca/agents/nikita/feelings.txt"
     local files={[report]="main",[other]="overlay",[feelings]="old"}
     local staged,hidden=false,false
-    local a={is_feelings=base.is_feelings,trim=base.trim,redact=function(t)return t end,
+    local branch=""
+    local a={out=base.out,is_feelings=base.is_feelings,trim=base.trim,redact=function(t)return t end,
         read=function(p)return files[p] end,write=function(p,v)files[p]=v end,
         temp=function()return "memory" end,
         run=function(cmd)
@@ -137,6 +142,8 @@ do
             return 0
         end,
         capture=function(cmd)
+            if cmd[2]=="diff" then return branch,0 end
+            if cmd[2]=="cat-file" then return "previous work",0 end
             if cmd[3]=="-rz" then return table.concat({report,other,feelings},"\0"),0 end
             if cmd[2]=="ls-tree" then return "100644 blob abc",0 end
             assert(cmd[2]=="hash-object" and files.memory=="fix" and files[report]=="main")
@@ -148,6 +155,18 @@ do
     files[report],files[feelings]="fix","new"
     restore()
     assert(staged and hidden and files[report]=="main" and files[feelings]=="new")
+    branch=report
+    staged=false
+    files[base.out.."/task.md"]="task"
+    restore=script()(a)
+    local copy=base.out.."/branch/"..report
+    assert(files[copy]=="previous work" and files[base.out.."/task.md"]:find(copy,1,true))
+    files[copy]="fix"
+    restore()
+    assert(staged and files[report]=="main")
+    restore=script()(a)
+    files[report]="overwrite"
+    assert(not pcall(restore) and files[report]=="main")
 end
 -- Exercise the Env commit without invoking Git or writing either checkout.
 do
