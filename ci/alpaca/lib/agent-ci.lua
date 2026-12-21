@@ -27,6 +27,19 @@ return function(A)
             error(err)
         end
     end
+    function M.diagnosticChecked(pr,head,mode)
+        local G=dofile(A.lib.."/gitlab.lua")(A)
+        local verified=false
+        for _,note in ipairs(G.notes(false,A.issue())) do
+            if note.internal and note.author.login=="PolinaTheAlpaca"
+                and note.body:find("<!-- alpaca-diagnostics: "..head.." -->",1,true) then verified=true end
+        end
+        if not verified or mode~="analyze" then return verified end
+        for _,note in ipairs(G.notes(true,pr)) do
+            if note.author.login=="RuslanTheAlpaca" and note.body:find("<!-- alpaca-approval: "..head.." -->",1,true) then return true end
+        end
+        return false
+    end
     function M.checked(pr,head)
         local G=dofile(A.lib.."/gitlab.lua")(A)
         local rows=assert(C.read(),"Cannot establish merge base")

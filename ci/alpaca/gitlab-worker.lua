@@ -63,6 +63,8 @@ if check then
     print("Prepared "..agent.id.." / "..mode..". Read-only check complete.")
     return
 end
+local diagnostic=A.read(A.out.."/report-check.json")
+diagnostic=diagnostic and A.decode(diagnostic,"diagnostic replay")
 session()
 local function output(name) return A.trim(A.read(A.out.."/"..name) or "") end
 local function changed()
@@ -122,6 +124,35 @@ if wait~="" then
     dofile(A.lib.."/human.lua")(A).pause(dofile(A.lib.."/gitlab.lua")(A),A.issue(),agent,wait)
     return ack()
 end
+local function internal(text)
+    dofile(A.lib.."/gitlab.lua")(A).comment(false,A.issue(),A.stamp_job("<!-- alpaca -->\n"..text),true)
+end
+if diagnostic then
+    local text=output("comment.md")
+    local passing=mode=="confirm" and A.mentioned(A.agent("ruslan"),text)
+        or output("verdict.txt")=="approve" or output("verdict.txt")=="accept"
+    if passing or mode=="confirm" then
+        local R=dofile(A.lib.."/report-review.lua")(A)
+        local G=dofile(A.lib.."/gitlab.lua")(A)
+        assert(mr and diagnostic.sha==head() and G.view(true,mr).headRefOid==diagnostic.sha,"Stale diagnostic replay")
+        local verified=passing and R.evidence(diagnostic,text,mode)
+        if mode=="confirm" or not verified then
+            run("restore-tree")
+            idle()
+            if verified then
+                internal("<!-- alpaca-diagnostics: "..diagnostic.sha.." -->\n"..A.redact(text))
+            elseif not passing and A.mentioned(A.agent("nikita"),text) then
+                post()
+            elseif not diagnostic.passed then
+                internal("@NikitaTheAlpaca, версия MR не подтвердила диагностику исходных падений. Проверь повтор и сводку.\n"..diagnostic.details)
+            else
+                dofile(A.lib.."/human.lua")(A).pause(G,A.issue(),agent,
+                    "В заключении нет подтверждения по всем исходным заданиям. Проверь доступность отчётов для повторной проверки.")
+            end
+            return ack()
+        end
+    end
+end
 if mode=="review" or mode=="analyze" then
     local verdict=output("verdict.txt")
     local accept=mode=="analyze" and verdict=="accept"
@@ -139,6 +170,10 @@ if mode=="review" or mode=="analyze" then
     end
     if output("open-pr.txt")=="yes" and not mr then ensure() end
     if (approve or accept) and mr then
+        if diagnostic and not CI.diagnosticChecked(mr,head(),mode) then
+            internal("@PolinaTheAlpaca, проверь диагностику текущей версии на исходных журналах и передай Руслану.")
+            return ack()
+        end
         if not CI.checked(mr,head()) then
             handoff("@PolinaTheAlpaca нужна успешная проверка текущей версии перед одобрением.")
             return ack()
@@ -216,6 +251,12 @@ if mode=="pipelines" then
         return ack()
     end
     if committed and not newer() then
+        if output("failure-triage.txt")=="yes" and dofile(A.lib.."/report-review.lua")(A).required(
+            assert(dofile(A.lib.."/changes.lua")(A).read())) then
+            post(true)
+            internal("@PolinaTheAlpaca, независимо проверь диагностику текущего MR на исходных журналах. Передай Руслану только после проверки всех заданий.")
+            return ack()
+        end
         A.write(A.out.."/started.txt","gitlab")
         if messages then
             if not A.mentions_agent(output("comment.md")) then

@@ -22,6 +22,7 @@ return function(A,G,directive,mr,issue,diagnose)
             end
         end
     end
+    if issue and issue.confidential and (issue.body or ""):find("<!-- opi-triage ",1,true) then collect(issue.body) end
     collect(directive.body)
     for _,topic in ipairs({mr or {},issue or {}}) do
         local notes=topic.comments or {}

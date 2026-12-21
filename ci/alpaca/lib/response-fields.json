@@ -1,0 +1,8 @@
+{
+  "*": {
+    "state": ["ACCEPTED", "SUCCESSFUL", "INVALID", "FAILED", "PROCESSING", "REJECTED", "WAITING"]
+  },
+  "CDEK": {
+    "code": ["v2_orders_number_is_empty", "v2_order_invalid"]
+  }
+}

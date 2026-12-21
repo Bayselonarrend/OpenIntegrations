@@ -164,6 +164,21 @@ sb[#sb + 1] = "# Режим сессии: " .. mode
 sb[#sb + 1] = ""
 local modePrompt = A.trim(A.read(promptPath) or "")
 sb[#sb + 1] = modePrompt
+if triage and prObj and (mode=="confirm" or mode=="review" or mode=="analyze") then
+    local R=dofile(A.lib.."/report-review.lua")(A)
+    local rows=assert(C.read())
+    if R.required(rows) then
+        local sha,status=A.capture({"git","rev-parse","HEAD"})
+        sha=A.trim(sha)
+        assert(status==0 and sha==prObj.headRefOid,"MR changed before diagnostic replay")
+        local ok,passed,details=pcall(R.check,G,issueObj,sha,rows)
+        local result={sha=sha,passed=ok and passed or false,details=details or ""}
+        A.atomic(A.out.."/report-check.json",A.json.encode(result))
+        sb[#sb+1]="Проверка диагностики на текущем SHA. Изолированный повтор на обезличенных фрагментах исходных журналов: "
+            ..(result.passed and "совпало" or "не подтверждено")..". Контрольные значения получи через gitlab_report по каждому номеру из описания задачи."
+        sb[#sb+1]="Самостоятельно сравни diff с каждым исходным заданием через gitlab_report(ref,text=#номер). MCP работает из main, результат версии MR дан выше. Проверь соответствие методу и отсутствие утечек. Не опирайся на чужой вердикт или только на фикстуры. В выводе перечисли номера заданий с #, состояния и коды. Если повтор не подтверждён или есть дефект, верни Никите через say с audience=team. Полина при успехе вызывает Руслана через say с audience=team и test_job=none, не меняет файлы. Ксения в выводе отдельно указывает «Исходная цель» и «Осталось», сверяет задачу с доказательствами и отличает восстановление диагностики от устранения падения."
+    end
+end
 if triage and (mode=="confirm" or mode=="pipelines") then
     sb[#sb+1]="В задаче opi-triage оставь исполнителя следующего шага. Передай подтверждённое исправление одному коллеге через say с audience=team. Если Полине не хватает данных, запроси у Никиты конкретную диагностику без предположений о виновнике. Если Никита уже проверил это или нужны действия владельца, вызови wait_for_human с конкретным вопросом. При подтверждённом устранении сбоя сообщи владельцу, как проверен результат и можно ли закрыть задачу."
 end

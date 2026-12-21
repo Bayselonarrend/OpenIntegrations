@@ -48,6 +48,16 @@ local function text_of(value)
     return text, redacted
 end
 
+local function review_error(text,mode)
+    local file=A.read(A.out.."/report-check.json")
+    if not file then return end
+    local result=json.decode(file)
+    if not result.passed then return "Повтор на исходных данных не подтверждён. Верни задачу Никите через say." end
+    if not dofile(A.lib.."/report-review.lua")(A).evidence(result,text,mode) then
+        return "Запроси gitlab_report с text=#номер для каждого исходного задания. Включи в заключение все #номера, состояния и коды. Для accept нужны также разделы «Исходная цель» и «Осталось»."
+    end
+end
+
 local say_tool = {
     name = "say",
     description = "Ставит обычный комментарий в очередь. Задание опубликует его после сессии от имени этого агента. Текст — обычный русский, без служебных пометок.",
@@ -63,6 +73,10 @@ local say_tool = {
         end
         local text, extra = text_of(args.text)
         if not text then return nil, extra end
+        if mode=="confirm" and A.mentioned(A.agent("ruslan"),text) then
+            local reason=review_error(text,mode)
+            if reason then return nil,reason end
+        end
         R.record("say", text, args.audience)
         if type(extra) == "number" and extra > 0 then
             return "комментарий поставлен в очередь, секреты убраны"
@@ -89,6 +103,8 @@ local approve_tool = {
         if agent.approve ~= true and not releaseGate then return nil, "этому агенту approve не разрешён" end
         local text, extra = text_of(args.text)
         if not text then return nil, extra end
+        local reason=review_error(text,mode)
+        if reason then return nil,reason end
         R.record("approve", text)
         if type(extra) == "number" and extra > 0 then
             return "approve поставлен в очередь, секреты убраны"

@@ -185,6 +185,17 @@ local function report(args)
             found[#found+1]=row
         end
     end
+    if job and #found>0 then
+        local data=A.read(A.out.."/report-check.json")
+        if data then
+            local result=A.json.decode(data)
+            local count=#found
+            for _,row in ipairs(A.lines(result.details)) do
+                if row:match("^#"..job.." ") then found[#found+1]="Контроль по исходному журналу "..row end
+            end
+            if #found>count then A.atomic(A.out.."/reviewed-job-"..job,result.sha) end
+        end
+    end
     return #found>0 and table.concat(found,"\n") or "Совпадений нет"
 end
 add("gitlab_report","Отчёты задачи. Без ref перечисляет пайплайны. ref принимает pipeline#123, номер, ссылку, SHA от 7 символов или ветку. text вида #1912 выбирает задание. Следующую страницу запрашивай только при указании page= в конце.",{ref="string",text="string"},{},report)

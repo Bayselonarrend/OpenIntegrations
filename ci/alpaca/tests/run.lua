@@ -308,4 +308,25 @@ for _, windows in ipairs({true, false}) do
     eq(ok, false)
     eq(err:find("one line",1,true) ~= nil, true)
 end
+do
+    local core=dofile("ci/alpaca/lib/alpaca.lua")
+    local replay=dofile(core.lib.."/report-review.lua")(core)
+    for _,time in ipairs({"12/21/2026 9:45:41 AM","12/21/2026 7:29:19 PM","12/21/2026 07:06:31"}) do
+        local raw=time..[=[ | Method
+-----
+{
+"requests":[{"state":"INVALID","errors":[{"code":"v2_order_invalid","message":"secret"}]}],
+"code":"UNKNOWN_SECRET"
+}
+-----
+ -> CDEK_Method (42), /OPIt_CDEK.os
+]=]
+        local sample=replay.sample(raw,{id=123,name="os_ru_CDEK"})
+        eq(sample.expected.CDEK_Method:find("requests[0].errors[0].code=v2_order_invalid",1,true)~=nil,true)
+        eq(sample.trace:find("secret"),nil)
+        eq(sample.trace:find("UNKNOWN_SECRET"),nil)
+        local answers=dofile(core.lib.."/trace-response.lua")(core)(raw,"Other")
+        eq(answers.Method:find("v2_order_invalid",1,true),nil)
+    end
+end
 print("Alpaca checks passed: " .. n)

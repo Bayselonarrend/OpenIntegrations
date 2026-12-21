@@ -40,11 +40,17 @@ local function worker(id,decision,opt)
         end
         if name=="newer-mention" then return (opt.newer or args[3]=="--handoff" and delivered) and 0 or 2 end
         if name=="commit-push" or name=="git-dirty" then return opt.edited and 0 or 2 end
-        if name=="prepare-task" then out("task.md","task") end
+        if name=="prepare-task" then
+            out("task.md","task")
+            if opt.diagnostic then
+                out("report-check.json",base.json.encode({sha=string.rep("a",40),passed=not opt.failed,details="#19 state=INVALID"}))
+                if not opt.unread then out("reviewed-job-19",string.rep("a",40)) end
+            end
+        end
         if name=="rebuild-changed" and args[3] and not opt.addin then return 3 end
         return 0
     end
-    a={agent=base.agent,agents=base.agents,reacts=base.reacts,mentioned=base.mentioned,
+    a={agent=base.agent,agents=base.agents,reacts=base.reacts,mentioned=base.mentioned,stamp_job=base.trim,redact=base.trim,
         is_notes=base.is_notes,is_feelings=base.is_feelings,
         mentions_agent=base.mentions_agent,issue=function()return "65" end,trim=base.trim,decode=base.decode,
         json=base.json,out=base.out,lib=base.lib,mkdirs=function()end,run=command,
@@ -58,8 +64,14 @@ local function worker(id,decision,opt)
     local function mock(p)
         if p:match("/gitlab.lua$") then return function()
             return {
+                view=function()return {headRefOid=string.rep("a",40)}end,
                 path=function(mr,iid) assert(not mr and iid=="65");return "/issues/65" end,
                 comment=function(mr,iid,body,internal)
+                    if opt.diagnostic and not body:find("alpaca-waiting-for-human",1,true) then
+                        assert(not mr and internal)
+                        event(body)
+                        return
+                    end
                     assert(not mr and iid=="65" and internal and body:find("alpaca-waiting-for-human",1,true))
                     if opt.deferred then assert(body:find("alpaca-env: 17 "..opt.deferred,1,true)) end
                     event("private")
@@ -75,6 +87,7 @@ local function worker(id,decision,opt)
             local ci=real(p)(a)
             ci.ack=function(note)assert(note=="i65_10");event("ack")end
             ci.checked=function()return not opt.stale end
+            ci.diagnosticChecked=function()return not opt.missing end
             return ci
         end end
         if p:match("/ci%-session.lua$") then return function()
@@ -94,6 +107,17 @@ local function worker(id,decision,opt)
     return table.concat(calls," "),files["verification.txt"]
 end
 local accept={["verdict.txt"]="accept",["comment.md"]="ok"}
+local verified={["comment.md"]="#19 INVALID @RuslanTheAlpaca"}
+assert(worker("polina",verified,{diagnostic=true}):find("alpaca%-diagnostics:"))
+assert(worker("polina",verified,{diagnostic=true,failed=true}):find("@NikitaTheAlpaca"))
+assert(worker("polina",verified,{diagnostic=true,unread=true}):find("private label ack$"))
+local review={["comment.md"]="#19 INVALID",["verdict.txt"]="approve"}
+assert(worker("ruslan",review,{diagnostic=true,missing=true}):find("@PolinaTheAlpaca"))
+assert(worker("ruslan",review,{diagnostic=true}):find("approve%-pr"))
+review["verdict.txt"]="accept"
+assert(not worker("ksenia",review,{diagnostic=true}):find("approve%-pr"))
+review["comment.md"]="Исходная цель #19 INVALID. Осталось проверить тест."
+assert(worker("ksenia",review,{diagnostic=true}):find("approve%-pr"))
 local pair={{target="internal",text="@VitalyTheAlpaca fix"},{target="internal",text="Summary"}}
 local multi=worker("nikita",{["failure-triage.txt"]="yes",["messages.json"]=base.json.encode(pair),
     ["comment.md"]=pair[1].text.."\n\n"..pair[2].text})

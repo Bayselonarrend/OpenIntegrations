@@ -249,4 +249,17 @@ files.body="@NikitaTheAlpaca check S3"
 publish()
 publish()
 assert(#sentNotes==2 and sentNotes[2].body:find("@NikitaTheAlpaca"))
+do
+    local polina={author={login="PolinaTheAlpaca"},internal=true,body="<!-- alpaca-diagnostics: "..sha.." -->"}
+    local ruslan={author={login="RuslanTheAlpaca"},body="<!-- alpaca-approval: "..sha.." -->"}
+    local reviews={}
+    G.notes=function(mr)return mr and reviews or {polina} end
+    assert(CI.diagnosticChecked(2,sha,"review"))
+    assert(not CI.diagnosticChecked(2,string.rep("c",40),"review"))
+    assert(not CI.diagnosticChecked(2,sha,"analyze"))
+    reviews[1]=ruslan
+    assert(CI.diagnosticChecked(2,sha,"analyze"))
+    polina.internal=false
+    assert(not CI.diagnosticChecked(2,sha,"analyze"))
+end
 print("GitLab verification, retry, stale SHA and handoff checks passed")
