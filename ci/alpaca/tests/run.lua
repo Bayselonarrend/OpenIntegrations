@@ -160,6 +160,7 @@ do
     A.load_session("env")
     local function queue(text,audience)
         R.clear("analyze")
+        files[R.path("reply").."/result.json"]=nil
         R.record("say",text,audience)
         R.export("reply","ksenia","analyze","abc",true)
     end
@@ -182,6 +183,35 @@ do
         technical()
     end
     post("pr",mrPath)
+    queue("@VitalyTheAlpaca fix","team")
+    R.record("say","Summary","user")
+    R.record("say","Summary","user")
+    R.clear("analyze")
+    R.export("reply","ksenia","analyze","abc",true)
+    local messages=A.json.decode(files[A.out.."/messages.json"])
+    eq(#messages,2)
+    eq(messages[1].target,"discussion")
+    eq(messages[2].target,"issue")
+    eq(files[A.out.."/issue-reply.md"],nil)
+    eq(A.mentions_agent(files[A.out.."/comment.md"]),true)
+    local env,profile=A.env,A.agent
+    A.env=function()return "" end
+    A.agent=function()return {login="KseniaTheAlpaca"} end
+    local notes={}
+    G.notes=function()return notes end
+    arg={[0]=A.root.."/comment-pr.lua",A.out.."/comment.md","internal","i31_1","1"}
+    files[arg[1]]=messages[1].text
+    oldLoad(arg[0])
+    eq(posted.data.internal,true)
+    notes[1]={author={login="KseniaTheAlpaca"},body=posted.data.body}
+    posted=nil
+    oldLoad(arg[0])
+    eq(posted,nil)
+    arg[4]="2"
+    files[arg[1]]=messages[2].text
+    oldLoad(arg[0])
+    eq(posted.data.body:find("Summary",1,true)~=nil,true)
+    A.env,A.agent=env,profile
     arg,dofile,A.issue=oldArg,oldLoad,oldIssue
     A.gitlab=nil
     R.clear("analyze")

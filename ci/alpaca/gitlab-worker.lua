@@ -75,9 +75,24 @@ local function newer()
     assert(code==0 or code==2,"Cannot check newer directives")
     return code==0
 end
-local function post()
-    if output("answer.md")~="" and output("answer.md")~=output("issue-reply.md") then run("comment-pr",A.out.."/answer.md","issue") end
-    if output("comment.md")~="" then run("comment-pr",A.out.."/comment.md","auto") end
+local messages=A.read(A.out.."/messages.json")
+messages=messages and A.decode(messages,"queued messages")
+local function post(quiet)
+    local answer=output("answer.md")
+    for _,m in ipairs(messages or {}) do
+        if m.target=="issue" and A.trim(m.text)==answer then answer="" end
+    end
+    if answer~="" and answer~=output("issue-reply.md") then run("comment-pr",A.out.."/answer.md","issue") end
+    if messages then
+        for i,m in ipairs(messages) do
+            A.write(A.out.."/comment.md",m.text)
+            if quiet and A.mentions_agent(m.text) then run("strip-mentions","quiet") end
+            run("comment-pr",A.out.."/comment.md",m.target,directive.id,tostring(i))
+        end
+    elseif output("comment.md")~="" then
+        if quiet and A.mentions_agent(output("comment.md")) then run("strip-mentions","quiet") end
+        run("comment-pr",A.out.."/comment.md","auto")
+    end
 end
 local function handoff(text)
     A.write(A.out.."/comment.md",text)
@@ -169,7 +184,8 @@ local function finishDiscussion()
     if newer() then return end
     if mode=="confirm" and not directive.nikitaSeen and directive.login~="NikitaTheAlpaca"
         and (directive.hops or 0)<15 then
-        A.write(A.out.."/comment.md",text.."\n\n@NikitaTheAlpaca, проверь недостающие данные по падению из этой задачи. Сверь журналы и состояние стенда. Передай результат исполнителю, а если продолжить нельзя, запроси решение владельца через wait_for_human.")
+        post()
+        A.write(A.out.."/comment.md","Оркестратор передаёт диагностику автоматически.\n\n@NikitaTheAlpaca, проверь недостающие данные по падению из этой задачи. Сверь журналы и состояние стенда. Передай результат исполнителю, а если продолжить нельзя, запроси решение владельца через wait_for_human.")
         return run("comment-pr",A.out.."/comment.md","internal")
     end
     post()
@@ -179,11 +195,17 @@ end
 if mode=="pipelines" then
     if committed and not newer() then
         A.write(A.out.."/started.txt","gitlab")
-        if output("issue-reply.md")~="" then
+        if messages then
+            if not A.mentions_agent(output("comment.md")) then
+                A.write(A.out.."/comment.md","Черновик MR открыт. Проверь изменения CI.")
+                run("mention-reviewer")
+                table.insert(messages,{text=output("comment.md"),target="discussion"})
+            end
+        elseif output("issue-reply.md")~="" then
             run("comment-pr",A.out.."/issue-reply.md","issue")
             A.write(A.out.."/comment.md","Черновик MR открыт. Проверь изменения CI.")
         end
-        run("mention-reviewer")
+        if not messages then run("mention-reviewer") end
     end
     finishDiscussion()
     return ack()
@@ -207,7 +229,6 @@ if not mr then
     -- Explicit test-only requests also need an isolated target for generated data.
     assert(A.run({"git","push","origin","HEAD:"..A.branch()})==0)
 end
-if output("comment.md")~="" and A.mentions_agent(output("comment.md")) then run("strip-mentions","quiet") end
-post()
+post(true)
 A.write("claim.json",A.json.encode({id=directive.id,attempt=tonumber(output("attempt.txt")),head=head(),
     issue=A.issue(),mr=mr,agent=agent.id,began=output("began.txt"),source=dofile(A.lib.."/verification.lua")(A).source()}))

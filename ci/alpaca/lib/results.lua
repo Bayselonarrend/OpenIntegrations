@@ -58,11 +58,20 @@ return function(A)
             head = A.session("ALPACA_HEAD"), actions = {} }
         assert(R.permits(r.agent, r.mode, action) and fields[action], "invalid decision")
         assert(not r.actions.wait_for_human, "session already paused")
-        if action=="wait_for_human" then r.actions,r.audience={},nil end
+        if action=="wait_for_human" then r.actions={} end
+        if action=="wait_for_human" or action=="approve" then r.messages,r.audience=nil,nil end
         if action == "say" or action == "approve" then r.actions.say, r.actions.approve = nil, nil end
         if action == "say" then
             assert(not audience or audience=="user" or audience=="team", "invalid audience")
             r.audience = A.read(A.out.."/triage.txt")=="team" and "team" or audience
+            if r.mode=="edit" or r.mode=="confirm" or r.mode=="pipelines" or r.mode=="analyze" or r.mode=="review" then
+                r.messages=r.messages or {}
+                local target=(r.audience=="team" or r.mode=="review") and "discussion" or "issue"
+                for _,m in ipairs(r.messages) do
+                    if m.text==value and m.target==target then return end
+                end
+                table.insert(r.messages,{text=value,target=target})
+            end
         end
         r.actions[action] = value
         A.atomic(R.path(id) .. "/result.json", A.json.encode(r))
@@ -78,7 +87,7 @@ return function(A)
                 if A.isfile(file) then assert(os.remove(file)) end
             end
             if key == "say" then
-                for _, flag in ipairs({"say-queued.txt", "verdict.txt", "issue-reply.md"}) do
+                for _, flag in ipairs({"say-queued.txt", "verdict.txt", "issue-reply.md","messages.json"}) do
                     local file = A.out .. "/" .. flag
                     if A.isfile(file) then assert(os.remove(file)) end
                 end
@@ -111,11 +120,25 @@ return function(A)
         end
         for key, text in pairs(actions) do
             if success or key == "say" or (mode == "pick-tests" and key == "test_job") then
+                if success and key=="say" and r.messages then
+                    local parts={}
+                    for i,m in ipairs(r.messages) do
+                        assert(type(m.text)=="string" and A.trim(m.text)~="" and #m.text<=30100,"invalid queued text")
+                        assert(m.target=="issue" or m.target=="internal" or m.target=="discussion","invalid audience")
+                        if A.read(A.out.."/triage.txt")=="team" then m.target="internal"
+                        elseif mode=="review" or A.mentions_agent(m.text) then m.target="discussion" end
+                        parts[i]=m.text
+                    end
+                    assert(#parts>0,"empty queue")
+                    -- Legacy checks need to see every mention. Publish only the individual entries.
+                    text=table.concat(parts,"\n\n")
+                    A.atomic(A.out.."/messages.json",A.json.encode(r.messages))
+                end
                 A.atomic(A.out .. "/" .. fields[key], text)
                 -- Bind the audience to this exact answer. Later stages reuse
                 -- comment.md for private diagnostics, logs and handoffs.
                 if success and key=="say" and (mode=="edit" or mode=="analyze" or mode=="confirm" or mode=="pipelines")
-                    and r.audience~="team" and not A.mentions_agent(text) then
+                    and (not r.messages or #r.messages==1) and r.audience~="team" and not A.mentions_agent(text) then
                     A.atomic(A.out .. "/issue-reply.md",text)
                 end
                 if key == "say" or key == "approve" then

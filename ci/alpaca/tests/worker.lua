@@ -21,7 +21,10 @@ local function worker(id,decision,opt)
         event(name)
         if name=="ensure-pr" then out("pr.txt",args[3] and opt.pending and "pending" or "7") end
         if name=="react-eyes" then out("directive.json",base.json.encode({id="i65_10",nikitaSeen=opt.seen}));out("attempt.txt","1") end
-        if name=="comment-pr" and args[4]=="internal" then
+        if name=="comment-pr" and args[5] then
+            assert(args[5]=="i65_10")
+            event(args[4]..args[6].." "..files[args[3]])
+        elseif name=="comment-pr" and args[4]=="internal" then
             assert(files[args[3]]:find("@NikitaTheAlpaca",1,true))
             event("diagnose")
         end
@@ -78,6 +81,11 @@ local function worker(id,decision,opt)
     return table.concat(calls," "),files["verification.txt"]
 end
 local accept={["verdict.txt"]="accept",["comment.md"]="ok"}
+local pair={{target="internal",text="@VitalyTheAlpaca fix"},{target="internal",text="Summary"}}
+local multi=worker("nikita",{["failure-triage.txt"]="yes",["messages.json"]=base.json.encode(pair),
+    ["comment.md"]=pair[1].text.."\n\n"..pair[2].text})
+assert(multi:find("internal1 @VitalyTheAlpaca fix comment-pr internal2 Summary ack",1,true))
+assert(not multi:find("private label"))
 local triage={["failure-triage.txt"]="yes",["comment.md"]="missing diagnostics"}
 assert(worker("polina",triage):find("diagnose ack$"))
 assert(worker("polina",triage,{seen=true}):find("private label ack$"))

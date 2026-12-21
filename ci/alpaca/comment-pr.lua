@@ -33,4 +33,13 @@ end
 text = A.stamp_job(text)
 text = A.brief(text)
 if #text > 60000 then text = A.clip(text, 60000) .. "\r\n..." end
+if arg[3] then
+    assert(arg[3]:match("^[im]%d+_%d+$") and arg[4]:match("^%d+$"),"Invalid queued comment key")
+    local key="<!-- alpaca-say: "..arg[3].." "..target.." "..arg[4].." -->"
+    local login=A.agent(A.env("ALPACA_AGENT")).login
+    for _,note in ipairs(G.notes(target=="pr",id)) do
+        if note.author.login==login and note.body:find(key,1,true) then return end
+    end
+    text=text.."\n\n"..key
+end
 G.comment(target=="pr",id,text,target=="internal")
