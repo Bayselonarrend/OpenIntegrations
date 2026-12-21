@@ -16,6 +16,8 @@
 
 ## Тесты
 
+Для контейнеров DEB и RPM run-tests.lua задаёт OINT_TESTS_HOST. При чтении PG_IP, LDAP_URL и RCON_URL модуль тестовых данных подменяет только локальный адрес сервиса на хост Docker. Значения в SQLite не меняются. После правки модуля требуется генерация зеркал перед проверкой в OneScript и CLI.
+
 Выбрать tests, language и suite. Для 1c используется сервер, для 1cf файловая база. os и cli выполняются в Windows. Для CLI устанавливается пакет oint-cli из архива GitLab через opm. Интерактивная установка EXE с UAC проверяется отдельно. Для CLI указать в release_job номер задания с пакетами этой версии, не номер пайплайна.
 
 Для суффиксов _deb и _rpm Windows Runner создаёт временный Linux-контейнер на каждое задание. Образы собираются из Debian 13 и Red Hat UBI 9 с OneScript 2.0.1 и 1testrunner 1.9.2. Канонический Dockerfile стенда лежит в main/openintegrations-env (images/tests). Пока CI собирает образ из checkout библиотеки, тот же файл остаётся в ci/docker/tests. На новом стенде выполнить в том же Docker-контексте, который использует Runner
