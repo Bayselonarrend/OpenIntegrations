@@ -48,6 +48,45 @@ end
 local count=graph(false)
 assert(graph(true,"vitaly")==count and graph(true,"polina")==count)
 
+-- Server verification for one library: OneScript and 1C, RU and EN, one SQLite save.
+local function server_graph()
+    local yaml
+    local vars={VERIFY_ISSUE="65"}
+    local mock=setmetatable({
+        env=function(k) return vars[k] or "" end,
+        read=function(path) if path=="verification.txt" then return "1c Tar" end return O.read(path) end,
+        write=function(path,s) assert(path=="pipeline.yml");yaml=s end
+    },{__index=O})
+    local plan=assert(loadfile("ci/lua/plan.lua"))
+    setfenv(plan,setmetatable({arg={"verify"},
+        dofile=function(path) if path=="ci/lib/os.lua" then return mock end return dofile(path) end
+    },{__index=_G}))
+    plan()
+    local batches={
+        {"os_ru_","core","tests"},
+        {"os_en_","core_en","tests_en"},
+        {"server_ru_","server_ru_core","server_ru"},
+        {"server_en_","server_en_core","server_en"}
+    }
+    for _,batch in ipairs(batches) do
+        local prefix,core,tests=batch[1],batch[2],batch[3]
+        local seen={}
+        for lib,stage in yaml:gmatch("\n"..prefix.."([%w_]+):\n  stage: ([%w_]+)") do
+            assert(lib=="Core" or lib=="Tar",prefix..lib)
+            assert(stage==(lib=="Core" and core or tests),prefix..lib)
+            seen[lib]=true
+        end
+        assert(seen.Core and seen.Tar,prefix)
+    end
+    assert(yaml:find("PrepareTests:\n  stage: test_setup",1,true))
+    assert(yaml:find("OpiBaseUpdate:",1,true))
+    assert(yaml:find('TEST_SUITE: "1c"',1,true) and yaml:find('TEST_LIBRARY: "Tar"',1,true))
+    assert(select(2,yaml:gsub("\nSaveTestData:",""))==1)
+    assert(yaml:find("SaveTestData:\n  stage: save\n  extends: .test_slot\n  when: always",1,true))
+    assert(select(2,yaml:gsub("lua ci/lua/test%-data.lua save",""))==1)
+end
+server_graph()
+
 -- Exercise job commands without touching packages, Docker or real data.
 local function installs(suite,lib)
     local vars={TEST_SUITE=suite,TEST_LANGUAGE="ru",OPI_LIBRARY=lib,RELEASE_JOB="1",
