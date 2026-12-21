@@ -75,11 +75,29 @@ for _,entry in ipairs(servers) do
         if type(value)=="string" then required[url_name(value) or ""]=true end
     end
 end
+-- Agent jobs clone into a fresh directory. Only reuse a runner copy whose
+-- digest matches the published release, never unverified cross-job files.
+local function restore(name,dest)
+    local builds=A.env("CI_BUILDS_DIR")
+    if builds=="" or name~="mcp-bsl-context-0.3.2.jar" then return end
+    local shared=A.norm(builds.."/opi-mcp-cache/"..name)
+    if not A.isfile(shared) then return end
+    local part=dest..".restore"
+    A.write(part,assert(A.read(shared)))
+    local hash,code=A.capture(A.windows and {"certutil","-hashfile",part,"SHA256"} or {"sha256sum",part})
+    if code==0 and hash:lower():find("5c73a00077d051300384d51cbc8d43d36948348b59afcaa0dc1ccd1b94ef371e",1,true) then
+        assert(os.rename(part,dest))
+        print("Verified MCP runner cache: "..name)
+    else
+        os.remove(part)
+    end
+end
 for _, url in ipairs(downloads) do
     if type(url) == "string" and url ~= "" and required[url_name(url)] then
         local name = url_name(url)
         if not name or name == "" then A.die("URL has no file name: " .. url) end
         local dest = cacheDir .. "/" .. name
+        if not A.isfile(dest) then restore(name,dest) end
         if A.isfile(dest) and (A.filesize(dest) or 0) > 0 then
             print("MCP file present: " .. dest)
         else
