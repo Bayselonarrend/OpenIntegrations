@@ -1,7 +1,7 @@
 local dir = (arg[0] or ""):gsub("\\", "/"):match("^(.*)/[^/]+$") or "."
 local A = dofile(dir .. "/lib/alpaca.lua")
 
-local path = A.out .. "/comment.md"
+local path = A.out .. (arg[2]=="--answer" and "/answer.md" or "/comment.md")
 local text = A.read(path)
 if not text then A.die("comment.md is missing") end
 local reply = text == A.read(A.out .. "/issue-reply.md")
@@ -10,7 +10,7 @@ local only = {}
 for i = 1, #arg do
     if arg[i] == "quiet" then
         quiet = true
-    else
+    elseif arg[i]~="--answer" then
         only[#only + 1] = arg[i]
     end
 end

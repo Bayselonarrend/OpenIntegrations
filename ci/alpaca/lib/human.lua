@@ -14,12 +14,21 @@ return function(A)
                 and s.body:match("^<!%-%- alpaca%-attempt: i%d+_%d+ %-%->\r?\n<!%-%- alpaca%-resume: (i%d+_%d+) %-%->")==waiting.id then
                 -- GitLab changes updated_at when the worker acknowledges the
                 -- owner's note with eyes. Persist acceptance in the claim.
-                s.resumeBoundary=ready or true
+                -- A deployment release is itself the next directive. Never
+                -- replay the owner's confirmation if the eyes request failed.
+                s.resumeBoundary=waiting.deployment and true or ready or true
                 waiting,ready=nil,nil
             elseif waiting and s.unedited and s.ownerId==1 and A.ieq(s.login,"bayselonarrend")
                 and s.at>waiting.at and A.trim(s.body):lower()=="@"..waiting.login:lower().." готово" then
                 ready=s
                 s.resume=waiting.id
+                s.deployment=waiting.deployment
+            end
+            if waiting==s and s.login=="NikitaTheAlpaca" then
+                local mr,target=s.body:match("^<!%-%- alpaca%-waiting%-for%-human %-%->\r?\n<!%-%- alpaca%-env: (%d+) (%a+) %-%->")
+                if target=="polina" or target=="vitaly" then
+                    s.deployment={mr=mr,target=target}
+                end
             end
         end
         stamps.waiting,stamps.ready=waiting,ready
@@ -40,13 +49,41 @@ return function(A)
         H.label(G,issue,true)
     end
 
-    function H.pause(G,issue,agent,text)
+    function H.pause(G,issue,agent,text,metadata)
         assert(text~="" and #text<=2000 and not text:find("@",1,true))
-        local body=marker.."\n<!-- alpaca -->\n\n@bayselonarrend, требуется твоё участие.\n\n"..text
+        local body=marker.."\n"..(metadata or "").."<!-- alpaca -->\n\n@bayselonarrend, требуется твоё участие.\n\n"..text
             .."\n\nПосле выполнения оставь в этой задаче новый комментарий `@"..agent.login.." готово`."
         local note=G.comment(false,issue,body,true)
         assert(note.internal==true and note.body:sub(1,#marker)==marker,"Missing internal pause note")
         H.label(G,issue,true)
+    end
+
+    function H.deploy(G,issue,agent,mr,target,reason)
+        assert(agent.id=="nikita" and mr:match("^%d+$"))
+        local instruction="Проверь [Env !"..mr.."](/main/openintegrations-env/-/merge_requests/"..mr.."). Подтверди готовность только после слияния и применения изменений на стенде."
+        local metadata
+        if target then
+            assert(target=="vitaly" or target=="polina")
+            metadata="<!-- alpaca-env: "..mr.." "..target.." -->\n"
+            instruction=instruction.." Затем оркестратор вызовет "..A.agent(target).login.." для повторной проверки."
+        end
+        H.pause(G,issue,agent,(reason or "")..instruction,metadata)
+    end
+
+    function H.release(G,env,issue,agent,stamp,claim)
+        local pending=stamp.deployment
+        local mr=env.api("/merge_requests/"..pending.mr)
+        if mr.state~="merged" or mr.target_branch~="main" or mr.source_branch~="alpaca/"..issue
+            or mr.source_project_id~=mr.target_project_id or type(mr.merged_at)~="string"
+            or A.timekey(mr.merged_at)>=A.timekey(stamp.at) then
+            return H.deploy(G,issue,agent,pending.mr,pending.target,"Слияние ветки задачи в main не подтверждено. ")
+        end
+        local peer=A.agent(pending.target)
+        local body=claim.."\n<!-- alpaca -->\n\n@"..peer.login..", владелец подтвердил применение Env !"..pending.mr..
+            " на стенде. Выполни отложенную проверку по моему отчёту перед паузой в этой задаче. Сверь результат с исходным падением."
+        local note=G.comment(false,issue,body,true)
+        assert(note.internal and A.mentioned(peer,note.body),"Missing deployment handoff")
+        H.label(G,issue,false)
     end
     return H
 end

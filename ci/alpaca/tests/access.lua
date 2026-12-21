@@ -200,5 +200,59 @@ do
     check(not T.stamps(144,7).waiting)
     notes[7]=note(8,owner,"@VitalyTheAlpaca продолжай")
     check(A.latest_directive(T.stamps(144,7),vitaly).id=="i144_8")
+
+    -- Deployment confirmations resume the assigned tester only after merge.
+    local nikita=A.agent("nikita")
+    local bot={id=4,username=nikita.login}
+    local paused
+    notes,mr={},{}
+    G.api=function(_,method,data)
+        if method=="POST" then assert(data.name=="eyes");return end
+        assert(method=="PUT")
+        paused=data.add_labels=="waiting-for-human"
+    end
+    G.comment=function(pull,iid,body,internal)
+        assert(not pull and internal and tostring(iid)=="144")
+        notes[#notes+1]=note(#notes+1,bot,body)
+        return notes[#notes]
+    end
+    H.deploy(G,144,nikita,"17","vitaly")
+    check(paused and not A.mentioned(vitaly,notes[1].body))
+    notes[2]=note(2,owner,"@VitalyTheAlpaca готово")
+    check(not A.latest_directive(T.stamps(144,0),vitaly))
+    notes[3]=note(3,owner,"@NikitaTheAlpaca готово")
+    local state="opened"
+    local env={api=function(path)
+        assert(path=="/merge_requests/17")
+        return {state=state,source_branch="alpaca/144",target_branch="main",merged_at="2026-12-21T12:00:06Z"}
+    end}
+    A.env=function(k)return ({GITLAB_CI="true",ALPACA_AGENT="nikita",ALPACA_ISSUE="144"})[k] or "" end
+    A.read=function()return nil end
+    local function release()
+        local script=assert(loadfile("ci/alpaca/react-eyes.lua"))
+        setfenv(script,setmetatable({arg={[0]="ci/alpaca/react-eyes.lua"},
+            os={exit=function(code)error(code,0)end},dofile=function(path)
+                if path:match("/alpaca.lua$") then return A end
+                if path:match("/gitlab.lua$") then return function(_,stand)return stand and env or G end end
+                return dofile(path)
+            end},{__index=_G}))
+        local ok,code=pcall(script)
+        assert(not ok and code==2,tostring(code))
+    end
+    release()
+    check(paused and #notes==4 and not T.stamps(144,0).ready)
+    state="merged"
+    check(not A.latest_directive(T.stamps(144,0),vitaly))
+    notes[5]=note(5,owner,"@NikitaTheAlpaca готово")
+    release() -- merged by the time the watcher ran, but after this confirmation
+    check(paused and #notes==6 and not T.stamps(144,0).ready)
+    notes[7]=note(7,owner,"@NikitaTheAlpaca готово")
+    release()
+    local after=T.stamps(144,0)
+    local request=A.latest_directive(after,vitaly)
+    check(not paused and not after.waiting and request.id=="i144_8" and A.wakes(vitaly,request,nil,request))
+    check(not A.latest_directive(after,nikita) and not A.wakes(agent,request,nil,A.latest_directive(after,agent)))
+    release()
+    check(#notes==8)
 end
 print("Alpaca access checks passed: " .. n)

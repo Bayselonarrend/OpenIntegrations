@@ -28,6 +28,13 @@ for _, stamp in ipairs(stamps) do
                 os.exit(2)
             end
             if stamp.resume then marker=marker.."\n<!-- alpaca-resume: "..stamp.resume.." -->" end
+            if stamp.deployment then
+                assert(agent.id=="nikita" and stamp.resume and stamp.ownerId==1)
+                local env=dofile(A.lib.."/gitlab.lua")(A,true)
+                dofile(A.lib.."/human.lua")(A).release(G,env,issue,agent,stamp,marker)
+                T.eyes(stamp.id)
+                os.exit(2)
+            end
             local hops=not A.ieq(stamp.login,"bayselonarrend") and A.hops(stamps)>=16
             local message,stop=attempts.message(agent,marker,previous,hops,escalated)
             if stop then

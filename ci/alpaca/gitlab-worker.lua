@@ -82,7 +82,10 @@ local function post(quiet)
     for _,m in ipairs(messages or {}) do
         if m.target=="issue" and A.trim(m.text)==answer then answer="" end
     end
-    if answer~="" and answer~=output("issue-reply.md") then run("comment-pr",A.out.."/answer.md","issue") end
+    if answer~="" and answer~=output("issue-reply.md") then
+        if quiet and A.mentions_agent(answer) then run("strip-mentions","quiet","--answer") end
+        run("comment-pr",A.out.."/answer.md","issue")
+    end
     if messages then
         for i,m in ipairs(messages) do
             A.write(A.out.."/comment.md",m.text)
@@ -181,14 +184,11 @@ end
 if committed or openLibrary then ensure() end
 local function finishDiscussion()
     post()
-    if not envMR and output("failure-triage.txt")~="yes" then return end
+    if output("failure-triage.txt")~="yes" then return end
     -- Check trusted notes in GitLab, including the MR, after publishing the queue.
     if newer("--handoff") then return end
     local function pause(reason)
         dofile(A.lib.."/human.lua")(A).pause(dofile(A.lib.."/gitlab.lua")(A),A.issue(),agent,reason)
-    end
-    if envMR then
-        return pause("Проверь [Env !"..envMR.."](/main/openintegrations-env/-/merge_requests/"..envMR.."). После одобрения, слияния и применения изменений на стенде подтверди готовность для повторной проверки.")
     end
     if mode=="confirm" and not directive.nikitaSeen and directive.login~="NikitaTheAlpaca"
         and (directive.hops or 0)<15 then
@@ -200,8 +200,20 @@ local function finishDiscussion()
 end
 if mode=="pipelines" then
     if envMR then
+        -- Capture the intended tester before suppressing all live mentions.
+        local target
+        for _,m in ipairs(messages or {{text=output("comment.md")}}) do
+            for _,id in ipairs({"vitaly","polina"}) do
+                if A.mentioned(A.agent(id),m.text) then target=id;break end
+            end
+            if target then break end
+        end
+        if not target and output("failure-triage.txt")=="yes" then target="polina" end
         A.write(A.out.."/env-link.md","Изменения стенда отправлены в [Env !"..envMR.."](/main/openintegrations-env/-/merge_requests/"..envMR..").")
         run("comment-pr",A.out.."/env-link.md","internal",directive.id,"0")
+        post(true)
+        dofile(A.lib.."/human.lua")(A).deploy(dofile(A.lib.."/gitlab.lua")(A),A.issue(),agent,envMR,target)
+        return ack()
     end
     if committed and not newer() then
         A.write(A.out.."/started.txt","gitlab")

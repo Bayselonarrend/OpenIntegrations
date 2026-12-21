@@ -12,6 +12,7 @@ local function worker(id,decision,opt)
     local function event(key) calls[#calls+1]=key end
     local translations=0
     local delivered=false
+    local a
     local function command(args)
         if args[1]=="oscript" then
             translations=translations+1
@@ -20,6 +21,13 @@ local function worker(id,decision,opt)
         end
         local name=assert(args[2]:match("([^/]+)%.lua$"))
         event(name)
+        if name=="strip-mentions" then
+            local strip=assert(loadfile(args[2]))
+            setfenv(strip,setmetatable({arg={[0]=args[2],args[3],args[4]},dofile=function()return a end,
+                os={exit=function(code)assert(code==0)end}},{__index=_G}))
+            strip()
+        end
+        if name=="comment-pr" and opt.deferred then assert(not base.mentions_agent(files[args[3]])) end
         if name=="comment-pr" and not opt.lost and base.mentions_agent(files[args[3]]) then delivered=true end
         if name=="ensure-pr" then out("pr.txt",args[3] and opt.pending and "pending" or "7") end
         if name=="react-eyes" then out("directive.json",base.json.encode({id="i65_10",nikitaSeen=opt.seen}));out("attempt.txt","1") end
@@ -36,7 +44,7 @@ local function worker(id,decision,opt)
         if name=="rebuild-changed" and args[3] and not opt.addin then return 3 end
         return 0
     end
-    local a={agent=base.agent,agents=base.agents,reacts=base.reacts,mentioned=base.mentioned,
+    a={agent=base.agent,agents=base.agents,reacts=base.reacts,mentioned=base.mentioned,
         is_notes=base.is_notes,is_feelings=base.is_feelings,
         mentions_agent=base.mentions_agent,issue=function()return "65" end,trim=base.trim,decode=base.decode,
         json=base.json,out=base.out,lib=base.lib,mkdirs=function()end,run=command,
@@ -53,6 +61,7 @@ local function worker(id,decision,opt)
                 path=function(mr,iid) assert(not mr and iid=="65");return "/issues/65" end,
                 comment=function(mr,iid,body,internal)
                     assert(not mr and iid=="65" and internal and body:find("alpaca-waiting-for-human",1,true))
+                    if opt.deferred then assert(body:find("alpaca-env: 17 "..opt.deferred,1,true)) end
                     event("private")
                     return {internal=true,body=body}
                 end,
@@ -117,6 +126,11 @@ assert(not worker("nikita",{["open-pr.txt"]="yes"},{paths=notes}):find("commit%-
 local envOnly=worker("nikita",{["env-mr.txt"]="17",["open-pr.txt"]="yes"})
 assert(envOnly:find("openintegrations-env/-/merge_requests/17",1,true) and not envOnly:find("commit%-push ensure%-pr"))
 assert(envOnly:find("private label ack$"))
+local deferred=worker("nikita",{["env-mr.txt"]="17",["messages.json"]=base.json.encode(pair),
+    ["answer.md"]="@VitalyTheAlpaca after deployment"},{deferred="vitaly"})
+assert(deferred:find("internal1 VitalyTheAlpaca fix",1,true) and deferred:find("private label ack$"))
+assert(worker("nikita",{["env-mr.txt"]="17",["failure-triage.txt"]="yes"},
+    {deferred="polina"}):find("private label ack$"))
 local C=real(base.lib.."/changes.lua")(base)
 assert(not C.substantive(notes) and C.substantive(notes.."ci/alpaca/lib/gitlab-reports.lua\0"))
 local events,request=worker("polina",{["test-job.txt"]="OPITest/OpiSplitTests/Tar/OpiOsWinRu"})
