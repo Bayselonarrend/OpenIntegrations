@@ -77,6 +77,21 @@ local function trigger_from(agent, issueNumber, pullNumber)
             return true
         end
     end
+    if agent.id=="ruslan" and stamps.waiting then
+        local iid
+        for _,stamp in ipairs(stamps) do
+            iid=tostring(stamp.body or ""):match("openintegrations%-env/%-/merge_requests/(%d+)") or iid
+        end
+        if iid then
+            local ok,mr=pcall(function()
+                return dofile(A.lib.."/gitlab.lua")(A,"watch").api("/merge_requests/"..iid)
+            end)
+            if ok and mr and mr.draft then
+                write_trigger(agent,issueNumber,"review")
+                return true
+            end
+        end
+    end
     if not wake_any(agent, stamps, nil) then return false end
     local directive = admin.directive(stamps, agent)
     if admin.command(directive.body) then

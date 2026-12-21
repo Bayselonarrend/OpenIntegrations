@@ -140,8 +140,15 @@ if not minimal then
     issueObj=G.view(false,issue,true)
     if prText:match("^%d+$") then prObj=G.view(true,prText,true) end
 end
-
 local directive = A.decode(A.read(A.out .. "/directive.json") or "{}", "directive")
+local stand=dofile(A.lib.."/stand.lua")(A)
+local envMR=A.trim(A.read(A.out.."/env-mr.txt") or "")
+local envObj
+if envMR:match("^%d+$") and (agent.id=="ruslan" or agent.id=="ksenia" or agent.id=="nikita")
+    and A.env("GITLAB_CI")=="true" then
+    envObj=stand.client().view(true,envMR,true)
+    stand.choose(directive, prText:match("^%d+$") and prText or nil)
+end
 local refs = {}
 local triage=issueObj and issueObj.confidential and issueObj.body:find("<!-- opi-triage ",1,true)
 local recovery=mode=="pipelines" and directive.nativeIssue and directive.internal
@@ -186,7 +193,7 @@ if triage and (mode=="confirm" or mode=="pipelines") then
     sb[#sb+1]="В задаче opi-triage оставь исполнителя следующего шага. Передай подтверждённое исправление одному коллеге через handoff. Если Полине не хватает данных, запроси у Никиты конкретную диагностику без предположений о виновнике. Если Никита уже проверил это или нужны действия владельца, вызови wait_for_human с конкретным вопросом. При подтверждённом устранении сбоя сообщи владельцу, как проверен результат и можно ли закрыть задачу."
 end
 if mode=="pipelines" then
-    sb[#sb+1]="Если подготовил изменение стенда для упавшего теста, укажи в handoff исполнителя повторной проверки (next_agent=vitaly или polina) и конкретный тест. Задание сохранит поручение до подтверждения развёртывания Env. Не вызывай wait_for_human вместо публикации изменённых файлов."
+    sb[#sb+1]="Если подготовил изменение стенда для упавшего теста, укажи в handoff исполнителя повторной проверки (next_agent=vitaly или polina) и конкретный тест. Задание отправит черновик Env MR на ревью Руслану и сохранит исполнителя до слияния. Владельца зови только после ready to merge. Не вызывай wait_for_human вместо публикации изменённых файлов."
 end
 if recovery then
     sb[#sb+1]="Оркестратор передал сбой запуска агента или дочерней проверки. Сначала проверь указанные задания через gitlab_report и актуальное состояние инфраструктуры. Не выполняй исходную работу коллеги. Только после подтверждения восстановления вызови автора поручения один раз через handoff, укажи исходную задачу. Если требуется участие владельца, вызови wait_for_human. Не запрашивай /admin от имени агента."
@@ -246,6 +253,13 @@ if not minimal then
         append_thread(sb, "MR comments", prObj.comments, "createdAt", budget)
         append_thread(sb, "MR reviews", prObj.reviews, "submittedAt", 2200)
     end
+    if envObj then
+        sb[#sb + 1] = "## Env MR !" .. envMR .. (envObj.isDraft and " (черновик)" or " (ready to merge)")
+        sb[#sb + 1] = "SHA " .. tostring(envObj.headRefOid or "")
+        sb[#sb + 1] = ""
+        append_thread(sb, "Env MR comments", envObj.comments, "createdAt", budget)
+        append_thread(sb, "Env MR reviews", envObj.reviews, "submittedAt", 2200)
+    end
     table.sort(owners, function(a,b) return a.at > b.at end)
     if owners[1] and not usedBodies[owners[1].body] then
         usedBodies[owners[1].body] = true
@@ -273,6 +287,12 @@ if mode ~= "translate-dict" then
     A.atomic(A.out .. "/context.json", A.json.encode(state))
     sb[#sb + 1] = "## Branch changes from " .. (base or "unknown") .. " to " .. head
     sb[#sb + 1] = rows and C.summary(rows) or "Diff unavailable, inspect git history."
+    if envObj then
+        local dest=A.abspath("../openintegrations-env")
+        local envDiff=A.capture({"git","-C",dest,"diff","--stat","origin/main...HEAD"})
+        sb[#sb + 1] = "## Env changes from origin/main to HEAD"
+        sb[#sb + 1] = envDiff ~= "" and envDiff or "Diff unavailable, inspect ../openintegrations-env."
+    end
     if #methods > 0 then sb[#sb + 1] = "BSL (partial): " .. A.clip(table.concat(methods, ", "), 1200) end
 end
 local diff_bytes = sb_bytes()

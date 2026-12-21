@@ -4,7 +4,10 @@ return function(A,envProject)
     if watch then
         assert(A.env("CI_ENVIRONMENT_NAME")=="alpaca-watch")
     elseif envProject then
-        assert(A.env("ALPACA_AGENT")=="nikita" and A.env("CI_ENVIRONMENT_NAME")=="alpaca-nikita")
+        local agent=A.env("ALPACA_AGENT")
+        local check=A.env("OPI_MODE")=="agent-check"
+        assert(agent=="nikita" or agent=="ruslan" or agent=="ksenia" or check)
+        assert(A.env("CI_ENVIRONMENT_NAME")==(check and "alpaca-watch" or "alpaca-"..agent))
     elseif A.gitlab then return A.gitlab end
     local G = {}
     if not envProject then A.gitlab = G end
@@ -20,8 +23,10 @@ return function(A,envProject)
     end
 
     function G.api(path, method, payload, allow404, asText)
+        local check=A.env("OPI_MODE")=="agent-check"
         if watch then assert(not method and not payload and path:match("^/merge_requests/%d+$")) end
-        local key=watch and "CI_JOB_TOKEN" or "ALPACA_GITLAB_TOKEN"
+        if envProject and check then assert(not method and not payload) end
+        local key=(watch or (envProject and check)) and "CI_JOB_TOKEN" or "ALPACA_GITLAB_TOKEN"
         local token = os.getenv(key) or ""
         assert(token~="" and not token:find("[\r\n]"),"Missing "..key)
         assert(path:match("^/[%w_/%-%.%?&=]+$"),"Invalid GitLab path")
@@ -34,7 +39,7 @@ return function(A,envProject)
         args[#args+1]=root..path
         local cmd=A.argv(args)
         local pipe=assert(io.popen(A.windows and ('"'..cmd..'"') or cmd,"w"))
-        pipe:write((watch and "JOB-TOKEN: " or "PRIVATE-TOKEN: ")..token.."\n")
+        pipe:write(((watch or (envProject and check)) and "JOB-TOKEN: " or "PRIVATE-TOKEN: ")..token.."\n")
         pipe:close()
         local raw,headers=A.read(out) or "",A.read(header) or ""
         os.remove(out);os.remove(header);os.remove(request)

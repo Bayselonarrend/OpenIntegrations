@@ -35,8 +35,7 @@ local function worker(id,decision,opt)
         if name=="comment-pr" and args[5] then
             assert(args[5]=="i65_10")
             event(args[4]..args[6].." "..files[args[3]])
-        elseif name=="comment-pr" and args[4]=="internal" then
-            assert(files[args[3]]:find("@NikitaTheAlpaca",1,true))
+        elseif name=="comment-pr" and args[4]=="internal" and files[args[3]]:find("@NikitaTheAlpaca",1,true) then
             event("diagnose")
         end
         if name=="newer-mention" then return (opt.newer or args[3]=="--handoff" and delivered) and 0 or 2 end
@@ -163,12 +162,14 @@ local notes=".agents/notes/nikita/test.md\0ci/alpaca/agents/nikita/feelings.txt\
 assert(not worker("nikita",{["open-pr.txt"]="yes"},{paths=notes}):find("commit%-push ensure%-pr"))
 local envOnly=worker("nikita",{["env-mr.txt"]="17",["open-pr.txt"]="yes"})
 assert(envOnly:find("openintegrations-env/-/merge_requests/17",1,true) and not envOnly:find("commit%-push ensure%-pr"))
-assert(envOnly:find("private label ack$"))
+assert(envOnly:find("mention%-reviewer") and envOnly:find("comment%-pr ack$") and not envOnly:find("private label"))
 local deferred=worker("nikita",{["env-mr.txt"]="17",["messages.json"]=base.json.encode(pair),
     ["answer.md"]="@VitalyTheAlpaca after deployment"},{deferred="vitaly"})
-assert(deferred:find("internal1 VitalyTheAlpaca fix",1,true) and deferred:find("private label ack$"))
+assert(deferred:find("internal1 VitalyTheAlpaca fix",1,true) and deferred:find("mention%-reviewer"))
+assert(not deferred:find("private label"))
 assert(worker("nikita",{["env-mr.txt"]="17",["failure-triage.txt"]="yes"},
-    {deferred="polina"}):find("private label ack$"))
+    {deferred="polina"}):find("mention%-reviewer") and not worker("nikita",{["env-mr.txt"]="17",["failure-triage.txt"]="yes"},
+    {deferred="polina"}):find("private label"))
 local C=real(base.lib.."/changes.lua")(base)
 assert(not C.substantive(notes) and C.substantive(notes.."ci/alpaca/lib/gitlab-reports.lua\0"))
 local events,request=worker("polina",{["test-job.txt"]="OPITest/OpiSplitTests/Tar/OpiOsWinRu"})

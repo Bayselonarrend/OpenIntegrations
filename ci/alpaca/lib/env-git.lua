@@ -2,7 +2,9 @@
 -- to the clone's remote URL, an argument, or a credential store.
 return function(A)
     local check=A.env("OPI_MODE")=="agent-check"
-    assert(A.env("ALPACA_AGENT")=="nikita" and A.env("CI_ENVIRONMENT_NAME")==(check and "alpaca-watch" or "alpaca-nikita"))
+    local agent=A.env("ALPACA_AGENT")
+    assert(agent=="nikita" or agent=="ruslan" or agent=="ksenia" or check)
+    assert(A.env("CI_ENVIRONMENT_NAME")==(check and "alpaca-watch" or "alpaca-"..agent))
     assert(A.env(check and "CI_JOB_TOKEN" or "ALPACA_GITLAB_TOKEN")~="","Missing GitLab token")
     local url="http://127.0.0.1:8929/main/openintegrations-env.git"
     local function command(cwd,...)

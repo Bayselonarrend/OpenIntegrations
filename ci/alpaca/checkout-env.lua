@@ -1,7 +1,8 @@
--- Nikita edits the stand in a sibling clone. Other agents do not receive this tree.
+-- Nikita edits the stand in a sibling clone. Ruslan and Ksenia review that tree.
 local dir = (arg[0] or ""):gsub("\\", "/"):match("^(.*)/[^/]+$") or "."
 local A = dofile(dir .. "/lib/alpaca.lua")
-if A.env("ALPACA_AGENT") ~= "nikita" then return end
+local agent=A.env("ALPACA_AGENT")
+if agent ~= "nikita" and agent ~= "ruslan" and agent ~= "ksenia" then return end
 
 local dest = A.abspath("../openintegrations-env")
 local url,command=dofile(A.lib.."/env-git.lua")(A)

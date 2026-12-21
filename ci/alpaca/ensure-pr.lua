@@ -30,4 +30,9 @@ if not pr and not lookup then
     pr=tostring(G.create(branch,title,body,agent.reviewers or {agent.reviewer}))
 end
 A.write(A.out.."/pr.txt",pr or "pending")
-print("MR "..(pr or "pending"))
+local envMR
+local agent=A.env("ALPACA_AGENT")
+if agent=="nikita" or agent=="ruslan" or agent=="ksenia" then
+    envMR=dofile(A.lib.."/stand.lua")(A).lookup()
+end
+print("MR "..(pr or "pending")..(envMR and (" Env !"..envMR) or ""))

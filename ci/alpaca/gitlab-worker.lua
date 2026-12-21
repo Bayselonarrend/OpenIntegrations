@@ -43,12 +43,35 @@ run("checkout")
 run("checkout-env")
 run("ensure-pr","--lookup")
 local mr=A.trim(A.read(A.out.."/pr.txt") or ""):match("^%d+$")
+local envMR=A.trim(A.read(A.out.."/env-mr.txt") or ""):match("^%d+$")
+local stand=dofile(A.lib.."/stand.lua")(A)
 if not check then
     local claim=call("react-eyes")
-    if claim==2 then return idle() end
-    assert(claim==0,"Cannot claim mention")
-    directive=A.decode(A.read(A.out.."/directive.json"),"directive")
-    if mode=="review" and not mr then
+    if claim==2 then
+        local recovered=false
+        if (mode=="review" or mode=="analyze") and envMR then
+            local stamps=dofile(A.lib.."/targets.lua")(A).stamps(tonumber(A.issue()),tonumber(mr) or 0)
+            local view=stand.client().view(true,envMR)
+            if stamps.waiting and view.state=="OPEN" and view.isDraft then
+                directive={id=stamps.waiting.id,login="NikitaTheAlpaca",
+                    body="Проверь [Env !" .. envMR .. "](/main/openintegrations-env/-/merge_requests/" .. envMR .. ").",
+                    hops=0,recovery=true}
+                A.atomic(A.out.."/directive.json",A.json.encode(directive))
+                A.write(A.out.."/attempt.txt","1")
+                recovered=true
+                dofile(A.lib.."/gitlab.lua")(A).comment(false,A.issue(),
+                    "<!-- alpaca-stand-review -->\n<!-- alpaca -->\n\nЧерновик Env MR ещё не прошёл ревью. Продолжаю проверку агентами.",true)
+                dofile(A.lib.."/human.lua")(A).label(dofile(A.lib.."/gitlab.lua")(A),A.issue(),false)
+            end
+        end
+        if not recovered then return idle() end
+    else
+        assert(claim==0,"Cannot claim mention")
+        directive=A.decode(A.read(A.out.."/directive.json"),"directive")
+    end
+    stand.choose(directive,mr)
+    envMR=stand.id()
+    if mode=="review" and not mr and not envMR then
         dofile(A.lib.."/human.lua")(A).pause(dofile(A.lib.."/gitlab.lua")(A),A.issue(),agent,
             "Для ревью нужен открытый MR. Проверь, что он создан для ветки задачи.")
         idle()
@@ -106,6 +129,7 @@ local function handoff(text)
     run("comment-pr",A.out.."/comment.md","discussion")
 end
 local function head()
+    if stand.reviewing() then return stand.head() end
     local sha,code=A.capture({"git","rev-parse","HEAD"})
     assert(code==0 and #A.trim(sha)==40)
     return A.trim(sha)
@@ -180,12 +204,14 @@ if mode=="review" or mode=="analyze" then
         run("restore-tree")
     end
     if output("open-pr.txt")=="yes" and not mr then ensure() end
-    if (approve or accept) and mr then
-        if diagnostic and not CI.diagnosticChecked(mr,head(),mode) then
+    local reviewing=stand.reviewing()
+    local reviewMR=reviewing and envMR or mr
+    if (approve or accept) and reviewMR then
+        if diagnostic and not reviewing and not CI.diagnosticChecked(mr,head(),mode) then
             internal("@PolinaTheAlpaca, проверь диагностику текущей версии на исходных журналах и передай Руслану.")
             return ack()
         end
-        if not CI.checked(mr,head()) then
+        if not reviewing and not CI.checked(mr,head()) then
             handoff("@PolinaTheAlpaca нужна успешная проверка текущей версии перед одобрением.")
             return ack()
         end
@@ -195,13 +221,23 @@ if mode=="review" or mode=="analyze" then
             local ready=call("mark-ready")
             assert(ready==0 or ready==2,"Cannot mark ready")
             if ready==0 then
-                local G=dofile(A.lib.."/gitlab.lua")(A)
-                local view=G.view(true,mr)
+                local G=reviewing and stand.client() or dofile(A.lib.."/gitlab.lua")(A)
+                local view=G.view(true,reviewMR)
                 assert(view.state=="OPEN" and not view.isDraft and view.headRefOid==head(),"MR changed after review")
-                dofile(A.lib.."/human.lua")(A).ready(G,A.issue(),directive.id,
-                    "[MR !"..mr.."]("..view.url..") прошёл проверку агентов. Решение о слиянии за тобой.")
+                local label=reviewing and ("[Env !"..reviewMR.."]("..view.url..")") or ("[MR !"..reviewMR.."]("..view.url..")")
+                dofile(A.lib.."/human.lua")(A).ready(dofile(A.lib.."/gitlab.lua")(A),A.issue(),directive.id,
+                    label.." прошёл проверку агентов. Решение о слиянии за тобой.")
+                if reviewing then
+                    local target
+                    for _,note in ipairs(dofile(A.lib.."/gitlab.lua")(A).notes(false,A.issue())) do
+                        local next=note.body:match("<!%-%- alpaca%-env%-next: "..reviewMR.." (%a+) %-%->")
+                        if next=="vitaly" or next=="polina" then target=next end
+                    end
+                    dofile(A.lib.."/human.lua")(A).deploy(dofile(A.lib.."/gitlab.lua")(A),A.issue(),
+                        A.agent("nikita"),reviewMR,target)
+                end
             elseif not newer("--handoff") then
-                pauseOwner("Не удалось подтвердить готовность MR !"..mr..". Проверь актуальность ревью и последние замечания.")
+                pauseOwner("Не удалось подтвердить готовность MR !"..reviewMR..". Проверь актуальность ревью и последние замечания.")
             end
         elseif not newer("--handoff") then
             handoff("@KseniaTheAlpaca, проверь выполнение исходной задачи и готовность MR к проверке владельцем.")
@@ -267,10 +303,13 @@ if mode=="pipelines" then
             if target then break end
         end
         if not target and output("failure-triage.txt")=="yes" then target="polina" end
-        A.write(A.out.."/env-link.md","Изменения стенда отправлены в [Env !"..envMR.."](/main/openintegrations-env/-/merge_requests/"..envMR..").")
+        A.write(A.out.."/env-link.md","Изменения стенда отправлены в [Env !"..envMR.."](/main/openintegrations-env/-/merge_requests/"..envMR..")."
+            ..(target and ("\n<!-- alpaca-env-next: "..envMR.." "..target.." -->") or ""))
         run("comment-pr",A.out.."/env-link.md","internal",directive.id,"0")
         post(true)
-        dofile(A.lib.."/human.lua")(A).deploy(dofile(A.lib.."/gitlab.lua")(A),A.issue(),agent,envMR,target)
+        A.write(A.out.."/comment.md","Черновик [Env !"..envMR.."](/main/openintegrations-env/-/merge_requests/"..envMR..") открыт. Проверь изменения стенда.")
+        run("mention-reviewer")
+        run("comment-pr",A.out.."/comment.md","internal")
         return ack()
     end
     if committed and not newer() then

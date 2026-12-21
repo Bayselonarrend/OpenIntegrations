@@ -1,6 +1,8 @@
 local dir = (arg[0] or ""):gsub("\\", "/"):match("^(.*)/[^/]+$") or "."
 local A = dofile(dir .. "/lib/alpaca.lua")
-local G = dofile(A.lib .. "/gitlab.lua")(A)
+local stand=dofile(A.lib.."/stand.lua")(A)
+local reviewing=stand.reviewing()
+local G=reviewing and stand.client() or dofile(A.lib.."/gitlab.lua")(A)
 
 local verdict = A.read(A.out .. "/verdict.txt")
 if not verdict then A.die("verdict.txt is missing") end
@@ -14,7 +16,7 @@ end
 local verdictWord = A.trim(line or ""):lower()
 if verdictWord ~= "approve" and verdictWord ~= "accept" then os.exit(2) end
 
-local pr = A.trim(A.read(A.out .. "/pr.txt") or "")
+local pr = reviewing and (stand.id() or "") or A.trim(A.read(A.out .. "/pr.txt") or "")
 if not pr:match("^%d+$") then A.die("Bad PR number: " .. pr) end
 local text = A.read(A.out .. "/comment.md")
 if not text then A.die("comment.md is missing") end
@@ -28,8 +30,13 @@ end
 text = A.stamp_job(text)
 text = A.brief(text)
 if #text > 60000 then text = A.clip(text, 60000) end
-local head, code = A.capture({ "git", "rev-parse", "HEAD" })
-head = A.trim(head)
+local head, code
+if reviewing then
+    head, code = stand.head(), 0
+else
+    head, code = A.capture({ "git", "rev-parse", "HEAD" })
+    head = A.trim(head)
+end
 if code ~= 0 or #head ~= 40 then A.die("Missing review revision") end
 local current=G.view(true,pr)
 if current.headRefOid~=head or current.headRefName~=A.branch() then A.die("MR changed after review") end

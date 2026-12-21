@@ -13,8 +13,11 @@ local results = {
 }
 local text = results[target] or A.read(bodyFile)
 if not text then A.die("Comment file not found: " .. bodyFile) end
-local pr = A.trim(A.read(A.out.."/pr.txt") or "")
+local stand=dofile(A.lib.."/stand.lua")(A)
+local reviewing=stand.reviewing()
+local pr = reviewing and (stand.id() or "") or A.trim(A.read(A.out.."/pr.txt") or "")
 local hasMR = pr:match("^%d+$") ~= nil
+if reviewing then G=stand.client() end
 if results[target] then
     target="issue"
 elseif target=="auto" then

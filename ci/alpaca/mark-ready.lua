@@ -1,13 +1,15 @@
 local dir = (arg[0] or ""):gsub("\\", "/"):match("^(.*)/[^/]+$") or "."
 local A = dofile(dir .. "/lib/alpaca.lua")
-local G = dofile(A.lib .. "/gitlab.lua")(A)
+local stand = dofile(A.lib .. "/stand.lua")(A)
+local reviewing = stand.reviewing()
+local G = reviewing and stand.client() or dofile(A.lib .. "/gitlab.lua")(A)
 local T = dofile(A.lib .. "/targets.lua")(A)
 
 local agent = A.agent(A.env("ALPACA_AGENT"))
 local reviewer = tostring(agent.reviewer or "")
 if reviewer == "" then os.exit(2) end
 if not A.ieq(A.env("ALPACA_REASON"), "comments") then os.exit(2) end
-local pr = A.trim(A.read(A.out .. "/pr.txt") or "")
+local pr = reviewing and (stand.id() or "") or A.trim(A.read(A.out .. "/pr.txt") or "")
 if not pr:match("^%d+$") then os.exit(2) end
 
 local view=G.view(true,pr,true)
@@ -26,7 +28,14 @@ end
 if not latest or not A.ieq(latest.state, "APPROVED") then os.exit(2) end
 
 local approvedAt = A.timekey(latest.submittedAt)
-local stamps = T.stamps(tonumber(A.issue()), tonumber(pr))
+local stamps = reviewing and T.stamps(tonumber(A.issue()), 0) or T.stamps(tonumber(A.issue()), tonumber(pr))
+if reviewing then
+    for _, note in ipairs(G.notes(true, pr)) do
+        if G.trusted(note.user, note.body) then
+            stamps[#stamps + 1] = {login=note.user.username, at=note.created_at, kind="job", body=note.body}
+        end
+    end
+end
 for _, stamp in ipairs(stamps) do
     if stamp.kind ~= "start"
         and not A.ieq(stamp.login, agent.login)

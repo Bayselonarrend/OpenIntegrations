@@ -26,8 +26,10 @@ return function(A)
                 local id=s.body:match("Изменения стенда отправлены в %[Env !%d+%]%(/main/openintegrations%-env/%-/merge_requests/(%d+)%)")
                 if id then published=id end
             end
-            if internal and s.body:match("^<!%-%- alpaca%-ready: [%w_%-]+ %-%->") then
+            if internal and (s.body:match("^<!%-%- alpaca%-ready: [%w_%-]+ %-%->")
+                or s.body:find("<!-- alpaca-stand-review -->",1,true)) then
                 s.resumeBoundary=true
+                waiting,ready=nil,nil
             elseif internal and (s.body:sub(1,#marker)==marker or s.body:match("^<!%-%- alpaca%-stop: [im]%d+_%d+ owner %-%->\r?\n<!%-%- alpaca%-waiting%-for%-human %-%->")) then
                 waiting,ready=s,nil
             elseif waiting and internal and s.login==waiting.login
@@ -93,7 +95,7 @@ return function(A)
             if manual then
                 metadata=metadata.."<!-- alpaca-manual -->\n"
             else
-                instruction="Проверь и слей [Env !"..mr.."](/main/openintegrations-env/-/merge_requests/"..mr.."). После слияния Никита попробует применить конфигурацию edge и проверит доступность сервисов."
+                instruction="[Env !"..mr.."](/main/openintegrations-env/-/merge_requests/"..mr..") готов к слиянию. Слей его. После слияния Никита попробует применить конфигурацию edge и проверит доступность сервисов."
             end
             instruction=instruction.." Затем оркестратор вызовет "..A.agent(target).login.." для повторной проверки."
         end
