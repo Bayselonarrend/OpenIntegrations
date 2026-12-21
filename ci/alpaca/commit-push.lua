@@ -80,7 +80,8 @@ local function push_env(msgFile)
     local agent = A.agent(A.env("ALPACA_AGENT"))
     if git_env({ "config", "user.name", agent.name }) ~= 0 then os.exit(1) end
     if git_env({ "config", "user.email", agent.email }) ~= 0 then os.exit(1) end
-    local code = git_env({ "commit", "-F", msgFile })
+    -- git -C resolves -F in the Env checkout, but the message belongs to the library job.
+    local code = git_env({ "commit", "-F", A.abspath(msgFile) })
     if code ~= 0 then os.exit(code) end
     if git_env({ "push", "origin", "HEAD:" .. branch }) ~= 0 then os.exit(1) end
     print("PUSHED_ENV")

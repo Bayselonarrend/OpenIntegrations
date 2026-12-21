@@ -103,4 +103,29 @@ local events,request=worker("polina",{["test-job.txt"]="OPITest/OpiSplitTests/Ta
 assert(request=="os Tar" and not events:find("ack"))
 events,request=worker("vitaly",{["yaxunit.txt"]="server"},{edited=true,translate=true,addin=true})
 assert(request=="1c all" and events:find("translate%-dict") and events:find("publish%-addins overlay"))
+-- Exercise the Env commit without invoking Git or writing either checkout.
+do
+    local sent=false
+    local a=setmetatable({
+        issue=function()return "129" end,branch=function()return "alpaca/129" end,
+        env=function()return "nikita" end,mkdirs=function()end,isdir=function()return true end,
+        read=function()return "message" end,write=function()end,redact=function(s)return s,0 end,
+        redact_changes=function()end,capture=function()return "",0 end,
+        run=function(cmd)
+            if cmd[2]=="-C" then
+                if cmd[4]=="diff" then return 1 end
+                if cmd[4]=="commit" then
+                    assert(cmd[5]=="-F" and cmd[6]==base.abspath(base.out.."/commit-msg.txt"))
+                    sent=true
+                end
+            end
+            return 0
+        end
+    },{__index=base})
+    local script=assert(loadfile("ci/alpaca/commit-push.lua"))
+    setfenv(script,setmetatable({arg={[0]="ci/alpaca/commit-push.lua"},print=function()end,os={exit=function(code)error(code,0)end},
+        dofile=function(path)if path:match("/alpaca.lua$") then return a end return real(path) end},{__index=_G}))
+    local ok,code=pcall(script)
+    assert(not ok and code==0 and sent,tostring(code))
+end
 print("Five agent worker scenarios passed")
