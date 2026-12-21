@@ -171,6 +171,7 @@ if mode=="check" and not testing then
         run("lua","ci/alpaca/release-run.lua","check")
         run("lua","ci/alpaca/tests/run.lua")
         run("lua","ci/alpaca/tests/access.lua")
+        run("lua","ci/alpaca/tests/deployment.lua")
         run("lua","ci/alpaca/tests/gitlab.lua")
         run("lua","ci/alpaca/tests/triage.lua")
         run("lua","ci/alpaca/tests/worker.lua")

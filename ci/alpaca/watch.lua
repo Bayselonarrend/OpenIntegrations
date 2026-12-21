@@ -13,7 +13,7 @@ end
 
 local function wake_any(agent, stamps, fallback)
     local latest = A.latest_start(agent, stamps) or fallback
-    local directive = A.latest_directive(stamps, agent)
+    local directive = admin.directive(stamps, agent)
     for _, stamp in ipairs(stamps) do
         if A.wakes(agent, stamp, latest, directive) then return true end
     end
@@ -67,8 +67,18 @@ end
 
 local function trigger_from(agent, issueNumber, pullNumber)
     local stamps = stamps_of(issueNumber, pullNumber)
+    if agent.id=="nikita" and stamps.waiting then
+        local deploy=dofile(A.lib.."/deployment.lua")(A)
+        local note=deploy.trigger(stamps,function(path)
+            return dofile(A.lib.."/gitlab.lua")(A,"watch").api(path)
+        end)
+        if note then
+            write_trigger(agent,issueNumber,"maintenance",note)
+            return true
+        end
+    end
     if not wake_any(agent, stamps, nil) then return false end
-    local directive = A.latest_directive(stamps, agent)
+    local directive = admin.directive(stamps, agent)
     if admin.command(directive.body) then
         if agent.id ~= "nikita" or not admin.task(directive, os.time()) then return false end
         write_trigger(agent, issueNumber, "maintenance", directive.id)

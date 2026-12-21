@@ -8,7 +8,7 @@ local issue, id = A.issue(), A.env("COMMENT")
 assert(A.env("JOB_NAME") == "Alpaca/Nikita/AlpacaAdmin" and id:match("^[%w_%-]+$"), "Wrong job or comment")
 assert(G.view(false,issue).state=="OPEN","Expected an open issue")
 local stamps = T.stamps(tonumber(issue), 0)
-local directive = A.latest_directive(stamps, agent)
+local directive = M.directive(stamps, agent)
 assert(directive and directive.id == id and A.wakes(agent, directive, A.latest_start(agent, stamps), directive),
     "Stale or already handled request")
 local task = assert(M.task(directive, os.time()), "Expected a new, unedited owner comment")

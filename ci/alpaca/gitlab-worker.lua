@@ -19,6 +19,7 @@ local function session() return dofile("ci/alpaca/lib/ci-session.lua")(A,run,cal
 if A.env("ALPACA_REASON")=="maintenance" then
     assert(not check and A.env("OPI_MODE")=="agent" and agent.id=="nikita")
     assert(A.env("GIT_STRATEGY")=="clone" and A.env("JOB_NAME")=="Alpaca/Nikita/AlpacaAdmin")
+    if dofile(A.lib.."/deployment.lua")(A).execute() then return end
     run("prepare-maintenance")
     run("checkout-env")
     session()

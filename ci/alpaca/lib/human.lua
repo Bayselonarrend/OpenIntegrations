@@ -18,9 +18,14 @@ return function(A)
     end
 
     function H.annotate(stamps)
-        local waiting,ready
+        local waiting,ready,published
         for _,s in ipairs(stamps) do
             local internal=s.nativeIssue and s.internal and s.ownerId~=1 and A.trusted(s.login)
+            if internal and s.login=="NikitaTheAlpaca" and s.body:match("^<!%-%- alpaca%-job: Alpaca/Nikita/AlpacaPipelines ")
+                and s.body:match("<!%-%- alpaca%-say: i%d+_%d+ internal %d+.-%-%->$") then
+                local id=s.body:match("Изменения стенда отправлены в %[Env !%d+%]%(/main/openintegrations%-env/%-/merge_requests/(%d+)%)")
+                if id then published=id end
+            end
             if internal and s.body:match("^<!%-%- alpaca%-ready: [%w_%-]+ %-%->") then
                 s.resumeBoundary=true
             elseif internal and (s.body:sub(1,#marker)==marker or s.body:match("^<!%-%- alpaca%-stop: [im]%d+_%d+ owner %-%->\r?\n<!%-%- alpaca%-waiting%-for%-human %-%->")) then
@@ -42,9 +47,13 @@ return function(A)
             if waiting==s and s.login=="NikitaTheAlpaca" then
                 local mr,target=s.body:match("^<!%-%- alpaca%-waiting%-for%-human %-%->\r?\n<!%-%- alpaca%-env: (%d+) (%a+) %-%->")
                 if target=="polina" or target=="vitaly" then
-                    s.deployment={mr=mr,target=target}
+                    s.deployment={mr=mr,target=target,manual=s.body:find("<!-- alpaca-manual -->",1,true)~=nil}
+                elseif published and s.body:match("http://127%.0%.0%.1:8929/main/openintegrations%-env/%-/merge_requests/"..published.."%f[%D]") then
+                    -- Older test failures had a separate publication note and explicit MR link.
+                    s.deployment={mr=published,target="polina"}
                 end
             end
+            if s==waiting or s.resumeBoundary then published=nil end
         end
         stamps.waiting,stamps.ready=waiting,ready
     end
@@ -64,39 +73,52 @@ return function(A)
         H.label(G,issue,true)
     end
 
-    function H.pause(G,issue,agent,text,metadata)
+    function H.pause(G,issue,agent,text,metadata,auto)
         assert(text~="" and #text<=2000 and not text:find("@",1,true))
         local body=marker.."\n"..(metadata or "").."<!-- alpaca -->\n\n@bayselonarrend, требуется твоё участие.\n\n"..text
-            .."\n\nПосле выполнения оставь в этой задаче новый комментарий `@"..agent.login.." готово`."
+            ..(auto and "\n\nТолько если применишь изменения вручную, напиши `@"..agent.login.." готово`."
+                or "\n\nПосле выполнения оставь в этой задаче новый комментарий `@"..agent.login.." готово`.")
         local note=G.comment(false,issue,body,true)
         assert(note.internal==true and note.body:sub(1,#marker)==marker,"Missing internal pause note")
         H.label(G,issue,true)
     end
 
-    function H.deploy(G,issue,agent,mr,target,reason)
+    function H.deploy(G,issue,agent,mr,target,reason,manual)
         assert(agent.id=="nikita" and mr:match("^%d+$"))
         local instruction="Проверь [Env !"..mr.."](/main/openintegrations-env/-/merge_requests/"..mr.."). Подтверди готовность только после слияния и применения изменений на стенде."
         local metadata
         if target then
             assert(target=="vitaly" or target=="polina")
             metadata="<!-- alpaca-env: "..mr.." "..target.." -->\n"
+            if manual then
+                metadata=metadata.."<!-- alpaca-manual -->\n"
+            else
+                instruction="Проверь и слей [Env !"..mr.."](/main/openintegrations-env/-/merge_requests/"..mr.."). После слияния Никита попробует применить конфигурацию edge и проверит доступность сервисов."
+            end
             instruction=instruction.." Затем оркестратор вызовет "..A.agent(target).login.." для повторной проверки."
         end
-        H.pause(G,issue,agent,(reason or "")..instruction,metadata)
+        H.pause(G,issue,agent,(reason or "")..instruction,metadata,target and not manual)
+    end
+
+    function H.ownerMerge(mr,issue)
+        local user=mr.merge_user or mr.merged_by
+        return mr.state=="merged" and mr.target_branch=="main" and mr.source_branch=="alpaca/"..issue
+            and type(user)=="table" and user.id==1 and A.ieq(user.username,"bayselonarrend")
+            and mr.source_project_id==mr.target_project_id and type(mr.merged_at)=="string"
     end
 
     function H.release(G,env,issue,agent,stamp,claim)
         local pending=stamp.deployment
         local mr=env.api("/merge_requests/"..pending.mr)
-        local user=mr.merge_user or mr.merged_by
-        if mr.state~="merged" or mr.target_branch~="main" or mr.source_branch~="alpaca/"..issue
-            or type(user)~="table" or user.id~=1 or not A.ieq(user.username,"bayselonarrend")
-            or mr.source_project_id~=mr.target_project_id or type(mr.merged_at)~="string"
-            or A.timekey(mr.merged_at)>=A.timekey(stamp.at) then
-            return H.deploy(G,issue,agent,pending.mr,pending.target,"GitLab не подтвердил, что ты слил ветку задачи в main до ответа. ")
+        if not H.ownerMerge(mr,issue) or A.timekey(mr.merged_at)>=A.timekey(stamp.at) then
+            return H.deploy(G,issue,agent,pending.mr,pending.target,"GitLab не подтвердил, что ты слил ветку задачи в main до ответа. ",pending.manual)
         end
+        H.handoff(G,issue,pending,claim,"владелец подтвердил применение")
+    end
+
+    function H.handoff(G,issue,pending,claim,result)
         local peer=A.agent(pending.target)
-        local body=claim.."\n<!-- alpaca -->\n\n@"..peer.login..", владелец подтвердил применение Env !"..pending.mr..
+        local body=claim.."\n<!-- alpaca -->\n\n@"..peer.login..", "..result.." Env !"..pending.mr..
             " на стенде. Выполни отложенную проверку по моему отчёту перед паузой в этой задаче. Сверь результат с исходным падением."
         local note=G.comment(false,issue,body,true)
         assert(note.internal and A.mentioned(peer,note.body),"Missing deployment handoff")

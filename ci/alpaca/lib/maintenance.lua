@@ -2,6 +2,19 @@
 -- GitLab, never from a quoted login, an issue description or GitLab CI parameters.
 return function(A)
     local M = {}
+    function M.directive(stamps,agent)
+        if stamps.waiting and agent.id=="nikita" then
+            for i=#stamps,1,-1 do
+                local s=stamps[i]
+                if s==stamps.waiting then break end
+                if s.nativeIssue and s.ownerId==1 and A.mentioned(agent,s.body) then
+                    if M.command(s.body) then return s end
+                    break
+                end
+            end
+        end
+        return A.latest_directive(stamps,agent)
+    end
     function M.command(body)
         return type(body) == "string" and body:lower():match("^%s*@nikitathealpaca%s+/admin%f[%W]") ~= nil
     end

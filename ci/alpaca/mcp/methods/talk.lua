@@ -60,12 +60,12 @@ end
 
 local say_tool = {
     name = "say",
-    description = "Ставит обычный комментарий в очередь. Задание опубликует его после сессии от имени этого агента. Текст — обычный русский, без служебных пометок.",
+    description = "Сохраняет комментарий локально в результате сессии. После проверки задание GitLab CI публикует его от имени агента. Для выбора исполнителя используй handoff.",
     inputSchema = schema({
         text = { type = "string", description = "текст комментария" },
         completed = {type="boolean",description="Только для полностью выполненного поручения без MR и без следующего исполнителя. Оркестратор уведомит владельца в issue."},
         audience = { type = "string", enum = json.array({"user","team"}),
-            description = "user — ответ или итог для пользователя в Issue, может попасть на GitHub. team — техническое обсуждение, диагностика, передача агенту в MR или внутренней заметке. Ревью всегда остаётся в MR." },
+            description = "user — ответ в Issue, может попасть на GitHub. team — техническая заметка в MR или внутренней переписке. Ревью остаётся в MR." },
     }, { "text" }),
     call = function(args)
         local mode = mode_name()
@@ -86,6 +86,28 @@ local say_tool = {
             return "комментарий поставлен в очередь, секреты убраны"
         end
         return "комментарий поставлен в очередь"
+    end,
+}
+
+local handoff_tool = {
+    name="handoff",
+    description="Сохраняет локальный результат и одного следующего исполнителя. После проверки воркер GitLab CI добавит упоминание и опубликует поручение от имени агента в MR или внутренней заметке. Сам метод к GitLab не обращается.",
+    inputSchema=schema({
+        next_agent={type="string",enum=json.array({"nikita","polina","vitaly","ruslan","ksenia"})},
+        text={type="string",description="Что проверено, что осталось и конкретный следующий шаг. Без упоминаний и секретов."},
+    },{"next_agent","text"}),
+    call=function(args)
+        if type(args.next_agent)~="string" or type(args.text)~="string" or args.text:find("@",1,true) then
+            return nil,"Укажи next_agent и текст без упоминаний."
+        end
+        local text,extra=text_of(args.text)
+        if not text then return nil,extra end
+        if mode_name()=="confirm" and args.next_agent=="ruslan" then
+            local reason=review_error(text,"confirm")
+            if reason then return nil,reason end
+        end
+        R.record("say",text,"team",false,args.next_agent)
+        return "Результат и исполнитель сохранены для проверки воркером."
     end,
 }
 
@@ -131,4 +153,4 @@ local wait_tool = {
     end,
 }
 
-return { say_tool, approve_tool, wait_tool }
+return { say_tool, approve_tool, wait_tool, handoff_tool }

@@ -22,9 +22,11 @@ return function(A)
     local fields = { wait_for_human = "wait-for-human.txt", request_yaxunit = "yaxunit.txt", commit_message = "commit-msg.txt", answer = "answer.md", test_job = "test-job.txt",
         request_tests = "run-tests.txt", open_pr = "open-pr.txt", say = "comment.md", approve = "comment.md" }
 
+    local primary={edit=true,confirm=true,review=true,analyze=true,pipelines=true}
     function R.permits(agent, mode, name)
         if not decisions[mode] or not agent or agent == "" then return false end
         if roles[mode] and roles[mode] ~= agent then return false end
+        if name=="handoff" then return primary[mode]==true end
         if mode == "release" and agent ~= "ksenia" and agent ~= "nikita" then return false end
         if (mode == "translate-dict" or mode == "judge-tests") and agent ~= "vitaly" and agent ~= "polina" then return false end
         for _, action in ipairs(decisions[mode]) do if name == action then return true end end
@@ -52,7 +54,14 @@ return function(A)
         return r
     end
 
-    function R.record(action, value, audience, completed)
+    local function recipient(agent,mode,id)
+        if not R.permits(agent,mode,"handoff") or id==agent then return end
+        for _,peer in ipairs(A.agents()) do
+            if peer.id==id and A.reacts(peer,A.agent(agent).login) then return peer end
+        end
+    end
+
+    function R.record(action, value, audience, completed, nextAgent)
         local id = A.session("ALPACA_RUN")
         local r = R.read(id) or { id = id, mode = A.session("ALPACA_MODE"), agent = A.session("ALPACA_AGENT"),
             head = A.session("ALPACA_HEAD"), actions = {} }
@@ -64,13 +73,22 @@ return function(A)
         if action == "say" then
             assert(not audience or audience=="user" or audience=="team", "invalid audience")
             r.audience = A.read(A.out.."/triage.txt")=="team" and "team" or audience
-            if r.mode=="edit" or r.mode=="confirm" or r.mode=="pipelines" or r.mode=="analyze" or r.mode=="review" then
+            if nextAgent then
+                assert(recipient(r.agent,r.mode,nextAgent) and audience=="team" and not completed
+                    and not value:find("@",1,true),"Недопустимая передача агенту")
+            end
+            if primary[r.mode] then
                 r.messages=r.messages or {}
                 local target=(r.audience=="team" or r.mode=="review") and "discussion" or "issue"
                 for _,m in ipairs(r.messages) do
-                    if m.text==value and m.target==target then return end
+                    if m.text==value and m.target==target and m.next_agent==nextAgent then return end
+                    if nextAgent or m.next_agent then
+                        assert(not (nextAgent and m.next_agent) and not completed and not m.completed
+                            and not A.mentions_agent(value) and not A.mentions_agent(m.text),
+                            "Уже указан исполнитель или завершение задачи")
+                    end
                 end
-                table.insert(r.messages,{text=value,target=target,completed=completed==true or nil})
+                table.insert(r.messages,{text=value,target=target,completed=completed==true or nil,next_agent=nextAgent})
             end
         end
         r.actions[action] = value
@@ -122,13 +140,22 @@ return function(A)
             if success or key == "say" or (mode == "pick-tests" and key == "test_job") then
                 if success and key=="say" and r.messages then
                     local parts={}
+                    local routed,other=false,false
                     for i,m in ipairs(r.messages) do
                         assert(type(m.text)=="string" and A.trim(m.text)~="" and #m.text<=30100,"invalid queued text")
                         assert(m.target=="issue" or m.target=="internal" or m.target=="discussion","invalid audience")
+                        if m.next_agent then
+                            local peer=assert(recipient(agent,mode,m.next_agent),"invalid handoff recipient")
+                            assert(not routed and not m.completed and m.target=="discussion"
+                                and not m.text:find("@",1,true),"invalid handoff")
+                            routed=true
+                            m.text=A.trim(m.text).."\n\n@"..peer.login.."\n"
+                        elseif m.completed or A.mentions_agent(m.text) then other=true end
                         if A.read(A.out.."/triage.txt")=="team" then m.target="internal"
                         elseif mode=="review" or A.mentions_agent(m.text) then m.target="discussion" end
                         parts[i]=m.text
                     end
+                    assert(not (routed and other),"conflicting handoff")
                     assert(#parts>0,"empty queue")
                     -- Legacy checks need to see every mention. Publish only the individual entries.
                     text=table.concat(parts,"\n\n")

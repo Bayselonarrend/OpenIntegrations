@@ -1,6 +1,9 @@
 -- GitLab REST. The API endpoint is trusted configuration, never an issue or MR field.
 return function(A,envProject)
-    if envProject then
+    local watch=envProject=="watch"
+    if watch then
+        assert(A.env("CI_ENVIRONMENT_NAME")=="alpaca-watch")
+    elseif envProject then
         assert(A.env("ALPACA_AGENT")=="nikita" and A.env("CI_ENVIRONMENT_NAME")=="alpaca-nikita")
     elseif A.gitlab then return A.gitlab end
     local G = {}
@@ -17,8 +20,10 @@ return function(A,envProject)
     end
 
     function G.api(path, method, payload, allow404, asText)
-        local token = os.getenv("ALPACA_GITLAB_TOKEN") or ""
-        assert(token~="" and not token:find("[\r\n]"),"Missing ALPACA_GITLAB_TOKEN")
+        if watch then assert(not method and not payload and path:match("^/merge_requests/%d+$")) end
+        local key=watch and "CI_JOB_TOKEN" or "ALPACA_GITLAB_TOKEN"
+        local token = os.getenv(key) or ""
+        assert(token~="" and not token:find("[\r\n]"),"Missing "..key)
         assert(path:match("^/[%w_/%-%.%?&=]+$"),"Invalid GitLab path")
         local out,header,request=A.temp("gl"),A.temp("headers"),A.temp("request")
         local args={"curl","-sS","--noproxy","*","--max-time","60","-H","@-","-D",header,"-o",out,"-X",method or "GET"}
@@ -29,7 +34,7 @@ return function(A,envProject)
         args[#args+1]=root..path
         local cmd=A.argv(args)
         local pipe=assert(io.popen(A.windows and ('"'..cmd..'"') or cmd,"w"))
-        pipe:write("PRIVATE-TOKEN: "..token.."\n")
+        pipe:write((watch and "JOB-TOKEN: " or "PRIVATE-TOKEN: ")..token.."\n")
         pipe:close()
         local raw,headers=A.read(out) or "",A.read(header) or ""
         os.remove(out);os.remove(header);os.remove(request)
@@ -38,7 +43,10 @@ return function(A,envProject)
         if allow404 and status==404 then return nil end
         assert(status>=200 and status<300,"GitLab "..(method or "GET").." "..path.." HTTP "..status)
         if asText then return raw end
-        if raw~="" then return A.decode(raw,"GitLab "..path) end
+        if raw~="" then
+            if envProject then return A.json.decode(raw) end
+            return A.decode(raw,"GitLab "..path)
+        end
     end
     function G.list(path)
         local all={}
