@@ -28,6 +28,7 @@ return function(A)
         if fields[name] or name == "dictionary_apply" then return false end
         if mode == "translate-dict" then return name == "dictionary_lookup" end
         if mode == "pick-tests" then return name == "task_context" or name == "git_diff" or name == "find_text" end
+        if name == "probe_http_echo" or name=="compare_failures" then return agent=="polina" and mode=="confirm" end
         if name == "test_failures" then return mode == "judge-tests" or mode == "explain-build" or mode == "release" end
         if name == "build_addin" or name == "run_os" or name == "run_test" or name == "convert_ru_os" then
             return mode == "edit" or mode == "confirm"
@@ -56,7 +57,7 @@ return function(A)
         if action == "say" or action == "approve" then r.actions.say, r.actions.approve = nil, nil end
         if action == "say" then
             assert(not audience or audience=="user" or audience=="team", "invalid audience")
-            r.audience = audience
+            r.audience = A.read(A.out.."/triage.txt")=="team" and "team" or audience
         end
         r.actions[action] = value
         A.atomic(R.path(id) .. "/result.json", A.json.encode(r))

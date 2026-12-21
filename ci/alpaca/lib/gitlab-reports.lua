@@ -2,6 +2,7 @@
 -- Raw logs, credentials and service responses stay in GitLab.
 return function(A,G,directive,mr,issue,diagnose)
     local refs,seen,wanted={},{},{}
+    local remaining=12
     local function collect(body)
         body=tostring(body or ""):lower()
         if body:match("pipeline%s*#%d+") or body:match("/%-/pipelines/%d+") then
@@ -28,16 +29,45 @@ return function(A,G,directive,mr,issue,diagnose)
             if A.trusted(notes[i].author.login) then collect(notes[i].body) end
         end
     end
+    if mr and mr.number and type(mr.headRefOid)=="string" and #refs<4 then
+        local ok,rows=pcall(G.api,"/merge_requests/"..mr.number.."/pipelines?per_page=20","GET",nil,true)
+        if ok and type(rows)=="table" then
+            for _,row in ipairs(rows) do
+                if row.id and row.sha==mr.headRefOid then collect("pipeline #"..row.id);break end
+            end
+        end
+    end
     -- Keep diagnostic structure only. The generic MCP redactor cannot remove
     -- arbitrary test credentials, user data, file paths or HTTP payloads.
     local function safeValue(v)
         if v=="" then return "<empty>" end
         if v:match("^%d%d?%d?$") then return v end
-        for _,word in ipairs({"True","False","Undefined","Null","String","Number","Map","Array","Structure","Boolean"}) do
+        for _,word in ipairs({"True","False","Undefined","Null","String","Number","Map","Array","Structure","Boolean",
+            "authorized","notAuthorized","blocked","sleepMode","starting","yellowCard",
+            "invalid_grant","invalid_client","access_denied","unauthorized","forbidden","rateLimitExceeded","ACCEPTED","SUCCESSFUL","INVALID","FAILED","PROCESSING","REJECTED"}) do
             if v==word then return v end
         end
         local prefix=v:match("^https?,https?://") or v:match("^https?://")
         return prefix and prefix.."…" or "<hidden>"
+    end
+    local function shape(v)
+        if not v:match("^%s*[{%[]") then return end
+        local ok,obj=pcall(A.json.decode,v)
+        if not ok or type(obj)~="table" then return end
+        if v:match("^%s*%[") then return #obj==0 and "array(empty)" or "array(nonempty)" end
+        local fields={}
+        for _,key in ipairs({"stateInstance","state","status","statusCode","code","error","errors",
+            "message","date_intervals","receiptId","idMessage","data","result","url","args"}) do
+            local value=obj[key]
+            if value~=nil then
+                local label=key
+                if key=="stateInstance" or key=="state" or key=="status" or key=="statusCode" or key=="code" or key=="error" then
+                    label=key.."="..safeValue(tostring(value))
+                end
+                fields[#fields+1]=label
+            end
+        end
+        return "object("..table.concat(fields,",")..")"
     end
     local function message(line)
         local actual,expected=line:match("проверяемое значение %((.-)%) РАВНО %((.-)%)%.")
@@ -47,7 +77,12 @@ return function(A,G,directive,mr,issue,diagnose)
             if scheme and rest==expected then
                 extra=" (лишний префикс "..scheme..")"
             end
-            return "[Failed] получено "..safeValue(actual)..", ожидалось "..safeValue(expected)..extra
+            return "[Failed] получено "..(shape(actual) or safeValue(actual))..", ожидалось "..safeValue(expected)..extra
+        end
+        local payload=line:match("^Сообщение:%s*([%[{].*)$")
+        if payload then
+            local summary=shape(payload)
+            if summary then return summary end
         end
         local got,need=line:match("тип %- ([%w_]+)%) имеет тип %(([%w_]+)%)")
         if got then return "[Failed] тип "..safeValue(got)..", ожидался "..safeValue(need) end
@@ -57,6 +92,8 @@ return function(A,G,directive,mr,issue,diagnose)
             "Connection refused","Connection timed out","certificate verify failed"}) do
             if line:find(literal,1,true) then return literal end
         end
+        local status=line:match("HTTP/[%d%.]+ ([1-5]%d%d)%f[%D]") or line:match("HTTP ([1-5]%d%d)%f[%D]")
+        if status then return "HTTP "..status end
         local n=line:match("Error in line: (%d+)")
         return n and ("Ошибка OneScript, строка "..n) or "Сообщение скрыто: неизвестный формат"
     end
@@ -106,9 +143,11 @@ return function(A,G,directive,mr,issue,diagnose)
                 local header=job.name.." #"..job.id.." "..job.status.." "..tostring(job.failure_reason or "")
                 lines[#lines+1]=header
                 local lib=job.name:match("^[%w_]+_ru_([%w_]+)$") or job.name:match("^[%w_]+_en_([%w_]+)$")
-                if diagnose and lib and job.status=="failed" and (not next(wanted) or selected(job)) then
+                if diagnose and remaining>0 and lib and job.status=="failed" and (not next(wanted) or selected(job)) then
+                    remaining=remaining-1
                     local ok,trace=pcall(G.api,"/jobs/"..job.id.."/trace","GET",nil,true,true)
-                    local details=ok and type(trace)=="string" and excerpt(trace,lib) or {}
+                    local parsed,details=pcall(excerpt,ok and type(trace)=="string" and trace or "",lib)
+                    if not parsed then details={} end
                     if #details==0 then lines[#lines+1]=header.." | нет доступной диагностики в журнале" end
                     for _,detail in ipairs(details) do
                         lines[#lines+1]=header.." | "..detail
@@ -122,7 +161,7 @@ return function(A,G,directive,mr,issue,diagnose)
     local function describe(ref)
         local path="/pipelines/"..ref:match("%d+$")
         local p=G.api(path)
-        local lines={ref,p.status.." "..p.sha}
+        local lines={ref,p.status.." "..p.sha.." "..(type(p.ref)=="string" and p.ref or "")}
         appendJobs(path, lines)
         for _,bridge in ipairs(G.list(path.."/bridges")) do
             local child=bridge.downstream_pipeline
@@ -133,7 +172,8 @@ return function(A,G,directive,mr,issue,diagnose)
                 end
             end
         end
-        local report=G.api(path.."/test_report","GET",nil,true)
+        local available,report=pcall(G.api,path.."/test_report","GET",nil,true)
+        if not available then report=nil end
         for _,suite in ipairs(report and report.test_suites or {}) do
             for _,case in ipairs(suite.test_cases or {}) do
                 if case.status=="failed" or case.status=="error" then

@@ -123,6 +123,8 @@ local function try_models()
             os.remove(A.out .. "/session.env")
             T.restore_environment()
             local counters = A.json.decode(A.read(R.path(id) .. "/mcp.json") or "{}")
+            print("Alpaca MCP discovery="..(A.read(R.path(id).."/native-list.txt") or "unobserved")
+                .." native calls="..((counters.calls or 0)-(counters.fallback or 0)).." CLI calls="..(counters.fallback or 0))
             usage.log(instance, result, { id = id, agent = agent.id, mode = mode, model = want.model,
                 seconds = os.time() - started, resumes = tries, taskBytes = A.filesize(taskFile),
                 calls = counters.calls or 0, toolBytes = counters.bytes or 0,

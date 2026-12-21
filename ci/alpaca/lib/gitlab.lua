@@ -55,7 +55,7 @@ return function(A)
         return {login=G.trusted(u,text) and u.username or "external",databaseId=u.id}
     end
     local function view(v)
-        return {number=v.iid,title=v.title,body=type(v.description)=="string" and v.description or "",author=author(v.author,v.description),
+        return {number=v.iid,confidential=v.confidential==true,title=v.title,body=type(v.description)=="string" and v.description or "",author=author(v.author,v.description),
             state=v.state=="opened" and "OPEN" or v.state:upper(),isDraft=v.draft==true,
             headRefName=v.source_branch,baseRefName=v.target_branch,headRefOid=v.sha,
             mergeCommit={oid=type(v.merge_commit_sha)=="string" and v.merge_commit_sha or nil},url=v.web_url}

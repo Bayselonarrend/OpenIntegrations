@@ -317,8 +317,11 @@ return function(A)
     function T.agent_prompt(prompt, id)
         -- Git Bash on the Windows worker resolves lua.exe even when lua is missing.
         local lua = A.windows and "lua.exe" or "lua"
-        return prompt .. " If Alpaca MCP tools are missing, use " .. lua .. " ci/alpaca/mcp/server.lua "
-            .. id .. " --call NAME. Append --schema for help or --stdin for UTF-8 JSON from stdin. Do not search T3 tools for Alpaca."
+        return prompt .. " Use native Alpaca MCP first. Check the session tool catalog for server alpaca (e.g. mcp__alpaca__task_context when permitted)."
+            .. " If tools are deferred, use tool_search for alpaca and tool_call for the returned name."
+            .. " Use only tools listed for this session. Never retry a denied operation through another transport."
+            .. " Only if native Alpaca MCP is unavailable after discovery, use " .. lua .. " ci/alpaca/mcp/server.lua "
+            .. id .. " --call NAME. Append --schema for help or --stdin for UTF-8 JSON from stdin. Omit --stdin for empty arguments. Use --list instead of --call NAME to list available tools."
     end
 
     function T.run(opts)

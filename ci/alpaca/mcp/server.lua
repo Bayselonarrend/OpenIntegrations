@@ -28,7 +28,7 @@ end
 local tools = {}
 local by_name = {}
 
-local paged = { gitlab_report = true, git_file = true, git_diff = true, notes_read = true, bsl_method = true,
+local paged = { compare_failures = true, gitlab_report = true, git_file = true, git_diff = true, notes_read = true, bsl_method = true,
     dictionary_lookup = true, task_context = true, changed_methods = true, read_range = true, find_text = true }
 
 local function page_key(name)
@@ -150,6 +150,10 @@ end
 
 -- A provider can start without discovering the project MCP. Both transports
 -- dispatch through the same session check, role policy and result queue.
+if arg[2]=="--list" then
+    for _,tool in ipairs(listed_tools()) do print(tool.name) end
+    return
+end
 local localCall = arg[2] == "--call"
 local function count(tool, bytes, failed)
     local file = R.path(boundRun) .. "/mcp.json"
@@ -180,7 +184,12 @@ local function handle(message)
         -- that job: read the session again when answering.
         A.load_session(A.out .. "/session.env")
         ctx.agent = A.session("ALPACA_AGENT")
-        reply(id, { tools = listed_tools() })
+        local listed=listed_tools()
+        if #listed>0 and boundRun then
+            local marker=R.path(boundRun).."/native-list.txt"
+            if not A.isfile(marker) then A.write(marker,tostring(#listed)) end
+        end
+        reply(id, { tools = listed })
     elseif method == "tools/call" then
         A.load_session(A.out .. "/session.env")
         ctx.agent = A.session("ALPACA_AGENT")
@@ -201,6 +210,7 @@ local function handle(message)
             offset = offset + #A.clip(text:sub(offset, offset + 11900), 11900)
         end
         text = text:sub(offset)
+        if page>1 and text=="" then text="Нет следующей страницы" end
         if #text > 11900 then
             local tail = paged[tool.name] and (key .. "=" .. tostring(page + 1)) or "truncated"
             text = A.clip(text, 11900) .. "\n... (" .. tail .. ")"

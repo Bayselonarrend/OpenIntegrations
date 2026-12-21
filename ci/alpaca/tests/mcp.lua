@@ -24,6 +24,9 @@ A.read = function(path)
     if path == A.out .. "/session.env" then return current end
     return read(path)
 end
+A.write=function(path,text)
+    assert(path:match("/fixture/native%-list.txt$") and tonumber(text)>0)
+end
 local input, output = {}, {}
 function input:read()
     index = index + 1
@@ -60,6 +63,8 @@ for i, case in ipairs(cases) do
         end
     end
     assert((names.request_yaxunit == true) == (case[2] == "edit" or case[2] == "confirm"))
+    assert((names.compare_failures==true)==(case[1]=="polina" and case[2]=="confirm"))
+    assert((names.probe_http_echo==true)==(case[1]=="polina" and case[2]=="confirm"))
     assert(names[case[3]], case[2])
 end
 assert(json.encode(json.decode(output[#output]).result.tools) == "[]")

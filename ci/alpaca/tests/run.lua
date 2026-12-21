@@ -261,6 +261,8 @@ for _, windows in ipairs({true, false}) do
     A.windows = windows
     local prompt = T.agent_prompt("Read task.md", "trial-1")
     eq(prompt:find("[\r\n]"), nil)
+    eq(prompt:find("tool_search",1,true)<prompt:find("--call NAME",1,true),true)
+    eq(prompt:find("Do not search T3 tools",1,true),nil)
     eq(prompt:find((windows and "lua.exe" or "lua") .. " ci/alpaca/mcp/server.lua trial-1 --call", 1, true) ~= nil, true)
     local ok, err = pcall(T.run, {prompt = "broken\ncommand"})
     eq(ok, false)

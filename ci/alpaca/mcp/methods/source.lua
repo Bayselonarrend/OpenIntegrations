@@ -152,23 +152,71 @@ add("changed_methods", "Изменённые методы BSL по сохран�
 end)
 
 local function report(args)
-        local refs = A.lines(A.read(A.out .. "/report-refs.txt") or "")
-        if not args.ref then return #refs > 0 and table.concat(refs, "\n") or "Нет сборок в задаче" end
-        for i, ref in ipairs(refs) do
-            if ref == args.ref and i <= 4 then
-                local report = A.read(A.out .. "/report-" .. i .. ".txt")
-                if not report or report:match("^[^\r\n]+") ~= ref then return nil, "report unavailable" end
-                if not args.text or args.text == "" then return report end
-                local found = {}
-                for _, row in ipairs(A.lines(report)) do
-                    if row:lower():find(args.text:lower(), 1, true) then found[#found+1] = row end
-                end
-                return #found > 0 and table.concat(found, "\n") or "Совпадений нет"
+    local refs=A.lines(A.read(A.out.."/report-refs.txt") or "")
+    if #refs==0 then return "Нет сборок в задаче" end
+    if not args.ref or args.ref=="" then return table.concat(refs,"\n") end
+    local query=A.trim(tostring(args.ref))
+    local id=query:lower():match("^pipeline%s*#(%d+)$") or query:match("^#?(%d+)$")
+        or query:match("/%-/pipelines/(%d+)/?$")
+    local matches={}
+    for i,ref in ipairs(refs) do
+        if i>4 then break end
+        local body=A.read(A.out.."/report-"..i..".txt") or ""
+        local first,sha,branch=body:match("^([^\r\n]+)[\r\n]+%S+ (%x+) ([^\r\n]*)")
+        if id and ref=="pipeline#"..id then
+            if body:match("^[^\r\n]+")~=ref then return nil,"report unavailable" end
+            matches={{ref=ref,body=body}}
+            break
+        elseif first==ref and (branch==query or (#query>=7 and sha:sub(1,#query)==query:lower())) then
+            matches[#matches+1]={ref=ref,body=body}
+        end
+    end
+    if #matches==0 then return nil,"Нет такого отчёта. Доступны "..table.concat(refs,", ") end
+    if #matches>1 then
+        local names={}
+        for _,m in ipairs(matches) do names[#names+1]=m.ref end
+        return "Уточни ref по номеру пайплайна. Подходят "..table.concat(names,", ")
+    end
+    if not args.text or args.text=="" then return matches[1].body end
+    local found={}
+    local job=args.text:match("^#(%d+)$")
+    for _,row in ipairs(A.lines(matches[1].body)) do
+        if job and row:match("#"..job.."%f[%D]") or not job and row:lower():find(args.text:lower(),1,true) then
+            found[#found+1]=row
+        end
+    end
+    return #found>0 and table.concat(found,"\n") or "Совпадений нет"
+end
+add("gitlab_report","Отчёты задачи. Без ref перечисляет пайплайны. ref принимает pipeline#123, номер, ссылку, SHA от 7 символов или ветку. text вида #1912 выбирает задание. Следующую страницу запрашивай только при указании page= в конце.",{ref="string",text="string"},{},report)
+
+add("compare_failures","Сравнить распознанные падения двух заданий по номеру. Совпадение скрытых значений не проверяется.",
+    {left="integer",right="integer"},{"left","right"},function(args)
+    local left,right=tonumber(args.left),tonumber(args.right)
+    if not left or not right or left==right then return nil,"Нужны два разных задания" end
+    local groups={[left]={},[right]={}}
+    for _,ref in ipairs(A.lines(A.read(A.out.."/report-refs.txt") or "")) do
+        local body=report({ref=ref}) or ""
+        for _,line in ipairs(A.lines(body)) do
+            local id,detail=line:match("^%S+ #(%d+) failed [^|]*| (.+)$")
+            local bucket=groups[tonumber(id)]
+            if bucket and detail:find(" | ",1,true) then
+                bucket[(detail:gsub(" %(%d+%) | "," | "))]=true
             end
         end
-        return nil, "unknown build reference"
     end
-add("gitlab_report","Результат GitLab CI, задания и упавшие тесты. Без ref перечисляет pipeline#номер. Для Полины в confirm доступны детали ошибок по ref и text вида #1912.",{ref="string",text="string"},{},report)
+    if not next(groups[left]) or not next(groups[right]) then
+        return "Недостаточно диагностики по одному или обоим заданиям. Отсутствие ошибки в сводке не подтверждает успех."
+    end
+    local rows={}
+    for detail in pairs(groups[left]) do
+        rows[#rows+1]=(groups[right][detail] and "Оба" or "#"..left).." | "..detail
+    end
+    for detail in pairs(groups[right]) do
+        if not groups[left][detail] then rows[#rows+1]="#"..right.." | "..detail end
+    end
+    table.sort(rows)
+    return "Сравнение очищенных строк отчётов\n"..table.concat(rows,"\n")
+end)
 
 add("session_info", "Метрики провайдеров по номеру сборки и роли agent или release.",
     { agent = "string", build = "integer" }, {"agent", "build"}, function(args)
