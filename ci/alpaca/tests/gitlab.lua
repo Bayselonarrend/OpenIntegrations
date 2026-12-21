@@ -64,6 +64,49 @@ claim.attempt=3
 finish()
 assert(ack and posted:find("@bayselonarrend"))
 env.CI_PROJECT_PATH="main/openintegrations"
+-- Pipeline 967 returned the cleanup failure first. Escalate the root cause
+-- privately, even when the original verification discussion is in an MR.
+do
+    local list,api,comment,notes=G.list,G.api,G.comment,G.notes
+    local rows={}
+    local jobs={{id=2432,name="SaveTestData",status="failed"},{id=2307,name="Prepare",status="failed"}}
+    G.list=function(path)
+        if path=="/pipelines/31/jobs" then return jobs end
+        if path:find("/award_emoji",1,true) then return {} end
+        return list(path)
+    end
+    G.api=function(path,...)
+        if path=="/jobs/2307/trace" then return "secret big-floppa.lua:14: Invalid mode" end
+        if path=="/jobs/2432/trace" then return "Test workspace belongs to another pipeline" end
+        return api(path,...)
+    end
+    G.notes=function(mr)return mr and {} or rows end
+    G.comment=function(mr,id,text,internal)
+        assert(not mr and id=="65" and internal)
+        posted=text
+    end
+    claim.attempt=1
+    finish()
+    assert(ack and posted:find("@NikitaTheAlpaca") and posted:find("Invalid mode",1,true))
+    assert(posted:find("/-/jobs/2307",1,true) and not posted:find("secret") and not posted:find("alpaca%-retry"))
+    rows[1]={id=90,internal=true,created_at="2026-12-22T10:00:00Z",body=posted,
+        author={login="PolinaTheAlpaca"},user={id=5,username="PolinaTheAlpaca"}}
+    finish()
+    assert(ack and not posted)
+    rows[1].body=rows[1].body:gsub("i65_17","i65_12")
+    claim.began="2026-12-22T10:01:00Z"
+    finish()
+    assert(ack and posted:find("@bayselonarrend") and not posted:find("@NikitaTheAlpaca"))
+    rows={}
+    jobs={{id=77,name="os_ru_S3",status="failed",failure_reason="runner_system_failure"}}
+    finish()
+    assert(ack and posted:find("@NikitaTheAlpaca") and posted:find("Runner"))
+    jobs[1].failure_reason="script_failure"
+    G.comment=comment
+    finish()
+    assert(not ack and posted:find("alpaca%-retry") and not posted:find("@NikitaTheAlpaca"))
+    G.list,G.api,G.notes=list,api,notes
+end
 env.CI_JOB_ID="2056"
 local agent={id="polina",login="PolinaTheAlpaca"}
 local marker="<!-- alpaca-attempt: i130_659 -->"

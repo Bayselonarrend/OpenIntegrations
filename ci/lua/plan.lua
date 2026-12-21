@@ -50,6 +50,13 @@ local function add(name, stage, base, options)
 end
 local function testJobs(libs,prefix)
     -- The parent trigger leases the stand, including this checkout, until SaveTestData.
+    local prepared=verify and [[  script:
+    - lua ci/lua/big-floppa.lua
+    - Set-Content -LiteralPath prepared.env -Encoding ascii -Value "OPI_PREPARED=$env:CI_PIPELINE_ID"
+  artifacts:
+    reports: { dotenv: prepared.env }
+    expire_in: 1 day
+]] or ""
     add("PrepareTests","test_setup","job",(verify and "  dependencies: [Commit]\n" or "")..[[  tags: [opi-tests]
   variables:
     GIT_CLONE_PATH: "$CI_BUILDS_DIR/opi-tests"
@@ -57,7 +64,7 @@ local function testJobs(libs,prefix)
     FF_ENABLE_JOB_CLEANUP: "false"
     FF_GIT_URLS_WITHOUT_TOKENS: "true"
   after_script: []
-]])
+]]..prepared)
     yaml[#yaml+1]=[[.test_slot:
   tags: [opi-tests]
   variables:
@@ -92,10 +99,19 @@ local function testJobs(libs,prefix)
     else
         batch(libs,prefix,"core","tests")
     end
+    -- A failed generation skips PrepareTests. Never enter a previous
+    -- pipeline's checkout in that case, even for its cleanup script.
+    local guard=verify and [[    - |
+      $ready = "$env:CI_BUILDS_DIR/opi-tests/.git/opi-tests-ready"
+      if ($env:OPI_PREPARED -ne $env:CI_PIPELINE_ID -and (!(Test-Path -LiteralPath $ready) -or (Get-Content -LiteralPath $ready -Raw) -ne $env:CI_PIPELINE_ID)) {
+        Write-Host "PrepareTests did not prepare this pipeline's workspace. No data saved."
+        exit 0
+      }
+]] or ""
     add("SaveTestData","save","test_slot",[[  when: always
   environment: { name: bigfloppa, action: verify }
-  script:
-    - Set-Location -LiteralPath "$env:CI_BUILDS_DIR/opi-tests"
+]]..(verify and "  dependencies: [PrepareTests]\n" or "")..[[  script:
+]]..guard..[[    - Set-Location -LiteralPath "$env:CI_BUILDS_DIR/opi-tests"
     - |
       $env:OPI_AUTH = 'Authorization: Basic ' + [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("gitlab-ci-token:$env:CI_JOB_TOKEN"))
     - $env:GIT_INDEX_FILE = "$env:CI_PROJECT_DIR/test-index"

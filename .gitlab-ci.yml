@@ -183,6 +183,11 @@ Collect_polina:
   stage: run
   resource_group: opi-windows-stand
   trigger:
+    # The verification artifact owns the mode, task branches and test selection.
+    # Forwarded trigger variables would override the generated YAML.
+    forward:
+      yaml_variables: false
+      pipeline_variables: false
     include:
       - artifact: pipeline.yml
         job: Collect_vitaly

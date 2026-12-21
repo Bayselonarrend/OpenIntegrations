@@ -46,6 +46,11 @@ assert(root:find("extends: .stand",1,true) and not root:find("AlpacaWrite:\n  ex
 assert(root:find("Collect_vitaly:",1,true) and root:find("Build_vitaly:",1,true) and root:find("Finish_vitaly:",1,true))
 assert(root:find("Collect_polina:",1,true) and root:find("Build_polina:",1,true) and root:find("Finish_polina:",1,true))
 assert(root:find("resource_group: opi-windows-stand",1,true))
+local bridge=assert(root:match("\n%.agent_build:\n(.-)\nBuild_vitaly:"))
+assert(bridge:find("forward:\n      yaml_variables: false\n      pipeline_variables: false",1,true))
+for _,id in ipairs({"vitaly","polina"}) do
+    assert(root:find("Build_"..id..":\n  extends: .agent_build",1,true))
+end
 -- Exercise dispatch without calling GitLab or reading a real token.
 local function scan(trigger,status,release)
     local env={OPI_MODE="agents",CI_JOB_NAME="AlpacaWatch",CI_COMMIT_BRANCH="main",

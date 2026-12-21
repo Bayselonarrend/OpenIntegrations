@@ -71,6 +71,33 @@ return function(A,G)
         return previous,escalated,false
     end
 
+    -- Classify the verification infrastructure separately from test assertions.
+    -- SaveTestData may be a secondary failure after Prepare, regardless of job order.
+    function M.verification(jobs)
+        local fallback
+        for _,job in ipairs(jobs) do
+            if job.status=="failed" then
+                if job.failure_reason=="runner_system_failure" then
+                    fallback=fallback or link(job.id).." · Системная ошибка GitLab Runner."
+                elseif job.name=="Prepare" or job.name=="PrepareTests" or job.name=="SaveTestData" then
+                    local ok,trace=pcall(G.api,"/jobs/"..job.id.."/trace","GET",nil,true,true)
+                    if ok and type(trace)=="string" then
+                        if job.name=="SaveTestData" then
+                            if trace:find("Test workspace belongs to another pipeline",1,true) then
+                                fallback=fallback or link(job.id).." · SaveTestData получил рабочий каталог другого пайплайна."
+                            end
+                        elseif trace:match("big%-floppa%.lua:%d+: Invalid mode") then
+                            return link(job.id).." · "..job.name.." отклонил OPI_MODE (Invalid mode). Проверь передачу переменных в дочерний пайплайн."
+                        elseif trace:match("big%-floppa%.lua:%d+: Expected protected BigFloppa job") then
+                            return link(job.id).." · Не выполнены условия защищённого запуска BigFloppa."
+                        end
+                    end
+                end
+            end
+        end
+        return fallback
+    end
+
     function M.message(agent,marker,previous,hops,escalated)
         local n=#previous
         local details,classes,ids={},{},{}

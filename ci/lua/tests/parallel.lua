@@ -1,8 +1,12 @@
 -- Render both test graphs without creating any files or touching the stand.
 local O=dofile("ci/lib/os.lua")
-local function graph(verify)
+local function graph(verify,agent)
     local yaml
     local vars={OPI_MODE="tests",TEST_SUITE="os",TEST_LANGUAGE="ru",TEST_LIBRARY="all",VERIFY_ISSUE="65"}
+    if verify then
+        vars.OPI_MODE,vars.BRANCH,vars.ADDINS_BRANCH="agent","main","addins"
+        vars.TEST_LIBRARY,vars.VERIFY_AGENT="Core",agent
+    end
     local mock=setmetatable({
         env=function(k) return vars[k] or "" end,
         read=function(path) if path=="verification.txt" then return "os all" end return O.read(path) end,
@@ -14,7 +18,19 @@ local function graph(verify)
     },{__index=_G}))
     plan()
     local prefix="os_ru_"
-    if verify then assert(yaml:find("os_en_Core:",1,true)) end
+    if verify then
+        assert(yaml:find("os_en_Core:",1,true))
+        for k,v in pairs({OPI_MODE="build",BRANCH="alpaca/65",ADDINS_BRANCH="addins-alpaca-65",
+            ALPACA_LIGHT=tostring(agent=="vitaly"),SKIP_DB_UPDATE="true",TEST_LIBRARY="all"}) do
+            assert(yaml:find('\n  '..k..': "'..v..'"',1,true),k)
+        end
+        local save=assert(yaml:match("SaveTestData:\n(.*)"))
+        assert(yaml:find("reports: { dotenv: prepared.env }",1,true))
+        assert(save:find("dependencies: [PrepareTests]",1,true) and save:find("$env:OPI_PREPARED",1,true))
+        assert(save:find("opi-tests-ready",1,true)<save:find("Set-Location",1,true))
+    else
+        assert(not yaml:find("OPI_PREPARED",1,true))
+    end
     local count=0
     for lib,stage in yaml:gmatch("\n"..prefix.."([%w_]+):\n  stage: (%w+)") do
         assert(stage==(lib=="Core" and "core" or "tests"),lib)
@@ -30,7 +46,7 @@ local function graph(verify)
     return count
 end
 local count=graph(false)
-assert(graph(true)==count)
+assert(graph(true,"vitaly")==count and graph(true,"polina")==count)
 
 -- Exercise job commands without touching packages, Docker or real data.
 local function installs(suite,lib)

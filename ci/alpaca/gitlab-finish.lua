@@ -41,6 +41,9 @@ end
 local label="GitLab pipeline #"..(child or pipeline).." · "..request
 local T=dofile(A.lib.."/targets.lua")(A)
 local stamps=T.stamps(tonumber(claim.issue),tonumber(mr))
+local attempts=dofile(A.lib.."/attempts.lua")(A,G)
+local _,escalated,stopped=attempts.history(stamps,A.agent(agent),claim.id)
+if stopped then return CI.ack(claim.id) end
 for _,row in ipairs(stamps) do
     if row.id~=claim.id and A.timekey(row.at)>claim.began and A.mentions_agent(row.body) then
         post(label..". Получено новое указание, передача остановлена.")
@@ -48,7 +51,18 @@ for _,row in ipairs(stamps) do
     end
 end
 if status~="success" or bridge.status~="success" or #failures>0 then
-    local retry=claim.attempt<3 and status~="canceled"
+    local infrastructure=status=="failed" and attempts.verification(jobs)
+    if infrastructure then
+        local send=not escalated and A.hops(stamps)<15 and not stamps.waiting
+        local target=send and "nikita" or "owner"
+        local action=send and "@NikitaTheAlpaca, проверь инфраструктуру сборки. После устранения причины один раз вызови меня для повторной проверки исходной задачи."
+            or "@bayselonarrend, автоматическая передача остановлена. Проверь сбой CI и вызови меня после исправления."
+        local body="<!-- alpaca-stop: "..claim.id.." "..target.." -->\n"
+            ..A.stamp_job("<!-- alpaca -->\n"..marker.."\n"..label.." · "..infrastructure.."\n\n"..action)
+        G.comment(false,claim.issue,body,true)
+        return CI.ack(claim.id)
+    end
+    local retry=claim.attempt<attempts.limit and status~="canceled"
     local details=#failures>0 and table.concat(failures,", ",1,math.min(#failures,12)) or status
     post(label..". Проверка не пройдена. "..details..(retry and
         "\nПовторю разбор исходной задачи при следующем опросе.\n<!-- alpaca-retry -->"
