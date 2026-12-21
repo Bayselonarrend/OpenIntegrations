@@ -157,6 +157,25 @@ if mode~="pipelines" and dirty==0 then
 end
 local committed=changed()
 if committed or output("open-pr.txt")=="yes" then ensure() end
+local function finishDiscussion()
+    if output("failure-triage.txt")~="yes" or committed or output("open-pr.txt")=="yes"
+        or (mode~="confirm" and mode~="pipelines") then return post() end
+    local text=output("comment.md")
+    for _,peer in ipairs(A.agents()) do
+        if peer.id~=agent.id and A.reacts(peer,agent.login) and A.mentioned(peer,text) then
+            return post()
+        end
+    end
+    if newer() then return end
+    if mode=="confirm" and not directive.nikitaSeen and directive.login~="NikitaTheAlpaca"
+        and (directive.hops or 0)<15 then
+        A.write(A.out.."/comment.md",text.."\n\n@NikitaTheAlpaca, проверь недостающие данные по падению из этой задачи. Сверь журналы и состояние стенда. Передай результат исполнителю, а если продолжить нельзя, запроси решение владельца через wait_for_human.")
+        return run("comment-pr",A.out.."/comment.md","internal")
+    end
+    post()
+    dofile(A.lib.."/human.lua")(A).pause(dofile(A.lib.."/gitlab.lua")(A),A.issue(),agent,
+        "Разбор завершён без дальнейшего поручения. Посмотри последний отчёт и уточни следующий шаг или закрой задачу, если результат подтверждён.")
+end
 if mode=="pipelines" then
     if committed and not newer() then
         A.write(A.out.."/started.txt","gitlab")
@@ -166,13 +185,13 @@ if mode=="pipelines" then
         end
         run("mention-reviewer")
     end
-    post()
+    finishDiscussion()
     return ack()
 end
 local request=CI.request(mode,committed,output("comment.md"))
 A.write("verification.txt",request)
 if request=="none" then
-    post()
+    finishDiscussion()
     return ack()
 end
 if mode=="edit" then

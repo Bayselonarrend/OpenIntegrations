@@ -99,15 +99,26 @@ return function(A,G,directive,mr,issue,diagnose)
     end
     local function excerpt(trace,lib)
         local out,current,check={},nil,nil
+        local exception,age
         local function flush()
             if not current then return end
             local c=current
             out[#out+1]=c.test.." | "..(c.atom or "метод неизвестен").." | "..(c.check or "нет проверки в стеке")
-                .." | "..(c.msg or "нет сообщения")
+                .." | "..(c.msg or "нет сообщения")..(c.exception and " | "..c.exception or "")
             current=nil
         end
         for raw in trace:gmatch("[^\r\n]+") do
             local line=raw:gsub("\27%[[%d;]*[%a]",""):gsub("^%d%d%d%d%-%d%d%-%d%dT[%d:%.]+Z%s+%d%d%a%s+","")
+            -- OneScript can print an inner error just before the test runner
+            -- reports a generic failure. Keep only a known module, line and type.
+            if exception then
+                age=age+1
+                if age>8 then exception=nil end
+            end
+            local module,number=line:match("^%s*{Модуль .-OPI_([%w_]+)%.os / Error in line: (%d+) / Invalid type of argument}%s*$")
+            if module==lib and #number<=7 then
+                exception,age="OPI_"..lib..".os ("..number..") Invalid type of argument",0
+            end
             local frame,num=line:match(" / Метод ([%w_\128-\255]+) / Строка (%d+)")
             if frame and #frame<=160 and (frame:find("Проверка_"..lib.."_",1,true)==1
                     or frame:find("Check_"..lib.."_",1,true)==1) then
@@ -117,7 +128,8 @@ return function(A,G,directive,mr,issue,diagnose)
             if test then
                 flush()
                 if #out>=12 then break end
-                current={test=A.clip(test,160),check=check}
+                current={test=A.clip(test,160),check=check,exception=exception}
+                exception=nil
                 check=nil
             elseif current and not current.msg and line:find("Сообщение:",1,true)==1 then
                 current.msg=message(line)

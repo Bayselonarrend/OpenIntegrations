@@ -147,6 +147,7 @@ local triage=issueObj and issueObj.confidential and issueObj.body:find("<!-- opi
 local recovery=mode=="pipelines" and directive.nativeIssue and directive.internal
     and directive.body:match("^<!%-%- alpaca%-stop: [im]%d+_%d+ nikita %-%->")
 A.atomic(A.out.."/triage.txt",(triage or recovery) and "team" or "")
+A.atomic(A.out.."/failure-triage.txt",triage and "yes" or "")
 if not minimal and A.env("GITLAB_CI")=="true" then
     refs=dofile(A.lib.."/gitlab-reports.lua")(A,G,directive,prObj,issueObj,mode~="maintenance")
 end
@@ -163,6 +164,9 @@ sb[#sb + 1] = "# Режим сессии: " .. mode
 sb[#sb + 1] = ""
 local modePrompt = A.trim(A.read(promptPath) or "")
 sb[#sb + 1] = modePrompt
+if triage and (mode=="confirm" or mode=="pipelines") then
+    sb[#sb+1]="В задаче opi-triage оставь исполнителя следующего шага. Передай подтверждённое исправление одному коллеге через say с audience=team. Если Полине не хватает данных, запроси у Никиты конкретную диагностику без предположений о виновнике. Если Никита уже проверил это или нужны действия владельца, вызови wait_for_human с конкретным вопросом. При подтверждённом устранении сбоя сообщи владельцу, как проверен результат и можно ли закрыть задачу."
+end
 if recovery then
     sb[#sb+1]="Оркестратор передал сбой запуска агента. Сначала проверь указанные задания через gitlab_report и актуальное состояние инфраструктуры. Не выполняй исходную работу коллеги. Только после подтверждения восстановления вызови автора поручения один раз через say с audience=team, укажи исходную задачу. Если требуется участие владельца, вызови wait_for_human. Не запрашивай /admin от имени агента."
 end

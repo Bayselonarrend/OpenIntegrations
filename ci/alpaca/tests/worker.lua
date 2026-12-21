@@ -20,14 +20,19 @@ local function worker(id,decision,opt)
         local name=assert(args[2]:match("([^/]+)%.lua$"))
         event(name)
         if name=="ensure-pr" then out("pr.txt",args[3] and opt.pending and "pending" or "7") end
-        if name=="react-eyes" then out("directive.json",'{"id":"i65_10"}');out("attempt.txt","1") end
+        if name=="react-eyes" then out("directive.json",base.json.encode({id="i65_10",nikitaSeen=opt.seen}));out("attempt.txt","1") end
+        if name=="comment-pr" and args[4]=="internal" then
+            assert(files[args[3]]:find("@NikitaTheAlpaca",1,true))
+            event("diagnose")
+        end
         if name=="newer-mention" then return opt.newer and 0 or 2 end
         if name=="commit-push" or name=="git-dirty" then return opt.edited and 0 or 2 end
         if name=="prepare-task" then out("task.md","task") end
         if name=="rebuild-changed" and args[3] and not opt.addin then return 3 end
         return 0
     end
-    local a={agent=base.agent,issue=function()return "65" end,trim=base.trim,decode=base.decode,
+    local a={agent=base.agent,agents=base.agents,reacts=base.reacts,mentioned=base.mentioned,
+        mentions_agent=base.mentions_agent,issue=function()return "65" end,trim=base.trim,decode=base.decode,
         json=base.json,out=base.out,lib=base.lib,mkdirs=function()end,run=command,
         env=function(k)return env[k] or "" end,write=write,read=function(k)return files[k] end,
         isfile=function(k)return files[k]~=nil end,
@@ -40,7 +45,7 @@ local function worker(id,decision,opt)
             return {
                 path=function(mr,iid) assert(not mr and iid=="65");return "/issues/65" end,
                 comment=function(mr,iid,body,internal)
-                    assert(not mr and iid=="65" and internal and body:find("QR",1,true))
+                    assert(not mr and iid=="65" and internal and body:find("alpaca-waiting-for-human",1,true))
                     event("private")
                     return {internal=true,body=body}
                 end,
@@ -73,6 +78,15 @@ local function worker(id,decision,opt)
     return table.concat(calls," "),files["verification.txt"]
 end
 local accept={["verdict.txt"]="accept",["comment.md"]="ok"}
+local triage={["failure-triage.txt"]="yes",["comment.md"]="missing diagnostics"}
+assert(worker("polina",triage):find("diagnose ack$"))
+assert(worker("polina",triage,{seen=true}):find("private label ack$"))
+assert(worker("nikita",triage):find("private label ack$"))
+assert(not worker("polina",{["comment.md"]="answer"}):find("diagnose"))
+triage["comment.md"]="@VitalyTheAlpaca fix"
+assert(worker("polina",triage):find("comment%-pr ack$"))
+triage["test-job.txt"]="OPITest/OpiSplitTests/Tar/OpiOsWinRu"
+assert(not worker("polina",triage):find("diagnose"))
 for _,id in ipairs({"polina","vitaly","nikita","ruslan","ksenia"}) do
     local events,request=worker(id,{["wait-for-human.txt"]="QR"},{edited=true})
     assert(request=="none" and events:find("restore%-tree private label ack$") and not events:find("commit%-push"))

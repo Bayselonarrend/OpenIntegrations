@@ -91,8 +91,11 @@ local function render(diagnose,missing)
 ОШИБКА: Тест: <HTTP_Инициализация>
 Сообщение: [Failed] Ожидали, что проверяемое значение (https,https://example.test/?token=secret) РАВНО (https://example.test/?token=secret).
  -> HTTP_УстановитьПараметрыURL (317), /work/OPIt_HTTP.os
+{Модуль /secret/OPI_HTTP.os / Error in line: 1460 / Invalid type of argument}
 ОШИБКА: Тест: <HTTP_Другое>
 Сообщение: password=secret
+ОШИБКА: Тест: <HTTP_Следующее>
+Сообщение: secret
 ]=]
             end
             assert(path=="/pipelines/42/test_report")
@@ -116,6 +119,8 @@ check(#reads==1 and reads[1]=="/jobs/2/trace")
 check(report:find("HTTP_Инициализация | HTTP_УстановитьПараметрыURL (317) | Проверка_HTTP_УстановитьПараметрыURL (11291)",1,true))
 check(report:find("получено https,https://…, ожидалось https://…",1,true) and not report:find("example.test",1,true))
 check(report:find("Сообщение скрыто",1,true))
+local _,count=report:gsub("OPI_HTTP%.os %(1460%) Invalid type of argument","")
+check(count==1)
 check(render(true,true):find("нет доступной диагностики",1,true))
 -- Exercise the admin entry point with a fresh GitLab read and durable claim.
 local load = dofile

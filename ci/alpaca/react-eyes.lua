@@ -52,5 +52,15 @@ if directive and not A.ieq(directive.login, "bayselonarrend") and A.hops(stamps)
     if A.run({ "lua", A.root .. "/comment-pr.lua", file, "discussion" }) ~= 0 then os.exit(1) end
     os.exit(2)
 end
+-- A diagnostic handoff is useful once per owner request. Keep the full
+-- history here, before prepare-task clips the conversation for the model.
+directive.hops=A.hops(stamps)
+for _,row in ipairs(stamps) do
+    if A.ieq(row.login,"bayselonarrend") and A.mentions_agent(row.body) then
+        directive.nikitaSeen=nil
+    elseif A.ieq(row.login,"NikitaTheAlpaca") and row.kind=="job" then
+        directive.nikitaSeen=true
+    end
+end
 A.atomic(A.out .. "/directive.json", A.json.encode(directive))
 os.exit(0)
