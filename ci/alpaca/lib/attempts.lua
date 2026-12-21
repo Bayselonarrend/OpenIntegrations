@@ -71,6 +71,26 @@ return function(A,G)
         return previous,escalated,false
     end
 
+    -- Inspect failure messages only. Tests also print expected HTTP error responses.
+    local function gateway(job)
+        local suite,lang=job.name:match("^(%a+)_(%a+)_[%w_]+$")
+        if (suite~="os" and suite~="server") or (lang~="ru" and lang~="en") then return end
+        local ok,trace=pcall(G.api,"/jobs/"..job.id.."/trace","GET",nil,true,true)
+        if not ok or type(trace)~="string" then return end
+        for line in trace:gmatch("[^\r\n]+") do
+            line=line:gsub("^%S+ %d%d[OE] ","")
+            if line:match("^Сообщение:") or line:match("^Message:") then
+                local code=line:match("Сервер вернул статус (50[234])%f[%D]")
+                    or line:match("The server returned the status (50[234])%f[%D]")
+                    or line:match("HTTP/%d[.%d]* (50[234])%f[%D]")
+                    or line:match("HTTP (50[234])%f[%D]")
+                if code then
+                    return link(job.id).." · "..job.name.." · HTTP "..code..". Проверь шлюз и доступность сервиса."
+                end
+            end
+        end
+    end
+
     -- Classify the verification infrastructure separately from test assertions.
     -- SaveTestData may be a secondary failure after Prepare, regardless of job order.
     function M.verification(jobs)
@@ -95,7 +115,13 @@ return function(A,G)
                 end
             end
         end
-        return fallback
+        if fallback then return fallback end
+        for _,job in ipairs(jobs) do
+            if job.status=="failed" then
+                local diagnostic=gateway(job)
+                if diagnostic then return diagnostic end
+            end
+        end
     end
 
     function M.message(agent,marker,previous,hops,escalated)

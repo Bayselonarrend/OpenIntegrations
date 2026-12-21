@@ -70,12 +70,14 @@ do
     local list,api,comment,notes=G.list,G.api,G.comment,G.notes
     local rows={}
     local jobs={{id=2432,name="SaveTestData",status="failed"},{id=2307,name="Prepare",status="failed"}}
+    local trace
     G.list=function(path)
         if path=="/pipelines/31/jobs" then return jobs end
         if path:find("/award_emoji",1,true) then return {} end
         return list(path)
     end
     G.api=function(path,...)
+        if path=="/jobs/77/trace" then return trace end
         if path=="/jobs/2307/trace" then return "secret big-floppa.lua:14: Invalid mode" end
         if path=="/jobs/2432/trace" then return "Test workspace belongs to another pipeline" end
         return api(path,...)
@@ -102,6 +104,19 @@ do
     finish()
     assert(ack and posted:find("@NikitaTheAlpaca") and posted:find("Runner"))
     jobs[1].failure_reason="script_failure"
+    trace="2026-12-21T16:28:24.109905Z 01O Сообщение: Не удалось получить файл! {Сервер вернул статус 502: secret}\r\n"
+    finish()
+    assert(ack and posted:find("@NikitaTheAlpaca") and posted:find("os_ru_S3") and posted:find("HTTP 502"))
+    assert(posted:find("/-/jobs/77",1,true) and not posted:find("secret") and not posted:find("alpaca%-retry"))
+    jobs[1].name="os_en_S3"
+    trace="Message: The server returned the status 503: secret"
+    finish()
+    assert(ack and posted:find("HTTP 503"))
+    jobs[1].name="server_ru_HTTP"
+    trace="Сообщение: HTTP/1.1 504 Gateway Timeout"
+    finish()
+    assert(ack and posted:find("HTTP 504"))
+    trace="HTTP 502 Bad Gateway\nСообщение: HTTP 401, код 5020\nMessage: HTTP 5020"
     G.comment=comment
     finish()
     assert(not ack and posted:find("alpaca%-retry") and not posted:find("@NikitaTheAlpaca"))

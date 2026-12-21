@@ -55,7 +55,7 @@ if status~="success" or bridge.status~="success" or #failures>0 then
     if infrastructure then
         local send=not escalated and A.hops(stamps)<15 and not stamps.waiting
         local target=send and "nikita" or "owner"
-        local action=send and "@NikitaTheAlpaca, проверь инфраструктуру сборки. После устранения причины один раз вызови меня для повторной проверки исходной задачи."
+        local action=send and "@NikitaTheAlpaca, проверь инфраструктуру сборки и тестовый стенд. После устранения причины один раз вызови меня для повторной проверки исходной задачи."
             or "@bayselonarrend, автоматическая передача остановлена. Проверь сбой CI и вызови меня после исправления."
         local body="<!-- alpaca-stop: "..claim.id.." "..target.." -->\n"
             ..A.stamp_job("<!-- alpaca -->\n"..marker.."\n"..label.." · "..infrastructure.."\n\n"..action)
