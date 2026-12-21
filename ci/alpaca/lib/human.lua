@@ -32,7 +32,7 @@ return function(A)
                 waiting,ready=nil,nil
             elseif internal and (s.body:sub(1,#marker)==marker or s.body:match("^<!%-%- alpaca%-stop: [im]%d+_%d+ owner %-%->\r?\n<!%-%- alpaca%-waiting%-for%-human %-%->")) then
                 waiting,ready=s,nil
-            elseif waiting and internal and s.login==waiting.login
+            elseif waiting and internal
                 and s.body:match("^<!%-%- alpaca%-attempt: i%d+_%d+ %-%->\r?\n<!%-%- alpaca%-resume: (i%d+_%d+) %-%->")==waiting.id then
                 -- GitLab changes updated_at when the worker acknowledges the
                 -- owner's note with eyes. Persist acceptance in the claim.
@@ -41,10 +41,14 @@ return function(A)
                 s.resumeBoundary=waiting.deployment and true or ready or true
                 waiting,ready=nil,nil
             elseif waiting and s.unedited and s.ownerId==1 and A.ieq(s.login,"bayselonarrend")
-                and s.at>waiting.at and A.trim(s.body):lower()=="@"..waiting.login:lower().." готово" then
-                ready=s
-                s.resume=waiting.id
-                s.deployment=waiting.deployment
+                and s.at>waiting.at then
+                local confirm=A.trim(s.body):lower()=="@"..waiting.login:lower().." готово"
+                if confirm or A.mentions_agent(s.body) then
+                    ready=s
+                    s.resume=waiting.id
+                    -- Only the pause author's "готово" confirms stand deployment.
+                    if confirm then s.deployment=waiting.deployment end
+                end
             end
             if waiting==s and s.login=="NikitaTheAlpaca" then
                 local mr,target=s.body:match("^<!%-%- alpaca%-waiting%-for%-human %-%->\r?\n<!%-%- alpaca%-env: (%d+) (%a+) %-%->")
@@ -70,7 +74,7 @@ return function(A)
         local header,details=body:match("^(<!%-%- alpaca%-stop: [im]%d+_%d+ owner %-%->)\n(.*)$")
         if not header then return G.comment(false,issue,body,true) end
         local note=G.comment(false,issue,header.."\n"..marker.."\n"..details
-            .."\n\nПосле устранения причины оставь в задаче новый комментарий `@"..agent.login.." готово`.",true)
+            .."\n\nЕсли действие выполнено, напиши `@"..agent.login.." готово`. Если не согласен или исправление на стороне агента, упомяни нужного агента и напиши, что сделать.",true)
         assert(note.internal and note.body:find(marker,1,true),"Missing internal pause note")
         H.label(G,issue,true)
     end
@@ -79,7 +83,8 @@ return function(A)
         assert(text~="" and #text<=2000 and not text:find("@",1,true))
         local body=marker.."\n"..(metadata or "").."<!-- alpaca -->\n\n@bayselonarrend, требуется твоё участие.\n\n"..text
             ..(auto and "\n\nТолько если применишь изменения вручную, напиши `@"..agent.login.." готово`."
-                or "\n\nПосле выполнения оставь в этой задаче новый комментарий `@"..agent.login.." готово`.")
+                or "\n\nЕсли действие выполнено, напиши `@"..agent.login.." готово`.")
+            .." Если не согласен или исправление на стороне агента, упомяни нужного агента и напиши, что сделать."
         local note=G.comment(false,issue,body,true)
         assert(note.internal==true and note.body:sub(1,#marker)==marker,"Missing internal pause note")
         H.label(G,issue,true)

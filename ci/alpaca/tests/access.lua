@@ -183,9 +183,17 @@ do
     local ready="@PolinaTheAlpaca готово"
     mr[1]=note(3,owner,ready)
     notes[3]=note(4,{id=4,username="NikitaTheAlpaca"},ready)
-    notes[4]=note(5,owner,"@PolinaTheAlpaca ещё не готово")
+    notes[4]=note(5,owner,"пока ничего не делайте")
     check(not A.latest_directive(T.tail(144,7),agent))
     check(not A.latest_directive(T.stamps(144,7),vitaly))
+    notes[4]=note(5,owner,"@PolinaTheAlpaca ещё не готово, причина на твоей стороне")
+    local disagreed=T.stamps(144,7)
+    check(disagreed.waiting and A.latest_directive(disagreed,agent).id=="i144_5")
+    check(not A.latest_directive(disagreed,vitaly) and not disagreed.ready.deployment)
+    notes[4]=note(5,owner,"@VitalyTheAlpaca исправь сам, QR тут ни при чём")
+    local redirected=T.stamps(144,7)
+    check(redirected.waiting and A.latest_directive(redirected,vitaly).id=="i144_5")
+    check(not A.latest_directive(redirected,agent))
     notes[5]=note(6,owner,ready)
     notes[5].updated_at="edited"
     check(T.stamps(144,7).waiting)
@@ -219,6 +227,9 @@ do
     H.deploy(G,144,nikita,"17","vitaly")
     check(paused and not A.mentioned(vitaly,notes[1].body))
     notes[2]=note(2,owner,"@VitalyTheAlpaca готово")
+    check(A.latest_directive(T.stamps(144,0),vitaly).id=="i144_2")
+    check(not T.stamps(144,0).ready.deployment)
+    notes[2]=note(2,owner,"слияние ещё не делал")
     check(not A.latest_directive(T.stamps(144,0),vitaly))
     notes[3]=note(3,owner,"@NikitaTheAlpaca готово")
     local state="opened"
