@@ -76,23 +76,47 @@ end
 check(not policy.permits("nikita","maintenance","open_pr"))
 check(not policy.permits("nikita","maintenance","say"))
 check(not policy.permits("ksenia","maintenance","gitlab_report"))
-local reports={}
-local refs=dofile(A.lib.."/gitlab-reports.lua")({
-    atomic=function(path,text) reports[path]=text end,out="out",trusted=A.trusted
-},{
-    api=function(path)
-        if path=="/pipelines/42" then return {status="failed",sha="abc"} end
-        assert(path=="/pipelines/42/test_report")
-        return {test_suites={}}
-    end,
-    list=function(path)
-        if path=="/pipelines/42/jobs" then return {{id=2,status="failed",name="Core",trace="secret"}} end
-        return {}
-    end
-},{body="pipeline #42 /-/pipelines/42"})
-check(#refs==1 and refs[1]=="pipeline#42")
-check(reports["out/report-1.txt"]:find("Core #2 failed"))
-check(not reports["out/report-1.txt"]:find("secret"))
+local reports,reads={},{}
+local buildReport=dofile(A.lib.."/gitlab-reports.lua")
+local function render(diagnose,missing)
+    local refs=buildReport({
+        atomic=function(path,text) reports[path]=text end,out="out",trusted=A.trusted,clip=A.clip
+    },{
+        api=function(path,method,payload,allow404,asText)
+            if path=="/pipelines/42" then return {status="failed",sha="abc"} end
+            if asText then
+                reads[#reads+1]=path
+                if missing then error("secret") end
+                return [=[2026-12-21T00:00:00.000Z 01O stack / Метод Проверка_HTTP_УстановитьПараметрыURL / Строка 11291
+ОШИБКА: Тест: <HTTP_Инициализация>
+Сообщение: [Failed] Ожидали, что проверяемое значение (https,https://example.test/?token=secret) РАВНО (https://example.test/?token=secret).
+ -> HTTP_УстановитьПараметрыURL (317), /work/OPIt_HTTP.os
+ОШИБКА: Тест: <HTTP_Другое>
+Сообщение: password=secret
+]=]
+            end
+            assert(path=="/pipelines/42/test_report")
+            return {test_suites={{name="HTTP",test_cases={{status="failed",name="JUnit"}}}}}
+        end,
+        list=function(path)
+            if path=="/pipelines/42/jobs" then return {
+                {id=3,status="failed",name="os_ru_Other"},
+                {id=2,status="failed",name="os_deb_ru_HTTP",trace="secret"}} end
+            return {}
+        end
+    },{body="pipeline #42 /-/pipelines/42 job #2"},nil,nil,diagnose)
+    check(#refs==1 and refs[1]=="pipeline#42")
+    local report=reports["out/report-1.txt"]
+    check(report:find("HTTP / JUnit",1,true) and not report:find("secret"))
+    return report
+end
+check(render(false):find("os_deb_ru_HTTP #2 failed") and #reads==0)
+local report=render(true)
+check(#reads==1 and reads[1]=="/jobs/2/trace")
+check(report:find("HTTP_Инициализация | HTTP_УстановитьПараметрыURL (317) | Проверка_HTTP_УстановитьПараметрыURL (11291)",1,true))
+check(report:find("получено https,https://…, ожидалось https://…",1,true) and not report:find("example.test",1,true))
+check(report:find("Сообщение скрыто",1,true))
+check(render(true,true):find("нет доступной диагностики",1,true))
 -- Exercise the admin entry point with a fresh GitLab read and durable claim.
 local load = dofile
 local vars = {JOB_NAME="Alpaca/Nikita/AlpacaAdmin", COMMENT="i144_123", ALPACA_ISSUE="144", T3CODE_HOME="mock"}

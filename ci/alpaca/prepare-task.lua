@@ -144,7 +144,7 @@ end
 local directive = A.decode(A.read(A.out .. "/directive.json") or "{}", "directive")
 local refs = {}
 if not minimal and A.env("GITLAB_CI")=="true" then
-    refs=dofile(A.lib.."/gitlab-reports.lua")(A,G,directive,prObj,issueObj)
+    refs=dofile(A.lib.."/gitlab-reports.lua")(A,G,directive,prObj,issueObj,agent.id=="polina" and mode=="confirm")
 end
 A.atomic(A.out .. "/report-refs.txt", table.concat(refs, "\n"))
 local sb = {}

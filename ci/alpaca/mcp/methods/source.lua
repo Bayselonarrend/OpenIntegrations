@@ -168,7 +168,7 @@ local function report(args)
         end
         return nil, "unknown build reference"
     end
-add("gitlab_report","Результат GitLab CI, задания и упавшие тесты. Без ref перечисляет pipeline#номер.",{ref="string",text="string"},{},report)
+add("gitlab_report","Результат GitLab CI, задания и упавшие тесты. Без ref перечисляет pipeline#номер. Для Полины в confirm доступны детали ошибок по ref и text вида #1912.",{ref="string",text="string"},{},report)
 
 add("session_info", "Метрики провайдеров по номеру сборки и роли agent или release.",
     { agent = "string", build = "integer" }, {"agent", "build"}, function(args)
