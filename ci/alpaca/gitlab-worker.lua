@@ -48,8 +48,9 @@ if not check then
     assert(claim==0,"Cannot claim mention")
     directive=A.decode(A.read(A.out.."/directive.json"),"directive")
     if mode=="review" and not mr then
-        A.write(A.out.."/comment.md","Для ревью нужен открытый MR. Позовите меня после его создания.")
-        run("comment-pr",A.out.."/comment.md","issue")
+        dofile(A.lib.."/human.lua")(A).pause(dofile(A.lib.."/gitlab.lua")(A),A.issue(),agent,
+            "Для ревью нужен открытый MR. Проверь, что он создан для ветки задачи.")
+        idle()
         return ack()
     end
     run("began")
@@ -127,6 +128,15 @@ end
 local function internal(text)
     dofile(A.lib.."/gitlab.lua")(A).comment(false,A.issue(),A.stamp_job("<!-- alpaca -->\n"..text),true)
 end
+local function pauseOwner(reason)
+    dofile(A.lib.."/human.lua")(A).pause(dofile(A.lib.."/gitlab.lua")(A),A.issue(),agent,reason)
+end
+local function completedWithoutMR()
+    if mr or not messages or not messages[#messages] or messages[#messages].completed~=true then return false end
+    dofile(A.lib.."/human.lua")(A).ready(dofile(A.lib.."/gitlab.lua")(A),A.issue(),directive.id,
+        "Результат в предыдущем комментарии. MR не создавался.")
+    return true
+end
 if diagnostic then
     local text=output("comment.md")
     local passing=mode=="confirm" and A.mentioned(A.agent("ruslan"),text)
@@ -183,10 +193,23 @@ if mode=="review" or mode=="analyze" then
         if accept then
             local ready=call("mark-ready")
             assert(ready==0 or ready==2,"Cannot mark ready")
-            if ready==0 then run("comment-pr",A.out.."/comment.md","accepted") end
+            if ready==0 then
+                local G=dofile(A.lib.."/gitlab.lua")(A)
+                local view=G.view(true,mr)
+                assert(view.state=="OPEN" and not view.isDraft and view.headRefOid==head(),"MR changed after review")
+                dofile(A.lib.."/human.lua")(A).ready(G,A.issue(),directive.id,
+                    "[MR !"..mr.."]("..view.url..") прошёл проверку агентов. Решение о слиянии за тобой.")
+            elseif not newer("--handoff") then
+                pauseOwner("Не удалось подтвердить готовность MR !"..mr..". Проверь актуальность ревью и последние замечания.")
+            end
+        elseif not newer("--handoff") then
+            handoff("@KseniaTheAlpaca, проверь выполнение исходной задачи и готовность MR к проверке владельцем.")
         end
     else
         post()
+        if not newer("--handoff") and not completedWithoutMR() then
+            pauseOwner("Обсуждение завершилось без подтверждения готовности. Посмотри последнее заключение и уточни следующий шаг.")
+        end
     end
     return ack()
 end
@@ -219,11 +242,10 @@ end
 if committed or openLibrary then ensure() end
 local function finishDiscussion()
     post()
-    if output("failure-triage.txt")~="yes" then return end
     -- Check trusted notes in GitLab, including the MR, after publishing the queue.
-    if newer("--handoff") then return end
-    local function pause(reason)
-        dofile(A.lib.."/human.lua")(A).pause(dofile(A.lib.."/gitlab.lua")(A),A.issue(),agent,reason)
+    if newer("--handoff") or completedWithoutMR() then return end
+    if output("failure-triage.txt")~="yes" then
+        return pauseOwner("Нет подтверждения готовности задачи. Проверь последний ответ и уточни дальнейшее действие.")
     end
     if mode=="confirm" and not directive.nikitaSeen and directive.login~="NikitaTheAlpaca"
         and (directive.hops or 0)<15 then
@@ -231,7 +253,7 @@ local function finishDiscussion()
         run("comment-pr",A.out.."/comment.md","internal")
         if newer("--handoff") then return end
     end
-    pause("Разбор завершён без дальнейшего поручения. Посмотри последний отчёт и уточни следующий шаг или закрой задачу, если результат подтверждён.")
+    pauseOwner("Разбор завершён без дальнейшего поручения. Посмотри последний отчёт и уточни следующий шаг или закрой задачу, если результат подтверждён.")
 end
 if mode=="pipelines" then
     if envMR then

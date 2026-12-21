@@ -4,11 +4,26 @@ return function(A)
     local marker="<!-- alpaca-waiting-for-human -->"
     local label="waiting-for-human"
 
+    -- A completed task is an owner notification, never a resume request.
+    function H.ready(G,issue,key,detail)
+        assert(key:match("^[%w_%-]+$"))
+        local tag="<!-- alpaca-ready: "..key.." -->"
+        for _,note in ipairs(G.notes(false,issue)) do
+            if note.internal and note.author.login==A.agent(A.env("ALPACA_AGENT")).login
+                and note.body:find(tag,1,true) then return end
+        end
+        local body="<!-- alpaca -->\n\n@bayselonarrend, задача #"..issue.." готова к твоей проверке. "..detail
+        local note=G.comment(false,issue,tag.."\n"..A.stamp_job(body),true)
+        assert(note.internal and note.body:find(tag,1,true),"Missing owner notification")
+    end
+
     function H.annotate(stamps)
         local waiting,ready
         for _,s in ipairs(stamps) do
             local internal=s.nativeIssue and s.internal and s.ownerId~=1 and A.trusted(s.login)
-            if internal and (s.body:sub(1,#marker)==marker or s.body:match("^<!%-%- alpaca%-stop: [im]%d+_%d+ owner %-%->\r?\n<!%-%- alpaca%-waiting%-for%-human %-%->")) then
+            if internal and s.body:match("^<!%-%- alpaca%-ready: [%w_%-]+ %-%->") then
+                s.resumeBoundary=true
+            elseif internal and (s.body:sub(1,#marker)==marker or s.body:match("^<!%-%- alpaca%-stop: [im]%d+_%d+ owner %-%->\r?\n<!%-%- alpaca%-waiting%-for%-human %-%->")) then
                 waiting,ready=s,nil
             elseif waiting and internal and s.login==waiting.login
                 and s.body:match("^<!%-%- alpaca%-attempt: i%d+_%d+ %-%->\r?\n<!%-%- alpaca%-resume: (i%d+_%d+) %-%->")==waiting.id then
@@ -73,10 +88,12 @@ return function(A)
     function H.release(G,env,issue,agent,stamp,claim)
         local pending=stamp.deployment
         local mr=env.api("/merge_requests/"..pending.mr)
+        local user=mr.merge_user or mr.merged_by
         if mr.state~="merged" or mr.target_branch~="main" or mr.source_branch~="alpaca/"..issue
+            or type(user)~="table" or user.id~=1 or not A.ieq(user.username,"bayselonarrend")
             or mr.source_project_id~=mr.target_project_id or type(mr.merged_at)~="string"
             or A.timekey(mr.merged_at)>=A.timekey(stamp.at) then
-            return H.deploy(G,issue,agent,pending.mr,pending.target,"Слияние ветки задачи в main не подтверждено. ")
+            return H.deploy(G,issue,agent,pending.mr,pending.target,"GitLab не подтвердил, что ты слил ветку задачи в main до ответа. ")
         end
         local peer=A.agent(pending.target)
         local body=claim.."\n<!-- alpaca -->\n\n@"..peer.login..", владелец подтвердил применение Env !"..pending.mr..

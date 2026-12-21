@@ -63,6 +63,7 @@ local say_tool = {
     description = "Ставит обычный комментарий в очередь. Задание опубликует его после сессии от имени этого агента. Текст — обычный русский, без служебных пометок.",
     inputSchema = schema({
         text = { type = "string", description = "текст комментария" },
+        completed = {type="boolean",description="Только для полностью выполненного поручения без MR и без следующего исполнителя. Оркестратор уведомит владельца в issue."},
         audience = { type = "string", enum = json.array({"user","team"}),
             description = "user — ответ или итог для пользователя в Issue, может попасть на GitHub. team — техническое обсуждение, диагностика, передача агенту в MR или внутренней заметке. Ревью всегда остаётся в MR." },
     }, { "text" }),
@@ -77,7 +78,10 @@ local say_tool = {
             local reason=review_error(text,mode)
             if reason then return nil,reason end
         end
-        R.record("say", text, args.audience)
+        if args.completed and (A.mentions_agent(text) or mode=="review" or (A.read(A.out.."/pr.txt") or ""):match("%d+")) then
+            return nil,"Для передачи агенту или работы с MR не указывай completed."
+        end
+        R.record("say", text, args.audience,args.completed)
         if type(extra) == "number" and extra > 0 then
             return "комментарий поставлен в очередь, секреты убраны"
         end

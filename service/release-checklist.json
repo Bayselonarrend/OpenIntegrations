@@ -1,5 +1,5 @@
 {
-  "note": "Полный выпуск релиза. Состояние и подтверждения хранятся в release issue. kind: gitlab (задание с BRANCH/ADDINS_BRANCH), tests (все Full tests), publish (корневой Publish с CONFIRM_RUN=true), agent (сессия с комментарием), gate (сессия, которая должна вызвать approve), ask (ждать точную команду владельца с версией и идентификатором шага), open (создать release-ветку и PR), merge (проверить releaseSha и влить PR). branch: main или release; ADDINS_BRANCH всегда addins. onFail — кого звать вместе с владельцем при ошибке. Melezh в релиз не входит.",
+  "note": "Полный выпуск релиза. Состояние и подтверждения хранятся в release issue. kind: gitlab (задание с BRANCH/ADDINS_BRANCH), tests (все Full tests), publish (корневой Publish с CONFIRM_RUN=true), agent (сессия с комментарием), gate (сессия, которая должна вызвать approve), ask (ждать точную команду владельца с версией и идентификатором шага), open (создать release-ветку и PR), merge (проверить releaseSha и дождаться ручного слияния владельцем). branch: main или release; ADDINS_BRANCH всегда addins. onFail — кого звать вместе с владельцем при ошибке. Melezh в релиз не входит.",
   "steps": [
     {
       "id": "initial-build",
@@ -120,7 +120,7 @@
     },
     {
       "id": "release-merge",
-      "title": "Слияние релизного PR с main",
+      "title": "Ручное слияние релизного MR владельцем в main",
       "kind": "merge",
       "branch": "main",
       "onFail": "NikitaTheAlpaca"

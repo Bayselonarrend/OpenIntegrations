@@ -11,7 +11,7 @@ local pr = A.trim(A.read(A.out .. "/pr.txt") or "")
 if not pr:match("^%d+$") then os.exit(2) end
 
 local view=G.view(true,pr,true)
-if view.isDraft ~= true then os.exit(2) end
+if view.state~="OPEN" then os.exit(2) end
 
 local latest = nil
 if type(view.reviews) == "table" then
@@ -37,6 +37,7 @@ for _, stamp in ipairs(stamps) do
     end
 end
 
+if not view.isDraft then os.exit(0) end
 G.ready(pr)
 local body = A.out .. "/comment.md"
 A.write(body, A.stamp_job("<!-- alpaca -->\r\n\r\n" .. reviewer .. " одобрил изменения. Снимаю черновик, MR готов.\r\n"))

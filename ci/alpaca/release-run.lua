@@ -156,7 +156,6 @@ local function find_any()
 end
 
 local function list_prs() return G.open(true) end
-local function pr_view(number) return G.view(true,number) end
 
 local function comment_queue(text)
     A.mkdirs(A.out)
@@ -204,7 +203,7 @@ local function emit(state)
     A.mkdirs(A.out)
     A.write(A.out .. "/release-step-id.txt", tostring(step and step.id or "") .. "\n")
     if state.phase == "finishing" or not step then
-        comment_queue("Релиз " .. tostring(state.version) .. " опубликован и проверен. Релизный PR влит в main.")
+        comment_queue("@bayselonarrend, готово. Релиз " .. tostring(state.version) .. " опубликован и проверен. Релизный MR влит в main.")
         state.phase = "finished"
         save_state(state)
         write_action({ "finished" })
@@ -482,20 +481,9 @@ end
 
 if cmd == "merge" then
     local state = A.decode(A.read(A.out .. "/release-state.json"), "release-state")
-    local pr = pr_view(state.mainPr, "number,state,isDraft,headRefOid,mergeCommit")
-    local expected = tostring(state.releaseSha or "")
-    if expected == "" then A.die("Approved release SHA is missing") end
-    if tostring(pr.headRefOid or "") ~= expected then
-        A.die("Release branch changed after the owner confirmation")
-    end
-    if pr.state ~= "MERGED" then
-        if pr.isDraft then G.ready(state.mainPr) end
-        G.api(G.path(true,state.mainPr).."/merge","PUT",{sha=expected,should_remove_source_branch=true})
-    end
-    local merged = pr_view(state.mainPr, "state,mergeCommit")
-    if merged.state ~= "MERGED" then A.die("Release PR is not merged") end
-    if type(merged.mergeCommit) ~= "table" or not merged.mergeCommit.oid then A.die("Merge commit is missing") end
-    state.mergedSha = tostring(merged.mergeCommit.oid)
+    local merge=dofile(A.lib.."/release-approval.lua")(A,G).ownerMerge(state,save_state)
+    if not merge then os.exit(3) end
+    state.mergedSha = merge
     save_state(state)
     comment_queue("MR !" .. tostring(state.mainPr) .. " влит в main: `" .. state.mergedSha .. "`.")
     print("MERGED " .. state.mergedSha)

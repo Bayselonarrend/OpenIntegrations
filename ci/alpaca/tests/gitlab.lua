@@ -60,9 +60,19 @@ local function finish()
 end
 finish()
 assert(ack and posted:find("@RuslanTheAlpaca") and posted:find(sha))
+claim.mr=nil
+finish()
+assert(ack and posted:find("alpaca%-ready") and posted:find("@bayselonarrend") and not paused)
+local outcome=posted
+G.notes=function() return {{internal=true,body=outcome,author={login="PolinaTheAlpaca"}}} end
+finish()
+assert(ack and not posted)
+G.notes=function() return {} end
+claim.mr="7"
 head=string.rep("b",40)
 finish()
-assert(ack and not posted:find("@RuslanTheAlpaca"))
+assert(ack and paused and posted:find("@bayselonarrend") and not posted:find("@RuslanTheAlpaca"))
+paused=false
 status="failed"
 finish()
 assert(not ack and posted:find("alpaca%-retry"))

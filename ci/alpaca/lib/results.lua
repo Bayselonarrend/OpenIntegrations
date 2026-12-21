@@ -52,7 +52,7 @@ return function(A)
         return r
     end
 
-    function R.record(action, value, audience)
+    function R.record(action, value, audience, completed)
         local id = A.session("ALPACA_RUN")
         local r = R.read(id) or { id = id, mode = A.session("ALPACA_MODE"), agent = A.session("ALPACA_AGENT"),
             head = A.session("ALPACA_HEAD"), actions = {} }
@@ -70,7 +70,7 @@ return function(A)
                 for _,m in ipairs(r.messages) do
                     if m.text==value and m.target==target then return end
                 end
-                table.insert(r.messages,{text=value,target=target})
+                table.insert(r.messages,{text=value,target=target,completed=completed==true or nil})
             end
         end
         r.actions[action] = value

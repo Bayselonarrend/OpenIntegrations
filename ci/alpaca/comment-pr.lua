@@ -10,7 +10,6 @@ local results = {
     blocked="Не удалось запустить тесты. Результатов проверки нет.",
     build_failed="Сборка не прошла. Проверка изменений остановлена.",
     limit="Достигнут предел повторных попыток. Работа остановлена.",
-    accepted="Изменения проверены и приняты. Слияние в основную ветку ещё не подтверждено.",
 }
 local text = results[target] or A.read(bodyFile)
 if not text then A.die("Comment file not found: " .. bodyFile) end

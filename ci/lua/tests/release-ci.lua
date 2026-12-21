@@ -83,3 +83,27 @@ pipeline.status="manual"
 reply((approve:gsub("approve","stop")))
 assert(confirm()=="stop" and cancelled==1 and played==1)
 print("Issue approval checks passed")
+local release={issue=61,mainPr=9,branch="release/2.4.0",releaseSha=string.rep("a",40),gitlab={automatic=true}}
+local mr={state="opened",draft=true,web_url="/merge_requests/9",target_branch="main",
+    sha=release.releaseSha,source_branch=release.branch}
+local notified=0
+function G.path(pull,id) assert(pull and id==9);return "/merge_requests/9" end
+function G.api(path,method) assert(path=="/merge_requests/9" and not method);return mr end
+function G.view()return {state=mr.state:upper()}end
+function G.ready(id)assert(id==9);mr.draft=false end
+function G.comment(pull,id,body)
+    assert(not pull and id==61 and body:find("@bayselonarrend") and body:find("MR !9"))
+    notified=notified+1
+end
+local function merge()return gate.ownerMerge(release,function()end)end
+assert(not merge() and not merge() and notified==1 and not mr.draft)
+assert(not gate.ready(release,{kind="merge"}))
+mr.state="merged"
+mr.merge_commit_sha=string.rep("b",40)
+mr.merge_user={id=3,username="KseniaTheAlpaca"}
+assert(not pcall(merge))
+mr.merge_user={id=1,username="bayselonarrend"}
+assert(gate.ready(release,{kind="merge"}) and merge()==mr.merge_commit_sha)
+mr.sha=string.rep("c",40)
+assert(not pcall(merge))
+print("Manual release merge checks passed")

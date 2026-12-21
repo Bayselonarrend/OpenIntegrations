@@ -174,7 +174,7 @@ do
         end
         files[A.out.."/comment.md"]="GitLab CI diagnostics"
         technical()
-        for _,outcome in ipairs({"passed","failed","blocked","build_failed","limit","accepted"}) do
+        for _,outcome in ipairs({"passed","failed","blocked","build_failed","limit"}) do
             eq(post(outcome,issuePath):find("diagnostics",1,true),nil)
         end
         queue("Team answer","team")
@@ -184,7 +184,7 @@ do
     end
     post("pr",mrPath)
     queue("@VitalyTheAlpaca fix","team")
-    R.record("say","Summary","user")
+    R.record("say","Summary","user",true)
     R.record("say","Summary","user")
     R.clear("analyze")
     R.export("reply","ksenia","analyze","abc",true)
@@ -192,6 +192,7 @@ do
     eq(#messages,2)
     eq(messages[1].target,"discussion")
     eq(messages[2].target,"issue")
+    eq(messages[2].completed,true)
     eq(files[A.out.."/issue-reply.md"],nil)
     eq(A.mentions_agent(files[A.out.."/comment.md"]),true)
     local env,profile=A.env,A.agent

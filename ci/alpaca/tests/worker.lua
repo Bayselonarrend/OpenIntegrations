@@ -21,6 +21,7 @@ local function worker(id,decision,opt)
         end
         local name=assert(args[2]:match("([^/]+)%.lua$"))
         event(name)
+        if name=="mark-ready" and opt.blocked then return 2 end
         if name=="strip-mentions" then
             local strip=assert(loadfile(args[2]))
             setfenv(strip,setmetatable({arg={[0]=args[2],args[3],args[4]},dofile=function()return a end,
@@ -64,9 +65,17 @@ local function worker(id,decision,opt)
     local function mock(p)
         if p:match("/gitlab.lua$") then return function()
             return {
-                view=function()return {headRefOid=string.rep("a",40)}end,
+                view=function()return {headRefOid=string.rep("a",40),state="OPEN",url="/merge_requests/7"}end,
+                notes=function()return {} end,
                 path=function(mr,iid) assert(not mr and iid=="65");return "/issues/65" end,
                 comment=function(mr,iid,body,internal)
+                    if body:find("alpaca-ready:",1,true) then
+                        assert(not mr and iid=="65" and internal and body:find("@bayselonarrend",1,true))
+                        if opt.pending then assert(not body:find("MR !",1,true))
+                        else assert(body:find("[MR !7](/merge_requests/7)",1,true)) end
+                        event("owner-ready")
+                        return {internal=true,body=body}
+                    end
                     if opt.diagnostic and not body:find("alpaca-waiting-for-human",1,true) then
                         assert(not mr and internal)
                         event(body)
@@ -107,6 +116,9 @@ local function worker(id,decision,opt)
     return table.concat(calls," "),files["verification.txt"]
 end
 local accept={["verdict.txt"]="accept",["comment.md"]="ok"}
+local standalone={["verdict.txt"]="talk",["messages.json"]=base.json.encode({{target="issue",text="Done",completed=true}})}
+assert(worker("ksenia",standalone,{pending=true}):find("owner%-ready ack$"))
+assert(worker("ksenia",standalone):find("private label ack$"))
 local verified={["comment.md"]="#19 INVALID @RuslanTheAlpaca"}
 assert(worker("polina",verified,{diagnostic=true}):find("alpaca%-diagnostics:"))
 assert(worker("polina",verified,{diagnostic=true,failed=true}):find("@NikitaTheAlpaca"))
@@ -138,9 +150,11 @@ for _,id in ipairs({"polina","vitaly","nikita","ruslan","ksenia"}) do
     assert(request=="none" and events:find("restore%-tree private label ack$") and not events:find("commit%-push"))
 end
 local approve={["verdict.txt"]="approve",["comment.md"]="ok"}
-assert(worker("ksenia",accept):find("release%-files commit%-push newer%-mention approve%-pr mark%-ready"))
+assert(worker("ksenia",accept):find("approve%-pr mark%-ready owner%-ready ack$"))
+assert(worker("ksenia",accept,{blocked=true}):find("private label ack$"))
 assert(not worker("ksenia",accept,{edited=true}):find("approve%-pr"))
-assert(worker("ruslan",approve):find("approve%-pr ack"))
+assert(worker("ruslan",approve):find("approve%-pr newer%-mention comment%-pr ack"))
+assert(worker("ruslan",{["verdict.txt"]="changes",["comment.md"]="No assignee"}):find("private label ack$"))
 assert(not worker("ruslan",approve,{newer=true}):find("approve%-pr"))
 assert(not worker("ruslan",approve,{stale=true}):find("approve%-pr"))
 assert(not worker("ruslan",approve,{crash=true}):find("ack"))

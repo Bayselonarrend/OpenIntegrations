@@ -87,7 +87,9 @@ if head~=sha then
     current=current and #diff==1 and diff[1].new_path=="data.sqlite.gpg" and diff[1].old_path=="data.sqlite.gpg"
 end
 if not current then
-    post(label..". Ветка изменилась после начала проверки. Требуется новый прогон.")
+    dofile(A.lib.."/human.lua")(A).stop(G,claim.issue,A.agent(agent),
+        "<!-- alpaca-stop: "..claim.id.." owner -->\n"..A.stamp_job("<!-- alpaca -->\n"..marker..
+        "\n@bayselonarrend, "..label..". Ветка изменилась после начала проверки. Уточни, какую версию проверить."))
     return CI.ack(claim.id)
 end
 local text=label..". Проверки прошли, RU и EN. Коммит "..head.."."
@@ -98,5 +100,9 @@ if mr and agent=="vitaly" then
 elseif mr then
     text=text.."\n@RuslanTheAlpaca проверь изменения.\n<!-- alpaca-verified: "..head.." "..child.." -->"
 end
-post(text)
+if mr then
+    post(text)
+else
+    dofile(A.lib.."/human.lua")(A).ready(G,claim.issue,claim.id,marker.."\n"..text)
+end
 CI.ack(claim.id)

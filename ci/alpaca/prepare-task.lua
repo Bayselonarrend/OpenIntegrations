@@ -164,6 +164,9 @@ sb[#sb + 1] = "# Режим сессии: " .. mode
 sb[#sb + 1] = ""
 local modePrompt = A.trim(A.read(promptPath) or "")
 sb[#sb + 1] = modePrompt
+if mode=="edit" or mode=="confirm" or mode=="pipelines" or mode=="analyze" or mode=="review" then
+    sb[#sb+1]="Решение о слиянии любого MR принимает владелец. Если поручение без MR полностью выполнено и следующего исполнителя нет, заверши его через say с completed=true. Если требуется действие владельца, используй wait_for_human. При передаче коллеге явно упомяни его. Уведомление о готовности MR публикует оркестратор."
+end
 if triage and prObj and (mode=="confirm" or mode=="review" or mode=="analyze") then
     local R=dofile(A.lib.."/report-review.lua")(A)
     local rows=assert(C.read())

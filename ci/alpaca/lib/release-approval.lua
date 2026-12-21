@@ -14,6 +14,9 @@ return function(A,G)
     function M.ready(state,step)
         local ci=state.gitlab
         if not ci or not ci.automatic then return false end
+        if step and step.kind=="merge" and ci.awaitingMerge then
+            return G.view(true,state.mainPr).state=="MERGED"
+        end
         if not step or ci.step~=step.id then return true end
         for _,id in pairs(ci.runs or {}) do
             local p=G.api("/pipelines/"..assert(tonumber(id)))
@@ -21,6 +24,26 @@ return function(A,G)
             if p.status~="success" and p.status~="failed" and p.status~="canceled" then return false end
         end
         return true
+    end
+    function M.ownerMerge(state,save)
+        local id=assert(tonumber(state.mainPr))
+        local mr=G.api(G.path(true,id))
+        assert(state.releaseSha and mr.sha==state.releaseSha and mr.target_branch=="main"
+            and mr.source_branch==state.branch,"Release MR changed after confirmation")
+        if mr.state=="merged" then
+            local user=mr.merge_user or mr.merged_by
+            assert(type(user)=="table" and user.id==1 and A.ieq(user.username,"bayselonarrend"),"Release MR must be merged by owner")
+            assert(type(mr.merge_commit_sha)=="string" and #mr.merge_commit_sha==40,"Missing merge commit")
+            return mr.merge_commit_sha
+        end
+        assert(mr.state=="opened","Release MR is not open")
+        if not state.gitlab.awaitingMerge then
+            if mr.draft then G.ready(id) end
+            G.comment(false,state.issue,"<!-- alpaca -->\n\n@bayselonarrend, релизный [MR !"..id.."]("..mr.web_url..
+                ") готов к твоей проверке. После ручного слияния в main выпуск продолжится.")
+            state.gitlab.awaitingMerge=true
+            save(state)
+        end
     end
     function M.confirm(state,step,p,input,save)
         local id=assert(tonumber(p.id))

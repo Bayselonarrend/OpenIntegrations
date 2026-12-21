@@ -165,7 +165,7 @@ do
     local T=dofile(A.lib.."/targets.lua")(A)
     local agent=A.agent("polina")
     local function note(id,user,body)
-        local at="2026-12-21T12:00:0"..id.."Z"
+        local at=string.format("2026-12-21T12:00:%02dZ",id)
         return {user=user,id=id,body=body,internal=true,created_at=at,updated_at=at}
     end
     local notes={note(1,owner,"@VitalyTheAlpaca fix")}
@@ -224,7 +224,7 @@ do
     local state="opened"
     local env={api=function(path)
         assert(path=="/merge_requests/17")
-        return {state=state,source_branch="alpaca/144",target_branch="main",merged_at="2026-12-21T12:00:06Z"}
+        return {state=state,source_branch="alpaca/144",target_branch="main",merged_at="2026-12-21T12:00:06Z",merge_user=owner}
     end}
     A.env=function(k)return ({GITLAB_CI="true",ALPACA_AGENT="nikita",ALPACA_ISSUE="144"})[k] or "" end
     A.read=function()return nil end
@@ -254,5 +254,10 @@ do
     check(not A.latest_directive(after,nikita) and not A.wakes(agent,request,nil,A.latest_directive(after,agent)))
     release()
     check(#notes==8)
+    notes[9]=note(9,bot,"<!-- alpaca-ready: i144_7 -->\n<!-- alpaca -->\n@bayselonarrend, готово.")
+    local final=T.stamps(144,0)
+    check(not final.waiting and not A.latest_directive(final,vitaly))
+    notes[10]=note(10,owner,"@VitalyTheAlpaca продолжай")
+    check(A.latest_directive(T.stamps(144,0),vitaly).id=="i144_10")
 end
 print("Alpaca access checks passed: " .. n)

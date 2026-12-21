@@ -91,7 +91,10 @@ local function downstream(inputs)
     return not pending
 end
 if action=="open" then release("open-pr")
-elseif action=="merge" then release("merge")
+elseif action=="merge" then
+    local status=call("release-run","merge",version)
+    if status==3 then return end
+    assert(status==0,"Cannot verify owner merge")
 elseif action=="agent" or action=="gate" then
     local agent=A.agent(lines[2])
     local branch=A.lines(read("release-branch.txt"))[1]
