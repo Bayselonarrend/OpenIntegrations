@@ -14,7 +14,9 @@ local since=os.date("!%Y-%m-%d",os.time()-6*86400)
 if since<"2026-12-20" then since="2026-12-20" end
 local report={"# Полина · падения тестов main"}
 for _,group in ipairs(T.groups(since)) do
-    if #group.failed>0 then
+    if group.sha==A.env("OPI_TRIAGE_SKIP_SHA") then
+        report[#report+1]="Прогон заменён, поручения отключены для "..group.sha
+    elseif #group.failed>0 then
         report[#report+1]="## "..group.sha.." · незавершённых прогонов "..group.active
         if group.active==0 or arg[1]=="preview" then
             local rows=T.collect(group)
