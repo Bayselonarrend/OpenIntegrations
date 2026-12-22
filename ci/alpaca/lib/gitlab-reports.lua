@@ -1,9 +1,10 @@
 -- Structured CI metadata plus a short redacted failure excerpt from job traces.
 -- Raw logs, credentials and service responses stay in GitLab.
-return function(A,G,directive,mr,issue,diagnose)
+return function(A,G,directive,mr,issue,diagnose,priority)
     local refs,seen,wanted={},{},{}
     local remaining=12
-    local builds={OpiRelease=true,Prepare=true,Commit=true,OpiCliCheck=true,OpiBaseUpdate=true}
+    local builds={OpiRelease=true,Prepare=true,Commit=true,OpiCliCheck=true,OpiBaseUpdate=true,IntermediateResultProcessingCheck=true}
+    local limit=math.max(4,math.min(13,#(priority or {})))
     local names={}
     for name in pairs(builds) do names[name:lower()]=true end
     local function collect(body)
@@ -19,18 +20,19 @@ return function(A,G,directive,mr,issue,diagnose)
             for id in body:gmatch("[%w]+_[%w_]+%s*%(%s*#(%d+)%s*%)") do wanted[id]=true end
         end
         for id in body:gmatch("pipeline%s*#(%d+)") do
-            if not seen[id] and #refs<4 then
+            if not seen[id] and #refs<limit then
                 seen[id]=true
                 refs[#refs+1]="pipeline#"..id
             end
         end
         for id in body:gmatch("/%-/pipelines/(%d+)") do
-            if not seen[id] and #refs<4 then
+            if not seen[id] and #refs<limit then
                 seen[id]=true
                 refs[#refs+1]="pipeline#"..id
             end
         end
     end
+    for _,body in ipairs(priority or {}) do collect(body) end
     if issue and issue.confidential and (issue.body or ""):find("<!-- opi-triage ",1,true) then collect(issue.body) end
     collect(directive.body)
     for _,topic in ipairs({mr or {},issue or {}}) do
@@ -39,7 +41,7 @@ return function(A,G,directive,mr,issue,diagnose)
             if A.trusted(notes[i].author.login) then collect(notes[i].body) end
         end
     end
-    if mr and mr.number and type(mr.headRefOid)=="string" and #refs<4 then
+    if mr and mr.number and type(mr.headRefOid)=="string" and #refs<limit then
         local ok,rows=pcall(G.api,"/merge_requests/"..mr.number.."/pipelines?per_page=20","GET",nil,true)
         if ok and type(rows)=="table" then
             for _,row in ipairs(rows) do
@@ -187,6 +189,8 @@ return function(A,G,directive,mr,issue,diagnose)
             elseif line:find("wsl %-d ") then phase="WSL" end
             if line:find("cannot open ci/lib/json.lua: No such file or directory",1,true) then
                 reason="не найден ci/lib/json.lua"
+            elseif line:find("Intermediate result processing not found:",1,true) then
+                reason="отсутствует нормализация промежуточного результата"
             elseif line:find("No such file or directory",1,true) then reason="файл не найден"
             elseif line:find("Permission denied",1,true) then reason="нет доступа"
             elseif line:find("No space left on device",1,true) then reason="недостаточно места" end

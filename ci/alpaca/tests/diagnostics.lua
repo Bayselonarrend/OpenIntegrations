@@ -60,6 +60,27 @@ Permission denied secret]=] end
     assert(not text:find("secret") and not text:find("нет доступа"))
     assert(report({ref="42",text="#20"}):find("BodySet"))
 end
+do
+    local fake={
+        list=function(path)
+            if path=="/pipelines/47/jobs" then
+                return {{id=23,name="IntermediateResultProcessingCheck",status="failed",failure_reason="script_failure"}}
+            end
+            return {}
+        end,
+        api=function(path)
+            if path=="/jobs/23/trace" then return "Intermediate result processing not found: private/workspace/function" end
+            return {ref="main",status="failed",sha=sha}
+        end,
+    }
+    local refs=dofile(A.lib.."/gitlab-reports.lua")(A,fake,{body="pipeline #42\npipeline #43\npipeline #44\npipeline #45"},nil,nil,true,
+        {"GitLab pipeline #47 · os Dropbox. Проверка не пройдена. [GitLab job #23](/main/openintegrations/-/jobs/23)"})
+    assert(refs[1]=="pipeline#47" and #refs==4)
+    files["out/report-refs.txt"]=table.concat(refs,"\n")
+    local result=assert(report({ref="47",text="#23"}))
+    assert(result:find("отсутствует нормализация промежуточного результата",1,true))
+    assert(not result:find("private/workspace",1,true))
+end
 local refs=dofile(A.lib.."/gitlab-reports.lua")(A,G,{body=""},{number=5,headRefOid=sha},nil,true)
 files["out/report-refs.txt"]=table.concat(refs,"\n")
 assert(report({})=="pipeline#42")
