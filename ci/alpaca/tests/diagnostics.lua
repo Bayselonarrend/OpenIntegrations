@@ -111,6 +111,32 @@ do
     assert(not excerpt("GreenAPI",auth.."\n12/21/2026 7:29:22 PM | Other"):find("starting"))
     files["out/report-refs.txt"],files["out/report-1.txt"]=savedRefs,savedReport
 end
+do
+    local savedRefs,savedReport=files["out/report-refs.txt"],files["out/report-1.txt"]
+    local fake={
+        api=function(path)
+            if path=="/jobs/3342/trace" then
+                return table.concat({
+                    "ОШИБКА: Тест: <HTTP_BodySet>",
+                    "Сообщение: проверяемое значение (secret) РАВНО (ok).",
+                    " -> HTTP_SetBinaryBody (12), OPIt_HTTP.os"},"\n")
+            end
+            return {ref="main",status="failed",sha=sha}
+        end,
+        list=function(path)
+            if path=="/pipelines/42/jobs" then
+                return {{id=3342,name="os_en_HTTP",status="failed",failure_reason="script_failure"}}
+            end
+            return {}
+        end}
+    files["out/report-refs.txt"]=table.concat(dofile(A.lib.."/gitlab-reports.lua")(A,fake,{body="pipeline #42 os_en_HTTP #3342"},nil,nil,true),"\n")
+    local text=assert(report({ref="42",text="#3342"}))
+    assert(text:find("HTTP_BodySet",1,true) and text:find("HTTP_SetBinaryBody",1,true))
+    assert(not text:find("secret"))
+    files["out/report-refs.txt"]=table.concat(dofile(A.lib.."/gitlab-reports.lua")(A,fake,{body="pipeline #42 os_en_HTTP (#3342)"},nil,nil,true),"\n")
+    assert(report({ref="42",text="#3342"}):find("HTTP_SetBinaryBody",1,true))
+    files["out/report-refs.txt"],files["out/report-1.txt"]=savedRefs,savedReport
+end
 local calls=0
 A.capture=function(args)
     assert(args[#args]=="https://bin.openintegrations.dev/get?param1=text&param2=10")
