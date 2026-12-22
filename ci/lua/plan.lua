@@ -130,7 +130,7 @@ if mode=="check" then
         end
     end
 elseif mode=="agent" or mode=="agent-check" then
-    dofile("ci/lua/agent-plan.lua")(O,add,mode=="agent-check")
+    dofile("ci/alpaca/agent-plan.lua")(O,add,mode=="agent-check")
 elseif mode=="edt" then
     add("CheckEDT","verify","job")
 elseif mode=="sonar" then

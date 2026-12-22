@@ -1,5 +1,5 @@
 local O=dofile("ci/lib/os.lua")
-local json=dofile("ci/alpaca/lib/json.lua")
+local json=dofile("ci/lib/json.lua")
 local M={}
 function M.methods(lang,lib)
     assert(lang=="ru" or lang=="en")

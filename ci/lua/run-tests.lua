@@ -1,6 +1,6 @@
 -- One library per job. All environments use the same list as YAxUnit.
 local O=dofile("ci/lib/os.lua")
-local json=dofile("ci/alpaca/lib/json.lua")
+local json=dofile("ci/lib/json.lua")
 local catalog=dofile("ci/lua/test-catalog.lua")
 local env=O.env
 local lib,lang,suite=env("OPI_LIBRARY"),env("TEST_LANGUAGE"),env("TEST_SUITE")

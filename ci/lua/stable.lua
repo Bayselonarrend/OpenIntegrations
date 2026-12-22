@@ -18,7 +18,7 @@ end
 local tag=assert(capture("oscript","ci/os/LatestRelease.os"):match("stable%-version=(v?%d+%.%d+%.%d+)$"),
     "Cannot identify latest stable version")
 if mode=="publish" then
-    local version=dofile("ci/alpaca/lib/json.lua").decode(O.read("ci/config.json")).primary.value.version.value
+    local version=dofile("ci/lib/json.lua").decode(O.read("ci/config.json")).primary.value.version.value
     assert(tag==version,"Published version is not the latest release")
 end
 local ref="refs/tags/"..tag

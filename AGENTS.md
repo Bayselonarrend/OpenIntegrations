@@ -68,7 +68,7 @@ OpenIntegrations — библиотека для разных серверов �
 
 ## Alpaca
 
-AlpacaWatch реагирует на упоминания. Пять профилей находятся в `ci/alpaca/agents`. Обычный чат не запускает этот цикл. Описание в `.agents/knowledge/alpaca.md`.
+AlpacaWatch реагирует на упоминания. Пять профилей и оркестратор находятся в проекте `main/alpaca`. В заданиях CI они загружаются в `ci/alpaca` из защищённой main этого проекта. Обычный чат не запускает этот цикл. Описание в `.agents/knowledge/alpaca.md`.
 
 В сессиях GitLab CI соблюдай задания режима и `.agents/skills/alpaca/SKILL.md`. Не вызывай git, gh, публикацию или GitLab CI. Для Rust используй MCP `build_addin`. Публикацию выполняет задание.
 

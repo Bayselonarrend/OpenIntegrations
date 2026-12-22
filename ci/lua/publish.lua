@@ -2,7 +2,7 @@
 local O=dofile("ci/lib/os.lua")
 local env=O.env
 local job=env("CI_JOB_NAME")
-local version=dofile("ci/alpaca/lib/json.lua").decode(O.read("ci/config.json")).primary.value.version.value
+local version=dofile("ci/lib/json.lua").decode(O.read("ci/config.json")).primary.value.version.value
 assert(version:match("^%d+%.%d+%.%d+$"))
 local function run(...)
     assert(O.run({...})==0,tostring((...)).." failed")
