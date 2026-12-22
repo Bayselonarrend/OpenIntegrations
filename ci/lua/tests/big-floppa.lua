@@ -22,7 +22,9 @@ local function simulate(options, failure, scenario)
         return failure and line:find(failure,1,true) and 1 or 0
     end
     local function noop() end
-    local O={windows=true,trim=function(s) return s end,isfile=function() return true end,env=function(k) return vars[k] end,exec=command,write=noop,mkdirs=noop,
+    local O={windows=true,trim=function(s) return s end,
+        isfile=function(path) return scenario~="legacy-json" or path~="ci/lib/json.lua" end,
+        env=function(k) return vars[k] end,exec=command,write=noop,mkdirs=noop,
         capture=function(args)
             local refs={HEAD=head,FETCH_HEAD=remote,["HEAD~1"]=base}
             return string.rep(refs[args[4]] or "a",40),0
@@ -33,7 +35,14 @@ local function simulate(options, failure, scenario)
         run=function(args) return command(table.concat(args," ")) end}
     local job=assert(loadfile("ci/lua/big-floppa.lua"))
     setfenv(job,setmetatable({
-        dofile=function(path) if path=="ci/lib/os.lua" then return O end return dofile(path) end,
+        dofile=function(path)
+            if path=="ci/lib/os.lua" then return O end
+            if path=="ci/lib/json.lua" or path=="ci/alpaca/lib/json.lua" then
+                calls[#calls+1]="json "..path
+                return {decode=function() return {primary={value={version={value="2.4.0"}}}} end}
+            end
+            return dofile(path)
+        end,
         os={remove=function() return true end,rename=function() return true end},
         io={stdout={flush=noop},open=function() return {write=noop,close=noop} end},print=noop,
     },{__index=_G}))
@@ -42,10 +51,10 @@ local function simulate(options, failure, scenario)
     return ok,function(s) return log:find(s,1,true) end,err
 end
 
-local function expect(job, cmd, opts)
+local function expect(job, cmd, opts, scenario)
     opts=opts or {}
     opts.CI_JOB_NAME=job
-    local ok,has,err=simulate(opts)
+    local ok,has,err=simulate(opts,nil,scenario)
     assert(ok,err)
     assert(has(cmd),cmd)
     assert(job=="Commit" or not has("git push"))
@@ -71,8 +80,11 @@ assert(not simulate(commit,"git push"))
 assert(not simulate(commit,"git merge-base","advanced"))
 expect("OpiCliCheck","CLIOutputInspector.os")
 expect("OpiBaseUpdate","IBUpdater.os")
-expect("OpiRelease","ReleaseFactory.os 0",{OPI_MODE="package"})
+local release=expect("OpiRelease","ReleaseFactory.os 0",{OPI_MODE="package"})
+assert(release("json ci/lib/json.lua"))
 expect("OpiRelease","ReleaseFactory.os 1",{UPLOAD_ARTIFACTS="true"})
+local legacy=expect("OpiRelease","json ci/alpaca/lib/json.lua",{BRANCH="alpaca/130"},"legacy-json")
+assert(not legacy("json ci/lib/json.lua"))
 expect("Docs_en","DocsDeployScript.os test en")
 local has=expect("Check","-check",{OPI_MODE="check",REBUILD_ADDINS="true"})
 assert(not has("release.bat") and not has("oscript ./ci/os/"))

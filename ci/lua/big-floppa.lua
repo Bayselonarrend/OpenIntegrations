@@ -221,7 +221,8 @@ elseif job=="OpiRelease" then
         run("lua","ci/lua/wsl-warmup.lua")
         oscript("ReleaseFactory",upload and "1" or "0")
     end)
-    local config=dofile("ci/lib/json.lua").decode(O.read("ci/config.json"))
+    local jsonPath=O.isfile("ci/lib/json.lua") and "ci/lib/json.lua" or "ci/alpaca/lib/json.lua"
+    local config=dofile(jsonPath).decode(O.read("ci/config.json"))
     local version=config.primary.value.version.value
     assert(version:match("^%d+%.%d+%.%d+$"),"Invalid release version")
     assert(os.rename(version,output.."/"..version),"Cannot collect release files")
