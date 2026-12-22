@@ -215,6 +215,14 @@ function A.stamp_job(text)
     return mark .. "\n" .. text
 end
 
+A.review_handoff="@KseniaTheAlpaca, проверь выполнение исходной задачи и готовность MR к проверке владельцем."
+
+function A.is_review_handoff(stamp,review)
+    if not A.ieq(stamp.login,review.author.login) then return false end
+    local header=review.body:match("^(<!%-%- alpaca%-job: [^\r\n]+ %-%->)")
+    return header and stamp.body:gsub("\r\n","\n")==header.."\n<!-- alpaca -->\n\n"..A.review_handoff
+end
+
 function A.isfile(path)
     local f = io.open(path, "rb")
     if f then f:close() return true end

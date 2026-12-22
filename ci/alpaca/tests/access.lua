@@ -271,4 +271,59 @@ do
     notes[10]=note(10,owner,"@VitalyTheAlpaca продолжай")
     check(A.latest_directive(T.stamps(144,0),vitaly).id=="i144_10")
 end
+do
+    local A=dofile("ci/alpaca/lib/alpaca.lua")
+    local agent=A.agent("ksenia")
+    local vars={ALPACA_AGENT="ksenia",ALPACA_ISSUE="42"}
+    A.env=function(key) return vars[key] or "" end
+    local G=dofile(A.lib.."/gitlab.lua")(A)
+    local issue,envNotes={},{}
+    local function note(id,user,body)
+        return {id=id,user=user,author={login=user.username},body=body,
+            created_at="2026-12-22T10:00:0"..id.."Z"}
+    end
+    local ruslan={id=6,username="RuslanTheAlpaca"}
+    local header="<!-- alpaca-job: Alpaca/Ruslan/AlpacaReview #123 -->"
+    local review=note(1,ruslan,header.."\n<!-- alpaca -->\n\nOK")
+    envNotes[1]=review
+    envNotes[2]=note(2,ruslan,header.."\n<!-- alpaca -->\r\n\r\n"..A.review_handoff)
+    envNotes[3]=note(3,{id=99,username=ruslan.username},"@NikitaTheAlpaca")
+    G.notes=function(mr) return mr and {note(2,owner,"Library MR")} or issue end
+    G.list=function() error("Unexpected library emoji request") end
+    G.comment=function(mr,iid,body,internal)
+        check(not mr and iid=="42" and internal)
+        local ack=note(4,{id=3,username=agent.login},body)
+        ack.internal=true
+        table.insert(issue,ack)
+        return ack
+    end
+    local env={open=function(mr)
+        check(mr)
+        return {{headRefName="alpaca/42",baseRefName="main",number=7},
+            {headRefName="alpaca/43",baseRefName="test",number=8}}
+    end,notes=function(mr,id) check(mr and id==7);return envNotes end}
+    local T=dofile(A.lib.."/targets.lua")(A,env)
+    check(#T.tail(43,0)==0)
+    local stamps=T.tail(42,7)
+    local d=A.latest_directive(stamps,agent)
+    check(#stamps==3 and d.id=="e7_2" and not d.nativeIssue and A.wakes(agent,d,nil,d))
+    check(A.is_review_handoff(d,review))
+    check(not A.is_review_handoff({login=d.login,body=d.body.." Stop"},review))
+    check(not A.is_review_handoff({login=d.login,body=d.body:gsub("#123","#124")},review))
+    local files={[A.out.."/env-mr.txt"]="7"}
+    A.read=function(path) return files[path] end
+    A.write=function(path,value) files[path]=value end
+    local S=dofile(A.lib.."/stand.lua")(A)
+    check(S.choose(d,"7") and S.reviewing())
+    T.eyes(d.id)
+    T.eyes(d.id)
+    d=A.latest_directive(T.stamps(42,7),agent)
+    check(#issue==1 and not A.wakes(agent,d,nil,d))
+    envNotes[4]=note(5,owner,"@PolinaTheAlpaca проверь")
+    local polina=A.agent("polina")
+    d=A.latest_directive(T.stamps(42,7),polina)
+    check(d.id=="e7_5" and A.wakes(polina,d,nil,d))
+    envNotes[5]=note(6,owner,"@NikitaTheAlpaca /admin test")
+    check(not M.task(A.latest_directive(T.stamps(42,7),A.agent("nikita")),now))
+end
 print("Alpaca access checks passed: " .. n)

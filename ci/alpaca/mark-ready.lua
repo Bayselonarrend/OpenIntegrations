@@ -28,18 +28,12 @@ end
 if not latest or not A.ieq(latest.state, "APPROVED") then os.exit(2) end
 
 local approvedAt = A.timekey(latest.submittedAt)
-local stamps = reviewing and T.stamps(tonumber(A.issue()), 0) or T.stamps(tonumber(A.issue()), tonumber(pr))
-if reviewing then
-    for _, note in ipairs(G.notes(true, pr)) do
-        if G.trusted(note.user, note.body) then
-            stamps[#stamps + 1] = {login=note.user.username, at=note.created_at, kind="job", body=note.body}
-        end
-    end
-end
+local stamps = T.stamps(tonumber(A.issue()), reviewing and 0 or tonumber(pr))
 for _, stamp in ipairs(stamps) do
     if stamp.kind ~= "start"
         and not A.ieq(stamp.login, agent.login)
         and A.reacts(agent, stamp.login)
+        and not A.is_review_handoff(stamp,latest)
         and A.timekey(stamp.at) > approvedAt then
         print("newer comment after approval, draft stays")
         os.exit(2)

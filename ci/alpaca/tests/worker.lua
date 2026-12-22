@@ -51,6 +51,7 @@ local function worker(id,decision,opt)
         return 0
     end
     a={agent=base.agent,agents=base.agents,reacts=base.reacts,mentioned=base.mentioned,stamp_job=base.trim,redact=base.trim,
+        review_handoff=base.review_handoff,
         is_notes=base.is_notes,is_feelings=base.is_feelings,
         mentions_agent=base.mentions_agent,issue=function()return "65" end,trim=base.trim,decode=base.decode,
         json=base.json,out=base.out,lib=base.lib,mkdirs=function()end,run=command,

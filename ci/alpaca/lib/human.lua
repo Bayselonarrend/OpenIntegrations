@@ -30,7 +30,7 @@ return function(A)
                 or s.body:find("<!-- alpaca-stand-review -->",1,true)) then
                 s.resumeBoundary=true
                 waiting,ready=nil,nil
-            elseif internal and (s.body:sub(1,#marker)==marker or s.body:match("^<!%-%- alpaca%-stop: [im]%d+_%d+ owner %-%->\r?\n<!%-%- alpaca%-waiting%-for%-human %-%->")) then
+            elseif internal and (s.body:sub(1,#marker)==marker or s.body:match("^<!%-%- alpaca%-stop: [ime]%d+_%d+ owner %-%->\r?\n<!%-%- alpaca%-waiting%-for%-human %-%->")) then
                 waiting,ready=s,nil
             elseif waiting and internal
                 and s.body:match("^<!%-%- alpaca%-attempt: i%d+_%d+ %-%->\r?\n<!%-%- alpaca%-resume: (i%d+_%d+) %-%->")==waiting.id then
@@ -71,7 +71,7 @@ return function(A)
     end
 
     function H.stop(G,issue,agent,body)
-        local header,details=body:match("^(<!%-%- alpaca%-stop: [im]%d+_%d+ owner %-%->)\n(.*)$")
+        local header,details=body:match("^(<!%-%- alpaca%-stop: [ime]%d+_%d+ owner %-%->)\n(.*)$")
         if not header then return G.comment(false,issue,body,true) end
         local note=G.comment(false,issue,header.."\n"..marker.."\n"..details
             .."\n\nЕсли действие выполнено, напиши `@"..agent.login.." готово`. Если не согласен или исправление на стороне агента, упомяни нужного агента и напиши, что сделать.",true)

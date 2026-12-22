@@ -17,6 +17,7 @@ return function(A)
     end
     function M.ack(id)
         local T=dofile(A.lib.."/targets.lua")(A)
+        if id:match("^e%d+_%d+$") then return T.eyes(id) end
         local ok,err=pcall(T.eyes,id)
         if not ok then
             local kind,iid,note=id:match("^([im])(%d+)_(%d+)$")

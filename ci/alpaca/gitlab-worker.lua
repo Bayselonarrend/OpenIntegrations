@@ -240,7 +240,7 @@ if mode=="review" or mode=="analyze" then
                 pauseOwner("Не удалось подтвердить готовность MR !"..reviewMR..". Проверь актуальность ревью и последние замечания.")
             end
         elseif not newer("--handoff") then
-            handoff("@KseniaTheAlpaca, проверь выполнение исходной задачи и готовность MR к проверке владельцем.")
+            handoff(A.review_handoff)
         end
     else
         post()

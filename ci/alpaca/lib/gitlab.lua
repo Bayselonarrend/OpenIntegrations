@@ -1,7 +1,10 @@
 -- GitLab REST. The API endpoint is trusted configuration, never an issue or MR field.
 return function(A,envProject)
-    local watch=envProject=="watch"
-    if watch then
+    local mentions=envProject=="mentions"
+    local watch=envProject=="watch" or mentions
+    if mentions and A.env("OPI_MODE")=="agent" then
+        assert(A.env("CI_ENVIRONMENT_NAME")=="alpaca-"..A.env("ALPACA_AGENT"))
+    elseif watch then
         assert(A.env("CI_ENVIRONMENT_NAME")=="alpaca-watch")
     elseif envProject then
         local agent=A.env("ALPACA_AGENT")
@@ -24,7 +27,11 @@ return function(A,envProject)
 
     function G.api(path, method, payload, allow404, asText)
         local check=A.env("OPI_MODE")=="agent-check"
-        if watch then assert(not method and not payload and path:match("^/merge_requests/%d+$")) end
+        if mentions then
+            local endpoint=path:match("^([^?]+)")
+            assert(not method and not payload and (endpoint=="/merge_requests"
+                or endpoint:match("^/merge_requests/%d+/notes$")))
+        elseif watch then assert(not method and not payload and path:match("^/merge_requests/%d+$")) end
         if envProject and check then assert(not method and not payload) end
         local key=(watch or (envProject and check)) and "CI_JOB_TOKEN" or "ALPACA_GITLAB_TOKEN"
         local token = os.getenv(key) or ""

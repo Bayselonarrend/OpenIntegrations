@@ -36,7 +36,8 @@ return function(A)
             return false
         end
         local body=directive and directive.body or ""
-        local stand=not libraryMR or body:find("Env !"..envMR,1,true)
+        local stand=not libraryMR or (directive and tostring(directive.id):match("^e"..envMR.."_%d+$"))
+            or body:find("Env !"..envMR,1,true)
             or body:find("openintegrations-env/-/merge_requests/"..envMR,1,true)
         A.write(A.out.."/stand-review.txt",stand and "yes" or "")
         return stand

@@ -11,7 +11,7 @@ assert(A.env("CI_PIPELINE_SOURCE")=="pipeline")
 local request=A.trim(A.read("verification.txt") or "")
 if request=="" or request=="none" then return end
 local claim=A.decode(assert(A.read("claim.json")),"claim")
-assert(claim.issue==A.issue() and claim.agent==agent and claim.id:match("^[im]%d+_%d+$"))
+assert(claim.issue==A.issue() and claim.agent==agent and claim.id:match("^[ime]%d+_%d+$"))
 local mr=claim.mr
 local id=mr or claim.issue
 local marker="<!-- alpaca-result: "..pipeline.." -->"

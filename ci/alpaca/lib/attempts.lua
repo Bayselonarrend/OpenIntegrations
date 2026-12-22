@@ -62,7 +62,7 @@ return function(A,G)
         for _,s in ipairs(stamps) do
             if A.ieq(s.login,"bayselonarrend") and A.mentions_agent(s.body) then escalated=false end
             if s.nativeIssue and s.internal and s.login==agent.login then
-                local stopped,target=s.body:match("^<!%-%- alpaca%-stop: ([im]%d+_%d+) (%w+) %-%->")
+                local stopped,target=s.body:match("^<!%-%- alpaca%-stop: ([ime]%d+_%d+) (%w+) %-%->")
                 if stopped==directive then return previous,escalated,true end
                 if target=="nikita" then escalated=true end
                 if s.body:find("<!-- alpaca-attempt: "..directive.." -->",1,true)==1 then
@@ -135,7 +135,7 @@ return function(A,G)
         local repeated=n>=2 and classes[n] and classes[n]==classes[n-1] and ids[n]~=ids[n-1]
         if n>=M.limit or hops or repeated then
             local send=repeated and not hops and not escalated and agent.id~="nikita"
-            local directive=assert(marker:match("alpaca%-attempt: ([im]%d+_%d+)"))
+            local directive=assert(marker:match("alpaca%-attempt: ([ime]%d+_%d+)"))
             local lines={"<!-- alpaca-stop: "..directive..(send and " nikita" or " owner").." -->","<!-- alpaca -->",
                 hops and "Достигнут предел 16 запусков по обращениям агентов."
                 or repeated and "Два запуска подряд завершились одинаковой инфраструктурной ошибкой. Повторы остановлены."

@@ -152,7 +152,7 @@ end
 local refs = {}
 local triage=issueObj and issueObj.confidential and issueObj.body:find("<!-- opi-triage ",1,true)
 local recovery=mode=="pipelines" and directive.nativeIssue and directive.internal
-    and directive.body:match("^<!%-%- alpaca%-stop: [im]%d+_%d+ nikita %-%->")
+    and directive.body:match("^<!%-%- alpaca%-stop: [ime]%d+_%d+ nikita %-%->")
 A.atomic(A.out.."/triage.txt",(triage or recovery) and "team" or "")
 A.atomic(A.out.."/failure-triage.txt",triage and "yes" or "")
 if not minimal and A.env("GITLAB_CI")=="true" then
