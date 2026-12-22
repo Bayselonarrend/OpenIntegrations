@@ -24,6 +24,15 @@ spec:
       default: ""
       regex: '^(i[0-9]+_[0-9]+)?$'
       description: "Служебный идентификатор команды Никиты."
+    agent_directive:
+      default: ""
+      regex: '^([ime][0-9]+_[0-9]+)?$'
+    agent_finalize:
+      options: ["yes", "no"]
+      default: "no"
+    release_dispatch:
+      default: ""
+      regex: '^([0-9]+-[0-9]+-[0-9]+-[0-9]+)?$'
     release_version:
       default: ""
       regex: '^([0-9]+\.[0-9]+\.[0-9]+)?$'
@@ -76,6 +85,8 @@ workflow:
       when: never
     - if: '$CI_PIPELINE_SOURCE == "pipeline" && $OPI_MODE == "release-step" && $RELEASE_VERSION != ""'
       variables: { PIPELINE_TITLE: "Release · $[[ inputs.release_version ]]" }
+    - if: '$CI_PIPELINE_SOURCE == "pipeline" && $OPI_MODE == "agent" && $SELECTED_AGENT != "all" && $ALPACA_DIRECTIVE != ""'
+      variables: { PIPELINE_TITLE: "Alpaca · $[[ inputs.agent ]] · #$[[ inputs.issue ]] · agent · $[[ inputs.agent_directive ]]" }
     - if: '$CI_PIPELINE_SOURCE == "pipeline" && ($OPI_MODE == "agent" || $OPI_MODE == "agent-check") && $SELECTED_AGENT != "all"'
       variables: { PIPELINE_TITLE: "Alpaca · $[[ inputs.agent ]] · #$[[ inputs.issue ]] · $[[ inputs.mode ]]" }
     - if: '$CI_PIPELINE_SOURCE == "pipeline" && $OPI_MODE == "discussion" && $SELECTED_AGENT != "all" && $ALPACA_DISCUSSION != ""'
@@ -86,6 +97,8 @@ workflow:
       when: never
     - if: '$OPI_MODE == "agent"'
       when: never
+    - if: '$CI_PIPELINE_SOURCE == "api" && $RELEASE_DISPATCH != ""'
+      variables: { PIPELINE_TITLE: "$[[ inputs.mode ]] · Release job $[[ inputs.release_dispatch ]]" }
     - if: '$CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api"'
 
 variables:
@@ -96,6 +109,9 @@ variables:
   OPI_TRIAGE_SKIP_SHA: "$[[ inputs.skip_sha ]]"
   SELECTED_AGENT: "$[[ inputs.agent ]]"
   MAINTENANCE_NOTE: "$[[ inputs.maintenance_note ]]"
+  ALPACA_DIRECTIVE: "$[[ inputs.agent_directive ]]"
+  ALPACA_FINALIZE: "$[[ inputs.agent_finalize ]]"
+  RELEASE_DISPATCH: "$[[ inputs.release_dispatch ]]"
   GIT_DEPTH: "1"
   GIT_CONFIG_NOSYSTEM: "1"
   GIT_CONFIG_GLOBAL: "NUL"
