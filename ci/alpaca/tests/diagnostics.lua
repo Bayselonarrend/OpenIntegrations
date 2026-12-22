@@ -36,6 +36,30 @@ function G.list(path)
     if path:find("/jobs") then return {{id=19,name="os_ru_GreenMax",status="failed"},{id=191,name="Other",status="failed"}} end
     return {}
 end
+do
+    local fake={
+        list=function(path)
+            if path=="/pipelines/42/jobs" then
+                return {{id=19,name="OpiRelease",status="failed"},{id=20,name="os_en_HTTP",status="failed"}}
+            end
+            return {}
+        end,
+        api=function(path)
+            if path=="/jobs/19/trace" then return [=[Release creating complete!
+lua.exe: cannot open ci/lib/json.lua: No such file or directory
+ci/lua/big-floppa.lua:224: in main chunk secret
+section_end:123:step_script
+Permission denied secret]=] end
+            if path=="/jobs/20/trace" then return "ОШИБКА: Тест: <BodySet>\nСообщение: secret" end
+            return {ref="main",status="failed",sha=sha}
+        end}
+    dofile(A.lib.."/gitlab-reports.lua")(A,fake,{body="pipeline #42 job #18 OpiRelease (#19) os_en_HTTP #20"},nil,nil,true)
+    files["out/report-refs.txt"]="pipeline#42"
+    local text=assert(report({ref="42",text="#19"}))
+    assert(text:find("ReleaseFactory") and text:find("ci/lib/json.lua",1,true) and text:find("big-floppa.lua:224",1,true))
+    assert(not text:find("secret") and not text:find("нет доступа"))
+    assert(report({ref="42",text="#20"}):find("BodySet"))
+end
 local refs=dofile(A.lib.."/gitlab-reports.lua")(A,G,{body=""},{number=5,headRefOid=sha},nil,true)
 files["out/report-refs.txt"]=table.concat(refs,"\n")
 assert(report({})=="pipeline#42")

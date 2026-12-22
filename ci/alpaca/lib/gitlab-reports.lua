@@ -3,9 +3,15 @@
 return function(A,G,directive,mr,issue,diagnose)
     local refs,seen,wanted={},{},{}
     local remaining=12
+    local builds={OpiRelease=true,Prepare=true,Commit=true,OpiCliCheck=true,OpiBaseUpdate=true}
+    local names={}
+    for name in pairs(builds) do names[name:lower()]=true end
     local function collect(body)
         body=tostring(body or ""):lower()
         if body:match("pipeline%s*#%d+") or body:match("/%-/pipelines/%d+") then
+            for name,id in body:gmatch("([%w_]+)%s+%(?#(%d+)") do
+                if names[name] or name:match("_ru_") or name:match("_en_") then wanted[id]=true end
+            end
             for id in body:gmatch("job%s*#(%d+)") do wanted[id]=true end
             for id in body:gmatch("/%-/jobs/(%d+)") do wanted[id]=true end
         end
@@ -167,6 +173,29 @@ return function(A,G,directive,mr,issue,diagnose)
         flush()
         return out
     end
+    -- Only emit known phases, fixed error classes and a bounded source position.
+    -- Cleanup output may contain unrelated errors and arbitrary checkout paths.
+    local function buildExcerpt(trace)
+        local phase,reason,position
+        for line in trace:gmatch("[^\r\n]+") do
+            if line:find("section_end:%d+:step_script") then break end
+            if line:find("Release creating complete!",1,true) then phase="ReleaseFactory завершён"
+            elseif line:find("Artifact: ",1,true) then phase="сбор артефактов"
+            elseif line:find("wsl %-d ") then phase="WSL" end
+            if line:find("cannot open ci/lib/json.lua: No such file or directory",1,true) then
+                reason="не найден ci/lib/json.lua"
+            elseif line:find("No such file or directory",1,true) then reason="файл не найден"
+            elseif line:find("Permission denied",1,true) then reason="нет доступа"
+            elseif line:find("No space left on device",1,true) then reason="недостаточно места" end
+            local n=line:match("ci/lua/big%-floppa%.lua:(%d+):")
+            if n and #n<=6 then position="ci/lua/big-floppa.lua:"..n end
+        end
+        local parts={}
+        for _,v in ipairs({phase or false,reason or false,position or false}) do
+            if v then parts[#parts+1]=v end
+        end
+        return #parts>0 and {table.concat(parts," | ")} or {}
+    end
     local function appendJobs(path,lines)
         if #lines>=100 then return end
         local jobs=G.list(path.."/jobs")
@@ -180,10 +209,10 @@ return function(A,G,directive,mr,issue,diagnose)
                 local header=job.name.." #"..job.id.." "..job.status.." "..tostring(job.failure_reason or "")
                 lines[#lines+1]=header
                 local lib=job.name:match("^[%w_]+_ru_([%w_]+)$") or job.name:match("^[%w_]+_en_([%w_]+)$")
-                if diagnose and remaining>0 and lib and job.status=="failed" and (not next(wanted) or selected(job)) then
+                if diagnose and remaining>0 and (lib or builds[job.name]) and job.status=="failed" and (not next(wanted) or selected(job)) then
                     remaining=remaining-1
                     local ok,trace=pcall(G.api,"/jobs/"..job.id.."/trace","GET",nil,true,true)
-                    local parsed,details=pcall(excerpt,ok and type(trace)=="string" and trace or "",lib)
+                    local parsed,details=pcall(lib and excerpt or buildExcerpt,ok and type(trace)=="string" and trace or "",lib)
                     if not parsed then details={} end
                     if #details==0 then lines[#lines+1]=header.." | нет доступной диагностики в журнале" end
                     for _,detail in ipairs(details) do
