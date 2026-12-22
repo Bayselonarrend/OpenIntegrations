@@ -1,46 +1,9 @@
 spec:
   inputs:
     mode:
-      options: [check, build, package, tests, sonar, publish, stable, agent-check, discussion, triage, agent, generate, docs, edt, release-step]
+      options: [check, build, package, tests, sonar, publish, stable, generate, docs, edt]
       default: check
-      description: "check — проверка без публикации. build — сборка с записью сгенерированных файлов в Git. package — упаковка артефактов. tests — прогон тестов. sonar — проверка SonarQube. publish — публикация релиза. stable — сверить stable с последним опубликованным релизом и обновить вперёд. agent-check — проверка Альпаки без модели. discussion и triage — задания main/alpaca. agent — запуск Альпаки из дочернего пайплайна. generate — генерация до Commit. docs — проверка документации. edt — экспорт EDT. release-step — шаг релизного чеклиста."
-    agent:
-      options: [all, vitaly, polina, nikita, ksenia, ruslan]
-      default: all
-      description: "Профиль для agent-check."
-    alpaca_revision:
-      default: ""
-      regex: '^([a-f0-9]{40})?$'
-    discussion:
-      default: ""
-      regex: '^(p[1-9][0-9]*_[mi][1-9][0-9]*_[1-9][0-9]*)?$'
-    triage:
-      options: [preview, publish]
-      default: preview
-    skip_sha:
-      default: ""
-      regex: '^([a-f0-9]{40})?$'
-    maintenance_note:
-      default: ""
-      regex: '^(i[0-9]+_[0-9]+)?$'
-      description: "Служебный идентификатор команды Никиты."
-    agent_directive:
-      default: ""
-      regex: '^([ime][0-9]+_[0-9]+)?$'
-    agent_finalize:
-      options: ["yes", "no"]
-      default: "no"
-    release_dispatch:
-      default: ""
-      regex: '^([0-9]+-[0-9]+-[0-9]+-[0-9]+)?$'
-    release_version:
-      default: ""
-      regex: '^([0-9]+\.[0-9]+\.[0-9]+)?$'
-      description: "Для release-step укажите версию. Первый запуск открывает релиз, последующие продолжают его."
-    issue:
-      default: "0"
-      regex: '^[0-9]+$'
-      description: "Для agent-check укажите номер открытой задачи GitLab."
+      description: "check — проверка без публикации. build — сборка с записью сгенерированных файлов в Git. package — упаковка артефактов. tests — прогон тестов. sonar — проверка SonarQube. publish — публикация релиза. stable — сверить stable с последним опубликованным релизом и обновить вперёд. generate — генерация до Commit. docs — проверка документации. edt — экспорт EDT."
     suite:
       options: [os, cli, 1c, 1cf, os_deb, os_rpm, cli_deb, cli_rpm]
       default: os
@@ -83,40 +46,13 @@ workflow:
   rules:
     - if: '$CI_COMMIT_BRANCH != "main" || $CI_COMMIT_REF_PROTECTED != "true"'
       when: never
-    - if: '$CI_PIPELINE_SOURCE == "pipeline" && $OPI_MODE == "release-step" && $RELEASE_VERSION != ""'
-      variables: { PIPELINE_TITLE: "Release · $[[ inputs.release_version ]]" }
-    - if: '$CI_PIPELINE_SOURCE == "pipeline" && $OPI_MODE == "agent" && $SELECTED_AGENT != "all" && $ALPACA_DIRECTIVE != ""'
-      variables: { PIPELINE_TITLE: "Alpaca · $[[ inputs.agent ]] · #$[[ inputs.issue ]] · agent · $[[ inputs.agent_directive ]]" }
-    - if: '$CI_PIPELINE_SOURCE == "pipeline" && ($OPI_MODE == "agent" || $OPI_MODE == "agent-check") && $SELECTED_AGENT != "all"'
-      variables: { PIPELINE_TITLE: "Alpaca · $[[ inputs.agent ]] · #$[[ inputs.issue ]] · $[[ inputs.mode ]]" }
-    - if: '$CI_PIPELINE_SOURCE == "pipeline" && $OPI_MODE == "discussion" && $SELECTED_AGENT != "all" && $ALPACA_DISCUSSION != ""'
-      variables: { PIPELINE_TITLE: "Alpaca · $[[ inputs.agent ]] · $[[ inputs.discussion ]]" }
-    - if: '$CI_PIPELINE_SOURCE == "pipeline" && $OPI_MODE == "triage"'
-      variables: { PIPELINE_TITLE: "AlpacaTriage" }
-    - if: '$OPI_MODE == "discussion" || $OPI_MODE == "triage"'
-      when: never
-    - if: '$OPI_MODE == "agent"'
-      when: never
-    - if: '$CI_PIPELINE_SOURCE == "api" && $RELEASE_DISPATCH != ""'
-      variables: { PIPELINE_TITLE: "$[[ inputs.mode ]] · Release job $[[ inputs.release_dispatch ]]" }
     - if: '$CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api"'
 
 variables:
   PIPELINE_TITLE: "$[[ inputs.mode ]]"
-  ALPACA_REVISION: "$[[ inputs.alpaca_revision ]]"
-  ALPACA_DISCUSSION: "$[[ inputs.discussion ]]"
-  OPI_TRIAGE: "$[[ inputs.triage ]]"
-  OPI_TRIAGE_SKIP_SHA: "$[[ inputs.skip_sha ]]"
-  SELECTED_AGENT: "$[[ inputs.agent ]]"
-  MAINTENANCE_NOTE: "$[[ inputs.maintenance_note ]]"
-  ALPACA_DIRECTIVE: "$[[ inputs.agent_directive ]]"
-  ALPACA_FINALIZE: "$[[ inputs.agent_finalize ]]"
-  RELEASE_DISPATCH: "$[[ inputs.release_dispatch ]]"
   GIT_DEPTH: "1"
   GIT_CONFIG_NOSYSTEM: "1"
   GIT_CONFIG_GLOBAL: "NUL"
-  RELEASE_VERSION: "$[[ inputs.release_version ]]"
-  CHECK_ISSUE: "$[[ inputs.issue ]]"
   TEST_SUITE: "$[[ inputs.suite ]]"
   TEST_LANGUAGE: "$[[ inputs.language ]]"
   TEST_LIBRARY: "$[[ inputs.library ]]"
@@ -133,13 +69,8 @@ stages: [plan, approval, run]
 Plan:
   stage: plan
   environment: { name: ci-plan, action: verify }
-  rules:
-    - if: '$OPI_MODE == "discussion" || $OPI_MODE == "triage" || $OPI_MODE == "release-step"'
-      when: never
-    - when: on_success
   tags: [opi-build]
   script:
-    - lua ci/lua/alpaca.lua
     - lua ci/lua/plan.lua
   artifacts:
     expire_in: 1 day
@@ -169,124 +100,11 @@ BigFloppa:
   rules:
     - if: '$OPI_MODE == "build"'
       when: never
-    - if: '$OPI_MODE == "discussion" || $OPI_MODE == "triage" || $OPI_MODE == "release-step"'
-      when: never
-    - if: '$OPI_MODE == "agent" && ($SELECTED_AGENT == "vitaly" || $SELECTED_AGENT == "polina")'
-      when: never
-    - if: '$OPI_MODE == "agent" && ($SELECTED_AGENT == "ksenia" || $SELECTED_AGENT == "ruslan" || ($SELECTED_AGENT == "nikita" && $MAINTENANCE_NOTE == ""))'
-      variables: { STAND: opi-analysis }
-    - if: '$OPI_MODE == "agent-check" || $OPI_MODE == "check"'
+    - if: '$OPI_MODE == "check"'
       variables: { STAND: opi-read-check }
     - when: on_success
 
-# Code and tests can start while BigFloppa holds the stand. Verification takes it later.
-AlpacaWrite:
-  extends: .run
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "pipeline" && $OPI_MODE == "agent" && ($SELECTED_AGENT == "vitaly" || $SELECTED_AGENT == "polina")'
-
-# Verification is a child of the agent pipeline, not a grandchild of AlpacaWatch.
-.collect:
-  stage: run
-  tags: [opi-agents]
-  needs: [AlpacaWrite]
-  variables:
-    GIT_STRATEGY: clone
-    GIT_CLONE_PATH: "$CI_BUILDS_DIR/opi-collect"
-  artifacts:
-    paths: [pipeline.yml, verification.txt, claim.json]
-    expire_in: 1 day
-  before_script: [lua ci/lua/alpaca.lua]
-  script: [lua ci/alpaca/collect-verify.lua]
-
-Collect_vitaly:
-  extends: .collect
-  variables:
-    GIT_STRATEGY: clone
-    GIT_CLONE_PATH: "$CI_BUILDS_DIR/opi-collect"
-    VERIFY_AGENT: vitaly
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "pipeline" && $OPI_MODE == "agent" && $SELECTED_AGENT == "vitaly"'
-
-Collect_polina:
-  extends: .collect
-  variables:
-    GIT_STRATEGY: clone
-    GIT_CLONE_PATH: "$CI_BUILDS_DIR/opi-collect"
-    VERIFY_AGENT: polina
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "pipeline" && $OPI_MODE == "agent" && $SELECTED_AGENT == "polina"'
-
-.agent_build:
-  stage: run
-  resource_group: opi-windows-stand
-  trigger:
-    # The verification artifact owns the mode, task branches and test selection.
-    # Forwarded trigger variables would override the generated YAML.
-    forward:
-      yaml_variables: false
-      pipeline_variables: false
-    include:
-      - artifact: pipeline.yml
-        job: Collect_vitaly
-    strategy: mirror
-
-Build_vitaly:
-  extends: .agent_build
-  needs: [Collect_vitaly]
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "pipeline" && $OPI_MODE == "agent" && $SELECTED_AGENT == "vitaly"'
-
-Build_polina:
-  extends: .agent_build
-  needs: [Collect_polina]
-  trigger:
-    include:
-      - artifact: pipeline.yml
-        job: Collect_polina
-    strategy: mirror
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "pipeline" && $OPI_MODE == "agent" && $SELECTED_AGENT == "polina"'
-
-.agent_finish:
-  stage: run
-  tags: [opi-agents]
-  when: always
-  variables:
-    GIT_STRATEGY: clone
-    GIT_CLONE_PATH: "$CI_BUILDS_DIR/opi-finish"
-    BUILD_NUMBER: "$CI_JOB_ID"
-  before_script: [lua ci/lua/alpaca.lua]
-  script: [lua ci/alpaca/gitlab-finish.lua]
-
-Finish_vitaly:
-  extends: .agent_finish
-  needs: [Collect_vitaly, Build_vitaly]
-  environment: { name: alpaca-vitaly, action: verify }
-  dependencies: [Collect_vitaly]
-  variables:
-    ALPACA_AGENT: vitaly
-    ALPACA_ISSUE: "$CHECK_ISSUE"
-    ALPACA_BRANCH: "alpaca/$CHECK_ISSUE"
-    JOB_NAME: Alpaca/Vitaly/AlpacaWork
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "pipeline" && $OPI_MODE == "agent" && $SELECTED_AGENT == "vitaly"'
-
-Finish_polina:
-  extends: .agent_finish
-  needs: [Collect_polina, Build_polina]
-  environment: { name: alpaca-polina, action: verify }
-  dependencies: [Collect_polina]
-  variables:
-    ALPACA_AGENT: polina
-    ALPACA_ISSUE: "$CHECK_ISSUE"
-    ALPACA_BRANCH: "alpaca/$CHECK_ISSUE"
-    JOB_NAME: Alpaca/Polina/AlpacaTest
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "pipeline" && $OPI_MODE == "agent" && $SELECTED_AGENT == "polina"'
-
 # Publish waits for an explicit confirmation so a public release cannot start by accident.
-# Build and package with upload_artifacts run without this gate: agents need an unattended BigFloppa.
 ConfirmRelease:
   stage: approval
   tags: [opi-build]
@@ -297,58 +115,3 @@ ConfirmRelease:
       when: manual
       allow_failure: false
   script: [echo "Release action confirmed"]
-
-Discussion:
-  stage: run
-  tags: [opi-agents]
-  resource_group: opi-alpaca-session
-  environment: { name: "alpaca-$SELECTED_AGENT", action: verify }
-  rules:
-    - if: '$OPI_MODE == "discussion" && $CI_PIPELINE_SOURCE == "pipeline"'
-  variables:
-    GIT_STRATEGY: clone
-    ALPACA_AGENT: "$[[ inputs.agent ]]"
-    JOB_NAME: "Alpaca/Discussion/$[[ inputs.agent ]]"
-    BUILD_NUMBER: "$CI_JOB_ID"
-    BUILD_TAG: "gitlab-$CI_JOB_ID"
-  script:
-    - lua ci/lua/alpaca.lua
-    - lua ci/alpaca/discussion.lua
-  after_script: [lua ci/alpaca/lease.lua cleanup]
-
-PolinaTriage:
-  stage: run
-  tags: [opi-agents]
-  resource_group: opi-triage
-  environment: { name: alpaca-ksenia, action: verify }
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "pipeline" && $OPI_MODE == "triage" && $OPI_TRIAGE == "publish"'
-  script:
-    - lua ci/lua/alpaca.lua
-    - lua ci/alpaca/triage.lua publish
-  artifacts:
-    expire_in: 1 day
-    paths: [ci/alpaca/out/triage.md]
-
-ReleaseStep:
-  stage: run
-  tags: [opi-agents]
-  resource_group: opi-alpaca-session
-  environment: { name: alpaca-ksenia, action: verify }
-  rules:
-    - if: '$OPI_MODE == "release-step" && $CI_PIPELINE_SOURCE == "pipeline"'
-    - if: '$OPI_MODE == "release-step"'
-      when: manual
-      allow_failure: false
-  timeout: 3h
-  variables:
-    FF_ENABLE_JOB_CLEANUP: "true"
-    GIT_STRATEGY: clone
-    BUILD_TAG: "gitlab-$CI_JOB_ID"
-    BUILD_NUMBER: "$CI_JOB_ID"
-    JOB_NAME: Alpaca/Ksenia/AlpacaRelease
-    ALPACA_AGENT: ksenia
-  script:
-    - lua ci/lua/alpaca.lua
-    - lua ci/alpaca/gitlab-release.lua
-  after_script: [lua ci/alpaca/lease.lua cleanup]
