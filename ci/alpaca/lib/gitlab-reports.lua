@@ -8,6 +8,9 @@ return function(A,G,directive,mr,issue,diagnose)
         if body:match("pipeline%s*#%d+") or body:match("/%-/pipelines/%d+") then
             for id in body:gmatch("job%s*#(%d+)") do wanted[id]=true end
             for id in body:gmatch("/%-/jobs/(%d+)") do wanted[id]=true end
+            -- Comments often name a job as os_en_HTTP #3342 or os_en_HTTP (#3342).
+            for id in body:gmatch("[%w]+_[%w_]+%s+#(%d+)") do wanted[id]=true end
+            for id in body:gmatch("[%w]+_[%w_]+%s*%(%s*#(%d+)%s*%)") do wanted[id]=true end
         end
         for id in body:gmatch("pipeline%s*#(%d+)") do
             if not seen[id] and #refs<4 then
