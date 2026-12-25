@@ -1,18 +1,24 @@
 -- Render the test graph without creating any files or touching the stand.
 local O=dofile("ci/lib/os.lua")
-local function render(mode,suite,language,library)
+local function render(mode,suite,language,library,extra)
     local yaml
     local vars={OPI_MODE=mode,TEST_SUITE=suite,TEST_LANGUAGE=language,TEST_LIBRARY=library,BRANCH="main",ADDINS_BRANCH="addins",RELEASE_JOB="1"}
+    if extra then for key,value in pairs(extra) do vars[key]=value end end
+    local calls=extra and extra.calls
     local mock=setmetatable({
         env=function(k) return vars[k] or "" end,
-        write=function(path,s) assert(path=="pipeline.yml");yaml=s end
+        write=function(path,s) assert(path=="pipeline.yml");yaml=s end,
+        run=function(args)
+            if calls then calls[#calls+1]=table.concat(args," ") end
+            return 0
+        end
     },{__index=O})
     local plan=assert(loadfile("ci/lua/plan.lua"))
     setfenv(plan,setmetatable({arg={},
         dofile=function(path) if path=="ci/lib/os.lua" then return mock end return dofile(path) end
     },{__index=_G}))
     plan()
-    return assert(yaml)
+    return assert(yaml), calls
 end
 local function graph(suite,language)
     local yaml=render("tests",suite,language,"all")
@@ -43,6 +49,21 @@ for _,mode in ipairs({"check","build","package","tests","sonar","publish","stabl
 end
 assert(not root:find("main/alpaca",1,true) and not root:find("opi-agents",1,true))
 assert(root:find("ConfirmRelease:.-when: manual.-allow_failure: false"))
+
+-- Plan runs on protected main: a library that exists only on BRANCH must be read from that catalog.
+local branchCalls={}
+local branchYaml=render("tests","os","ru","Core",{BRANCH="alpaca/136",GITLAB_CI="true",calls=branchCalls})
+assert(branchYaml:find("os_ru_Core:",1,true))
+assert(branchCalls[1]=="git check-ref-format --branch alpaca/136")
+assert(branchCalls[2]=="git fetch --no-tags --depth=1 origin +refs/heads/alpaca/136:refs/remotes/origin/alpaca/136")
+assert(branchCalls[3]=="git checkout origin/alpaca/136 -- service/yaxunit_conf")
+local mainCalls={}
+render("tests","os","ru","Core",{BRANCH="main",GITLAB_CI="true",calls=mainCalls})
+assert(#mainCalls==0)
+local localCalls={}
+render("tests","os","ru","Core",{BRANCH="alpaca/136",calls=localCalls})
+assert(#localCalls==0)
+assert(not pcall(render,"tests","os","ru","Core",{BRANCH="../main",GITLAB_CI="true",calls={}}))
 
 -- Exercise job commands without touching packages, Docker or real data.
 local function installs(suite,lib)
