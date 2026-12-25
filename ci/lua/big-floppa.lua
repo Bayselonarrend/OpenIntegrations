@@ -221,7 +221,7 @@ elseif job=="OpiBaseUpdate" or job=="CheckEDT" then
     oscript("internal/Classes/IBUpdater")
 elseif job=="OpiRelease" then
     step("OpiRelease",function()
-        run("lua","ci/lua/wsl-warmup.lua")
+        run("lua","ci/lua/docker-warmup.lua")
         oscript("ReleaseFactory",upload and "1" or "0")
     end)
     local jsonPath=O.isfile("ci/lib/json.lua") and "ci/lib/json.lua" or "ci/alpaca/lib/json.lua"
