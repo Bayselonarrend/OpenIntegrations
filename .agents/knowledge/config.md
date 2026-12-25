@@ -35,7 +35,7 @@
 | `primary` | `ointCurrentVersion`, `ointPreviousVersion`. Их пишет `Versioning.os` |
 | `local` | платформа 1С (`onecConfig`, `onecClient`, `1cVersion`), OneScript, vrunner, ibsrv, gh, Inno Setup, каталоги движков и артефактов, каталоги тестовой документации `docsTestPublish` для nginx стенда |
 | `localization` | `mainLang`, список `langs`, короткие `langsVars` |
-| `packaging` | maintainer и WSL-дистрибутивы deb/rpm/appimage |
+| `packaging` | maintainer и Docker-образы deb/rpm/appimage |
 | `ai` | `useAi`, `openAiUrl`, `textModel`, блок `mcp` |
 | `sonar` | URL сервера и ключ проекта |
 | `sourceforge` | логин, хост, пути к ключам |

@@ -162,9 +162,9 @@
      "deb": {
       "description": "DEB packages options",
       "value": {
-       "wslDistro": {
-        "description": "WSL linux distro",
-        "value": "Ubuntu"
+       "dockerImage": {
+        "description": "Docker image for DEB packages",
+        "value": "opi-pack-deb"
        },
        "buildScript": {
         "description": "FPM-based shell script",
@@ -175,9 +175,9 @@
      "rpm": {
       "description": "RPM packages options",
       "value": {
-       "wslDistro": {
-        "description": "WSL linux distro",
-        "value": "OracleLinux_9_5"
+       "dockerImage": {
+        "description": "Docker image for RPM packages",
+        "value": "opi-pack-rpm"
        },
        "buildScript": {
         "description": "FPM-based shell script",
@@ -188,9 +188,9 @@
      "appimage": {
       "description": "AppImage packages options",
       "value": {
-       "wslDistro": {
-        "description": "WSL linux distro",
-        "value": "Ubuntu"
+       "dockerImage": {
+        "description": "Docker image for AppImage packages",
+        "value": "opi-pack-deb"
        }
       }
      }
