@@ -181,7 +181,7 @@ end
 if testing then
     sync()
     if branch~="main" then
-        run("git","checkout",env("CI_COMMIT_SHA"),"--","ci/lua/test-catalog.lua","ci/lua/run-tests.lua","ci/lua/ensure-stand.lua","ci/lua/test-data.lua")
+        run("git","checkout",env("CI_COMMIT_SHA"),"--","ci/lua/test-catalog.lua","ci/lua/run-tests.lua","ci/lua/ensure-stand.lua","ci/lua/test-data.lua","ci/lua/place-build-hash.lua")
     end
     run("lua","ci/lua/test-data.lua","prepare")
     return
@@ -215,6 +215,9 @@ step("Sync add-ins",sync)
 if job=="OpiCliCheck" then
     oscript("internal/Classes/CLIOutputInspector")
 elseif job=="OpiBaseUpdate" or job=="CheckEDT" then
+    if job=="OpiBaseUpdate" and O.isfile("ci/lua/place-build-hash.lua") then
+        run("lua","ci/lua/place-build-hash.lua")
+    end
     oscript("internal/Classes/IBUpdater")
 elseif job=="OpiRelease" then
     step("OpiRelease",function()

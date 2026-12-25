@@ -48,6 +48,7 @@ local function prepare()
     O.write(".git/opi-tests-base",capture("git","rev-parse",source..":"..encrypted))
     if linux then O.mkdirs(dir) end
     gpg("--output",db,"--decrypt",encrypted)
+    if not linux then run("lua","ci/lua/place-build-hash.lua") end
     O.write(".git/opi-tests-before",digest())
     O.write(marker,id)
 end
