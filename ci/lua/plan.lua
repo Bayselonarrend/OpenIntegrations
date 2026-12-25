@@ -96,6 +96,15 @@ elseif mode=="publish" then
     add("PublishOPM","verify","job","  dependencies: []\n  environment: { name: opi-opm, action: verify }")
     add("SourceForge","package","job","  dependencies: [ValidateRelease]")
 elseif mode=="tests" then
+    -- Plan runs on protected main. A new library exists only on BRANCH until merge.
+    local branch=O.env("BRANCH")
+    if branch~="" and branch~="main" and O.env("GITLAB_CI")=="true" then
+        assert(branch:match("^[%w_][%w_./%-]*$") and not branch:find("..",1,true),"Invalid branch")
+        assert(O.run({"git","check-ref-format","--branch",branch})==0,"Invalid branch")
+        local ref="refs/heads/"..branch
+        assert(O.run({"git","fetch","--no-tags","--depth=1","origin","+"..ref..":refs/remotes/origin/"..branch})==0,"Cannot fetch "..branch)
+        assert(O.run({"git","checkout","origin/"..branch,"--","service/yaxunit_conf"})==0,"Cannot read test catalog from "..branch)
+    end
     local tests=dofile("ci/lua/test-catalog.lua")
     local libs=tests.select(O.env("TEST_LANGUAGE"),O.env("TEST_LIBRARY"))
     local suite=O.env("TEST_SUITE")
