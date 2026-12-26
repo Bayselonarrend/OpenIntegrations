@@ -90,12 +90,39 @@ EndFunction
 Procedure CheckIBToLastBuildCompliance() Export
 
     BuildSum = OPI_Tools.GetLastBuildHashSum();
-    File     = New File("./service/last_build_hash.txt");
+    LastSum  = "";
 
-    If File.Exists() Then
-        LastSum = TrimAll(GetStringFromBinaryData(New BinaryData(File.FullName)));
-    Else
-        Branch  = OPI_BuildHash.GetBranch();
+    PossibleFiles = New Array;
+    PossibleFiles.Add("./service/last_build_hash.txt");
+
+    PossibleData = New Array;
+    PossibleData.Add("./data.sqlite");
+    PossibleData.Add("D:\Important\data.sqlite");
+
+    For Each DataPath In PossibleData Do
+
+        DataFile = New File(DataPath);
+
+        If DataFile.Exists() Then
+            PossibleFiles.Add(DataFile.Path + "last_build_hash.txt");
+        EndIf;
+
+    EndDo;
+
+    For Each FilePath In PossibleFiles Do
+
+        File = New File(FilePath);
+
+        If File.Exists() Then
+            LastSum = TrimAll(GetStringFromBinaryData(New BinaryData(File.FullName)));
+            Break;
+        EndIf;
+
+    EndDo;
+
+    If Not ValueIsFilled(LastSum) Then
+
+        Branch = OPI_BuildHash.GetBranch();
 
         URL = StrTemplate("https://raw.githubusercontent.com/Bayselonarrend/OpenIntegrations/refs/heads/%1/service/last_build_hash.txt", Branch);
 
@@ -104,6 +131,7 @@ Procedure CheckIBToLastBuildCompliance() Export
             .Initialize(URL)
             .ProcessRequest("GET")
             .ReturnResponseAsString(False, True);
+
     EndIf;
 
     OPI_TestDataRetrieval.Process(BuildSum, "Core", "CheckIBToLastBuildCompliance", , LastSum);
