@@ -53,6 +53,7 @@ local function testJobs(libs,prefix)
     - lua ci/lua/run-tests.lua
   artifacts:
     when: always
+    paths: [candidate.txt]
     reports: { junit: test-results.xml }
     expire_in: 7 days]])
     end
@@ -110,7 +111,33 @@ elseif mode=="tests" then
     local suite=O.env("TEST_SUITE")
     assert(suite:match("^[%w_]+$"))
     if suite:match("^cli") then assert(tonumber(O.env("RELEASE_JOB"))>0,"Specify release_job") end
-    testJobs(libs,suite.."_"..O.env("TEST_LANGUAGE").."_")
+    if O.env("CANDIDATE_COMPONENTS")~="" and suite=="1c" then
+        -- Update the shared IB while holding the same stand lease as the tests.
+        add("OpiBaseUpdate","verify","job")
+    end
+    if suite=="os_linux" then
+        assert(O.env("CANDIDATE_COMPONENTS")=="","Linux probe is not native acceptance")
+        local steps={[[  tags: [opi-tests-linux]
+  image: opi-tests-linux:2.0.1
+  variables:
+    GIT_CONFIG_GLOBAL: /dev/null
+    GIT_STRATEGY: clone
+  script:
+    - lua ci/lua/big-floppa.lua]]}
+        for _,lib in ipairs(libs) do
+            assert(lib:match("^[a-zA-Z0-9_]+$"))
+            steps[#steps+1]="    - OPI_LIBRARY="..lib.." lua ci/lua/run-tests.lua"
+            steps[#steps+1]="    - mv test-results.xml junit-"..lib..".xml"
+        end
+        steps[#steps+1]=[[  after_script:
+    - rm -f data.sqlite data.sqlite-shm data.sqlite-journal data.sqlite-wal
+  artifacts:
+    when: always
+    reports: { junit: "junit-*.xml" }]]
+        add("PrepareTests","test_setup","job",table.concat(steps,"\n"))
+    else
+        testJobs(libs,suite.."_"..O.env("TEST_LANGUAGE").."_")
+    end
 elseif mode=="build" or mode=="generate" or mode=="package" or mode=="docs" then
     if mode=="build" or mode=="generate" then
         if O.env("REBUILD_ADDINS")=="true" then
