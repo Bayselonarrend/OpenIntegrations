@@ -12,7 +12,7 @@
 - OpiRelease собирает deb, rpm и AppImage в Docker-образах `opi-pack-deb` (Ubuntu 24.04, fpm и appimagetool) и `opi-pack-rpm` (Oracle Linux 9, fpm). Перед упаковкой `ci/lua/docker-warmup.lua` проверяет Docker и при отсутствии собирает образы из `ci/docker/packaging`. Каталог репозитория монтируется в `/work`, Linux-движок из `local.engineLinux` — в `/engine`.
 - Docs_ru и Docs_en в режиме build/package собирают Docusaurus и выкладывают `docs/docusaurus/build` в каталоги `local.docsTestPublish` стенда. Их монтирует nginx `opi-edge`. Релизная документация по-прежнему уходит на хостинг через rclone.
 - upload_artifacts по умолчанию выключен. Для внешней выгрузки артефактов нужен build на main либо package на ветке release/x.y.z. Подтверждение ConfirmRelease для сборки не требуется. Генерация может обновлять черновики релизов, локальные пакеты и тестовые сервисы даже с выключенной выгрузкой.
-- edt экспортирует оба проекта для RU и EN и проверяет Configuration.xml без изменения баз 1С. При ошибке предусмотрено до пяти попыток. Успешный экспорт не повторяется.
+- edt экспортирует оба проекта для RU и EN и проверяет Configuration.xml без изменения баз 1С. При ошибке предусмотрено до пяти попыток. Успешный экспорт не повторяется. `1cedtcli` запускается с PATH, где каталог `JAVA_HOME\bin` стоит первым: EDT 2025.1 требует Java 17.x, а machine PATH может начинаться с более новой JDK.
 - sonar запускает отдельную проверку. publish требует release_job и подтверждения ConfirmRelease. Проверяются наличие OPM_TOKEN и доступность пакетов. Затем идут документация RU и EN, тег и релизы, OPM, SourceForge. Не использовать publish для проверки стенда.
 
 ## Тесты
