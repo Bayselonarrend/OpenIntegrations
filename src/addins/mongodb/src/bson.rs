@@ -1,4 +1,5 @@
 use std::collections::BTreeMap;
+use std::str::FromStr;
 use std::time::SystemTime;
 
 use common_janx::{FromJanx, JanxNumber, JanxValue};
@@ -55,6 +56,14 @@ pub fn value_to_bson(value: &JanxValue) -> Result<Bson, String> {
                     f64::from_janx(double)
                         .ok_or_else(|| format!("Can't parse Double: {double:?}"))?,
                 ));
+            }
+
+            if let Some(decimal) = obj.get("__OPI_DECIMAL128__") {
+                let decimal_str = String::from_janx(decimal)
+                    .ok_or_else(|| format!("Can't parse Decimal128: {decimal:?}"))?;
+                let parsed = bson::Decimal128::from_str(&decimal_str)
+                    .map_err(|e| format!("Can't parse Decimal128: {decimal_str}: {e}"))?;
+                return Ok(Bson::Decimal128(parsed));
             }
 
             if let Some(b) = obj.get("__OPI_BOOLEAN__") {
@@ -199,5 +208,89 @@ pub fn bson_to_value(bson: &Bson) -> JanxValue {
         }
         Bson::Binary(bin) => JanxValue::binary(bin.bytes.clone()),
         _ => JanxValue::Null,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn decimal_marker(value: JanxValue) -> JanxValue {
+        let mut map = BTreeMap::new();
+        map.insert("__OPI_DECIMAL128__".to_string(), value);
+        JanxValue::Object(map)
+    }
+
+    #[test]
+    fn decimal128_nested_field_keeps_type() {
+        let mut nested = BTreeMap::new();
+        nested.insert(
+            "amount".to_string(),
+            decimal_marker(JanxValue::String("123.456".to_string())),
+        );
+
+        let mut root = BTreeMap::new();
+        root.insert("nested".to_string(), JanxValue::Object(nested));
+
+        let bson = value_to_bson(&JanxValue::Object(root)).expect("nested Decimal128");
+        let Bson::Document(doc) = bson else {
+            panic!("expected document");
+        };
+        let Bson::Document(nested_doc) = doc.get("nested").expect("nested") else {
+            panic!("expected nested document");
+        };
+
+        match nested_doc.get("amount") {
+            Some(Bson::Decimal128(value)) => assert_eq!(value.to_string(), "123.456"),
+            other => panic!("expected Decimal128, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn decimal128_keeps_more_than_15_significant_digits() {
+        let precise = "1.234567890123456789";
+        let bson = value_to_bson(&decimal_marker(JanxValue::String(precise.to_string())))
+            .expect("precise Decimal128");
+
+        match bson {
+            Bson::Decimal128(value) => {
+                assert_eq!(value.to_string(), precise);
+                assert_eq!(
+                    bson_to_value(&Bson::Decimal128(value)),
+                    JanxValue::String(precise.to_string())
+                );
+            }
+            other => panic!("expected Decimal128, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn decimal128_invalid_input_returns_error() {
+        let result = value_to_bson(&decimal_marker(JanxValue::String(
+            "not-a-decimal".to_string(),
+        )));
+        let err = result.expect_err("invalid Decimal128 must fail");
+        assert!(
+            err.contains("Decimal128") && err.contains("not-a-decimal"),
+            "unexpected error: {err}"
+        );
+
+        let non_string = value_to_bson(&decimal_marker(JanxValue::Bool(true)));
+        let err = non_string.expect_err("non-string Decimal128 must fail");
+        assert!(err.contains("Decimal128"), "unexpected error: {err}");
+    }
+
+    #[test]
+    fn ordinary_string_stays_string() {
+        let bson =
+            value_to_bson(&JanxValue::String("plain text".to_string())).expect("ordinary string");
+        assert_eq!(bson, Bson::String("plain text".to_string()));
+
+        let numeric_looking = value_to_bson(&JanxValue::String("1.234567890123456789".to_string()))
+            .expect("numeric-looking string");
+        assert_eq!(
+            numeric_looking,
+            Bson::String("1.234567890123456789".to_string())
+        );
     }
 }
