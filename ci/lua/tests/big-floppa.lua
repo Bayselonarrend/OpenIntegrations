@@ -24,7 +24,7 @@ local function simulate(options, failure, scenario)
     local function noop() end
     local O={windows=true,trim=function(s) return s end,
         isfile=function(path) return scenario~="legacy-json" or path~="ci/lib/json.lua" end,
-        env=function(k) return vars[k] end,exec=command,write=noop,mkdirs=noop,
+        env=function(k) return vars[k] or "" end,exec=command,write=noop,mkdirs=noop,
         capture=function(args)
             local refs={HEAD=head,FETCH_HEAD=remote,["HEAD~1"]=base}
             return string.rep(refs[args[4]] or "a",40),0

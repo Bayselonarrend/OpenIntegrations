@@ -37,6 +37,13 @@ local function graph(suite,language)
     assert(yaml:find("SaveTestData:\n  stage: save\n  extends: .test_slot\n  when: always",1,true))
     return count
 end
+local linux=render("tests","os_linux","ru","MongoDB")
+assert(linux:find("opi-tests-linux",1,true))
+assert(linux:find("OPI_LIBRARY=Core",1,true)<linux:find("OPI_LIBRARY=MongoDB",1,true))
+assert(not linux:find("Set-Location",1,true) and not linux:find("SaveTestData",1,true))
+assert(not pcall(render,"tests","os_linux","ru","MongoDB",{CANDIDATE_COMPONENTS="mongodb"}))
+local candidate=render("tests","1c","ru","MongoDB",{CANDIDATE_COMPONENTS="mongodb"})
+assert(candidate:find("OpiBaseUpdate:",1,true))
 local count=graph("os","ru")
 assert(graph("1c","en")>2)
 local root=O.read(".gitlab-ci.yml")
@@ -76,7 +83,7 @@ local function installs(suite,lib)
     end
     local mock=setmetatable({
         env=function(k) return vars[k] or "" end, isfile=function() return true end,
-        cwd=function() return "checkout" end,
+        windows=suite~="os_linux",cwd=function() return "checkout" end,
         read=function(path) if path==".git/opi-tests-ready" then return "45" end return O.read(path) end,
         exec=command,run=function(args) return command(table.concat(args," ")) end,
         write=function(path) assert(path:match("^slot"),path) end
@@ -89,6 +96,7 @@ local function installs(suite,lib)
     script()
     return writes
 end
+assert(installs("os_linux","Core")==1 and installs("os_linux","Tar")==0)
 assert(installs("os","Core")==1 and installs("cli","Core")==2)
 assert(installs("os","Tar")==0 and installs("cli","Tar")==0)
 assert(installs("os_deb","Tar")==1 and installs("cli_rpm","Tar")==1)

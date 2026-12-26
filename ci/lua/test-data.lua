@@ -95,6 +95,8 @@ if arg[1]=="prepare" then
 else
     assert(arg[1]=="save" and env("CI_JOB_NAME")=="SaveTestData")
     assert(O.read(marker)==id,"Test workspace belongs to another pipeline")
+    -- Native suites compare the same commit. Keep cleanup but never move the topic ref.
+    if env("CANDIDATE_COMPONENTS")~="" then cleanup();return end
     local ok,err=pcall(save)
     cleanup()
     assert(ok,err)

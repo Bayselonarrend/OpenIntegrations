@@ -10,7 +10,8 @@ local methods=catalog.methods(lang,lib)
 local cfg=json.decode(O.read("ci/config.json"))
 local version=cfg.primary.value.version.value
 assert(version:match("^%d+%.%d+%.%d+$"))
-local dist=suite:match("_(%a+)$")
+local nativeLinux=suite=="os_linux"
+local dist=not nativeLinux and suite:match("_(%a+)$")
 local cli=suite:match("^cli")~=nil
 local container="opi-tests-"..env("CI_JOB_ID")
 local function run(...)
@@ -46,7 +47,12 @@ end
 local function setup()
     local dir="src/"..lang.."/OInt"
     local package="oint-"..version..".ospx"
-    if dist then
+    if nativeLinux then
+        assert(not O.windows,"Use a disposable Linux executor")
+        if lib=="Core" then
+            assert(O.exec("cd "..dir.." && opm build && opm install -f "..package)==0,"opm failed")
+        end
+    elseif dist then
         assert(dist=="rpm" or dist=="deb")
         local root=O.cwd()
         run("docker","run","-d","--name",container,"--entrypoint","sleep","-w","/work",
@@ -130,7 +136,7 @@ local function execute()
         -- Pass Unicode arguments through a UTF-8 file, independent of the Windows ANSI code page.
         O.write(slot.."method.txt",method)
         local cmd=dist and ("docker exec "..container.." 1testrunner") or "1testrunner"
-        local code=O.run({"powershell","-NoProfile","-NonInteractive","-Command",
+        local code=nativeLinux and O.run({"1testrunner","-run",module,method}) or O.run({"powershell","-NoProfile","-NonInteractive","-Command",
             prefix.."$m=Get-Content -Raw -Encoding UTF8 ($env:CI_PROJECT_DIR + '/method.txt'); & "..cmd.." -run "..module.." $m; exit $LASTEXITCODE"})
         record(method,code==0)
         if code~=0 and lib=="Core" then break end
@@ -141,3 +147,12 @@ if dist then O.run({"docker","rm","-f",container}) end
 assert(ok,err)
 print(("Job total: %d tests, %d failed"):format(#results,#failed))
 assert(#failed==0,"Failed tests: "..table.concat(failed,", "))
+
+if env("CANDIDATE_COMPONENTS")~="" and lib==env("TEST_LIBRARY") then
+    local proof=assert(O.read(".git/opi-candidate"))
+    assert(proof:match(" (%d+)$")==env("CI_PIPELINE_ID"),"Stale candidate receipt")
+    assert(#results>0,"No executed tests")
+    O.write(slot.."candidate.txt",proof.." "..suite.." "..lib)
+else
+    O.write(slot.."candidate.txt","no candidate")
+end
