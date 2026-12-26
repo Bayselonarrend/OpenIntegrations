@@ -61,6 +61,9 @@ local function expect(job, cmd, opts, scenario)
     return has
 end
 expect("Prepare","sync-addins.bat")
+expect("Prepare","sync-addins.bat",{BRANCH="alpaca/71",CANDIDATE_REVISION=string.rep("a",40)})
+assert(not simulate({BRANCH="alpaca/71",CANDIDATE_REVISION=string.rep("c",40)}))
+assert(not simulate({CI_JOB_NAME="Commit",BRANCH="alpaca/71",CANDIDATE_REVISION=string.rep("a",40)},nil,"advanced"))
 expect("RebuildAddins","publish-addins.lua",{REBUILD_ADDINS="true"})
 expect("Versioning","MainProcessingScript.os",{OPI_PROCESS_STEP="Versioning"})
 expect("Commit","HEAD:refs/heads/alpaca/71",{BRANCH="alpaca/71"})

@@ -73,7 +73,7 @@ local function pushGenerated()
         assert(upstream~=previous,"Push failed without a concurrent branch update")
         local base=revision("HEAD~1")
         if upstream~=base then
-            assert(env("CANDIDATE_COMPONENTS")=="","Candidate branch advanced during generation")
+            assert(env("CANDIDATE_REVISION")=="","Candidate branch advanced during generation")
             -- Runner checkouts are shallow. Establish ancestry before replaying anything.
             run("git","fetch","--no-tags","--depth=64","origin",ref)
             upstream=revision("FETCH_HEAD")
@@ -150,8 +150,9 @@ step("Checkout "..branch,function()
     run("git","fetch","--no-tags","--depth=1","origin","+"..ref..":refs/remotes/origin/"..branch)
     -- Pin main to the reviewed pipeline revision even when another push arrives.
     local target=branch=="main" and env("CI_COMMIT_SHA") or "origin/"..branch
-    if candidate and (job=="Prepare" or mode=="tests") then
-        assert(revision(target)==candidate.target,"Candidate branch changed")
+    local pinned=env("CANDIDATE_REVISION")
+    if pinned~="" and (job=="Prepare" or mode=="tests") then
+        assert(branch:match("^alpaca/%d+$") and revision(target)==pinned,"Candidate branch changed")
     end
     if mode=="build" and job~="Prepare" and job~="RebuildAddins" then
         target=env("OPI_REVISION")
