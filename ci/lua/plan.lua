@@ -1,6 +1,23 @@
 -- The trigger owns the stand for the entire child pipeline, including gaps between jobs.
 local O = dofile("ci/lib/os.lua")
 local mode = O.env("OPI_MODE")
+local parallel=O.env("CANDIDATE_PARALLEL")=="true"
+if parallel then
+    local sha,lib=O.env("CANDIDATE_REVISION"),O.env("TEST_LIBRARY")
+    assert(mode=="build" and O.env("BRANCH"):match("^alpaca/%d+$") and #sha==40 and sha:match("^[0-9a-f]+$"))
+    assert(O.env("TEST_SUITE")=="os" and O.env("TEST_LANGUAGE")=="ru" and lib:match("^%w[%w_]*$") and lib:lower()~="all")
+    assert(O.env("UPLOAD_ARTIFACTS")~="true" and O.env("REBUILD_ADDINS")~="true")
+    -- A new library has no generated catalog on main. Check source registration
+    -- before the expensive build, then check the generated catalog in PrepareTests.
+    if O.env("GITLAB_CI")=="true" then
+        local ref="refs/heads/"..O.env("BRANCH")
+        assert(O.run({"git","fetch","--no-tags","--depth=1","origin",ref})==0,"Cannot fetch candidate")
+        local tip,status=O.capture({"git","rev-parse","FETCH_HEAD"})
+        assert(status==0 and O.trim(tip)==sha,"Candidate branch changed")
+        local path="src/ru/BSL/Tests/src/CommonModules/OPIt_"..lib.."/Module.bsl"
+        assert(O.run({"git","cat-file","-e",sha..":"..path})==0,"Missing canonical test module for "..lib)
+    end
+end
 local yaml = {[[workflow:
   auto_cancel:
     on_new_commit: none
@@ -28,7 +45,7 @@ local function add(name, stage, base, options)
 end
 local function testJobs(libs,prefix)
     -- The parent trigger leases the stand, including this checkout, until SaveTestData.
-    add("PrepareTests","test_setup","job",[[  tags: [opi-tests]
+    add("PrepareTests","test_setup","job",(parallel and "  needs: [{ job: Commit, artifacts: true }]\n" or "")..[[  tags: [opi-tests]
   variables:
     GIT_CLONE_PATH: "$CI_BUILDS_DIR/opi-tests"
     GIT_STRATEGY: fetch
@@ -41,13 +58,17 @@ local function testJobs(libs,prefix)
   variables:
     GIT_CLONE_PATH: "$CI_BUILDS_DIR/opi-slot-$CI_CONCURRENT_ID"
     GIT_STRATEGY: empty
-  dependencies: []
   after_script: []
   timeout: 6h
 ]]
     for _,lib in ipairs(libs) do
+        local inputs="  dependencies: []\n"
+        if parallel then
+            local source=lib=="Core" and "PrepareTests" or prefix.."Core"
+            inputs="  needs: [{ job: "..source..", artifacts: false }]\n"
+        end
         add(prefix..lib,lib=="Core" and "core" or "tests","test_slot",
-            '  variables: { OPI_LIBRARY: "'..lib..'" }\n'..[[
+            inputs..'  variables: { OPI_LIBRARY: "'..lib..'" }\n'..[[
   script:
     - Set-Location -LiteralPath "$env:CI_BUILDS_DIR/opi-tests"
     - lua ci/lua/run-tests.lua
@@ -58,8 +79,14 @@ local function testJobs(libs,prefix)
     expire_in: 7 days]])
     end
     add("SaveTestData","save","test_slot",[[  when: always
+  dependencies: []
   environment: { name: bigfloppa, action: verify }
   script:
+    - |
+      if ($env:CANDIDATE_PARALLEL -eq "true") {
+        $ready = "$env:CI_BUILDS_DIR/opi-tests/.git/opi-tests-ready"
+        if (!(Test-Path -LiteralPath $ready) -or (Get-Content -Raw -LiteralPath $ready) -ne $env:CI_PIPELINE_ID) { exit 0 }
+      }
     - Set-Location -LiteralPath "$env:CI_BUILDS_DIR/opi-tests"
     - |
       $env:OPI_AUTH = 'Authorization: Basic ' + [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("gitlab-ci-token:$env:CI_JOB_TOKEN"))
@@ -162,6 +189,10 @@ elseif mode=="build" or mode=="generate" or mode=="package" or mode=="docs" then
     reports: { dotenv: generated.env }
     expire_in: 1 day]])
         if mode=="generate" then O.write("pipeline.yml",table.concat(yaml,"\n").."\n");return end
+        if parallel then
+            local lib=O.env("TEST_LIBRARY")
+            testJobs(lib=="Core" and {"Core"} or {"Core",lib},"os_ru_")
+        end
         add("OpiCliCheck","verify","job")
         if O.env("SKIP_DB_UPDATE")~="true" then add("OpiBaseUpdate","verify","job") end
     end

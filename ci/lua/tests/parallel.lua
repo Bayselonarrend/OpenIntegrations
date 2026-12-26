@@ -37,6 +37,21 @@ local function graph(suite,language)
     assert(yaml:find("SaveTestData:\n  stage: save\n  extends: .test_slot\n  when: always",1,true))
     return count
 end
+local pinned={CANDIDATE_PARALLEL="true",CANDIDATE_REVISION=string.rep("a",40),BRANCH="alpaca/42",CANDIDATE_COMPONENTS="mongodb"}
+local early=render("build","os","ru","MongoDB",pinned)
+assert(early:find("needs: [{ job: Commit, artifacts: true }]",1,true))
+assert(early:find("needs: [{ job: PrepareTests, artifacts: false }]",1,true))
+assert(early:find("needs: [{ job: os_ru_Core, artifacts: false }]",1,true))
+for _,job in ipairs({"OpiRelease","Docs_ru","Docs_en","OpiCliCheck","SaveTestData","os_ru_MongoDB"}) do
+    assert(early:find("\n"..job..":",1,true))
+end
+assert(not pcall(render,"build","1c","ru","MongoDB",pinned))
+assert(not pcall(render,"build","os","ru","all",pinned))
+assert(not pcall(render,"tests","os","ru","MongoDB",pinned))
+assert(not render("build","os","ru","MongoDB"):find("PrepareTests:",1,true))
+pinned.ALPACA_LIGHT="true"
+local light=render("build","os","ru","MongoDB",pinned)
+assert(not light:find("OpiRelease:",1,true) and light:find("OpiCliCheck:",1,true))
 local linux=render("tests","os_linux","ru","MongoDB")
 assert(linux:find("opi-tests-linux",1,true))
 assert(linux:find("OPI_LIBRARY=Core",1,true)<linux:find("OPI_LIBRARY=MongoDB",1,true))

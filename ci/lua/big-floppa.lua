@@ -157,6 +157,10 @@ step("Checkout "..branch,function()
     if mode=="build" and job~="Prepare" and job~="RebuildAddins" then
         target=env("OPI_REVISION")
         assert(#target==40 and target:match("^%x+$"),"Missing generated revision")
+        if testing then
+            assert(env("CANDIDATE_PARALLEL")=="true" and pinned~="" and revision("origin/"..branch)==target,
+                "Expected current generated revision")
+        end
         run("git","fetch","--depth=1","origin",target)
     end
     run("git","checkout","-f","-B",branch,target)
@@ -188,6 +192,11 @@ if mode=="check" and not testing then
 end
 
 if testing then
+    if mode=="build" then
+        run("git","checkout",env("CI_COMMIT_SHA"),"--","ci/lua/test-catalog.lua")
+        dofile("ci/lua/test-catalog.lua").select(env("TEST_LANGUAGE"),env("TEST_LIBRARY"))
+        if candidate then candidate.target=env("OPI_REVISION") end
+    end
     sync()
     if candidate then
         run("git","checkout",env("CI_COMMIT_SHA"),"--","ci/lua/test-catalog.lua")

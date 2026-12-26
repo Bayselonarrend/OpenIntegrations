@@ -38,6 +38,10 @@ spec:
     skip_db_update:
       type: boolean
       default: false
+    candidate_parallel:
+      type: boolean
+      default: false
+      description: "Run a pinned OneScript suite after Commit alongside independent verification jobs."
     alpaca_light:
       type: boolean
       default: false
@@ -70,6 +74,7 @@ variables:
   ADDINS_BRANCH: "$[[ inputs.addins_branch ]]"
   UPLOAD_ARTIFACTS: "$[[ inputs.upload_artifacts ]]"
   SKIP_DB_UPDATE: "$[[ inputs.skip_db_update ]]"
+  CANDIDATE_PARALLEL: "$[[ inputs.candidate_parallel ]]"
   ALPACA_LIGHT: "$[[ inputs.alpaca_light ]]"
   REBUILD_ADDINS: "$[[ inputs.rebuild_addins ]]"
 
