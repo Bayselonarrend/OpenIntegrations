@@ -5,7 +5,7 @@ spec:
       default: check
       description: "check — проверка без публикации. build — сборка с записью сгенерированных файлов в Git. package — упаковка артефактов. tests — прогон тестов. sonar — проверка SonarQube. publish — публикация релиза. stable — сверить stable с последним опубликованным релизом и обновить вперёд. generate — генерация до Commit. docs — проверка документации. edt — экспорт EDT."
     suite:
-      options: [os, cli, 1c, 1cf, os_deb, os_rpm, cli_deb, cli_rpm]
+      options: [os, os_linux, cli, 1c, 1cf, os_deb, os_rpm, cli_deb, cli_rpm]
       default: os
     language:
       options: [ru, en]
@@ -14,6 +14,12 @@ spec:
       default: Core
       description: "Имя библиотеки или all. Core всегда запускается первым."
       regex: '^[a-zA-Z0-9_]+$'
+    candidate_components:
+      default: ""
+      regex: '^([a-z0-9_]+(,[a-z0-9_]+)*)?$'
+    candidate_revision:
+      default: ""
+      regex: '^([0-9a-f]{40})?$'
     release_job:
       default: "0"
       description: "Для CLI укажите ID успешного задания упаковки GitLab."
@@ -53,6 +59,8 @@ variables:
   GIT_DEPTH: "1"
   GIT_CONFIG_NOSYSTEM: "1"
   GIT_CONFIG_GLOBAL: "NUL"
+  CANDIDATE_COMPONENTS: "$[[ inputs.candidate_components ]]"
+  CANDIDATE_REVISION: "$[[ inputs.candidate_revision ]]"
   TEST_SUITE: "$[[ inputs.suite ]]"
   TEST_LANGUAGE: "$[[ inputs.language ]]"
   TEST_LIBRARY: "$[[ inputs.library ]]"

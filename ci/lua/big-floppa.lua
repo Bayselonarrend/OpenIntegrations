@@ -73,6 +73,7 @@ local function pushGenerated()
         assert(upstream~=previous,"Push failed without a concurrent branch update")
         local base=revision("HEAD~1")
         if upstream~=base then
+            assert(env("CANDIDATE_REVISION")=="","Candidate branch advanced during generation")
             -- Runner checkouts are shallow. Establish ancestry before replaying anything.
             run("git","fetch","--no-tags","--depth=64","origin",ref)
             upstream=revision("FETCH_HEAD")
@@ -104,6 +105,9 @@ if job=="Commit" or env("OPI_PROCESS_STEP")~="" then
     if O.isfile("generated.env") then assert(os.remove("generated.env")) end
     run("git","add","-A","--",".",":(exclude)big-floppa-out")
     run("git","diff","--cached","--quiet","--","data.sqlite","data.sqlite.tmp","big-floppa-out")
+    if env("CANDIDATE_COMPONENTS")~="" then
+        run("git","diff","--cached","--quiet","--","src/addins")
+    end
     local diff=O.run({"git","diff","--cached","--quiet"})
     if diff==1 then
         run("git","commit","-m","Main build (GitLab CI)")
@@ -119,6 +123,7 @@ if job=="Commit" or env("OPI_PROCESS_STEP")~="" then
     O.write("generated.env","OPI_REVISION="..revision("HEAD").."\n")
     return
 end
+local candidate = env("CANDIDATE_COMPONENTS")~="" and dofile("ci/lua/candidate.lua").open(O)
 if mode=="publish" then
     assert(branch=="main" and addins=="addins")
     sync()
@@ -145,6 +150,10 @@ step("Checkout "..branch,function()
     run("git","fetch","--no-tags","--depth=1","origin","+"..ref..":refs/remotes/origin/"..branch)
     -- Pin main to the reviewed pipeline revision even when another push arrives.
     local target=branch=="main" and env("CI_COMMIT_SHA") or "origin/"..branch
+    local pinned=env("CANDIDATE_REVISION")
+    if pinned~="" and (job=="Prepare" or mode=="tests") then
+        assert(branch:match("^alpaca/%d+$") and revision(target)==pinned,"Candidate branch changed")
+    end
     if mode=="build" and job~="Prepare" and job~="RebuildAddins" then
         target=env("OPI_REVISION")
         assert(#target==40 and target:match("^%x+$"),"Missing generated revision")
@@ -180,6 +189,12 @@ end
 
 if testing then
     sync()
+    if candidate then
+        run("git","checkout",env("CI_COMMIT_SHA"),"--","ci/lua/test-catalog.lua")
+        candidate.install(false)
+        if env("TEST_SUITE")=="os" then candidate.instrument("os") end
+        O.write(".git/opi-candidate",candidate.receipt.." "..candidate.target.." "..env("CI_PIPELINE_ID"))
+    end
     if branch~="main" then
         run("git","checkout",env("CI_COMMIT_SHA"),"--","ci/lua/test-catalog.lua","ci/lua/run-tests.lua","ci/lua/ensure-stand.lua","ci/lua/test-data.lua","ci/lua/place-build-hash.lua")
     end
@@ -207,11 +222,16 @@ if job=="RebuildAddins" then
 end
 if job=="Prepare" then
     step("Sync add-ins",sync)
+    if candidate then candidate.install(true) end
     overlay(env("CI_COMMIT_SHA"))
     O.write(marker,env("CI_PIPELINE_ID"))
     return
 end
 step("Sync add-ins",sync)
+if candidate then
+    candidate.install(false)
+    if job=="OpiBaseUpdate" then candidate.instrument("1c") end
+end
 if job=="OpiCliCheck" then
     oscript("internal/Classes/CLIOutputInspector")
 elseif job=="OpiBaseUpdate" or job=="CheckEDT" then

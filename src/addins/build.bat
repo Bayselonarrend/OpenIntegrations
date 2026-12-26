@@ -150,10 +150,10 @@ exit /b 0
 :docker_zigbuild_x64
 call :docker_env_args
 :: bash -lc: Unix-пути не ломаются cmd/Docker Desktop path conversion
-docker compose -f "%COMPOSE_FILE%" --project-directory "%DOCKER_DIR%" run --rm --no-deps %DOCKER_ENV_ARGS% zigbuild bash -lc "cd /addins/%ADDIN_FOLDER% && export LIBRARY_PATH=/usr/lib64 OPENSSL_DIR=/usr %LINUX_EXTRA_ENV% && cargo zigbuild --release --target x86_64-unknown-linux-gnu.2.17 %CARGO_EXTRA%"
+docker compose -f "%COMPOSE_FILE%" --project-directory "%DOCKER_DIR%" run --rm --no-deps -e OPI_CANDIDATE_ID %DOCKER_ENV_ARGS% zigbuild bash -lc "cd /addins/%ADDIN_FOLDER% && export LIBRARY_PATH=/usr/lib64 OPENSSL_DIR=/usr %LINUX_EXTRA_ENV% && cargo zigbuild --release --target x86_64-unknown-linux-gnu.2.17 %CARGO_EXTRA%"
 exit /b %ERRORLEVEL%
 
 :docker_zigbuild_x86
 call :docker_env_args
-docker compose -f "%COMPOSE_FILE%" --project-directory "%DOCKER_DIR%" run --rm --no-deps %DOCKER_ENV_ARGS% zigbuild bash -lc "cd /addins/%ADDIN_FOLDER% && export LIBRARY_PATH=/usr/lib OPENSSL_DIR=/usr OPENSSL_LIB_DIR=/usr/lib OPENSSL_INCLUDE_DIR=/usr/include %LINUX_EXTRA_ENV% && cargo zigbuild --release --target i686-unknown-linux-gnu.2.17 %CARGO_EXTRA%"
+docker compose -f "%COMPOSE_FILE%" --project-directory "%DOCKER_DIR%" run --rm --no-deps -e OPI_CANDIDATE_ID %DOCKER_ENV_ARGS% zigbuild bash -lc "cd /addins/%ADDIN_FOLDER% && export LIBRARY_PATH=/usr/lib OPENSSL_DIR=/usr OPENSSL_LIB_DIR=/usr/lib OPENSSL_INCLUDE_DIR=/usr/include %LINUX_EXTRA_ENV% && cargo zigbuild --release --target i686-unknown-linux-gnu.2.17 %CARGO_EXTRA%"
 exit /b %ERRORLEVEL%

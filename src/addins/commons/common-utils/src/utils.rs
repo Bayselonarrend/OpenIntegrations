@@ -51,5 +51,22 @@ pub fn lock_unpoisoned<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 }
 
 pub fn version() -> String {
-    "2.4.0".to_string()
+    let release = "2.4.0".to_string();
+    match option_env!("OPI_CANDIDATE_ID") {
+        Some(id) if !id.is_empty() => format!("{release}+{id}"),
+        _ => release,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn identifies_only_candidate_builds() {
+        let release = env!("CARGO_PKG_VERSION");
+        let expected = match option_env!("OPI_CANDIDATE_ID") {
+            Some(id) if !id.is_empty() => format!("{release}+{id}"),
+            _ => release.to_owned(),
+        };
+        assert_eq!(super::version(), expected);
+    }
 }

@@ -1,0 +1,4 @@
+ARG BASE=opi-tests-deb
+FROM ${BASE}
+RUN apt-get update && apt-get install -y --no-install-recommends lua5.1 sqlite3 bash \
+    && rm -rf /var/lib/apt/lists/* && lua -v && oscript -version
