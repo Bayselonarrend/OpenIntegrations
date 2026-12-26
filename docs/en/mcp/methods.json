@@ -19504,7 +19504,7 @@
      "required": false
     }
    ],
-   "example": "",
+   "example": "```bsl title=\"1C:Enterprise/OneScript code example\"\n    Address  = \"127.0.0.1:1234\";\n    Login    = \"bayselonarrend\";\n    Password = \"12we...\";\n    Base     = \"main\";\n\n    ConnectionParams = New Structure(\"authSource\", \"admin\");\n    ConnectionString = OPI_MongoDB.GenerateConnectionString(Address, , Login, Password, ConnectionParams);\n    Connection       = OPI_MongoDB.CreateConnection(ConnectionString);\n\n    Collection = \"d128\" + StrReplace(String(New UUID), \"-\", \"\");\n\n    Value  = \"1.234567890123456789\";\n    Value2 = \"9.876543210987654321\";\n    Marker = OPI_MongoDB.GenerateDecimal128(Value);\n\n    DocsArray = New Array;\n\n    DocumentStructure = New Structure;\n    DocumentStructure.Insert(\"category\", \"alpha\");\n    DocumentStructure.Insert(\"amount\"  , Marker);\n    DocumentStructure.Insert(\"details\" , New Structure(\"supplier\", \"A\"));\n    DocsArray.Add(DocumentStructure);\n\n    DocumentStructure = New Structure;\n    DocumentStructure.Insert(\"category\", \"alpha\");\n    DocumentStructure.Insert(\"amount\"  , Marker);\n    DocumentStructure.Insert(\"details\" , New Structure(\"supplier\", \"A\"));\n    DocsArray.Add(DocumentStructure);\n\n    Marker = OPI_MongoDB.GenerateDecimal128(Value2);\n\n    DocumentStructure = New Structure;\n    DocumentStructure.Insert(\"category\", \"beta\");\n    DocumentStructure.Insert(\"amount\"  , Marker);\n    DocumentStructure.Insert(\"details\" , New Structure(\"supplier\", \"B\"));\n    DocsArray.Add(DocumentStructure);\n\n    Field  = \"category\";\n    Result = OPI_MongoDB.GetUniqueFieldValues(Connection, Collection, Field, Base);\n```",
    "result": ""
   },
   {
@@ -19526,7 +19526,7 @@
      "required": true
     }
    ],
-   "example": "",
+   "example": "```bsl title=\"1C:Enterprise/OneScript code example\"\n    Value  = \"1.234567890123456789\";\n    Result = OPI_MongoDB.GenerateDecimal128(Value);\n```",
    "result": ""
   },
   {

@@ -1,0 +1,2 @@
+    Value  = "1.234567890123456789";
+    Result = OPI_MongoDB.GenerateDecimal128(Value);
