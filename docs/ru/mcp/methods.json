@@ -19460,6 +19460,78 @@
   {
    "library": "MongoDB",
    "module": "OPI_MongoDB",
+   "method": "ПолучитьУникальныеЗначенияПоля",
+   "title": "Получить уникальные значения поля",
+   "description": "Получает уникальные значения указанного поля коллекции",
+   "section": "РаботаСДокументами",
+   "path": "/docs/MongoDB/Documents-management/Get-unique-field-values",
+   "url": "https://openintegrations.dev/docs/MongoDB/Documents-management/Get-unique-field-values",
+   "cli": true,
+   "parameters": [
+    {
+     "name": "Соединение",
+     "cli": "--dbc",
+     "types": "Строка, Произвольный",
+     "description": "Соединение или строка подключения",
+     "required": true
+    },
+    {
+     "name": "Коллекция",
+     "cli": "--coll",
+     "types": "Строка",
+     "description": "Имя коллекции",
+     "required": true
+    },
+    {
+     "name": "Поле",
+     "cli": "--key",
+     "types": "Строка",
+     "description": "Имя поля",
+     "required": true
+    },
+    {
+     "name": "База",
+     "cli": "--db",
+     "types": "Строка",
+     "description": "Имя базы. Текущая база, если не указано",
+     "required": false
+    },
+    {
+     "name": "Фильтр",
+     "cli": "--query",
+     "types": "Структура Из КлючИЗначение",
+     "description": "Фильтр документов",
+     "required": false
+    }
+   ],
+   "example": "",
+   "result": ""
+  },
+  {
+   "library": "MongoDB",
+   "module": "OPI_MongoDB",
+   "method": "СформироватьDecimal128",
+   "title": "Сформировать Decimal128",
+   "description": "Формирует типизированное значение Decimal128 из десятичной строки",
+   "section": "РаботаСДокументами",
+   "path": "/docs/MongoDB/Documents-management/Generate-decimal-128",
+   "url": "https://openintegrations.dev/docs/MongoDB/Documents-management/Generate-decimal-128",
+   "cli": true,
+   "parameters": [
+    {
+     "name": "Значение",
+     "cli": "--val",
+     "types": "Строка",
+     "description": "Десятичная строка значения",
+     "required": true
+    }
+   ],
+   "example": "",
+   "result": ""
+  },
+  {
+   "library": "MongoDB",
+   "module": "OPI_MongoDB",
    "method": "СоздатьПользователя",
    "title": "Создать пользователя",
    "description": "Создает нового пользователя",

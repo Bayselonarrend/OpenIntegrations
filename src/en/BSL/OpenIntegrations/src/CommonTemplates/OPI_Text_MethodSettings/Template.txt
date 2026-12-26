@@ -2935,6 +2935,10 @@
   "GetDocumentBatch": {
    "addin_mode": "Manual selection of external component connection mode (for 1C): Isolated, NotIsolated"
   },
+  "GetUniqueFieldValues": {
+   "addin_mode": "Manual selection of external component connection mode (for 1C): Isolated, NotIsolated",
+   "dontwait": "Creates a background job and returns its data (for 1C and OneScript only)"
+  },
   "CreateUser": {
    "addin_mode": "Manual selection of external component connection mode (for 1C): Isolated, NotIsolated",
    "dontwait": "Creates a background job and returns its data (for 1C and OneScript only)"
@@ -2989,6 +2993,9 @@
    "dontwait": "Creates a background job and returns its data (for 1C and OneScript only)"
   },
   "GetDocumentDeletionStructure": {
+   "dontwait": "Creates a background job and returns its data (for 1C and OneScript only)"
+  },
+  "GenerateDecimal128": {
    "dontwait": "Creates a background job and returns its data (for 1C and OneScript only)"
   },
   "GetRolePrivilegeStructure": {

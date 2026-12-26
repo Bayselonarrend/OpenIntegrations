@@ -814,6 +814,60 @@ Function GetDocumentDeletionStructure(Val Filter, Val Count = 0, Collation = Und
 
 EndFunction
 
+// Get unique field values
+// Gets unique values of the specified collection field
+//
+// Parameters:
+// Connection - String, Arbitrary        - Connection or connection string                  - dbc
+// Collection - String                   - Collection name                                  - coll
+// Field      - String                   - Field name                                       - key
+// Base       - String                   - Database name. Current database if not specified - db
+// Filter     - Structure Of KeyAndValue - Document filter                                  - query
+//
+// Returns:
+// Map Of KeyAndValue - Operation result
+Function GetUniqueFieldValues(Val Connection
+    , Val Collection
+    , Val Field
+    , Val Base = Undefined
+    , Val Filter = Undefined) Export
+
+    OPI_TypeConversion.GetLine(Collection);
+    OPI_TypeConversion.GetLine(Field);
+
+    If Base <> Undefined Then
+        OPI_TypeConversion.GetLine(Base);
+    EndIf;
+
+    Parameters = New Structure;
+    Parameters.Insert("key", Field);
+
+    If Filter <> Undefined Then
+        OPI_TypeConversion.GetKeyValueCollection(Filter);
+        Parameters.Insert("query", Filter);
+    EndIf;
+
+    Result = ExecuteCommand(Connection, "distinct", Collection, Base, Parameters);
+    Return Result;
+
+EndFunction
+
+// Generate Decimal128
+// Forms a typed Decimal128 value from a decimal string
+//
+// Parameters:
+// Value - String - Decimal string of the value - val
+//
+// Returns:
+// Structure Of KeyAndValue - Typed Decimal128 value
+Function GenerateDecimal128(Val Value) Export
+
+    OPI_TypeConversion.GetLine(Value);
+
+    Return New Structure("__OPI_DECIMAL128__", Value);
+
+EndFunction
+
 #EndRegion
 
 #Region UsersManagement
@@ -1443,6 +1497,14 @@ EndFunction
 
 Function ПолучитьСтруктуруУдаленияДокументов(Val Фильтр, Val Количество = 0, Сопоставление = Undefined) Export
     Return GetDocumentDeletionStructure(Фильтр, Количество, Сопоставление);
+EndFunction
+
+Function ПолучитьУникальныеЗначенияПоля(Val Соединение, Val Коллекция, Val Поле, Val База = Undefined, Val Фильтр = Undefined) Export
+    Return GetUniqueFieldValues(Соединение, Коллекция, Поле, База, Фильтр);
+EndFunction
+
+Function СформироватьDecimal128(Val Значение) Export
+    Return GenerateDecimal128(Значение);
 EndFunction
 
 Function СоздатьПользователя(Val Соединение, Val Имя, Val РолиПользователя, Val База = Undefined, Val Пароль = Undefined, Val Параметры = Undefined) Export
