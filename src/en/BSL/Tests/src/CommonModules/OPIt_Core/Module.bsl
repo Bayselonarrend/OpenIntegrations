@@ -92,39 +92,20 @@ EndFunction
 Procedure CheckIBToLastBuildCompliance() Export
 
     BuildSum = OPI_Tools.GetLastBuildHashSum();
-    LastSum  = "";
+    File     = New File("./service/last_build_hash.txt");
 
-    PossibleFiles = New Array;
-    PossibleFiles.Add("./service/last_build_hash.txt");
-
-    PossibleData = New Array;
-    PossibleData.Add("./data.sqlite");
-    PossibleData.Add("D:\Important\data.sqlite");
-
-    For Each DataPath In PossibleData Do
-
-        DataFile = New File(DataPath);
-
-        If DataFile.Exists() Then
-            PossibleFiles.Add(DataFile.Path + "last_build_hash.txt");
+    If Not File.Exists() Then
+        Path               = OPI_TestDataRetrieval.DataFilePath(False);
+        If ValueIsFilled(Path) Then
+            RepositoryFile = New File(Path);
+            File           = New File(RepositoryFile.Path + "last_build_hash.txt");
         EndIf;
+    EndIf;
 
-    EndDo;
-
-    For Each FilePath In PossibleFiles Do
-
-        File = New File(FilePath);
-
-        If File.Exists() Then
-            LastSum = TrimAll(GetStringFromBinaryData(New BinaryData(File.FullName)));
-            Break;
-        EndIf;
-
-    EndDo;
-
-    If Not ValueIsFilled(LastSum) Then
-
-        Branch = OPI_BuildHash.GetBranch();
+    If File.Exists() Then
+        LastSum = TrimAll(GetStringFromBinaryData(New BinaryData(File.FullName)));
+    Else
+        Branch  = OPI_BuildHash.GetBranch();
 
         URL = StrTemplate("https://raw.githubusercontent.com/Bayselonarrend/OpenIntegrations/refs/heads/%1/service/last_build_hash.txt", Branch);
 
@@ -133,8 +114,17 @@ Procedure CheckIBToLastBuildCompliance() Export
             .Initialize(URL)
             .ProcessRequest("GET")
             .ReturnResponseAsString(False, True);
-
     EndIf;
+
+    LastSum                                                     = Upper(TrimAll(LastSum));
+    If StrLen(LastSum) <> 64 Then
+        Raise "Invalid last_build_hash.txt length, expected SHA-256";
+    EndIf;
+    For Number                                                  = 1 To 64 Do
+        If StrFind("0123456789ABCDEF", Mid(LastSum, Number, 1)) = 0 Then
+            Raise "Invalid last_build_hash.txt, expected hexadecimal SHA-256";
+        EndIf;
+    EndDo;
 
     OPI_TestDataRetrieval.Process(BuildSum, "Core", "CheckIBToLastBuildCompliance", , LastSum);
 

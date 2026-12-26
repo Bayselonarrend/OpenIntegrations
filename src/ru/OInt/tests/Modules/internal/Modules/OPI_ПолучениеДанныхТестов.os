@@ -18321,7 +18321,7 @@
 
 КонецФункции
 
-Функция ПутьКФайлуДанных()
+Функция ПутьКФайлуДанных(Знач Ошибка = Истина) Экспорт
 
     ВозможныеПути = Новый Массив;
     ВозможныеПути.Добавить("./data.sqlite");
@@ -18337,7 +18337,11 @@
 
     КонецЦикла;
 
-    ВызватьИсключение "data.sqlite not found!";
+    Если Ошибка Тогда
+        ВызватьИсключение "data.sqlite not found!";
+    КонецЕсли;
+
+    Возврат "";
 
 КонецФункции
 
@@ -19496,6 +19500,10 @@ EndFunction
 
 Function GetJanxTestCollection(Val Option) Export
     Return ПолучитьТестовуюКоллекциюJanx(Option);
+EndFunction
+
+Function DataFilePath(Val Error = True) Export
+    Return ПутьКФайлуДанных(Error);
 EndFunction
 
 #EndRegion

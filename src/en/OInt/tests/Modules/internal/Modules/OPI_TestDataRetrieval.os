@@ -18321,7 +18321,7 @@ Function SQLErrorText(Result)
 
 EndFunction
 
-Function DataFilePath()
+Function DataFilePath(Val Error = True) Export
 
     PossiblePaths = New Array;
     PossiblePaths.Add("./data.sqlite");
@@ -18337,7 +18337,11 @@ Function DataFilePath()
 
     EndDo;
 
-    Raise "data.sqlite not found!";
+    If Error Then
+        Raise "data.sqlite not found!";
+    EndIf;
+
+    Return "";
 
 EndFunction
 
@@ -19496,6 +19500,10 @@ EndFunction
 
 Function ПолучитьТестовуюКоллекциюJanx(Val Вариант) Export
     Return GetJanxTestCollection(Вариант);
+EndFunction
+
+Function ПутьКФайлуДанных(Val Ошибка = True) Export
+    Return DataFilePath(Ошибка);
 EndFunction
 
 #EndRegion
