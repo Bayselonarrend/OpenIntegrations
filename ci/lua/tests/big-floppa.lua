@@ -61,6 +61,13 @@ local function expect(job, cmd, opts, scenario)
     return has
 end
 expect("Prepare","sync-addins.bat")
+local early={CANDIDATE_PARALLEL="true",BRANCH="alpaca/71",CANDIDATE_REVISION=string.rep("b",40),TEST_SUITE="os",TEST_LANGUAGE="ru",TEST_LIBRARY="MongoDB"}
+expect("PrepareTests","test-data.lua prepare",early)
+early.OPI_REVISION=string.rep("c",40)
+assert(not simulate(early))
+early.OPI_REVISION=string.rep("a",40)
+early.CANDIDATE_PARALLEL="false"
+assert(not simulate(early))
 expect("Prepare","sync-addins.bat",{BRANCH="alpaca/71",CANDIDATE_REVISION=string.rep("a",40)})
 assert(not simulate({BRANCH="alpaca/71",CANDIDATE_REVISION=string.rep("c",40)}))
 assert(not simulate({CI_JOB_NAME="Commit",BRANCH="alpaca/71",CANDIDATE_REVISION=string.rep("a",40)},nil,"advanced"))

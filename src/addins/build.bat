@@ -55,6 +55,7 @@ if errorlevel 1 goto :error
 
 :: Имена файлов в zip — без префикса OPI_; name в манифесте = полный LIB_NAME
 set "FILE_PREFIX=%LIB_NAME%"
+if defined OPI_CANDIDATE_ID set "FILE_PREFIX=%LIB_NAME%_%OPI_CANDIDATE_ID%"
 set "DLL_WIN64=AddIn_%FILE_PREFIX%_x64_windows.dll"
 set "DLL_WIN86=AddIn_%FILE_PREFIX%_x86_windows.dll"
 set "SO_LIN64=AddIn_%FILE_PREFIX%_x64_linux.so"
@@ -89,7 +90,7 @@ docker compose -f "%COMPOSE_FILE%" --project-directory "%DOCKER_DIR%" run --rm -
 docker compose -f "%COMPOSE_FILE%" --project-directory "%DOCKER_DIR%" run --rm --no-deps zigbuild bash -lc "strings /addins/%ADDIN_FOLDER%/%OUTPUT_DIR%/%SO_LIN64% | grep GLIBC_ || true" >> dependencies.log
 
 :: Архивация
-powershell -Command "Compress-Archive -Path '%OUTPUT_DIR%\*' -Force -DestinationPath '%LIB_NAME%.zip'"
+powershell -Command "Compress-Archive -LiteralPath '%OUTPUT_DIR%\MANIFEST.XML','%OUTPUT_DIR%\%DLL_WIN64%','%OUTPUT_DIR%\%DLL_WIN86%','%OUTPUT_DIR%\%SO_LIN64%','%OUTPUT_DIR%\%SO_LIN86%' -Force -DestinationPath '%LIB_NAME%.zip'"
 if errorlevel 1 goto :error
 
 :: OInt/addins может отсутствовать до sync-addins.bat — создаём для локальной сборки

@@ -12,3 +12,13 @@ for _,path in ipairs({"src/ru/OInt/tests/Modules/OPIt_MongoDB.os","src/ru/BSL/Te
     assert(not pcall(M.guard,source.."\n"..source,methods,{"OPI_MongoDB"},id))
 end
 print("Candidate guards OK")
+
+local parse=dofile("ci/lua/onec-report.lua")
+local rows=parse([=[ [{"НаборыТестов":[{"Тесты":[
+  {"Метод":"Example","Режим":"Сервер","Статус":"Успешно"},
+  {"Метод":"Example","Режим":"КлиентУправляемоеПриложение","Статус":"Сломан",
+   "Ошибки":[{"Сообщение":"Stale native component OPI_Example private-data","Стек":"OPIt_Example.Модуль(53)"}]}
+]}]}] ]=],{"Example","Absent"},"Example")
+assert(#rows==3 and rows[1].ok and not rows[2].ok and not rows[3].ok)
+assert(rows[2].name=="client.Example" and rows[2].reason=="Stale native component OPI_Example line 53")
+assert(#parse(nil,{},"Example")==0)
