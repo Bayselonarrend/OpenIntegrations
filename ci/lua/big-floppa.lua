@@ -205,7 +205,7 @@ if testing then
         O.write(".git/opi-candidate",candidate.receipt.." "..candidate.target.." "..env("CI_PIPELINE_ID"))
     end
     if branch~="main" then
-        run("git","checkout",env("CI_COMMIT_SHA"),"--","ci/lua/test-catalog.lua","ci/lua/run-tests.lua","ci/lua/ensure-stand.lua","ci/lua/test-data.lua","ci/lua/place-build-hash.lua")
+        run("git","checkout",env("CI_COMMIT_SHA"),"--","ci/lua/test-catalog.lua","ci/lua/run-tests.lua","ci/lua/onec-report.lua","ci/lua/ensure-stand.lua","ci/lua/test-data.lua","ci/lua/place-build-hash.lua")
     end
     run("lua","ci/lua/test-data.lua","prepare")
     return

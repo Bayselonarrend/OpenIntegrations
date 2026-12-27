@@ -97,6 +97,9 @@ local function onec()
     local result="test_results/"..lib..".code"
     for attempt=1,60 do
         os.remove(result)
+        local report="test_results/"..lib..".report"
+        os.remove(report)
+        assert(not O.isfile(result) and not O.isfile(report),"Stale YAxUnit output")
         local log,code=O.capture({localCfg.vrunnerPath.value,"run","--v8version",localCfg["1cVersion"].value,
             "--nocacheuse","--ibconnection",connection,"--command","RunUnitTests="..config})
         if log:find("Не найдена лицензия") or log:find("Сеанс отсутствует или удален")
@@ -114,16 +117,30 @@ local function onec()
     return false
 end
 local results,failed={},{}
-local function record(name,ok)
-    if not ok then failed[#failed+1]=name end
+local function record(name,ok,reason)
+    if not ok then
+        failed[#failed+1]=name
+        if reason then print("[Failed] "..name.." "..reason) end
+    end
     local xml=name:gsub("&","&amp;"):gsub('"',"&quot;"):gsub("<","&lt;")
     results[#results+1]='<testcase classname="'..suite..'.'..lang..'.'..lib..'" name="'..xml..'">'..
-        (ok and "" or '<failure message="Test failed"/>')..'</testcase>'
+        (ok and "" or '<failure message="'..(reason or "Test failed")..'"/>')..'</testcase>'
     O.write(slot.."test-results.xml",'<testsuite name="'..lib..'" tests="'..#results..'" failures="'..#failed..'">'..
         table.concat(results,"\n")..'</testsuite>')
 end
 local function execute()
-    if suite=="1c" or suite=="1cf" then record(lib,onec()); return end
+    if suite=="1c" or suite=="1cf" then
+        local ok=onec()
+        local path="test_results/"..lib..".report"
+        local rows=dofile("ci/lua/onec-report.lua")(O.isfile(path) and O.read(path),methods,lib)
+        local unsuccessful=false
+        for _,row in ipairs(rows) do
+            record(row.name,row.ok,row.reason)
+            if not row.ok then unsuccessful=true end
+        end
+        if #rows==0 or (not ok and not unsuccessful) then record(lib,false,"YAxUnit exit or report failure") end
+        return
+    end
     setup()
     local module="./src/"..lang.."/OInt/tests/Modules/"..(cli and "OPItc_" or "OPIt_")..lib..".os"
     local prefix=""
