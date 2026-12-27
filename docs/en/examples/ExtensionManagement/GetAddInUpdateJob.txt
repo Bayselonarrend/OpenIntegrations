@@ -1,6 +1,4 @@
-    #If Not Client Then
-
-        ClientID    = New UUID;
+    ClientID    = New UUID;
         AddInsNames = New Array;
         AddInsNames.Add("OPI_FTP");
         Job         = New Structure("VersionNumber, AddInsNames", OPI_Tools.OPIVersion(), AddInsNames);

@@ -170,7 +170,7 @@ EndProcedure
 
 Procedure ExtensionManagement_GetAddInUpdateJob()
 
-    #If Not Client Then
+    #If Not Client Then // SKIP
 
         ClientID    = New UUID;
         AddInsNames = New Array;
