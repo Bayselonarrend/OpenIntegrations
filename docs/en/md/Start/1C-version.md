@@ -41,5 +41,5 @@ Starting from version **`2.1.0`**, all core Open Integration Package modules are
 + The **`Web client`** is not supported.
 + The platform setting for synchronous calls to extensions and external components of the main configuration must be **`Use`** or **`Use with warnings`**.
 + Starting background jobs via the **`dontwait`** parameter in [advanced call](/docs/Start/Advanced-call) settings is not supported.
-+ The first call to a library function that relies on external components will trigger installation of those components. See [About external components](/docs/Start/Component-requirements) for details.
++ The first call to a method that needs a missing add-in may prompt you to install it. You can also [install and update add-ins through the control panel](/docs/Start/Component-requirements).
 
