@@ -1,0 +1,7 @@
+    ClientID    = New UUID;
+    AddInsNames = New Array;
+    AddInsNames.Add("OPI_FTP");
+    Job         = New Structure("VersionNumber, AddInsNames", OPI_Tools.OPIVersion(), AddInsNames);
+
+    Result = OPI_ToolsServerCall.GetAddInUpdateJob(ClientID);
+    OPI_TestDataRetrieval.Process(Result, "Core", "GetAddInUpdateJob");

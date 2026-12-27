@@ -92,6 +92,14 @@ Procedure CheckIBToLastBuildCompliance() Export
     BuildSum = OPI_Tools.GetLastBuildHashSum();
     File     = New File("./service/last_build_hash.txt");
 
+    If Not File.Exists() Then
+        Path               = OPI_TestDataRetrieval.DataFilePath(False);
+        If ValueIsFilled(Path) Then
+            RepositoryFile = New File(Path);
+            File           = New File(RepositoryFile.Path + "last_build_hash.txt");
+        EndIf;
+    EndIf;
+
     If File.Exists() Then
         LastSum = TrimAll(GetStringFromBinaryData(New BinaryData(File.FullName)));
     Else
@@ -106,6 +114,16 @@ Procedure CheckIBToLastBuildCompliance() Export
             .ReturnResponseAsString(False, True);
     EndIf;
 
+    LastSum                                                     = Upper(TrimAll(LastSum));
+    If StrLen(LastSum) <> 64 Then
+        Raise "Invalid last_build_hash.txt length, expected SHA-256";
+    EndIf;
+    For Number                                                  = 1 To 64 Do
+        If StrFind("0123456789ABCDEF", Mid(LastSum, Number, 1)) = 0 Then
+            Raise "Invalid last_build_hash.txt, expected hexadecimal SHA-256";
+        EndIf;
+    EndDo;
+
     OPI_TestDataRetrieval.Process(BuildSum, "Core", "CheckIBToLastBuildCompliance", , LastSum);
 
 EndProcedure
@@ -116,6 +134,13 @@ Procedure ValidateAdvancedCall() Export
     AdvancedCall_CallWithSettings(TestParameters);
     AdvancedCall_GetAvailableSettings();
     AdvancedCall_BackgroundCall(TestParameters);
+
+EndProcedure
+
+Procedure TestSilentAddInInstallation() Export
+
+    ExtensionManagement_GetAddInFile();
+    ExtensionManagement_GetAddInUpdateJob();
 
 EndProcedure
 
@@ -142,6 +167,45 @@ EndProcedure
 #Region Private
 
 #Region AtomicTests
+
+Procedure ExtensionManagement_GetAddInUpdateJob()
+
+    ClientID    = New UUID;
+    AddInsNames = New Array;
+    AddInsNames.Add("OPI_FTP");
+    Job         = New Structure("VersionNumber, AddInsNames", OPI_Tools.OPIVersion(), AddInsNames);
+
+    Result = OPI_ToolsServerCall.GetAddInUpdateJob(ClientID);
+    OPI_TestDataRetrieval.Process(Result, "Core", "GetAddInUpdateJob");
+
+    //END
+
+    Result                               = OPI_ToolsServerCall.GetAddInUpdateJob(ClientID);
+    OPI_TestDataRetrieval.Process(Result = Undefined, "Core", "GetAddInUpdateJob", "Repeat");
+
+EndProcedure
+
+Procedure ExtensionManagement_GetAddInFile()
+
+    AddInFile = OPI_ToolsServerCall.GetAddInFile("OPI_FTP", "Windows", "x86_64");
+    Result    = New Structure("Name, Size", AddInFile.Name, AddInFile.Data.Size());
+    OPI_TestDataRetrieval.Process(Result, "Core", "GetAddInFile");
+
+    //END
+
+    AddInFile = OPI_ToolsServerCall.GetAddInFile("OPI_FTP", "Linux", "i386");
+    Result    = New Structure("Name, Size", AddInFile.Name, AddInFile.Data.Size());
+    OPI_TestDataRetrieval.Process(Result, "Core", "GetAddInFile", "Linux");
+
+    Rejected     = False;
+    Try
+        OPI_ToolsServerCall.GetAddInFile("OPI_Text_PanelShell", "Windows", "x86_64");
+    Except
+        Rejected = True;
+    EndTry;
+    OPI_TestDataRetrieval.Process(Rejected, "Core", "GetAddInFile", "Invalid");
+
+EndProcedure
 
 Procedure AdvancedCall_CallWithSettings(FunctionParameters)
 
@@ -331,6 +395,10 @@ EndProcedure
 
 Procedure ПроверитьРасширенныйВызов() Export
     ValidateAdvancedCall();
+EndProcedure
+
+Procedure ПроверитьТихуюУстановкуКомпонент() Export
+    TestSilentAddInInstallation();
 EndProcedure
 
 Procedure ПроверитьРепрезентациюВыводаCLI() Export

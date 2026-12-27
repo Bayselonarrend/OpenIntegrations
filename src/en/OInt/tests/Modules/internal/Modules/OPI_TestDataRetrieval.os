@@ -144,7 +144,7 @@ Function GetTestingSectionMapping() Export
 
 EndFunction
 
-Function GetTestTable(Val TestModule = "") Export
+Function GetTestTable(Val TestModule = "", Val IncludePlatformTests = False) Export
 
     Telegram  = "Telegram";
     VKontakte = "VK";
@@ -197,6 +197,10 @@ Function GetTestTable(Val TestModule = "") Export
 
     NewTest(ArrayOfTests, TestModule, "CheckIBToLastBuildCompliance", "Check IB to last build compliance", "Core");
     NewTest(ArrayOfTests, TestModule, "ValidateAdvancedCall"        , "Validate advanced call"           , "Core");
+
+    If IncludePlatformTests Then
+        NewTest(ArrayOfTests, TestModule, "TestSilentAddInInstallation", "Silent installation and update of add-ins", "Core");
+    EndIf;
 
     NewTest(ArrayOfTests, TestModule, "TelegramAPI_GetBotInfo"              , "Get bot information"             , Telegram);
     NewTest(ArrayOfTests, TestModule, "TelegramAPI_GetUpdates"              , "Get updates"                     , Telegram);
@@ -443,7 +447,7 @@ EndFunction
 Function FormYAXTests(Val TestModule) Export
 
     Module    = GetCommonModule("ЮТТесты");
-    TestTable = GetTestTable(TestModule);
+    TestTable = GetTestTable(TestModule, True);
 
     Set = Module.ДобавитьТестовыйНабор(TestModule);
 
@@ -1359,6 +1363,34 @@ Function Check_Core_CheckIBToLastBuildCompliance(Val Result, Val Option, Val Las
     Message(StrTemplate("Last project build: %1", LastSum));
 
     ExpectsThat(Result).Равно(LastSum);
+
+    Return Undefined;
+
+EndFunction
+
+Function Check_Core_GetAddInUpdateJob(Val Result, Val Option)
+
+    If Option = "Repeat" Then
+        ExpectsThat(Result).Равно(True);
+    Else
+        ExpectsThat(Result.Count()).Равно(1);
+        ExpectsThat(Result[0]).Равно("OPI_FTP");
+    EndIf;
+
+    Return Undefined;
+
+EndFunction
+
+Function Check_Core_GetAddInFile(Val Result, Val Option)
+
+    If Option  = "Invalid" Then
+        ExpectsThat(Result).Равно(True);
+    Else
+        Suffix = ?(Option = "Linux", "_x86_linux.so", "_x64_windows.dll");
+        ExpectsThat(StrStartsWith(Result.Name, "AddIn_OPI_FTP_")).Равно(True);
+        ExpectsThat(StrEndsWith(Result.Name  , Suffix)).Равно(True);
+        ExpectsThat(Result.Size > 0).Равно(True);
+    EndIf;
 
     Return Undefined;
 
@@ -18182,7 +18214,7 @@ Function SQLErrorText(Result)
 
 EndFunction
 
-Function DataFilePath()
+Function DataFilePath(Val Error = True) Export
 
     PossiblePaths = New Array;
     PossiblePaths.Add("./data.sqlite");
@@ -18198,7 +18230,11 @@ Function DataFilePath()
 
     EndDo;
 
-    Raise "data.sqlite not found!";
+    If Error Then
+        Raise "data.sqlite not found!";
+    EndIf;
+
+    Return "";
 
 EndFunction
 
@@ -19239,8 +19275,8 @@ Function ПолучитьСоответствиеРазделовТестиро�
     Return GetTestingSectionMapping();
 EndFunction
 
-Function ПолучитьТаблицуТестов(Val МодульТестов = "") Export
-    Return GetTestTable(МодульТестов);
+Function ПолучитьТаблицуТестов(Val МодульТестов = "", Val ВключитьТестыПлатформы = False) Export
+    Return GetTestTable(МодульТестов, ВключитьТестыПлатформы);
 EndFunction
 
 Function ОжидаетЧто(Значение) Export
@@ -19357,6 +19393,10 @@ EndFunction
 
 Function ПолучитьТестовуюКоллекциюJanx(Val Вариант) Export
     Return GetJanxTestCollection(Вариант);
+EndFunction
+
+Function ПутьКФайлуДанных(Val Ошибка = True) Export
+    Return DataFilePath(Ошибка);
 EndFunction
 
 #EndRegion

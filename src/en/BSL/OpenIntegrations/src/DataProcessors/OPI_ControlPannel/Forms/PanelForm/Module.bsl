@@ -139,13 +139,13 @@ Procedure HTMLOnClick(Element, callbackData, StandardProcessing)
             UpdateAddInVersionsList();
         ElsIf ObjectID = "opi-btn-open-cache" Then
             OpenCacheFolder();
-        ElsIf ObjectID = "opi-btn-install-addins" Then
+        ElsIf ObjectID = "opi-btn-install-addins" Or ObjectID = "opi-btn-quiet-addins" Then
 
             ComponentsArray = GetSelectedComponentsFromDocument(callbackData["Document"]);
 
             If ComponentsArray.Count() > 0 Then
-                ExpectedComponent = ComponentsArray.Count();
-                InstallAddInsOnClient(ComponentsArray);
+                ExpectedComponent                               = ComponentsArray.Count();
+                InstallAddInsOnClient(ComponentsArray, ObjectID = "opi-btn-quiet-addins");
             EndIf;
 
         ElsIf ObjectID = "opi-btn-download-cf" Then
@@ -267,7 +267,7 @@ Procedure InstallCFE(Document = Undefined)
 
         MirrorID             = GetSelectedMirrorFromDocument(Document);
         AdditionalParameters = New Structure("VersionNumber, MirrorID", VersionNumber, MirrorID);
-        QuestionText         = StrTemplate("Install OpenIntegrations version %1?", VersionNumber);
+        QuestionText         = StrTemplate("Install OpenIntegrations version %1 and update the installed add-ins on this computer when 1C restarts?", VersionNumber);
         ErrInfo              = New CallbackDescription("AfterConfirmationOfCFEInstallation", ThisObject, AdditionalParameters);
 
         ShowQueryBox(ErrInfo, QuestionText, QuestionDialogMode.YesNo, , , "Extension installation");
@@ -287,7 +287,9 @@ Procedure AfterConfirmationOfCFEInstallation(Result, AdditionalParameters) Expor
 
         Try
 
-            InstallationResult = InstallCFEOnServer(AdditionalParameters.VersionNumber, AdditionalParameters.MirrorID);
+            Information        = New SystemInfo;
+            InstallationResult = InstallCFEOnServer(AdditionalParameters.VersionNumber, AdditionalParameters.MirrorID
+                , Information.ClientID);
 
             If InstallationResult.RequiresRestart Then
                 SuggestRestartAfterCFEInstallation(InstallationResult.Message);
@@ -352,10 +354,26 @@ Procedure UpdateAddInVersionsList()
 EndProcedure
 
 &AtClient
-Procedure InstallAddInsOnClient(ArrayOfNames)
+Procedure InstallAddInsOnClient(ArrayOfNames, Val WithoutPrompts)
 
     #If Not WebClient Then
-        OPI_ExtensionManagement.UpdateAddInsOnClient(ArrayOfNames);
+
+        If Not WithoutPrompts Then
+            OPI_ExtensionManagement.UpdateAddInsOnClient(ArrayOfNames);
+            Return;
+        EndIf;
+
+        For Each AddInName In ArrayOfNames Do
+            Try
+                OPI_ExtensionManagement.InstallAddInWithoutPrompts(AddInName);
+                OPI_ExtensionManagement.ConnectComponent(AddInName);
+            Except
+                ExpectedComponent = ExpectedComponent - 1;
+                //@skip-check use-non-recommended-method
+                Message(AddInName + ": " + ErrorDescription());
+            EndTry;
+        EndDo;
+
     #EndIf
 
 EndProcedure
@@ -472,13 +490,46 @@ Function GetSelectedMirrorFromDocument(Document)
 EndFunction
 
 &AtServer
-Function InstallCFEOnServer(Val VersionNumber, Val MirrorID)
+Function InstallCFEOnServer(Val VersionNumber, Val MirrorID, Val ClientID)
 
     ReleasesArchive = UploadReleasesArchive();
 
-    Return OPI_ExtensionManagement.InstallExtensionFromArchive(ReleasesArchive, VersionNumber, MirrorID);
+    InstallationResult                 = OPI_ExtensionManagement.InstallExtensionFromArchive(ReleasesArchive, VersionNumber, MirrorID);
+    If InstallationResult.Success Then
+        Try
+            ScheduleAddInUpdate(VersionNumber, ClientID);
+        Except
+            InstallationResult.Message = InstallationResult.Message + Chars.LF
+                + OPI_ExtensionManagement.AddInUpdateErrorMessage(ErrorDescription());
+        EndTry;
+    EndIf;
+
+    Return InstallationResult;
 
 EndFunction
+
+&AtServer
+Procedure ScheduleAddInUpdate(Val VersionNumber, Val ClientID)
+
+    AddInsNames = New Array;
+    For Each AddInString In AddInsVersions Do
+        If ValueIsFilled(AddInString.ClientVersion) Then
+            AddInsNames.Add(AddInString.AddInName);
+        EndIf;
+    EndDo;
+
+    If AddInsNames.Count() = 0 Then
+        Return;
+    EndIf;
+
+    If CompareReleaseVersions(VersionNumber, OPI_Tools.OPIVersion()) < 0 Then
+        Raise "Automatic add-in updates are unavailable when reverting to an earlier version.";
+    EndIf;
+
+    Job = New Structure("VersionNumber, AddInsNames", VersionNumber, AddInsNames);
+    SystemSettingsStorage.Save("OPI/AddInUpdate", String(ClientID), Job);
+
+EndProcedure
 
 &AtClient
 Function GetArtifactFileNameOnServer(Val VersionNumber, Val ArtifactID, Val MirrorID)
@@ -1068,12 +1119,19 @@ Function BuildPanelBodyTemplate(ReleasesArchive)
     CurrentVersion = OPI_Tools.OPIVersion();
     Context        = New Structure;
 
-    Context.Insert("tabUpdatesLabel", GetUpdateTabText(ReleasesArchive, CurrentVersion));
-    Context.Insert("logoSvg"        , GetLogoSVG());
-    Context.Insert("versionLabel"   , StrTemplate("Version %1"        , CurrentVersion));
-    Context.Insert("licenseRu"      , OPI_Tools.GetTextTemplate("OPI_Text_LicenseRU"));
-    Context.Insert("licenseEn"      , OPI_Tools.GetTextTemplate("OPI_Text_LicenseEN"));
-    Context.Insert("addinRows"      , BuildComponentStringsForTemplate());
+    Context.Insert("tabUpdatesLabel"  , GetUpdateTabText(ReleasesArchive, CurrentVersion));
+    Context.Insert("logoSvg"          , GetLogoSVG());
+    Context.Insert("versionLabel"     , StrTemplate("Version %1"        , CurrentVersion));
+    Context.Insert("licenseRu"        , OPI_Tools.GetTextTemplate("OPI_Text_LicenseRU"));
+    Context.Insert("licenseEn"        , OPI_Tools.GetTextTemplate("OPI_Text_LicenseEN"));
+    Context.Insert("addinRows"        , BuildComponentStringsForTemplate());
+    Context.Insert("quietInstallLabel", ?(AddInsVersions.Count() > 0    , "Install without prompts", ""));
+
+    Context.Insert("addinUpdateTitle" , "When you update the extension through the panel, 1C automatically updates installed add-ins on this computer the next time it starts.");
+    Context.Insert("addinManualHint"  , "If the update failed or you updated the extension outside the panel, update the add-ins manually.");
+    Context.Insert("addinSelectHint"  , "Close other 1C sessions and select the required add-ins in the table.");
+    Context.Insert("addinInstallHint" , "Click «Install without prompts». If that fails, click «Install AddIns OnClient».");
+    Context.Insert("addinRestartHint" , "Restart 1C and check that the versions in the table match.");
 
     UpdateContext = BuildUpdateContext(ReleasesArchive, CurrentVersion);
 
