@@ -1,0 +1,3 @@
+    AddInFile = OPI_ToolsServerCall.GetAddInFile("OPI_FTP", "Windows", "x86_64");
+    Result    = New Structure("Name, Size", AddInFile.Name, AddInFile.Data.Size());
+    OPI_TestDataRetrieval.Process(Result, "Core", "GetAddInFile");

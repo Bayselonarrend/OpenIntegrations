@@ -137,6 +137,13 @@ Procedure ValidateAdvancedCall() Export
 
 EndProcedure
 
+Procedure TestSilentAddInInstallation() Export
+
+    ExtensionManagement_GetAddInFile();
+    ExtensionManagement_GetAddInUpdateJob();
+
+EndProcedure
+
 Procedure CheckCLIOutputRepresentation() Export
 
     If Not OPI_TestDataRetrieval.IsCLITest() Then
@@ -160,6 +167,45 @@ EndProcedure
 #Region Private
 
 #Region AtomicTests
+
+Procedure ExtensionManagement_GetAddInUpdateJob()
+
+    ClientID    = New UUID;
+    AddInsNames = New Array;
+    AddInsNames.Add("OPI_FTP");
+    Job         = New Structure("VersionNumber, AddInsNames", OPI_Tools.OPIVersion(), AddInsNames);
+
+    Result = OPI_ToolsServerCall.GetAddInUpdateJob(ClientID);
+    OPI_TestDataRetrieval.Process(Result, "Core", "GetAddInUpdateJob");
+
+    //END
+
+    Result                               = OPI_ToolsServerCall.GetAddInUpdateJob(ClientID);
+    OPI_TestDataRetrieval.Process(Result = Undefined, "Core", "GetAddInUpdateJob", "Repeat");
+
+EndProcedure
+
+Procedure ExtensionManagement_GetAddInFile()
+
+    AddInFile = OPI_ToolsServerCall.GetAddInFile("OPI_FTP", "Windows", "x86_64");
+    Result    = New Structure("Name, Size", AddInFile.Name, AddInFile.Data.Size());
+    OPI_TestDataRetrieval.Process(Result, "Core", "GetAddInFile");
+
+    //END
+
+    AddInFile = OPI_ToolsServerCall.GetAddInFile("OPI_FTP", "Linux", "i386");
+    Result    = New Structure("Name, Size", AddInFile.Name, AddInFile.Data.Size());
+    OPI_TestDataRetrieval.Process(Result, "Core", "GetAddInFile", "Linux");
+
+    Rejected     = False;
+    Try
+        OPI_ToolsServerCall.GetAddInFile("OPI_Text_PanelShell", "Windows", "x86_64");
+    Except
+        Rejected = True;
+    EndTry;
+    OPI_TestDataRetrieval.Process(Rejected, "Core", "GetAddInFile", "Invalid");
+
+EndProcedure
 
 Procedure AdvancedCall_CallWithSettings(FunctionParameters)
 
@@ -349,6 +395,10 @@ EndProcedure
 
 Procedure ПроверитьРасширенныйВызов() Export
     ValidateAdvancedCall();
+EndProcedure
+
+Procedure ПроверитьТихуюУстановкуКомпонент() Export
+    TestSilentAddInInstallation();
 EndProcedure
 
 Procedure ПроверитьРепрезентациюВыводаCLI() Export

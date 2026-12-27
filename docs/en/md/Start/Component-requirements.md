@@ -62,13 +62,19 @@ If there is no such note, the library was implemented **without** external compo
 
 ## External components `OnClient` in the 1C:Enterprise edition
 
-Methods that rely on external components can run on **server** or **client** in the 1C:Enterprise build. On the **server**, AddIns are loaded transparently. On the **client**, they require an **interactive install** on that workstation. The process starts on the **first** call for each AddIn you use: the platform shows a dialog and may raise an exception telling you to call the same function again after installation.
+On the server, 1C loads add-ins automatically. On a client, the first call to a method that needs a missing add-in may prompt you to install it. If 1C asks you to repeat the call after installation, call the method again.
 
-Besides on-demand installation, you can pre-install selected AddIns on a client using the **`Control panel (OPI)`** data processor
+To install add-ins in advance, open **Control panel (OPI) → AddIns** and select the rows you need. On Windows and Linux (x86 and x86-64), **Install without prompts** installs the add-ins bundled with the extension in the current user’s profile. For interactive installation, click **Install AddIns OnClient**.
 
-:::warning
-При обновлении Открытого пакета интеграций до новой версии, компоненты на клиенте необходимо установить заново через панель управления (пошаговая инструкция присутствует на форме обработки). В противном случае новые функции, реализованные в коде 1С, могут оказаться несовместимы с функциями компонент, которые остались на клиентской машине после предыдущей установки
-:::
+### Updating add-ins
+
+When you update the extension through the panel, 1C automatically updates previously installed add-ins the next time it starts. Restart now or choose **Later**. Sign in to the same 1C database with the same account on the same computer.
+
+If the automatic update fails, 1C reports the cause. Update the affected add-ins manually. Follow the same steps on other workstations, after updating outside the panel, or when upgrading from a version without automatic updates.
+
+1. Close other 1C sessions. Open **AddIns** in the panel and select the add-ins listed in the message or the rows with mismatched versions.
+2. Click **Install without prompts**. If that fails, click **Install AddIns OnClient** and confirm the installation.
+3. Restart 1C and check that the client and configuration versions match.
 
 ## Troubleshooting common issues
 

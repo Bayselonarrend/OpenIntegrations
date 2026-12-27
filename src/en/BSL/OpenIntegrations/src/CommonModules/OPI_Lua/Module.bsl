@@ -545,7 +545,7 @@ Function SetGlobalVariable(Val Lua, Val Name, Val Value) Export
     Data     = New Structure("data", Value);
     JanxData = OPI_AddIns.SerializeJanx(Data);
 
-    Result = AddIn.SetGlobal(Name, JanxData);
+    Result = AddIn.SetGlobal(Name, DataJanx);
 
     Data = ResultFromJanx(Result);
 

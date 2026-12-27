@@ -21,13 +21,14 @@
 <pre class="opi-license-block__text" id="license-en-text">{{{licenseEn}}}</pre></div></div></section>
 <section data-tab="addins" class="opi-tab-panel" id="panel-addins"><div class="opi-toolbar" id="opi-addins-toolbar"><button type="button" class="opi-button" id="opi-btn-refresh-list">Update list</button>
 <button type="button" class="opi-button" id="opi-btn-install-addins">Install AddIns OnClient</button>
+{{#quietInstallLabel}}<button type="button" class="opi-button" id="opi-btn-quiet-addins">{{quietInstallLabel}}</button>{{/quietInstallLabel}}
 <button type="button" class="opi-button" id="opi-btn-open-cache">Open cache folder</button></div>
 <div class="opi-alert opi-alert--warning" id="addins-alert"><svg class="opi-alert__icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.25 11.25l.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"/></svg>
-<div class="opi-alert__text" id="addins-alert-text"><p class="opi-alert__title" id="addins-alert-title">Sequence for updating components on the client when upgrading the extension to a new version:</p>
-<ol class="opi-alert__steps" id="addins-alert-steps"><li id="addins-step-1">Open the external components folder (ExtCompT) using the «Open cache folder» button or manually</li>
-<li id="addins-step-2">Delete OpenIntegrations component files (with the AddIn.OPI_ prefix)</li>
-<li id="addins-step-3">Restart the application and open this wizard again</li>
-<li id="addins-step-4">Select the required components and click «Install AddIns OnClient»</li></ol></div></div>
+<div class="opi-alert__text" id="addins-alert-text"><p class="opi-alert__title" id="addins-alert-title">{{addinUpdateTitle}}</p>
+<ol class="opi-alert__steps" id="addins-alert-steps"><li id="addins-step-1">{{addinManualHint}}</li>
+<li id="addins-step-2">{{addinSelectHint}}</li>
+<li id="addins-step-3">{{addinInstallHint}}</li>
+<li id="addins-step-4">{{addinRestartHint}}</li></ol></div></div>
 <div style="width:100%;display:block" class="opi-table-wrap" id="addins-table-wrap"><table width="100%" class="opi-table" id="opi-addins-table"><thead id="addins-thead"><tr id="addins-head-row"><th class="opi-col-check"><input type="checkbox" class="opi-checkbox" id="opi-addins-check-all" aria-label="Select all"></th>
 <th id="addins-head-name">Name</th>
 <th id="addins-head-cfg">Configuration version</th>

@@ -193,6 +193,18 @@ Function GetAddInList() Export
 
 EndFunction
 
+Function GetAddInUpdateJob(Val ClientID) Export
+
+    Return Undefined;
+
+EndFunction
+
+Function GetAddInFile(Val AddInName, Val OS, Val Architecture) Export
+
+    Return Undefined;
+
+EndFunction
+
 Function GetAddInVersion(Val TemplateName) Export
 
     Return Undefined;

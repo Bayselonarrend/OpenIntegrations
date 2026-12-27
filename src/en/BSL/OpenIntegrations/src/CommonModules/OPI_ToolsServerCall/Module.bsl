@@ -201,6 +201,20 @@ Function GetAddInList() Export
 
 EndFunction
 
+Function GetAddInUpdateJob(Val ClientID) Export
+
+    Return OPI_ExtensionManagement.GetAddInUpdateJob(ClientID); // !OPI
+    // !OInt Return Undefined;
+
+EndFunction
+
+Function GetAddInFile(Val AddInName, Val OS, Val Architecture) Export
+
+    Return OPI_ExtensionManagement.GetAddInFile(AddInName, OS, Architecture); // !OPI
+    // !OInt Return Undefined;
+
+EndFunction
+
 Function GetAddInVersion(Val TemplateName) Export
 
     AddIn = OPI_AddIns.GetAddIn(TemplateName, , True); // !OPI

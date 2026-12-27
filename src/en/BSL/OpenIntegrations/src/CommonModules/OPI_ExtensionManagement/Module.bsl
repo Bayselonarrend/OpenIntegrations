@@ -154,7 +154,70 @@ Function GetAddInsCachePath() Export
 
 EndFunction
 
+Function AddInUpdateErrorMessage(Val Reason) Export
+
+    Return "The automatic update of OPI add-ins failed. Update them manually."
+        + Chars.LF + "In the control panel, open the «AddIns» tab, select the required rows and click «Install AddIns OnClient»."
+        + Chars.LF + Reason;
+
+EndFunction
+
 #If Client Then // !OPI
+
+Procedure UpdateAddInsAfterRestart() Export
+
+    Try
+        Information    = New SystemInfo;
+        AddInsNames    = OPI_ToolsServerCall.GetAddInUpdateJob(Information.ClientID);
+        If AddInsNames = Undefined Then
+            Return;
+        EndIf;
+
+        Errors = New Array;
+        For Each AddInName In AddInsNames Do
+            Try
+                InstallAddInWithoutPrompts(AddInName);
+            Except
+                Errors.Add(AddInName + ": " + ErrorDescription());
+            EndTry;
+        EndDo;
+
+        If Errors.Count() > 0 Then
+            Message(AddInUpdateErrorMessage(StrConcat(Errors, Chars.LF)));
+        EndIf;
+    Except
+        Message(AddInUpdateErrorMessage(ErrorDescription()));
+    EndTry;
+
+EndProcedure
+
+// Installs a bundled OPI add-in in the user profile. Errors do not trigger an installation prompt.
+Procedure InstallAddInWithoutPrompts(Val AddInName) Export
+
+    Information = New SystemInfo;
+    Platform    = Information.PlatformType;
+
+    If Platform    = PlatformType.Windows_x86 Or Platform = PlatformType.Windows_x86_64 Then
+        OS         = "Windows";
+    ElsIf Platform = PlatformType.Linux_x86 Or Platform = PlatformType.Linux_x86_64 Then
+        OS         = "Linux";
+    Else
+        Raise "Silent installation requires a Windows or Linux client (x86 or x86-64).";
+    EndIf;
+
+    IsX86     = Platform = PlatformType.Windows_x86 Or Platform = PlatformType.Linux_x86;
+    AddInFile = OPI_ToolsServerCall.GetAddInFile(AddInName, OS, ?(IsX86, "i386", "x86_64"));
+
+    Delimiter     = GetPathSeparator();
+    Directory     = UserDataWorkDir();
+    If Not StrEndsWith(Directory, Delimiter) Then
+        Directory = Directory + Delimiter;
+    EndIf;
+
+    Directory = Directory + StrReplace("../../../ExtCompT/", "/", Delimiter);
+    WriteAddInToCache(Directory, AddInFile);
+
+EndProcedure
 
 Procedure AfterAddInAttach(Val Connected, Val AddInName) Export
 
@@ -322,6 +385,194 @@ EndFunction
 
 #Region Private
 
+#Region SilentAddInInstallation
+
+#If Client Then
+
+Procedure WriteAddInToCache(Val Directory, Val AddInFile)
+
+    CreateDirectory(Directory);
+
+    // Serialize registry updates across OPI sessions.
+    LockFile = New FileStream(Directory + "opi.lock", FileOpenMode.OpenOrCreate);
+    Try
+
+        Registry    = New File(Directory + "registry.xml");
+        Library     = New File(Directory + AddInFile.Name);
+        NewRegistry = AppendToAddInRegistry(Registry, AddInFile.Name);
+
+        If Not Library.Exists() Or New BinaryData(Library.FullName) <> AddInFile.Data Then
+            ReplaceCacheFile(Library.FullName, AddInFile.Data);
+        EndIf;
+
+        If NewRegistry <> Undefined Then
+            ReplaceCacheFile(Registry.FullName, GetBinaryDataFromString(NewRegistry));
+        EndIf;
+
+    Except
+        LockFile.Close();
+        Raise;
+    EndTry;
+    LockFile.Close();
+
+EndProcedure
+
+Procedure ReplaceCacheFile(Val Path, Val Data)
+
+    TempFile       = Path + "." + String(New UUID) + ".tmp";
+    Try
+        Data.Write(TempFile);
+        MoveFile(TempFile, Path);
+    Except
+        FileOnDisk = New File(TempFile);
+        If FileOnDisk.Exists() Then
+            DeleteFiles(TempFile);
+        EndIf;
+        Raise;
+    EndTry;
+
+EndProcedure
+
+Function AppendToAddInRegistry(Val Registry, Val FileName)
+
+    TargetNamespace = "http://v8.1c.ru/8.2/addin/registry";
+    Reading         = New XMLReader;
+    If Registry.Exists() Then
+        Reading.OpenFile(Registry.FullName);
+    Else
+        Reading.SetString(StrTemplate("<registry xmlns=""%1""/>", TargetNamespace));
+    EndIf;
+
+    If Reading.MoveToContent() <> XMLNodeType.StartElement
+        Or Reading.LocalName <> "registry" Or Reading.NamespaceURI <> TargetNamespace Then
+        Raise "Invalid 1C add-in registry.";
+    EndIf;
+
+    Record = New XMLWriter;
+    Record.SetString();
+    Record.WriteXMLDeclaration();
+    Record.WriteCurrent(Reading);
+
+    Level        = 1;
+    IsRegistered = False;
+    While Reading.Read() Do
+
+        If Reading.NodeType                        = XMLNodeType.StartElement Then
+            If Level                               = 1 And Reading.LocalName = "component" And Reading.NamespaceURI = TargetNamespace
+                And Reading.AttributeValue("path") = FileName And Reading.AttributeValue("type") = "native" Then
+                IsRegistered                       = True;
+            EndIf;
+            Level                                  = Level + 1;
+        ElsIf Reading.NodeType                     = XMLNodeType.EndElement Then
+            Level                                  = Level - 1;
+            If Level                               = 0 And Not IsRegistered Then
+                Record.WriteStartElement("component", TargetNamespace);
+                Record.WriteAttribute("path", FileName);
+                Record.WriteAttribute("type", "native");
+                Record.WriteEndElement();
+            EndIf;
+        EndIf;
+        Record.WriteCurrent(Reading);
+
+    EndDo;
+
+    Reading.Close();
+    RegistryText = Record.Close();
+    Return ?(IsRegistered, Undefined, RegistryText);
+
+EndFunction
+
+#EndIf
+
+#If Host Then
+
+Function GetAddInUpdateJob(Val ClientID) Export
+
+    Key    = String(ClientID);
+    Job    = SystemSettingsStorage.Load("OPI/AddInUpdate", Key);
+    If Job = Undefined Then
+        Return Undefined;
+    EndIf;
+
+    // The job runs once. If it fails, the user updates the add-ins manually.
+    SystemSettingsStorage.Delete("OPI/AddInUpdate", Key, UserName());
+    If Job.VersionNumber <> OPI_Tools.OPIVersion() Then
+        Raise "The active extension version differs from the version selected in the panel.";
+    EndIf;
+
+    Return Job.AddInsNames;
+
+EndFunction
+
+Function GetAddInFile(Val AddInName, Val OS, Val Architecture) Export
+
+    If OPI_ToolsServerCall.GetAddInList().Find(AddInName) = Undefined Then
+        Raise "Unknown OPI add-in.";
+    EndIf;
+
+    Template  = GetCommonTemplate(AddInName);
+    Archive   = New ZipFileReader;
+    Archive.Open(Template.OpenStreamForRead());
+    Directory = GetTempFileName();
+
+    Try
+        Manifest    = Archive.Items.Find("MANIFEST.XML");
+        If Manifest = Undefined Then
+            Raise "The add-in archive does not contain MANIFEST.XML.";
+        EndIf;
+
+        Archive.Extract(Manifest, Directory, ZIPRestoreFilePathsMode.DontRestore);
+        Path     = Directory + GetPathSeparator();
+        FileName = FindLibraryInManifest(Path + Manifest.Name, OS, Architecture);
+        Element  = Archive.Items.Find(FileName);
+
+        If Element                            = Undefined Or Element.FullName <> FileName
+            Or Not StrStartWith(FileName, "AddIn_" + AddInName + "_")
+            Or Not StrEndsWith(FileName, ?(OS = "Windows", ".dll", ".so"))
+            Or StrFind(FileName, "/") > 0 Or StrFind(FileName, "\") > 0 Or StrFind(FileName, ":") > 0 Then
+            Raise "Invalid library name in the add-in archive.";
+        EndIf;
+
+        Archive.Extract(Element, Directory, ZIPRestoreFilePathsMode.DontRestore);
+        Data              = New BinaryData(Path + FileName);
+    Except
+        Archive.Close();
+        TempDirectoryPath = New File(Directory);
+        If TempDirectoryPath.Exists() Then
+            DeleteFiles(Directory);
+        EndIf;
+        Raise;
+    EndTry;
+
+    Archive.Close();
+    DeleteFiles(Directory);
+    Return New Structure("Name, Data", FileName, Data);
+
+EndFunction
+
+Function FindLibraryInManifest(Val Path, Val OS, Val Architecture)
+
+    Reading                                    = New XMLReader;
+    Reading.OpenFile(Path);
+    While Reading.Read() Do
+        If Reading.NodeType                    = XMLNodeType.StartElement And Reading.LocalName = "component"
+            And Reading.AttributeValue("type") = "native"
+            And Reading.AttributeValue("os")   = OS And Reading.AttributeValue("arch") = Architecture Then
+            FileName                           = Reading.AttributeValue("path");
+            Reading.Close();
+            Return FileName;
+        EndIf;
+    EndDo;
+    Reading.Close();
+
+    Raise "The template has no library for this platform.";
+
+EndFunction
+
+#EndIf
+
+#EndRegion
+
 Procedure DownloadFileByURL(Val URL, Val SavePath)
 
     OPI_TypeConversion.GetLine(URL);
@@ -459,9 +710,8 @@ Function ApplyBinaryExtensionData(Val Binary)
     Result.Insert("RequiresRestart", False);
 
     ExtensionOPI = FindExtensionOPI();
-    IsNew        = ExtensionOPI = Undefined;
 
-    If IsNew Then
+    If ExtensionOPI = Undefined Then
 
         // BSLLS:UsingExternalCodeTools-off
         ExtensionOPI = ConfigurationExtensions.Create();
@@ -475,10 +725,8 @@ Function ApplyBinaryExtensionData(Val Binary)
     ExtensionOPI.Write(Binary);
 
     Result.Success         = True;
-    Result.RequiresRestart = Not CheckExtensionMetadataAvailability();
-    Result.Message         = ?(Result.RequiresRestart
-        , "Extension installed. A restart of the session is required to apply the changes."
-        , "Extension successfully installed");
+    Result.RequiresRestart = True;
+    Result.Message         = "Extension installed. A restart of the session is required to apply the changes.";
 
     Return Result;
 
@@ -511,17 +759,6 @@ Procedure CheckExtensionApplication(Val Data, Val Extension)
     EndDo;
 
 EndProcedure
-
-Function CheckExtensionMetadataAvailability()
-
-    Try
-        OPI_Tools.GetTextTemplate("OPI_Text_LicenseRU");
-        Return True;
-    Except
-        Return False;
-    EndTry;
-
-EndFunction
 
 #EndIf
 
