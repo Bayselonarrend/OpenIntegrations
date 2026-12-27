@@ -9,31 +9,31 @@
 
     Collection = "d128" + StrReplace(String(New UUID), "-", "");
 
-    Value  = "1.234567890123456789";
-    Value2 = "9.876543210987654321";
-    Marker = OPI_MongoDB.GenerateDecimal128(Value);
+        Value  = "1.234567890123456789";
+        Value2 = "9.876543210987654321";
+        Marker = OPI_MongoDB.GenerateDecimal128(Value);
 
-    DocsArray = New Array;
+        DocsArray = New Array;
 
-    DocumentStructure = New Structure;
-    DocumentStructure.Insert("category", "alpha");
-    DocumentStructure.Insert("amount"  , Marker);
-    DocumentStructure.Insert("details" , New Structure("supplier", "A"));
-    DocsArray.Add(DocumentStructure);
+        DocumentStructure = New Structure;
+        DocumentStructure.Insert("category", "alpha");
+        DocumentStructure.Insert("amount"  , Marker);
+        DocumentStructure.Insert("details" , New Structure("supplier", "A"));
+        DocsArray.Add(DocumentStructure);
 
-    DocumentStructure = New Structure;
-    DocumentStructure.Insert("category", "alpha");
-    DocumentStructure.Insert("amount"  , Marker);
-    DocumentStructure.Insert("details" , New Structure("supplier", "A"));
-    DocsArray.Add(DocumentStructure);
+        DocumentStructure = New Structure;
+        DocumentStructure.Insert("category", "alpha");
+        DocumentStructure.Insert("amount"  , Marker);
+        DocumentStructure.Insert("details" , New Structure("supplier", "A"));
+        DocsArray.Add(DocumentStructure);
 
-    Marker = OPI_MongoDB.GenerateDecimal128(Value2);
+        Marker = OPI_MongoDB.GenerateDecimal128(Value2);
 
-    DocumentStructure = New Structure;
-    DocumentStructure.Insert("category", "beta");
-    DocumentStructure.Insert("amount"  , Marker);
-    DocumentStructure.Insert("details" , New Structure("supplier", "B"));
-    DocsArray.Add(DocumentStructure);
+        DocumentStructure = New Structure;
+        DocumentStructure.Insert("category", "beta");
+        DocumentStructure.Insert("amount"  , Marker);
+        DocumentStructure.Insert("details" , New Structure("supplier", "B"));
+        DocsArray.Add(DocumentStructure);
 
-    Field  = "category";
-    Result = OPI_MongoDB.GetUniqueFieldValues(Connection, Collection, Field, Base);
+        Field  = "category";
+        Result = OPI_MongoDB.GetUniqueFieldValues(Connection, Collection, Field, Base);

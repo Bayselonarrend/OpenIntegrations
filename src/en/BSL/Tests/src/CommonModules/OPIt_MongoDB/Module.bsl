@@ -1166,46 +1166,64 @@ Procedure MongoDB_GenerateDecimal128(FunctionParameters)
 
     Collection = "d128" + StrReplace(String(New UUID), "-", "");
 
-    DocumentStructure = New Structure;
-    DocumentStructure.Insert("amount" , Result);
-    DocumentStructure.Insert("details", New Structure("amount", Result));
-    DocumentStructure.Insert("text"   , Value);
+    Try
 
-    DocsArray = New Array;
-    DocsArray.Add(DocumentStructure);
+        DocumentStructure = New Structure;
+        DocumentStructure.Insert("amount" , Result);
+        DocumentStructure.Insert("details", New Structure("amount", Result));
+        DocumentStructure.Insert("text"   , Value);
 
-    Result = OPI_MongoDB.InsertDocuments(Connection, Collection, DocsArray, Base);
-    OPI_TestDataRetrieval.Process(Result, "MongoDB", "GenerateDecimal128", "Repeat");
+        DocsArray = New Array;
+        DocsArray.Add(DocumentStructure);
 
-    Result = OPI_MongoDB.GetDocuments(Connection, Collection, Base);
-    OPI_TestDataRetrieval.Process(Result, "MongoDB", "GenerateDecimal128", "Precision");
+        Result = OPI_MongoDB.InsertDocuments(Connection, Collection, DocsArray, Base);
+        OPI_TestDataRetrieval.Process(Result, "MongoDB", "GenerateDecimal128", "Repeat");
 
-    Filter = New Structure("amount", New Structure("__4type", "decimal"));
-    Result = OPI_MongoDB.GetDocuments(Connection, Collection, Base, Filter);
-    OPI_TestDataRetrieval.Process(Result, "MongoDB", "GenerateDecimal128", "Type");
+        Result = OPI_MongoDB.GetDocuments(Connection, Collection, Base);
+        OPI_TestDataRetrieval.Process(Result, "MongoDB", "GenerateDecimal128", "Precision");
 
-    Filter = New Structure("amount", New Structure("__4type", "double"));
-    Result = OPI_MongoDB.GetDocuments(Connection, Collection, Base, Filter);
-    OPI_TestDataRetrieval.Process(Result, "MongoDB", "GenerateDecimal128", "Clear");
+        Filter = New Structure("amount", New Structure("__4type", "decimal"));
+        Result = OPI_MongoDB.GetDocuments(Connection, Collection, Base, Filter);
+        OPI_TestDataRetrieval.Process(Result, "MongoDB", "GenerateDecimal128", "Type");
 
-    Marker = OPI_MongoDB.GenerateDecimal128(Value);
-    Filter = New Structure("amount", Marker);
-    Result = OPI_MongoDB.GetDocuments(Connection, Collection, Base, Filter);
-    OPI_TestDataRetrieval.Process(Result, "MongoDB", "GenerateDecimal128", "Filter");
+        Filter = New Structure("amount", New Structure("__4type", "double"));
+        Result = OPI_MongoDB.GetDocuments(Connection, Collection, Base, Filter);
+        OPI_TestDataRetrieval.Process(Result, "MongoDB", "GenerateDecimal128", "Clear");
 
-    Filter = New Structure("amount", Value);
-    Result = OPI_MongoDB.GetDocuments(Connection, Collection, Base, Filter);
-    OPI_TestDataRetrieval.Process(Result, "MongoDB", "GenerateDecimal128", "Clear");
+        Marker = OPI_MongoDB.GenerateDecimal128(Value);
+        Filter = New Structure("amount", Marker);
+        Result = OPI_MongoDB.GetDocuments(Connection, Collection, Base, Filter);
+        OPI_TestDataRetrieval.Process(Result, "MongoDB", "GenerateDecimal128", "Filter");
 
-    Filter = New Structure("text", New Structure("__4type", "string"));
-    Result = OPI_MongoDB.GetDocuments(Connection, Collection, Base, Filter);
-    OPI_TestDataRetrieval.Process(Result, "MongoDB", "GenerateDecimal128", "String");
+        Filter = New Structure("amount", Value);
+        Result = OPI_MongoDB.GetDocuments(Connection, Collection, Base, Filter);
+        OPI_TestDataRetrieval.Process(Result, "MongoDB", "GenerateDecimal128", "Clear");
 
-    Marker    = OPI_MongoDB.GenerateDecimal128("not-a-decimal");
-    DocsArray = New Array;
-    DocsArray.Add(New Structure("amount", Marker));
-    Result    = OPI_MongoDB.InsertDocuments(Connection, Collection, DocsArray, Base);
-    OPI_TestDataRetrieval.Process(Result, "MongoDB", "GenerateDecimal128", "Error");
+        Filter = New Structure("text", New Structure("__4type", "string"));
+        Result = OPI_MongoDB.GetDocuments(Connection, Collection, Base, Filter);
+        OPI_TestDataRetrieval.Process(Result, "MongoDB", "GenerateDecimal128", "String");
+
+        Marker    = OPI_MongoDB.GenerateDecimal128("not-a-decimal");
+        DocsArray = New Array;
+        DocsArray.Add(New Structure("amount", Marker));
+        Result    = OPI_MongoDB.InsertDocuments(Connection, Collection, DocsArray, Base);
+        OPI_TestDataRetrieval.Process(Result, "MongoDB", "GenerateDecimal128", "Error");
+
+    Except
+
+        Try
+            OPI_MongoDB.DeleteCollection(Connection, Collection, Base);
+        Except
+        EndTry;
+
+        Try
+            OPI_MongoDB.CloseConnection(Connection);
+        Except
+        EndTry;
+
+        Raise;
+
+    EndTry;
 
     OPI_MongoDB.DeleteCollection(Connection, Collection, Base);
     OPI_MongoDB.CloseConnection(Connection);
@@ -1227,55 +1245,73 @@ Procedure MongoDB_GetUniqueFieldValues(FunctionParameters)
 
     Collection = "d128" + StrReplace(String(New UUID), "-", "");
 
-    Value  = "1.234567890123456789";
-    Value2 = "9.876543210987654321";
-    Marker = OPI_MongoDB.GenerateDecimal128(Value);
+    Try // SKIP
 
-    DocsArray = New Array;
+        Value  = "1.234567890123456789";
+        Value2 = "9.876543210987654321";
+        Marker = OPI_MongoDB.GenerateDecimal128(Value);
 
-    DocumentStructure = New Structure;
-    DocumentStructure.Insert("category", "alpha");
-    DocumentStructure.Insert("amount"  , Marker);
-    DocumentStructure.Insert("details" , New Structure("supplier", "A"));
-    DocsArray.Add(DocumentStructure);
+        DocsArray = New Array;
 
-    DocumentStructure = New Structure;
-    DocumentStructure.Insert("category", "alpha");
-    DocumentStructure.Insert("amount"  , Marker);
-    DocumentStructure.Insert("details" , New Structure("supplier", "A"));
-    DocsArray.Add(DocumentStructure);
+        DocumentStructure = New Structure;
+        DocumentStructure.Insert("category", "alpha");
+        DocumentStructure.Insert("amount"  , Marker);
+        DocumentStructure.Insert("details" , New Structure("supplier", "A"));
+        DocsArray.Add(DocumentStructure);
 
-    Marker = OPI_MongoDB.GenerateDecimal128(Value2);
+        DocumentStructure = New Structure;
+        DocumentStructure.Insert("category", "alpha");
+        DocumentStructure.Insert("amount"  , Marker);
+        DocumentStructure.Insert("details" , New Structure("supplier", "A"));
+        DocsArray.Add(DocumentStructure);
 
-    DocumentStructure = New Structure;
-    DocumentStructure.Insert("category", "beta");
-    DocumentStructure.Insert("amount"  , Marker);
-    DocumentStructure.Insert("details" , New Structure("supplier", "B"));
-    DocsArray.Add(DocumentStructure);
+        Marker = OPI_MongoDB.GenerateDecimal128(Value2);
 
-    Result = OPI_MongoDB.InsertDocuments(Connection, Collection, DocsArray, Base); // SKIP
-    OPI_TestDataRetrieval.Process(Result, "MongoDB", "InsertDocuments"); // SKIP
+        DocumentStructure = New Structure;
+        DocumentStructure.Insert("category", "beta");
+        DocumentStructure.Insert("amount"  , Marker);
+        DocumentStructure.Insert("details" , New Structure("supplier", "B"));
+        DocsArray.Add(DocumentStructure);
 
-    Field  = "category";
-    Result = OPI_MongoDB.GetUniqueFieldValues(Connection, Collection, Field, Base);
+        Result = OPI_MongoDB.InsertDocuments(Connection, Collection, DocsArray, Base); // SKIP
+        OPI_TestDataRetrieval.Process(Result, "MongoDB", "InsertDocuments"); // SKIP
 
-    // END
+        Field  = "category";
+        Result = OPI_MongoDB.GetUniqueFieldValues(Connection, Collection, Field, Base);
 
-    OPI_TestDataRetrieval.Process(Result, "MongoDB", "GetUniqueFieldValues");
+        // END
 
-    Filter = New Structure("category", "alpha");
-    Result = OPI_MongoDB.GetUniqueFieldValues(Connection, Collection, Field, Base, Filter);
-    OPI_TestDataRetrieval.Process(Result, "MongoDB", "GetUniqueFieldValues", "Filter");
+        OPI_TestDataRetrieval.Process(Result, "MongoDB", "GetUniqueFieldValues");
 
-    Filter = New Structure("category", "missing");
-    Result = OPI_MongoDB.GetUniqueFieldValues(Connection, Collection, Field, Base, Filter);
-    OPI_TestDataRetrieval.Process(Result, "MongoDB", "GetUniqueFieldValues", "Clear");
+        Filter = New Structure("category", "alpha");
+        Result = OPI_MongoDB.GetUniqueFieldValues(Connection, Collection, Field, Base, Filter);
+        OPI_TestDataRetrieval.Process(Result, "MongoDB", "GetUniqueFieldValues", "Filter");
 
-    Result = OPI_MongoDB.GetUniqueFieldValues(Connection, Collection, "amount", Base);
-    OPI_TestDataRetrieval.Process(Result, "MongoDB", "GetUniqueFieldValues", "Precision");
+        Filter = New Structure("category", "missing");
+        Result = OPI_MongoDB.GetUniqueFieldValues(Connection, Collection, Field, Base, Filter);
+        OPI_TestDataRetrieval.Process(Result, "MongoDB", "GetUniqueFieldValues", "Clear");
 
-    Result = OPI_MongoDB.GetUniqueFieldValues(Connection, Collection, "details.supplier", Base);
-    OPI_TestDataRetrieval.Process(Result, "MongoDB", "GetUniqueFieldValues", "Details");
+        Result = OPI_MongoDB.GetUniqueFieldValues(Connection, Collection, "amount", Base);
+        OPI_TestDataRetrieval.Process(Result, "MongoDB", "GetUniqueFieldValues", "Precision");
+
+        Result = OPI_MongoDB.GetUniqueFieldValues(Connection, Collection, "details.supplier", Base);
+        OPI_TestDataRetrieval.Process(Result, "MongoDB", "GetUniqueFieldValues", "Details");
+
+    Except
+
+        Try
+            OPI_MongoDB.DeleteCollection(Connection, Collection, Base);
+        Except
+        EndTry;
+
+        Try
+            OPI_MongoDB.CloseConnection(Connection);
+        Except
+        EndTry;
+
+        Raise;
+
+    EndTry;
 
     OPI_MongoDB.DeleteCollection(Connection, Collection, Base);
     OPI_MongoDB.CloseConnection(Connection);
