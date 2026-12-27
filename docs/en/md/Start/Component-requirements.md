@@ -68,7 +68,7 @@ To install add-ins in advance, open **Control panel (OPI) → AddIns** and selec
 
 ### Updating add-ins
 
-When you update the extension through the panel, 1C automatically updates previously installed add-ins the next time it starts. Restart now or choose **Later**. Sign in to the same infobase as the same user on the same computer.
+When you update the extension through the panel, 1C automatically updates previously installed add-ins the next time it starts. Restart now or choose **Later**. Sign in to the same 1C database with the same account on the same computer.
 
 If the automatic update fails, 1C reports the cause. Update the affected add-ins manually. Follow the same steps on other workstations, after updating outside the panel, or when upgrading from a version without automatic updates.
 
