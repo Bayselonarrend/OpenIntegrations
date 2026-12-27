@@ -202,6 +202,12 @@
                 "icon": "media/logo.png",
                 "description_ru": "Исправлена сериализация Janx: типовая обёртка `BYTES` сохраняется, поэтому двоичные параметры MSSQL снова передаются в компоненту",
                 "description_en": "Fixed Janx serialization: the `BYTES` type wrapper is preserved, so MSSQL binary parameters are passed to the component again"
+            },
+            {
+                "lib": "All",
+                "icon": "media/logo.png",
+                "description_ru": "Панель управления ОПИ позволяет установить компоненты без диалогов в клиенте 1С для Windows и Linux. После обновления расширения через панель установленные компоненты обновляются при перезапуске 1С",
+                "description_en": "The OPI control panel can install selected add-ins without prompts on Windows and Linux. After an extension update through the panel, installed add-ins update automatically when 1C restarts"
             }
         ]
     },
