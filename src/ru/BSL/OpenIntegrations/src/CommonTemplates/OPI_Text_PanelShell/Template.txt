@@ -21,6 +21,7 @@
 <pre class="opi-license-block__text" id="license-en-text">{{{licenseEn}}}</pre></div></div></section>
 <section data-tab="addins" class="opi-tab-panel" id="panel-addins"><div class="opi-toolbar" id="opi-addins-toolbar"><button type="button" class="opi-button" id="opi-btn-refresh-list">Обновить список</button>
 <button type="button" class="opi-button" id="opi-btn-install-addins">Установить компоненты на клиенте</button>
+{{#quietInstallLabel}}<button type="button" class="opi-button" id="opi-btn-quiet-addins">{{quietInstallLabel}}</button>{{/quietInstallLabel}}
 <button type="button" class="opi-button" id="opi-btn-open-cache">Открыть каталог кэша</button></div>
 <div class="opi-alert opi-alert--warning" id="addins-alert"><svg class="opi-alert__icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.25 11.25l.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"/></svg>
 <div class="opi-alert__text" id="addins-alert-text"><p class="opi-alert__title" id="addins-alert-title">Порядок обновления компонент на клиенте при обновлении расширения на новую версию:</p>
