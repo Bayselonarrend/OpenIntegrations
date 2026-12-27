@@ -170,18 +170,22 @@ EndProcedure
 
 Procedure ExtensionManagement_GetAddInUpdateJob()
 
-    ClientID    = New UUID;
-    AddInsNames = New Array;
-    AddInsNames.Add("OPI_FTP");
-    Job         = New Structure("VersionNumber, AddInsNames", OPI_Tools.OPIVersion(), AddInsNames);
+    #If Not Client Then
 
-    Result = OPI_ToolsServerCall.GetAddInUpdateJob(ClientID);
-    OPI_TestDataRetrieval.Process(Result, "Core", "GetAddInUpdateJob");
+        ClientID    = New UUID;
+        AddInsNames = New Array;
+        AddInsNames.Add("OPI_FTP");
+        Job         = New Structure("VersionNumber, AddInsNames", OPI_Tools.OPIVersion(), AddInsNames);
 
-    //END
+        Result = OPI_ToolsServerCall.GetAddInUpdateJob(ClientID);
+        OPI_TestDataRetrieval.Process(Result, "Core", "GetAddInUpdateJob");
 
-    Result                               = OPI_ToolsServerCall.GetAddInUpdateJob(ClientID);
-    OPI_TestDataRetrieval.Process(Result = Undefined, "Core", "GetAddInUpdateJob", "Repeat");
+        //END
+
+        Result                               = OPI_ToolsServerCall.GetAddInUpdateJob(ClientID);
+        OPI_TestDataRetrieval.Process(Result = Undefined, "Core", "GetAddInUpdateJob", "Repeat");
+
+    #EndIf
 
 EndProcedure
 

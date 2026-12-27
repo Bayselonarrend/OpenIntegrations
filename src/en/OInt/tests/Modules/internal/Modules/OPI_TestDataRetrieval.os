@@ -1387,8 +1387,8 @@ Function Check_Core_GetAddInFile(Val Result, Val Option)
         ExpectsThat(Result).Равно(True);
     Else
         Suffix = ?(Option = "Linux", "_x86_linux.so", "_x64_windows.dll");
-        ExpectsThat(StrStartsWith(Result.Name, "AddIn_OPI_FTP_")).Равно(True);
-        ExpectsThat(StrEndsWith(Result.Name  , Suffix)).Равно(True);
+        ExpectsThat(StrStartsWith(Result.Name , "AddIn_OPI_FTP_")).Равно(True);
+        ExpectsThat(StrEndsWith(Result.Name   , Suffix)).Равно(True);
         ExpectsThat(Result.Size > 0).Равно(True);
     EndIf;
 
