@@ -37,6 +37,11 @@ local function simulate(options, failure, scenario)
     setfenv(job,setmetatable({
         dofile=function(path)
             if path=="ci/lib/os.lua" then return O end
+            if path=="ci/lua/candidate.lua" then
+                return {open=function() return {install=function() end,instrument=function(platform)
+                    calls[#calls+1]="guard "..platform
+                end} end}
+            end
             if path=="ci/lib/json.lua" or path=="ci/alpaca/lib/json.lua" then
                 calls[#calls+1]="json "..path
                 return {decode=function() return {primary={value={version={value="2.4.0"}}}} end}
@@ -89,8 +94,20 @@ end
 assert(not simulate(commit,"git push"))
 assert(not simulate(commit,"git merge-base","advanced"))
 expect("OpiCliCheck","CLIOutputInspector.os")
-local update=expect("OpiBaseUpdate","IBUpdater.os")
+local update=expect("OpiBaseUpdate","IBUpdater.os parallel")
 assert(update("place-build-hash.lua"))
+local native={OPI_MODE="tests",TEST_SUITE="1c",TEST_LANGUAGE="ru",BRANCH="alpaca/71",
+    CANDIDATE_COMPONENTS="mongodb",CANDIDATE_REVISION=string.rep("a",40)}
+local refresh=expect("OpiBaseUpdate","IBUpdater.os server ru",native)
+assert(refresh("guard 1c") and refresh("git checkout abc -- ci/lua/place-build-hash.lua ci/os/internal/Classes/IBUpdater.os"))
+assert(not refresh("IBUpdater.os parallel"))
+native.TEST_SUITE="1cf"
+assert(not simulate(native))
+native.TEST_SUITE="1c"
+native.CANDIDATE_COMPONENTS=""
+assert(not simulate(native))
+local edt=expect("CheckEDT","IBUpdater.os",{OPI_MODE="edt"})
+assert(not edt("IBUpdater.os parallel") and not edt("place-build-hash.lua"))
 local release=expect("OpiRelease","ReleaseFactory.os 0",{OPI_MODE="package"})
 assert(release("docker-warmup.lua"))
 assert(release("json ci/lib/json.lua"))

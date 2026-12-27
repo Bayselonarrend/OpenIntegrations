@@ -176,6 +176,7 @@ if mode=="check" and not testing then
         run("gpg","--version")
         run("lua","ci/lua/tests/big-floppa.lua")
         run("lua","ci/lua/tests/edt.lua")
+        run("lua","ci/lua/tests/ib-update.lua")
         run("lua","ci/lua/tests/parallel.lua")
         run("lua","ci/lua/tests/catalog.lua")
         run("lua","ci/lua/tests/stable.lua")
@@ -243,10 +244,20 @@ if candidate then
 end
 if job=="OpiCliCheck" then
     oscript("internal/Classes/CLIOutputInspector")
-elseif job=="OpiBaseUpdate" or job=="CheckEDT" then
-    if job=="OpiBaseUpdate" and O.isfile("ci/lua/place-build-hash.lua") then
-        run("lua","ci/lua/place-build-hash.lua")
+elseif job=="OpiBaseUpdate" then
+    -- Keep refresh policy on protected main, including for older candidate branches.
+    if branch~="main" then
+        run("git","checkout",env("CI_COMMIT_SHA"),"--","ci/lua/place-build-hash.lua","ci/os/internal/Classes/IBUpdater.os")
     end
+    run("lua","ci/lua/place-build-hash.lua")
+    if mode=="tests" then
+        assert(candidate and env("TEST_SUITE")=="1c" and env("TEST_LANGUAGE")=="ru","Expected pinned 1C candidate")
+        oscript("internal/Classes/IBUpdater","server",env("TEST_LANGUAGE"))
+    else
+        assert(mode=="build","Unexpected IB update mode")
+        oscript("internal/Classes/IBUpdater","parallel")
+    end
+elseif job=="CheckEDT" then
     oscript("internal/Classes/IBUpdater")
 elseif job=="OpiRelease" then
     step("OpiRelease",function()
