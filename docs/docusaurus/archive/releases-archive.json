@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-28T09:35:51",
+ "generatedAt": "2026-12-28T11:04:51",
  "s3BaseUrl": "https://releases.openintegrations.dev",
  "githubDownloadBase": "https://github.com/Bayselonarrend/OpenIntegrations/releases/download",
  "githubReleaseBase": "https://github.com/Bayselonarrend/OpenIntegrations/releases/tag",
@@ -208,6 +208,18 @@
      "icon": "media/MessagePack.png",
      "description_ru": "Исправлены сериализация и десериализация отрицательных целых int16, int32 и int64 #140",
      "description_en": "Fixed serialization and deserialization of negative int16, int32 and int64 integers #140"
+    },
+    {
+     "lib": "MongoDB",
+     "icon": "media/MongoDB.png",
+     "description_ru": "Добавлен метод `ПолучитьУникальныеЗначенияПоля`: уникальные значения поля коллекции читаются серверной командой `distinct` с необязательным фильтром и выбором базы #137",
+     "description_en": "Added `GetUniqueFieldValues`: unique collection field values are read with the server `distinct` command, with an optional filter and database #137"
+    },
+    {
+     "lib": "MongoDB",
+     "icon": "media/MongoDB.png",
+     "description_ru": "Добавлен метод `СформироватьDecimal128`: значение Decimal128 собирается из десятичной строки без промежуточного Double, чтобы запись и фильтр сохраняли точность #137",
+     "description_en": "Added `GenerateDecimal128`: a Decimal128 value is built from a decimal string without an intermediate Double, so writes and filters keep precision #137"
     },
     {
      "lib": "All",
