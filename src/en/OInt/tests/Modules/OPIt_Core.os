@@ -140,7 +140,10 @@ EndProcedure
 Procedure TestSilentAddInInstallation() Export
 
     ExtensionManagement_GetAddInFile();
-    ExtensionManagement_GetAddInUpdateJob();
+
+    #If Not Client Then
+        ExtensionManagement_GetAddInUpdateJob();
+    #EndIf
 
 EndProcedure
 
@@ -168,26 +171,26 @@ EndProcedure
 
 #Region AtomicTests
 
+#If Not Client Then
+
 Procedure ExtensionManagement_GetAddInUpdateJob()
 
-    #If Not Client Then // SKIP
+    ClientID    = New UUID;
+    AddInsNames = New Array;
+    AddInsNames.Add("OPI_FTP");
+    Job         = New Structure("VersionNumber, AddInsNames", OPI_Tools.OPIVersion(), AddInsNames);
 
-        ClientID    = New UUID;
-        AddInsNames = New Array;
-        AddInsNames.Add("OPI_FTP");
-        Job         = New Structure("VersionNumber, AddInsNames", OPI_Tools.OPIVersion(), AddInsNames);
+    Result = OPI_ToolsServerCall.GetAddInUpdateJob(ClientID);
+    OPI_TestDataRetrieval.Process(Result, "Core", "GetAddInUpdateJob");
 
-        Result = OPI_ToolsServerCall.GetAddInUpdateJob(ClientID);
-        OPI_TestDataRetrieval.Process(Result, "Core", "GetAddInUpdateJob");
+    //END
 
-        //END
-
-        Result                               = OPI_ToolsServerCall.GetAddInUpdateJob(ClientID);
-        OPI_TestDataRetrieval.Process(Result = Undefined, "Core", "GetAddInUpdateJob", "Repeat");
-
-    #EndIf
+    Result                               = OPI_ToolsServerCall.GetAddInUpdateJob(ClientID);
+    OPI_TestDataRetrieval.Process(Result = Undefined, "Core", "GetAddInUpdateJob", "Repeat");
 
 EndProcedure
+
+#EndIf
 
 Procedure ExtensionManagement_GetAddInFile()
 
