@@ -177,6 +177,7 @@ if mode=="check" and not testing then
         run("lua","ci/lua/tests/big-floppa.lua")
         run("lua","ci/lua/tests/edt.lua")
         run("lua","ci/lua/tests/ib-update.lua")
+        run("lua","ci/lua/tests/cli-tests-methods.lua")
         run("lua","ci/lua/tests/parallel.lua")
         run("lua","ci/lua/tests/catalog.lua")
         run("lua","ci/lua/tests/stable.lua")
