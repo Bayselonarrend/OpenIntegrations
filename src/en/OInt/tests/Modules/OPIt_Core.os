@@ -140,7 +140,10 @@ EndProcedure
 Procedure TestSilentAddInInstallation() Export
 
     ExtensionManagement_GetAddInFile();
-    ExtensionManagement_GetAddInUpdateJob();
+
+    #If Not Client Then
+        ExtensionManagement_GetAddInUpdateJob();
+    #EndIf
 
 EndProcedure
 
@@ -168,6 +171,8 @@ EndProcedure
 
 #Region AtomicTests
 
+#If Not Client Then
+
 Procedure ExtensionManagement_GetAddInUpdateJob()
 
     ClientID    = New UUID;
@@ -184,6 +189,8 @@ Procedure ExtensionManagement_GetAddInUpdateJob()
     OPI_TestDataRetrieval.Process(Result = Undefined, "Core", "GetAddInUpdateJob", "Repeat");
 
 EndProcedure
+
+#EndIf
 
 Procedure ExtensionManagement_GetAddInFile()
 
