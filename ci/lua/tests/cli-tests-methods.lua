@@ -49,7 +49,6 @@ O.write(script, [[
 Индекс = "ru/cli/data/Classes/";
 СоздатьКаталог(Модули);
 Попытка
-    СоздатьКаталог(Корень + "ru/BSL/Tests/src/CommonModules/OPItc_Check");
     СоздатьКаталог(Корень + Индекс + "index");
     КопироватьФайл("src/" + Индекс + "LibraryComposition.os", Корень + Индекс + "LibraryComposition.os");
     Для Каждого Файл Из НайтиФайлы("src/" + Индекс + "index", "*.json") Цикл
@@ -58,6 +57,10 @@ O.write(script, [[
     КопироватьФайл(АргументыКоманднойСтроки[0], Модули + "OPIt_Check.os");
     ПодключитьСценарий("ci/os/internal/Classes/CLITestsMethods.os", "CLITestsMethods");
     Генератор = Новый CLITestsMethods(ЭтотОбъект);
+    ВыходнойМодуль = Новый Файл(Корень + "ru/BSL/Tests/src/CommonModules/OPItc_Check/Module.bsl");
+    Если Не ВыходнойМодуль.Существует() Или ВыходнойМодуль.Размер() = 0 Тогда
+        ВызватьИсключение "Missing generated CLI BSL module";
+    КонецЕсли;
     КопироватьФайл(Модули + "OPItc_Check.os", АргументыКоманднойСтроки[1]);
 Исключение
     УдалитьФайлы(Корень);
