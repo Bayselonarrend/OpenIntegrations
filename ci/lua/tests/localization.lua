@@ -4,23 +4,50 @@ local script = O.temp("localization-" .. os.time()) .. ".os"
 local license = "BSL/OpenIntegrations/src/CommonTemplates/OPI_Text_LicenseRU/Template.txt"
 local resource = "\239\187\191С  СОГЛАСИЕ\r\n\000\255"
 local files = {
-    ["en.json"] = [[{"OPI_Test":"OPI_Renamed","С":"Since","с":"with","на":"on","Элемент.Значение":"Element.Value","ТекущийЭлемент":"CurrentElement","Значение":"Value","Панель":"Panel","Сумма(руб.)":"USD $&"}]],
+    ["en.json"] = [[{"Имя, Данные":"Name, Data","Имя":"Name","ДанныеJanx":"JanxData","Пример":"Example","OPI_Клиент":"OPI_Client","OPI_Test":"OPI_Renamed","С":"Since","с":"with","на":"on","Элемент.Значение":"Element.Value","ТекущийЭлемент":"CurrentElement","Значение":"Value","Панель":"Panel","Сумма(руб.)":"USD $&"}]],
+    ["tool.bsl"] = "Function ValueOfTool() Export Return 42; EndFunction",
+    ["client.bsl"] = "Function Probe() Export Return 7; EndFunction",
+    ["consumer.bsl"] = '#Use "./tools/main"\nMessage(OPI_Пример.ValueOfTool());',
     ["ru/" .. license] = assert(O.read("src/ru/" .. license)),
     ["ru/assets/indexed-data.bin"] = resource,
     ["ru/CommonTemplates/OPI_Text_Future/Template.txt"] = resource,
     ["ru/CommonTemplates/OPI_Text_PanelShell/Template.txt"] = "Панель",
     ["ru/OInt/sample.os"] = "С с ТекущийЭлемент.Значение",
-    ["ru/fixtures/test.bsl"] = "С СОГЛАСИЕ ЁС Сё на цена AС С1 ЭлементXЗначение Сумма(руб.)",
+    ["ru/fixtures/test.bsl"] = "С СОГЛАСИЕ ЁС Сё на цена AС С1 ЭлементXЗначение Сумма(руб.) (Имя, ДанныеJanx)",
     ["ru/fixtures/test.mdo"] = "<name>Панель</name>",
 }
 O.write(script, [=[
 Перем Корень;
 Функция ПолучитьЗначениеНастройки(Ключ) Экспорт
+    Если Ключ = "replacements.oscriptConvertation" Тогда Возврат Новый Соответствие; КонецЕсли;
+    Если Ключ = "paths.packageSrc" Тогда Возврат Корень + "ru/OInt/"; КонецЕсли;
     Если Ключ = "paths.root" Или Ключ = "paths.dictionariesSrc" Тогда Возврат Корень; КонецЕсли;
     Если Ключ = "localization.langs" Тогда Возврат СтрРазделить("ru,en", ","); КонецЕсли;
     Если Ключ = "localization.mainLang" Тогда Возврат "ru"; КонецЕсли;
     ВызватьИсключение Ключ;
 КонецФункции
+Функция ПолучитьСопоставлениеФайлов() Экспорт
+    Карта = Новый Соответствие;
+    Пакет = Корень + "ru/OInt/";
+    Карта.Вставить(Корень + "tool.bsl", Пакет + "tools/main/Modules/OPI_Пример.os");
+    Карта.Вставить(Корень + "client.bsl", Пакет + "tools/main/Modules/internal/Classes/OPI_Клиент.os");
+    Карта.Вставить(Корень + "consumer.bsl", Пакет + "consumer.os");
+    Возврат Карта;
+КонецФункции
+Процедура ПроверитьПакет(Язык, Ожидание)
+    Пакет = Корень + Язык + "/OInt/";
+    Док = Новый ТекстовыйДокумент;
+    Док.Прочитать(Пакет + "tools/main/lib.config", "UTF-8");
+    Если Док.КоличествоСтрок() <> Ожидание
+        Или СтрНайти(Док.ПолучитьТекст(), "<class name=""OPI_Client""") = 0
+        Или СтрНайти(Док.ПолучитьТекст(), "<module name=""OPI_Example""") = 0 Тогда
+        ВызватьИсключение Док.ПолучитьТекст();
+    КонецЕсли;
+    Док.Прочитать(Пакет + "consumer.os", "UTF-8");
+    Вызов = ?(Язык = "ru", "OPI_Пример", "OPI_Example") + ".ValueOfTool()";
+    Если СтрНайти(Док.ПолучитьТекст(), Вызов) = 0 Тогда ВызватьИсключение Вызов; КонецЕсли;
+    Проверка = ЗагрузитьСценарий(Пакет + "consumer.os");
+КонецПроцедуры
 Корень = ПолучитьИмяВременногоФайла() + "-index-OPI_Test/";
 СоздатьКаталог(Корень);
 Попытка
@@ -41,8 +68,29 @@ O.write(script, [=[
     Сканер = Новый DictionariesMethods(ЭтотОбъект);
     ПереместитьФайл(Корень + "fixtures/test.bsl", Корень + "ru/fixtures/test.bsl");
     ПереместитьФайл(Корень + "fixtures/sample.os", Корень + "ru/OInt/sample.os");
+    ПодключитьСценарий("ci/os/internal/Classes/ConversionMethods.os", "ConversionMethods");
+    Конвертер = Новый ConversionMethods(ЭтотОбъект);
+    Конвертер = Новый ConversionMethods(ЭтотОбъект);
+    ПроверитьПакет("ru", 6);
     ПодключитьСценарий("ci/os/internal/Classes/LocalizationMethods.os", "LocalizationMethods");
     Генератор = Новый LocalizationMethods(ЭтотОбъект);
+    ПроверитьПакет("en", 4);
+    Для Каждого ОшибкаСловаря Из СтрРазделить("missing,duplicate", ",") Цикл
+        Запись = Новый ЗаписьТекста(Корень + "en.json", "UTF-8");
+        Если ОшибкаСловаря = "duplicate" Тогда
+            Запись.Записать("{""Пример"":""Example"",""Клиент"":""Example""}");
+        Иначе
+            Запись.Записать("{}");
+        КонецЕсли;
+        Запись.Закрыть();
+        Попытка
+            Конвертер = Новый ConversionMethods(ЭтотОбъект);
+            ВызватьИсключение "Invalid manifest accepted";
+        Исключение
+            Маркер = ?(ОшибкаСловаря = "duplicate", "Duplicate OneScript tool", "Missing or invalid OneScript module translation");
+            Если СтрНайти(ОписаниеОшибки(), Маркер) = 0 Тогда ВызватьИсключение; КонецЕсли;
+        КонецПопытки;
+    КонецЦикла;
     Для Н = 1 По АргументыКоманднойСтроки.ВГраница() Цикл
         Имя = АргументыКоманднойСтроки[Н];
         Если СтрНачинаетсяС(Имя, "ru/") Тогда
@@ -79,6 +127,6 @@ local function translated(name, expected)
 end
 translated("CommonTemplates/OPI_Text_PanelShell/Template.txt", "Panel")
 translated("OInt/sample.os", "Since with CurrentElement.Value")
-translated("fixtures/test.bsl", "Since СОГЛАСИЕ ЁС Сё on цена AС С1 ЭлементXValue USD $&")
+translated("fixtures/test.bsl", "Since СОГЛАСИЕ ЁС Сё on цена AС С1 ЭлементXValue USD $& (Name, JanxData)")
 translated("fixtures/test.mdo", "<name>Panel</name>")
 print("Localization boundaries OK")
