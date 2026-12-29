@@ -2,10 +2,21 @@
 local O = dofile("ci/lib/os.lua")
 local mode = O.env("OPI_MODE")
 local parallel=O.env("CANDIDATE_PARALLEL")=="true"
+local functional=O.env("CANDIDATE_FUNCTIONAL")=="true"
+local function pinnedLibrary()
+    local sha,lib=O.env("CANDIDATE_REVISION"),O.env("TEST_LIBRARY")
+    return O.env("BRANCH"):match("^alpaca/%d+$") and #sha==40 and sha:match("^[0-9a-f]+$")
+        and O.env("TEST_LANGUAGE")=="ru" and lib:match("^%w[%w_]*$") and lib:lower()~="all"
+end
+if functional then
+    assert(mode=="build" and pinnedLibrary(),"Expected pinned library build")
+    assert(O.env("TEST_SUITE")=="1c" or (O.env("TEST_SUITE")=="os" and parallel),"Expected 1c or parallel os")
+    assert(O.env("UPLOAD_ARTIFACTS")~="true" and O.env("REBUILD_ADDINS")~="true" and O.env("ALPACA_LIGHT")~="true")
+end
 if parallel then
     local sha,lib=O.env("CANDIDATE_REVISION"),O.env("TEST_LIBRARY")
-    assert(mode=="build" and O.env("BRANCH"):match("^alpaca/%d+$") and #sha==40 and sha:match("^[0-9a-f]+$"))
-    assert(O.env("TEST_SUITE")=="os" and O.env("TEST_LANGUAGE")=="ru" and lib:match("^%w[%w_]*$") and lib:lower()~="all")
+    assert(mode=="build" and pinnedLibrary())
+    assert(O.env("TEST_SUITE")=="os")
     assert(O.env("UPLOAD_ARTIFACTS")~="true" and O.env("REBUILD_ADDINS")~="true")
     -- A new library has no generated catalog on main. Check source registration
     -- before the expensive build, then check the generated catalog in PrepareTests.
@@ -138,7 +149,7 @@ elseif mode=="tests" then
     local suite=O.env("TEST_SUITE")
     assert(suite:match("^[%w_]+$"))
     if suite:match("^cli") then assert(tonumber(O.env("RELEASE_JOB"))>0,"Specify release_job") end
-    if O.env("CANDIDATE_COMPONENTS")~="" and suite=="1c" then
+    if suite=="1c" and (O.env("CANDIDATE_COMPONENTS")~="" or pinnedLibrary()) then
         -- Update the shared IB while holding the same stand lease as the tests.
         add("OpiBaseUpdate","verify","job")
     end
@@ -194,9 +205,9 @@ elseif mode=="build" or mode=="generate" or mode=="package" or mode=="docs" then
             testJobs(lib=="Core" and {"Core"} or {"Core",lib},"os_ru_")
         end
         add("OpiCliCheck","verify","job")
-        if O.env("SKIP_DB_UPDATE")~="true" then add("OpiBaseUpdate","verify","job") end
+        if not functional and O.env("SKIP_DB_UPDATE")~="true" then add("OpiBaseUpdate","verify","job") end
     end
-    if mode=="package" or mode=="docs" or not (O.env("ALPACA_LIGHT")=="true" and O.env("BRANCH"):match("^alpaca/%d+$")) then
+    if not functional and (mode=="package" or mode=="docs" or not (O.env("ALPACA_LIGHT")=="true" and O.env("BRANCH"):match("^alpaca/%d+$"))) then
         if mode~="docs" then add("OpiRelease","package","job",[[  artifacts:
     expire_in: 7 days
     paths: [big-floppa-out/]

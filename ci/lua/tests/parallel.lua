@@ -49,6 +49,27 @@ assert(not pcall(render,"build","1c","ru","MongoDB",pinned))
 assert(not pcall(render,"build","os","ru","all",pinned))
 assert(not pcall(render,"tests","os","ru","MongoDB",pinned))
 assert(not render("build","os","ru","MongoDB"):find("PrepareTests:",1,true))
+local scoped={CANDIDATE_FUNCTIONAL="true",CANDIDATE_PARALLEL="true",CANDIDATE_REVISION=pinned.CANDIDATE_REVISION,BRANCH=pinned.BRANCH}
+local functional=render("build","os","ru","MongoDB",scoped)
+assert(functional:find("os_ru_Core:") and functional:find("os_ru_MongoDB:") and functional:find("SaveTestData:"))
+scoped.CANDIDATE_PARALLEL="false"
+local server=render("build","1c","ru","Core",scoped)
+for _,graph in ipairs({functional,server}) do
+    assert(graph:find("Commit:") and graph:find("OpiCliCheck:") and graph:find("DictionariesMethods:"))
+    assert(not graph:find("OpiBaseUpdate:") and not graph:find("OpiRelease:") and not graph:find("Docs_"))
+end
+for _,case in ipairs({{"build","os","Core"},{"build","1cf","Core"},{"build","1c","all"},{"package","1c","Core"},{"tests","1c","Core"}}) do
+    assert(not pcall(render,case[1],case[2],"ru",case[3],scoped))
+end
+scoped.BRANCH="main"
+assert(not pcall(render,"build","1c","ru","Core",scoped))
+scoped.BRANCH=pinned.BRANCH
+scoped.CANDIDATE_FUNCTIONAL="false"
+local test=render("tests","1c","ru","Core",scoped)
+assert(test:find("OpiBaseUpdate:")<test:find("PrepareTests:") and test:find("1c_ru_Core:"))
+assert(not render("tests","os","ru","Core",scoped):find("OpiBaseUpdate:"))
+scoped.CANDIDATE_REVISION=""
+assert(not render("tests","1c","ru","Core",scoped):find("OpiBaseUpdate:"))
 pinned.ALPACA_LIGHT="true"
 local light=render("build","os","ru","MongoDB",pinned)
 assert(not light:find("OpiRelease:",1,true) and light:find("OpiCliCheck:",1,true))

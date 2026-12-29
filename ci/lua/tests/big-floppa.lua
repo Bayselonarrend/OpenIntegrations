@@ -106,6 +106,11 @@ assert(not simulate(native))
 native.TEST_SUITE="1c"
 native.CANDIDATE_COMPONENTS=""
 assert(not simulate(native))
+native.TEST_LIBRARY="Core"
+local core=expect("OpiBaseUpdate","IBUpdater.os server ru",native)
+assert(not core("guard 1c") and not core("IBUpdater.os parallel") and core("place-build-hash.lua"))
+native.CANDIDATE_REVISION=""
+assert(not simulate(native))
 local edt=expect("CheckEDT","IBUpdater.os",{OPI_MODE="edt"})
 assert(not edt("IBUpdater.os parallel") and not edt("place-build-hash.lua"))
 local release=expect("OpiRelease","ReleaseFactory.os 0",{OPI_MODE="package"})

@@ -252,7 +252,10 @@ elseif job=="OpiBaseUpdate" then
     end
     run("lua","ci/lua/place-build-hash.lua")
     if mode=="tests" then
-        assert(candidate and env("TEST_SUITE")=="1c" and env("TEST_LANGUAGE")=="ru","Expected pinned 1C candidate")
+        -- The checkout above already verified the branch head against CANDIDATE_REVISION.
+        local lib=env("TEST_LIBRARY")
+        assert(env("CANDIDATE_REVISION")~="" and env("TEST_SUITE")=="1c" and env("TEST_LANGUAGE")=="ru"
+            and (candidate or (lib:match("^%w[%w_]*$") and lib:lower()~="all")),"Expected pinned 1C candidate")
         oscript("internal/Classes/IBUpdater","server",env("TEST_LANGUAGE"))
     else
         assert(mode=="build","Unexpected IB update mode")
