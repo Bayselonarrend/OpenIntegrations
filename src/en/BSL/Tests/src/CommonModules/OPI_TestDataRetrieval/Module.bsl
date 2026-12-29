@@ -15090,6 +15090,145 @@ Function Check_MongoDB_GetDocumentDeletionStructure(Val Result, Val Option)
 
 EndFunction
 
+Function Check_MongoDB_GenerateDecimal128(Val Result, Val Option)
+
+    If Not ValueIsFilled(Option) Then
+
+        ExpectsThat(OPI_Tools.ThisIsCollection(Result, True)).Равно(True);
+        ExpectsThat(Result["__OPI_DECIMAL128__"]).Равно("1.234567890123456789");
+
+    ElsIf Option = "Repeat" Then
+
+        ExpectsThat(Result["result"]).Равно(True);
+        ExpectsThat(Result["data"]["ok"]).Равно(1);
+
+    ElsIf Option = "Precision" Then
+
+        ExpectsThat(Result["result"]).Равно(True);
+        ExpectsThat(Result["data"].Count()).Равно(1);
+        ExpectsThat(TypeOf(Result["data"][0]["amount"])).Равно(Type("String"));
+        ExpectsThat(Result["data"][0]["amount"]).Равно("1.234567890123456789");
+        ExpectsThat(Result["data"][0]["details"]["amount"]).Равно("1.234567890123456789");
+        ExpectsThat(Result["data"][0]["text"]).Равно("1.234567890123456789");
+
+    ElsIf Option = "Type" Then
+
+        ExpectsThat(Result["result"]).Равно(True);
+        ExpectsThat(Result["data"].Count()).Равно(1);
+        ExpectsThat(Result["data"][0]["amount"]).Равно("1.234567890123456789");
+
+    ElsIf Option = "Clear" Then
+
+        ExpectsThat(Result["result"]).Равно(True);
+        ExpectsThat(Result["data"].Count()).Равно(0);
+
+    ElsIf Option = "Filter" Then
+
+        ExpectsThat(Result["result"]).Равно(True);
+        ExpectsThat(Result["data"].Count()).Равно(1);
+        ExpectsThat(Result["data"][0]["amount"]).Равно("1.234567890123456789");
+
+    ElsIf Option = "String" Then
+
+        ExpectsThat(Result["result"]).Равно(True);
+        ExpectsThat(Result["data"].Count()).Равно(1);
+        ExpectsThat(Result["data"][0]["text"]).Равно("1.234567890123456789");
+
+    ElsIf Option = "Error" Then
+
+        ExpectsThat(Result["result"]).Равно(False);
+        ExpectsThat(StrFind(Result["error"], "Decimal128") > 0).Равно(True);
+        ExpectsThat(StrFind(Result["error"], "not-a-decimal") > 0).Равно(True);
+
+    EndIf;
+
+    Return Result;
+
+EndFunction
+
+Function Check_MongoDB_GetUniqueFieldValues(Val Result, Val Option)
+
+    ExpectsThat(Result["result"]).Равно(True);
+    ExpectsThat(Result["data"]["ok"]).Равно(1);
+    ExpectsThat(Result["data"]["values"]).ИмеетТип("Array");
+
+    Values = Result["data"]["values"];
+
+    If Not ValueIsFilled(Option) Then
+
+        ExpectsThat(Values.Count()).Равно(2);
+
+        Found          = False;
+        For Each Element In Values Do
+            If Element = "alpha" Then
+                Found  = True;
+            EndIf;
+        EndDo;
+        ExpectsThat(Found).Равно(True);
+
+        Found          = False;
+        For Each Element In Values Do
+            If Element = "beta" Then
+                Found  = True;
+            EndIf;
+        EndDo;
+        ExpectsThat(Found).Равно(True);
+
+    ElsIf Option = "Filter" Then
+
+        ExpectsThat(Values.Count()).Равно(1);
+        ExpectsThat(Values[0]).Равно("alpha");
+
+    ElsIf Option = "Clear" Then
+
+        ExpectsThat(Values.Count()).Равно(0);
+
+    ElsIf Option = "Precision" Then
+
+        ExpectsThat(Values.Count()).Равно(2);
+
+        Found          = False;
+        For Each Element In Values Do
+            If Element = "1.234567890123456789" Then
+                Found  = True;
+            EndIf;
+        EndDo;
+        ExpectsThat(Found).Равно(True);
+
+        Found          = False;
+        For Each Element In Values Do
+            If Element = "9.876543210987654321" Then
+                Found  = True;
+            EndIf;
+        EndDo;
+        ExpectsThat(Found).Равно(True);
+
+    ElsIf Option = "Details" Then
+
+        ExpectsThat(Values.Count()).Равно(2);
+
+        Found          = False;
+        For Each Element In Values Do
+            If Element = "A" Then
+                Found  = True;
+            EndIf;
+        EndDo;
+        ExpectsThat(Found).Равно(True);
+
+        Found          = False;
+        For Each Element In Values Do
+            If Element = "B" Then
+                Found  = True;
+            EndIf;
+        EndDo;
+        ExpectsThat(Found).Равно(True);
+
+    EndIf;
+
+    Return Result;
+
+EndFunction
+
 Function Check_GRPC_Extended_CallMethodWithoutConnection(Val Result, Val Option)
 
     ExpectsThat(Result["result"]).Равно(False);

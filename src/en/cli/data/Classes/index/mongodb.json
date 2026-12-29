@@ -81,6 +81,10 @@
      "nocli": false
     },
     {
+     "name": "GenerateDecimal128",
+     "nocli": false
+    },
+    {
      "name": "GetDocumentDeletionStructure",
      "nocli": false
     },
@@ -90,6 +94,10 @@
     },
     {
      "name": "GetDocumentUpdateStructure",
+     "nocli": false
+    },
+    {
+     "name": "GetUniqueFieldValues",
      "nocli": false
     },
     {
@@ -955,6 +963,72 @@
      "description": "Special field comparison rules",
      "default": "Empty value",
      "short": "-c"
+    }
+   ],
+   "region": "Documents management"
+  },
+  {
+   "nocli": false,
+   "name": "GetUniqueFieldValues",
+   "id": "GETUNIQUEFIELDVALUES",
+   "description": "Gets unique values of the specified collection field",
+   "params": [
+    {
+     "title": "Connection",
+     "name": "--dbc",
+     "types": "String, Arbitrary",
+     "description": "Connection or connection string",
+     "default": null,
+     "short": "-d"
+    },
+    {
+     "title": "Collection",
+     "name": "--coll",
+     "types": "String",
+     "description": "Collection name",
+     "default": null,
+     "short": "-c"
+    },
+    {
+     "title": "Field",
+     "name": "--key",
+     "types": "String",
+     "description": "Field name",
+     "default": null,
+     "short": "-k"
+    },
+    {
+     "title": "Base",
+     "name": "--db",
+     "types": "String",
+     "description": "Database name. Current database if not specified",
+     "default": "Empty value",
+     "short": "-b"
+    },
+    {
+     "title": "Filter",
+     "name": "--query",
+     "types": "Structure Of KeyAndValue",
+     "description": "Document filter",
+     "default": "Empty value",
+     "short": "-q"
+    }
+   ],
+   "region": "Documents management"
+  },
+  {
+   "nocli": false,
+   "name": "GenerateDecimal128",
+   "id": "GENERATEDECIMAL128",
+   "description": "Forms a typed Decimal128 value from a decimal string",
+   "params": [
+    {
+     "title": "Value",
+     "name": "--val",
+     "types": "String",
+     "description": "Decimal string of the value",
+     "default": null,
+     "short": "-v"
     }
    ],
    "region": "Documents management"

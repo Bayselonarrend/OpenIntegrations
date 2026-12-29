@@ -19460,6 +19460,78 @@
   {
    "library": "MongoDB",
    "module": "OPI_MongoDB",
+   "method": "GetUniqueFieldValues",
+   "title": "Get unique field values",
+   "description": "Gets unique values of the specified collection field",
+   "section": "DocumentsManagement",
+   "path": "/docs/MongoDB/Documents-management/Get-unique-field-values",
+   "url": "https://en.openintegrations.dev/docs/MongoDB/Documents-management/Get-unique-field-values",
+   "cli": true,
+   "parameters": [
+    {
+     "name": "Connection",
+     "cli": "--dbc",
+     "types": "String, Arbitrary",
+     "description": "Connection or connection string",
+     "required": true
+    },
+    {
+     "name": "Collection",
+     "cli": "--coll",
+     "types": "String",
+     "description": "Collection name",
+     "required": true
+    },
+    {
+     "name": "Field",
+     "cli": "--key",
+     "types": "String",
+     "description": "Field name",
+     "required": true
+    },
+    {
+     "name": "Base",
+     "cli": "--db",
+     "types": "String",
+     "description": "Database name. Current database if not specified",
+     "required": false
+    },
+    {
+     "name": "Filter",
+     "cli": "--query",
+     "types": "Structure Of KeyAndValue",
+     "description": "Document filter",
+     "required": false
+    }
+   ],
+   "example": "```bsl title=\"1C:Enterprise/OneScript code example\"\n    Address  = \"127.0.0.1:1234\";\n    Login    = \"bayselonarrend\";\n    Password = \"12we...\";\n    Base     = \"main\";\n\n    ConnectionParams = New Structure(\"authSource\", \"admin\");\n    ConnectionString = OPI_MongoDB.GenerateConnectionString(Address, , Login, Password, ConnectionParams);\n    Connection       = OPI_MongoDB.CreateConnection(ConnectionString);\n\n    Collection = \"d128\" + StrReplace(String(New UUID), \"-\", \"\");\n\n        Value  = \"1.234567890123456789\";\n        Value2 = \"9.876543210987654321\";\n        Marker = OPI_MongoDB.GenerateDecimal128(Value);\n\n        DocsArray = New Array;\n\n        DocumentStructure = New Structure;\n        DocumentStructure.Insert(\"category\", \"alpha\");\n        DocumentStructure.Insert(\"amount\"  , Marker);\n        DocumentStructure.Insert(\"details\" , New Structure(\"supplier\", \"A\"));\n        DocsArray.Add(DocumentStructure);\n\n        DocumentStructure = New Structure;\n        DocumentStructure.Insert(\"category\", \"alpha\");\n        DocumentStructure.Insert(\"amount\"  , Marker);\n        DocumentStructure.Insert(\"details\" , New Structure(\"supplier\", \"A\"));\n        DocsArray.Add(DocumentStructure);\n\n        Marker = OPI_MongoDB.GenerateDecimal128(Value2);\n\n        DocumentStructure = New Structure;\n        DocumentStructure.Insert(\"category\", \"beta\");\n        DocumentStructure.Insert(\"amount\"  , Marker);\n        DocumentStructure.Insert(\"details\" , New Structure(\"supplier\", \"B\"));\n        DocsArray.Add(DocumentStructure);\n\n        Field  = \"category\";\n        Result = OPI_MongoDB.GetUniqueFieldValues(Connection, Collection, Field, Base);\n```",
+   "result": ""
+  },
+  {
+   "library": "MongoDB",
+   "module": "OPI_MongoDB",
+   "method": "GenerateDecimal128",
+   "title": "Generate Decimal128",
+   "description": "Forms a typed Decimal128 value from a decimal string",
+   "section": "DocumentsManagement",
+   "path": "/docs/MongoDB/Documents-management/Generate-decimal-128",
+   "url": "https://en.openintegrations.dev/docs/MongoDB/Documents-management/Generate-decimal-128",
+   "cli": true,
+   "parameters": [
+    {
+     "name": "Value",
+     "cli": "--val",
+     "types": "String",
+     "description": "Decimal string of the value",
+     "required": true
+    }
+   ],
+   "example": "```bsl title=\"1C:Enterprise/OneScript code example\"\n    Value  = \"1.234567890123456789\";\n    Result = OPI_MongoDB.GenerateDecimal128(Value);\n```",
+   "result": ""
+  },
+  {
+   "library": "MongoDB",
+   "module": "OPI_MongoDB",
    "method": "CreateUser",
    "title": "Create user",
    "description": "Creates a new user",

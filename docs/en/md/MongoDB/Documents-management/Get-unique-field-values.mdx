@@ -1,0 +1,97 @@
+---
+sidebar_position: 9
+
+description: Get unique field values and other functions to work with MongoDB in the Open Integration Package, a free open-source integration library for 1C:Enterprise 8, OneScript and CLI
+keywords: [1C, 1С, 1С:Enterprise, 1С:Enterprise 8.3, API, Integration, Services, Exchange, OneScript, CLI, MongoDB]
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import Admonition from '@theme/Admonition';
+
+# Get unique field values
+ Gets unique values of the specified collection field
+
+
+
+<Tabs>
+  <TabItem value="params" label="Parameters" default>
+
+`Function GetUniqueFieldValues(Val Connection, Val Collection, Val Field, Val Base = Undefined, Val Filter = Undefined) Export`
+
+  | Parameter | CLI option | Type | Required | Description |
+  |-|-|-|-|-|
+  | Connection | --dbc | String, Arbitrary | &#x2714; | Connection or connection string |
+  | Collection | --coll | String | &#x2714; | Collection name |
+  | Field | --key | String | &#x2714; | Field name |
+  | Base | --db | String | &#x2716; | Database name. Current database if not specified |
+  | Filter | --query | Structure Of KeyAndValue | &#x2716; | Document filter |
+
+
+<div className="return-value-note">
+  <div className="return-value-note__title">Returns</div>
+  <div className="return-value-note__value">
+ Map Of KeyAndValue - Operation result
+  </div>
+</div>
+  
+  </TabItem>
+  <TabItem value="extended" label={<span>Advanced call{' '}<a href="/docs/Start/Advanced-call" target="_blank" rel="noreferrer" title="About advanced call" onClick={(e) => e.stopPropagation()}>?</a></span>}>
+
+  | Parameter | Description |
+  |---|---|
+  | addin_mode | Manual selection of external component connection mode (for 1C): Isolated, NotIsolated |
+  | dontwait | Creates a background job and returns its data (for 1C and OneScript only) |
+
+
+  </TabItem>
+</Tabs>
+
+
+
+```bsl title="1C:Enterprise/OneScript code example"
+    Address  = "127.0.0.1:1234";
+    Login    = "bayselonarrend";
+    Password = "12we...";
+    Base     = "main";
+
+    ConnectionParams = New Structure("authSource", "admin");
+    ConnectionString = OPI_MongoDB.GenerateConnectionString(Address, , Login, Password, ConnectionParams);
+    Connection       = OPI_MongoDB.CreateConnection(ConnectionString);
+
+    Collection = "d128" + StrReplace(String(New UUID), "-", "");
+
+        Value  = "1.234567890123456789";
+        Value2 = "9.876543210987654321";
+        Marker = OPI_MongoDB.GenerateDecimal128(Value);
+
+        DocsArray = New Array;
+
+        DocumentStructure = New Structure;
+        DocumentStructure.Insert("category", "alpha");
+        DocumentStructure.Insert("amount"  , Marker);
+        DocumentStructure.Insert("details" , New Structure("supplier", "A"));
+        DocsArray.Add(DocumentStructure);
+
+        DocumentStructure = New Structure;
+        DocumentStructure.Insert("category", "alpha");
+        DocumentStructure.Insert("amount"  , Marker);
+        DocumentStructure.Insert("details" , New Structure("supplier", "A"));
+        DocsArray.Add(DocumentStructure);
+
+        Marker = OPI_MongoDB.GenerateDecimal128(Value2);
+
+        DocumentStructure = New Structure;
+        DocumentStructure.Insert("category", "beta");
+        DocumentStructure.Insert("amount"  , Marker);
+        DocumentStructure.Insert("details" , New Structure("supplier", "B"));
+        DocsArray.Add(DocumentStructure);
+
+        Field  = "category";
+        Result = OPI_MongoDB.GetUniqueFieldValues(Connection, Collection, Field, Base);
+```
+ 
+
+
+
+
