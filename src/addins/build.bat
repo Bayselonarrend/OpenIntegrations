@@ -93,9 +93,16 @@ docker compose -f "%COMPOSE_FILE%" --project-directory "%DOCKER_DIR%" run --rm -
 powershell -Command "Compress-Archive -LiteralPath '%OUTPUT_DIR%\MANIFEST.XML','%OUTPUT_DIR%\%DLL_WIN64%','%OUTPUT_DIR%\%DLL_WIN86%','%OUTPUT_DIR%\%SO_LIN64%','%OUTPUT_DIR%\%SO_LIN86%' -Force -DestinationPath '%LIB_NAME%.zip'"
 if errorlevel 1 goto :error
 
-:: OInt/addins может отсутствовать до sync-addins.bat — создаём для локальной сборки
-if not exist "..\..\ru\OInt\addins" mkdir "..\..\ru\OInt\addins"
-if not exist "..\..\en\OInt\addins" mkdir "..\..\en\OInt\addins"
+:: New components may not have localized template directories yet.
+for %%D in (
+    "..\..\ru\OInt\addins"
+    "..\..\en\OInt\addins"
+    "..\..\ru\BSL\OpenIntegrations\src\CommonTemplates\%LIB_NAME%"
+    "..\..\en\BSL\OpenIntegrations\src\CommonTemplates\%LIB_NAME%"
+) do (
+    if not exist "%%~D\" mkdir "%%~D"
+    if not exist "%%~D\" goto :error
+)
 
 copy /y "%LIB_NAME%.zip" "../../ru/OInt/addins/%LIB_NAME%.zip"
 if errorlevel 1 goto :error
