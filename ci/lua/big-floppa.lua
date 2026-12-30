@@ -177,6 +177,7 @@ if mode=="check" and not testing then
         run("lua","ci/lua/tests/big-floppa.lua")
         run("lua","ci/lua/tests/edt.lua")
         run("lua","ci/lua/tests/ib-update.lua")
+        run("lua","ci/lua/tests/cli-help.lua")
         run("lua","ci/lua/tests/cli-tests-methods.lua")
         run("lua","ci/lua/tests/localization.lua")
         run("lua","ci/lua/tests/parallel.lua")
@@ -245,7 +246,11 @@ if candidate then
     if job=="OpiBaseUpdate" then candidate.instrument("1c") end
 end
 if job=="OpiCliCheck" then
-    oscript("internal/Classes/CLIOutputInspector")
+    -- Run the reviewed inspector even when the branch predates parallel checks.
+    if branch~="main" then
+        run("git","checkout",env("CI_COMMIT_SHA"),"--","ci/os/internal/Classes/CLIOutputInspector.os")
+    end
+    oscript("internal/Classes/CLIOutputInspector","--parallel","4")
 elseif job=="OpiBaseUpdate" then
     -- Keep refresh policy on protected main, including for older candidate branches.
     if branch~="main" then

@@ -94,7 +94,9 @@ for _,scenario in ipairs({"advanced","race","conflict","retry"}) do
 end
 assert(not simulate(commit,"git push"))
 assert(not simulate(commit,"git merge-base","advanced"))
-expect("OpiCliCheck","CLIOutputInspector.os")
+expect("OpiCliCheck","CLIOutputInspector.os --parallel 4")
+local cli=expect("OpiCliCheck","CLIOutputInspector.os --parallel 4",{BRANCH="alpaca/71"})
+assert(cli("git checkout abc -- ci/os/internal/Classes/CLIOutputInspector.os"))
 local update=expect("OpiBaseUpdate","IBUpdater.os parallel")
 assert(update("place-build-hash.lua"))
 local native={OPI_MODE="tests",TEST_SUITE="1c",TEST_LANGUAGE="ru",BRANCH="alpaca/71",
