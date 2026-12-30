@@ -36,7 +36,7 @@ stages: [prepare, process, commit, verify, package, docs, test_setup, core, test
 default:
   tags: [opi-build]
   timeout: 3h
-  after_script:
+]]..dofile("ci/lua/onescript.lua")(mode,O.env("TEST_SUITE"))..[[  after_script:
     - lua -e "os.remove('data.sqlite')"
 .job:
   environment: { name: bigfloppa, action: verify }

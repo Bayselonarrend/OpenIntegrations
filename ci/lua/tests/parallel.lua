@@ -20,6 +20,13 @@ local function render(mode,suite,language,library,extra)
     plan()
     return assert(yaml), calls
 end
+for _,mode in ipairs({"generate","build","package","publish","tests"}) do
+    local yaml=render(mode,"os","ru","Core")
+    assert(yaml:find("Stale OneScript runtime",1,true) and yaml:find("OPI_OS_ROOT",1,true))
+end
+for _,suite in ipairs({"os_linux","os_deb","os_rpm","1c"}) do
+    assert(not render("tests",suite,"ru","Core"):find("OPI_OS_ROOT",1,true))
+end
 local function graph(suite,language)
     local yaml=render("tests",suite,language,"all")
     local prefix=suite.."_"..language.."_"
@@ -111,7 +118,7 @@ assert(not pcall(render,"tests","os","ru","Core",{BRANCH="../main",GITLAB_CI="tr
 -- Exercise job commands without touching packages, Docker or real data.
 local function installs(suite,lib)
     local vars={TEST_SUITE=suite,TEST_LANGUAGE="ru",OPI_LIBRARY=lib,RELEASE_JOB="1",
-        CI_JOB_ID="123",CI_PIPELINE_ID="45",CI_PROJECT_DIR="slot"}
+        OPI_OS_ROOT="sandbox",CI_JOB_ID="123",CI_PIPELINE_ID="45",CI_PROJECT_DIR="slot"}
     local writes=0
     local function command(line)
         if line:find("opm install",1,true) then writes=writes+1 end
