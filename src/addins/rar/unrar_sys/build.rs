@@ -10,10 +10,11 @@ const CRATE_URL: &str =
     "https://static.crates.io/crates/unrar_sys/unrar_sys-0.5.8.crate";
 
 fn main() {
-    if cfg!(windows) {
+    let windows = std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows");
+    if windows {
         println!("cargo:rustc-flags=-lpowrprof");
         println!("cargo:rustc-link-lib=shell32");
-        if cfg!(target_env = "gnu") {
+        if std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("gnu") {
             println!("cargo:rustc-link-lib=pthread");
         }
     } else {
@@ -28,7 +29,7 @@ fn main() {
     }
     patch_os_hpp(&vendor_unrar.join("os.hpp")).expect("failed to patch vendor/unrar/os.hpp");
 
-    let files: Vec<String> = [
+    let mut files: Vec<String> = [
         "strlist",
         "strfn",
         "pathfn",
@@ -41,8 +42,6 @@ fn main() {
         "arcread",
         "unicode",
         "system",
-        #[cfg(windows)]
-        "isnt",
         "crypt",
         "crc",
         "rawread",
@@ -81,17 +80,13 @@ fn main() {
     .map(|&s| format!("vendor/unrar/{s}.cpp"))
     .collect();
 
-    let mut build = cc::Build::new();
-    if uses_zig_toolchain() {
-        // cargo-zigbuild routes the C/C++ driver through zig wrappers that reject `.2.17` targets.
-        // UnRAR only needs a PIC-enabled host toolchain here; Rust still links via zigbuild.
-        if std::env::var("CARGO_CFG_TARGET_ARCH").as_deref() == Ok("x86") {
-            build.compiler("g++");
-            build.flag("-m32");
-        } else {
-            build.compiler("c++");
-        }
+    if windows {
+        files.push("vendor/unrar/isnt.cpp".to_owned());
     }
+
+    let mut build = cc::Build::new();
+    // Keep the target C++ driver selected by Cargo. Forcing host g++ here mixes
+    // libstdc++ objects with zigbuild's libc++ and breaks dlopen at runtime.
     build
         .cpp(true)
         .pic(true)
@@ -119,24 +114,15 @@ fn main() {
         .define("RARDLL", None);
 
     // __builtin_cpu_supports pulls in __cpu_model, which breaks PIC linking of cdylib via zigbuild.
-    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("linux") {
+    // clang-cl requires extra CPU features for the Windows SIMD intrinsics.
+    // Keep the portable implementation when cross-compiling from a non-Windows host.
+    if (windows && !cfg!(windows))
+        || std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("linux")
+    {
         build.define("OPI_UNRAR_DISABLE_SSE", None);
     }
 
     build.files(&files).compile("libunrar.a");
-}
-
-fn uses_zig_toolchain() -> bool {
-    for key in ["CXX", "CC", "RUSTC_LINKER"] {
-        if std::env::var(key)
-            .map(|value| value.contains("zig"))
-            .unwrap_or(false)
-        {
-            return true;
-        }
-    }
-
-    false
 }
 
 fn ensure_vendor_sources(manifest_dir: &Path) -> Result<(), String> {
@@ -213,16 +199,18 @@ fn download_and_extract_vendor(manifest_dir: &Path) -> Result<(), String> {
 
 fn patch_os_hpp(path: &Path) -> Result<(), String> {
     let content = fs::read_to_string(path).map_err(|error| error.to_string())?;
-    if content.contains("OPI_UNRAR_DISABLE_SSE") {
+    if content.matches("#ifndef OPI_UNRAR_DISABLE_SSE").count() == 2 {
         return Ok(());
     }
 
-    let patched = content.replace(
-        "    #define USE_SSE\n    #define SSE_ALIGNMENT 16",
-        "    #ifndef OPI_UNRAR_DISABLE_SSE\n    #define USE_SSE\n    #endif\n    #define SSE_ALIGNMENT 16",
-    );
+    let mut patched = content.clone();
+    for indent in ["  ", "    "] {
+        let pattern = format!("\n{indent}#define USE_SSE\n{indent}#define SSE_ALIGNMENT 16");
+        let replacement = format!("\n{indent}#ifndef OPI_UNRAR_DISABLE_SSE\n{indent}#define USE_SSE\n{indent}#endif\n{indent}#define SSE_ALIGNMENT 16");
+        patched = patched.replace(&pattern, &replacement);
+    }
 
-    if patched == content {
+    if patched.matches("#ifndef OPI_UNRAR_DISABLE_SSE").count() != 2 {
         return Err("unexpected os.hpp layout; OPI patch was not applied".to_string());
     }
 
