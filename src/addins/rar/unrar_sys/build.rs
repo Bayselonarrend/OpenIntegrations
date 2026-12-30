@@ -10,10 +10,11 @@ const CRATE_URL: &str =
     "https://static.crates.io/crates/unrar_sys/unrar_sys-0.5.8.crate";
 
 fn main() {
-    if cfg!(windows) {
+    let windows = std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows");
+    if windows {
         println!("cargo:rustc-flags=-lpowrprof");
         println!("cargo:rustc-link-lib=shell32");
-        if cfg!(target_env = "gnu") {
+        if std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("gnu") {
             println!("cargo:rustc-link-lib=pthread");
         }
     } else {
@@ -28,7 +29,7 @@ fn main() {
     }
     patch_os_hpp(&vendor_unrar.join("os.hpp")).expect("failed to patch vendor/unrar/os.hpp");
 
-    let files: Vec<String> = [
+    let mut files: Vec<String> = [
         "strlist",
         "strfn",
         "pathfn",
@@ -41,8 +42,6 @@ fn main() {
         "arcread",
         "unicode",
         "system",
-        #[cfg(windows)]
-        "isnt",
         "crypt",
         "crc",
         "rawread",
@@ -80,6 +79,10 @@ fn main() {
     .iter()
     .map(|&s| format!("vendor/unrar/{s}.cpp"))
     .collect();
+
+    if windows {
+        files.push("vendor/unrar/isnt.cpp".to_owned());
+    }
 
     let mut build = cc::Build::new();
     if uses_zig_toolchain() {
