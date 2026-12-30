@@ -135,10 +135,15 @@ BigFloppa:
   rules:
     - if: '$OPI_MODE == "build"'
 
+LinuxTests:
+  extends: .run
+  rules:
+    - if: '$OPI_MODE == "tests" && $TEST_SUITE == "os_linux"'
+
 "$[[ inputs.mode ]]":
   extends: .stand
   rules:
-    - if: '$OPI_MODE == "build" || $OPI_MODE == "runtime"'
+    - if: '$OPI_MODE == "build" || $OPI_MODE == "runtime" || ($OPI_MODE == "tests" && $TEST_SUITE == "os_linux")'
       when: never
     - if: '$OPI_MODE == "check"'
       variables: { STAND: opi-read-check }

@@ -155,13 +155,22 @@ elseif mode=="tests" then
     end
     if suite=="os_linux" then
         assert(O.env("CANDIDATE_COMPONENTS")=="","Linux probe is not native acceptance")
-        local steps={[[  tags: [opi-tests-linux]
-  image: opi-tests-linux:2.0.1
+        local runtime=[[  tags: [opi-linux]
+  image: opi-runtime:local
   variables:
-    GIT_CONFIG_GLOBAL: /dev/null
+    GIT_CONFIG_GLOBAL: /tmp/opi.gitconfig
     GIT_STRATEGY: clone
+]]
+        add("BuildOInt","package","job",runtime..[[  environment: null
   script:
-    - lua ci/lua/big-floppa.lua]]}
+    - lua ci/lua/linux-package.lua build
+  artifacts:
+    expire_in: 1 day
+    paths: [linux-package/]
+]])
+        local steps={runtime..[[  needs: [{ job: BuildOInt, artifacts: true }]
+  script:
+    - lua ci/lua/linux-package.lua prepare]]}
         for _,lib in ipairs(libs) do
             assert(lib:match("^[a-zA-Z0-9_]+$"))
             steps[#steps+1]="    - OPI_LIBRARY="..lib.." lua ci/lua/run-tests.lua"
