@@ -1,7 +1,7 @@
 spec:
   inputs:
     mode:
-      options: [check, build, package, tests, sonar, publish, stable, generate, docs, edt]
+      options: [check, build, package, tests, sonar, publish, stable, generate, docs, edt, runtime]
       default: check
       description: "check — проверка без публикации. build — сборка с записью сгенерированных файлов в Git. package — упаковка артефактов. tests — прогон тестов. sonar — проверка SonarQube. publish — публикация релиза. stable — сверить stable с последним опубликованным релизом и обновить вперёд. generate — генерация до Commit. docs — проверка документации. edt — экспорт EDT."
     suite:
@@ -84,7 +84,29 @@ variables:
   REBUILD_ADDINS: "$[[ inputs.rebuild_addins ]]"
 
 stages: [plan, approval, run]
+RuntimeProbe:
+  stage: plan
+  tags: [opi-linux]
+  image: opi-runtime:local
+  parallel: 2
+  timeout: 10 minutes
+  rules:
+    - if: '$OPI_MODE == "runtime"'
+  variables:
+    GIT_CONFIG_GLOBAL: /dev/null
+    GIT_STRATEGY: clone
+  services:
+    - name: opi-ci-ftp:local
+      alias: ftp
+      variables:
+        HEALTHCHECK_TCP_PORT: "21"
+        USERS: "probe|fixture|/ftp/probe|1000"
+  script:
+    - lua ci/lua/runtime-probe.lua
+
 Plan:
+  rules:
+    - if: '$OPI_MODE != "runtime"'
   stage: plan
   environment: { name: ci-plan, action: verify }
   tags: [opi-build]
@@ -116,7 +138,7 @@ BigFloppa:
 "$[[ inputs.mode ]]":
   extends: .stand
   rules:
-    - if: '$OPI_MODE == "build"'
+    - if: '$OPI_MODE == "build" || $OPI_MODE == "runtime"'
       when: never
     - if: '$OPI_MODE == "check"'
       variables: { STAND: opi-read-check }
