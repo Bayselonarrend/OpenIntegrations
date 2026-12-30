@@ -265,12 +265,19 @@ elseif job=="OpiBaseUpdate" then
 elseif job=="CheckEDT" then
     oscript("internal/Classes/IBUpdater")
 elseif job=="OpiRelease" then
+    -- ReleaseFactory uses an absolute OPM path even on older feature branches.
+    -- This checkout is disposable and is never staged by Commit.
+    local runtime=env("OPI_OS_ROOT")
+    assert(runtime~="","Missing Windows release runtime")
+    local codec=dofile(O.isfile("ci/lib/json.lua") and "ci/lib/json.lua" or "ci/alpaca/lib/json.lua")
+    local settings=codec.decode(O.read("ci/config_global.json"))
+    settings["local"].value.osPath.value=runtime
+    O.write("ci/config_global.json",codec.encode(settings))
     step("OpiRelease",function()
         run("lua","ci/lua/docker-warmup.lua")
         oscript("ReleaseFactory",upload and "1" or "0")
     end)
-    local jsonPath=O.isfile("ci/lib/json.lua") and "ci/lib/json.lua" or "ci/alpaca/lib/json.lua"
-    local config=dofile(jsonPath).decode(O.read("ci/config.json"))
+    local config=codec.decode(O.read("ci/config.json"))
     local version=config.primary.value.version.value
     assert(version:match("^%d+%.%d+%.%d+$"),"Invalid release version")
     assert(os.rename(version,output.."/"..version),"Cannot collect release files")

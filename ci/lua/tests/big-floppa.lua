@@ -1,7 +1,7 @@
 -- Exercise the build plan without touching Git, the stand or external APIs.
 local function simulate(options, failure, scenario)
     local vars={GITLAB_CI="true",CI_COMMIT_REF_PROTECTED="true",CI_COMMIT_BRANCH="main",
-        CI_JOB_NAME="Prepare",CI_PIPELINE_SOURCE="parent_pipeline",CI_PIPELINE_ID="42",OPI_PROCESS_STEP="",OPI_REVISION=string.rep("a",40),CI_COMMIT_SHA="abc",CI_JOB_ID="7",CI_PROJECT_DIR="workspace",
+        OPI_OS_ROOT="sandbox",CI_JOB_NAME="Prepare",CI_PIPELINE_SOURCE="parent_pipeline",CI_PIPELINE_ID="42",OPI_PROCESS_STEP="",OPI_REVISION=string.rep("a",40),CI_COMMIT_SHA="abc",CI_JOB_ID="7",CI_PROJECT_DIR="workspace",
         BRANCH="main",ADDINS_BRANCH="addins",GPGKEY="test",OPI_MODE="build",
         UPLOAD_ARTIFACTS="false",SKIP_DB_UPDATE="false",ALPACA_LIGHT="false",REBUILD_ADDINS="false"}
     for k,v in pairs(options) do vars[k]=v end
@@ -44,7 +44,8 @@ local function simulate(options, failure, scenario)
             end
             if path=="ci/lib/json.lua" or path=="ci/alpaca/lib/json.lua" then
                 calls[#calls+1]="json "..path
-                return {decode=function() return {primary={value={version={value="2.4.0"}}}} end}
+                return {encode=function(settings) assert(settings["local"].value.osPath.value=="sandbox");return "{}" end,
+                    decode=function() return {["local"]={value={osPath={}}},primary={value={version={value="2.4.0"}}}} end}
             end
             return dofile(path)
         end,

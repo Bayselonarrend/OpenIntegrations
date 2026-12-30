@@ -69,7 +69,8 @@ local function setup()
         run("docker","exec","-w","/build",container,"opm","build")
         run("docker","exec","-w","/build",container,"opm","install","-f",package)
     else
-        -- Core is the only writer to the shared Windows OPM installation.
+        -- Core is the only writer to this pipeline’s test runtime.
+        assert(env("OPI_OS_ROOT")~="","Missing Windows test runtime")
         -- The parent holds the stand until all library jobs finish.
         if lib=="Core" then
             run("lua","ci/lua/ensure-stand.lua")
@@ -145,7 +146,7 @@ local function execute()
     local module="./src/"..lang.."/OInt/tests/Modules/"..(cli and "OPItc_" or "OPIt_")..lib..".os"
     local prefix=""
     if cli and not dist then
-        local bin=json.decode(O.read("ci/config_global.json"))["local"].value.osPath.value.."/bin/oint.bat"
+        local bin=env("OPI_OS_ROOT").."/bin/oint.bat"
         assert(O.isfile(bin),"OPM did not install the CLI wrapper")
         prefix="$env:OINT_TESTS_CLI_PATH='"..bin:gsub("'","''").."'; "
     end
