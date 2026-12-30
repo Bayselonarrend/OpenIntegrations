@@ -168,12 +168,33 @@ elseif mode=="tests" then
     expire_in: 1 day
     paths: [linux-package/]
 ]])
+        local json=dofile("ci/lib/json.lua")
+        local catalog=json.decode(assert(O.read("/opt/opi/services.json"),"Missing OpiLinux service catalog"))
+        local services,aliases={},{}
+        for _,lib in ipairs(libs) do
+            local entry=catalog[lib]
+            if entry then
+                local svc=entry.service
+                assert(svc.alias:match("^[a-z][a-z0-9%-]*$") and svc.name:match("^[%w./_:%-]+$"))
+                local spec=json.encode(svc)
+                assert(not aliases[svc.alias] or aliases[svc.alias]==spec,"Conflicting service alias")
+                if not aliases[svc.alias] then services[#services+1]=svc end
+                aliases[svc.alias]=spec
+            end
+        end
+        if #services>0 then runtime=runtime.."  services: "..json.encode(services).."\n" end
         local steps={runtime..[[  needs: [{ job: BuildOInt, artifacts: true }]
   script:
     - lua ci/lua/linux-package.lua prepare]]}
         for _,lib in ipairs(libs) do
             assert(lib:match("^[a-zA-Z0-9_]+$"))
-            steps[#steps+1]="    - OPI_LIBRARY="..lib.." lua ci/lua/run-tests.lua"
+            local prefix=""
+            if catalog[lib] then
+                local host=catalog[lib].service.alias
+                steps[#steps+1]="    - python3 /opt/opi/fixtures.py "..lib.." "..host
+                prefix="OINT_TESTS_LOCALHOST="..host.." "
+            end
+            steps[#steps+1]="    - "..prefix.."OPI_LIBRARY="..lib.." lua ci/lua/run-tests.lua"
             steps[#steps+1]="    - mv test-results.xml junit-"..lib..".xml"
         end
         steps[#steps+1]=[[  after_script:

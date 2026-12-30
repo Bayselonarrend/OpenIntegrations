@@ -600,6 +600,8 @@ Function GetLocalhost() Export
     If OPI_Tools.IsWindows() Then
         Result = "127.0.0.1";
     Else
+        Address = GetEnvironmentVariable("OINT_TESTS_LOCALHOST");
+        If ValueIsFilled(Address) Then Return Address; EndIf;
         Result = "host.docker.internal";
     EndIf;
 

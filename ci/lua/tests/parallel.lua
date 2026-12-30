@@ -6,6 +6,12 @@ local function render(mode,suite,language,library,extra)
     if extra then for key,value in pairs(extra) do vars[key]=value end end
     local calls=extra and extra.calls
     local mock=setmetatable({
+        read=function(path)
+            if path=="/opt/opi/services.json" then
+                return [[{"MongoDB":{"service":{"alias":"mongodb","name":"mongo:6.0","variables":{"HEALTHCHECK_TCP_PORT":"27017"}}}}]]
+            end
+            return O.read(path)
+        end,
         env=function(k) return vars[k] or "" end,
         write=function(path,s) assert(path=="pipeline.yml");yaml=s end,
         run=function(args)
@@ -82,6 +88,11 @@ local light=render("build","os","ru","MongoDB",pinned)
 assert(not light:find("OpiRelease:",1,true) and light:find("OpiCliCheck:",1,true))
 local linux=render("tests","os_linux","ru","MongoDB")
 assert(linux:find("tags: [opi-linux]",1,true))
+assert(linux:find("PrepareTests:",1,true)<linux:find("  services:",1,true))
+assert(linux:find("fixtures.py MongoDB mongodb",1,true))
+assert(linux:find("OINT_TESTS_LOCALHOST=mongodb OPI_LIBRARY=MongoDB",1,true))
+assert(not render("tests","os_linux","ru","Core"):find("  services:",1,true))
+assert(render("tests","os_linux","en","all"):find("fixtures.py MongoDB mongodb",1,true))
 assert(linux:find("job: BuildOInt, artifacts: true",1,true))
 assert(linux:find("linux-package.lua build",1,true)<linux:find("linux-package.lua prepare",1,true))
 assert(linux:find("OPI_LIBRARY=Core",1,true)<linux:find("OPI_LIBRARY=MongoDB",1,true))
