@@ -81,7 +81,9 @@ pinned.ALPACA_LIGHT="true"
 local light=render("build","os","ru","MongoDB",pinned)
 assert(not light:find("OpiRelease:",1,true) and light:find("OpiCliCheck:",1,true))
 local linux=render("tests","os_linux","ru","MongoDB")
-assert(linux:find("opi-tests-linux",1,true))
+assert(linux:find("tags: [opi-linux]",1,true))
+assert(linux:find("job: BuildOInt, artifacts: true",1,true))
+assert(linux:find("linux-package.lua build",1,true)<linux:find("linux-package.lua prepare",1,true))
 assert(linux:find("OPI_LIBRARY=Core",1,true)<linux:find("OPI_LIBRARY=MongoDB",1,true))
 assert(not linux:find("Set-Location",1,true) and not linux:find("SaveTestData",1,true))
 assert(not pcall(render,"tests","os_linux","ru","MongoDB",{CANDIDATE_COMPONENTS="mongodb"}))
@@ -121,6 +123,10 @@ local function installs(suite,lib)
         OPI_OS_ROOT="sandbox",CI_JOB_ID="123",CI_PIPELINE_ID="45",CI_PROJECT_DIR="slot"}
     local writes=0
     local function command(line)
+        if suite=="os_linux" then
+            assert(not line:find("opm build",1,true))
+            if line:find("opm install",1,true) then assert(line:find("linux-package/oint-",1,true)) end
+        end
         if line:find("opm install",1,true) then writes=writes+1 end
         return 0
     end

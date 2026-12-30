@@ -50,7 +50,7 @@ local function setup()
     if nativeLinux then
         assert(not O.windows,"Use a disposable Linux executor")
         if lib=="Core" then
-            assert(O.exec("cd "..dir.." && opm build && opm install -f "..package)==0,"opm failed")
+            run("opm","install","-f","linux-package/"..package)
         end
     elseif dist then
         assert(dist=="rpm" or dist=="deb")
