@@ -104,8 +104,17 @@ RuntimeProbe:
   script:
     - lua ci/lua/runtime-probe.lua
 
+LinuxPlan:
+  extends: Plan
+  tags: [opi-linux]
+  image: opi-runtime:local
+  rules:
+    - if: '$OPI_MODE == "tests" && $TEST_SUITE == "os_linux"'
+
 Plan:
   rules:
+    - if: '$OPI_MODE == "tests" && $TEST_SUITE == "os_linux"'
+      when: never
     - if: '$OPI_MODE != "runtime"'
   stage: plan
   environment: { name: ci-plan, action: verify }
@@ -136,7 +145,12 @@ BigFloppa:
     - if: '$OPI_MODE == "build"'
 
 LinuxTests:
-  extends: .run
+  trigger:
+    include:
+      - artifact: pipeline.yml
+        job: LinuxPlan
+    strategy: mirror
+  stage: run
   rules:
     - if: '$OPI_MODE == "tests" && $TEST_SUITE == "os_linux"'
 
