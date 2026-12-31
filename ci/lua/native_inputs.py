@@ -12,12 +12,32 @@ import tempfile
 import tomllib
 import zipfile
 
-COMPONENTS = ("SQLite", "MongoDB", "Tar", "RAR")
+# ZIP stem, source directory, consuming test suites. Core runs with every suite.
+COMPONENTS = (
+    ("SQLite", "sqlite", ("core",)),
+    ("MongoDB", "mongodb", ("mongodb",)),
+    ("Tar", "tar", ("tar",)),
+    ("RAR", "rar", ("rar",)),
+    ("RCON", "rcon", ("rcon",)),
+    ("7z", "sevenz", ("7z",)),
+    ("FTP", "ftp", ("ftp",)),
+    ("TCPServer", "tcp_server", ("tcp",)),
+    ("WSServer", "ws_server", ("websocket",)),
+    ("HTTPServer", "http_server", ("http",)),
+    ("ZeroMQ", "zeromq", ("zeromq",)),
+    ("Cryptography", "crypto", ("googledrive", "googleworkspace", "yandexdisk", "telegram", "ollama")),
+)
 REPORT = Path("linux-package/native.json")
 
 
 def git(*args):
     return subprocess.check_output(["git", *args], text=True).strip()
+
+
+def required(requested):
+    for name, crate, suites in COMPONENTS:
+        if "core" in suites or requested.lower() == "all" or requested.lower() in suites:
+            yield name, crate
 
 
 def inputs(crate):
@@ -42,7 +62,12 @@ def inputs(crate):
         for key, table in manifest.items():
             if key.endswith("dependencies") or key in ("patch", "target", "replace", "workspace"):
                 for relative in paths(table):
-                    pending.append(posixpath.normpath(posixpath.join(directory, relative)))
+                    dependency = posixpath.normpath(posixpath.join(directory, relative))
+                    # Generated patches live below the crate's target directory.
+                    # Its tracked preparation script, patch and lock are already inputs.
+                    if key == "patch" and dependency.startswith(directory + "/target/"):
+                        continue
+                    pending.append(dependency)
     return sorted(seen)
 
 
@@ -79,16 +104,14 @@ def select(source, binaries, lang, requested):
     with tempfile.TemporaryDirectory() as out:
         env = dict(os.environ, OPI_NATIVE_SOURCE=str(Path("src/addins").resolve()),
                    OPI_NATIVE_OUTPUT=out, OPI_NATIVE_BATCH="1", OPI_CANDIDATE_ID=source[:8])
-        for name in COMPONENTS:
-            if name != "SQLite" and requested.lower() not in ("all", name.lower()):
-                continue
+        for name, crate in required(requested):
             path = folder / ("OPI_" + name + ".zip")
             previous = publication(binaries, path)
-            dirs = inputs(name.lower())
+            dirs = inputs(crate)
             rebuild = not path.is_file() or changed(previous, source, dirs)
             print(name, "rebuild" if rebuild else "reuse", previous, flush=True)
             if rebuild:
-                subprocess.run(["probe-native", name.lower()], check=True, env=env)
+                subprocess.run(["probe-native", crate], check=True, env=env)
                 path.write_bytes(Path(out, path.name).read_bytes())
             entries[path.name] = dict(sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                                       published_from=previous, rebuilt=rebuild, inputs=dirs)

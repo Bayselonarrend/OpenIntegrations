@@ -14,6 +14,18 @@ n = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(n)
 
 
+class Catalog(unittest.TestCase):
+    def test_repository_bundles(self):
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(Path(__file__).resolve().parents[3])
+        for name, crate, suites in n.COMPONENTS:
+            with self.subTest(crate=crate):
+                self.assertTrue(suites)
+                self.assertIn("src/addins/" + crate, n.inputs(crate))
+                release = Path("src/addins", crate, "release.bat").read_text(encoding="utf-8")
+                self.assertIn("set LIB_NAME=OPI_" + name, release.splitlines())
+
+
 class NativeInputs(unittest.TestCase):
     def setUp(self):
         work = tempfile.TemporaryDirectory()
@@ -64,6 +76,29 @@ class NativeInputs(unittest.TestCase):
         bundles = json.loads(n.REPORT.read_text())["bundles"]
         self.assertEqual(set(bundles), {"OPI_SQLite.zip", "OPI_Tar.zip"})
         self.assertFalse(any(info["rebuilt"] for info in bundles.values()))
+
+    def test_suite_selection(self):
+        core = [("SQLite", "sqlite")]
+        for suite, name, crate in (("7z", "7z", "sevenz"), ("TCP", "TCPServer", "tcp_server"),
+                                   ("WebSocket", "WSServer", "ws_server"), ("FTP", "FTP", "ftp")):
+            self.assertEqual(list(n.required(suite)), core + [(name, crate)])
+        self.assertEqual(list(n.required("GoogleDrive")), core + [("Cryptography", "crypto")])
+        self.assertEqual(list(n.required("SQLite")), core)
+        self.assertEqual(list(n.required("unrelated")), core)
+        names = [name for name, crate in n.required("all")]
+        self.assertEqual(len(set(names)), len(names))
+
+    def test_generated_patch(self):
+        root = Path("src/addins/ftp")
+        root.mkdir()
+        (root / "Cargo.toml").write_text('[patch.crates-io]\nexample={path="target/example"}')
+        base = self.commit("patched crate")
+        dirs = n.inputs("ftp")
+        self.assertEqual(dirs, ["src/addins/ftp"])
+        (root / "prepare.lua").touch()
+        self.assertTrue(n.changed(base, self.commit("new preparation"), dirs))
+        (root / "Cargo.toml").write_text('[patch.crates-io]\nother={path="../other"}')
+        self.assertIn("src/addins/other", n.inputs("ftp"))
 
     def test_package_substitution(self):
         n.REPORT.parent.mkdir()
