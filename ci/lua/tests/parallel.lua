@@ -103,6 +103,13 @@ assert(linux:find("fixtures.py MongoDB mongodb",1,true))
 assert(linux:find("OINT_TESTS_LOCALHOST=mongodb OPI_LIBRARY=MongoDB",1,true))
 assert(not render("tests","os_linux","ru","Core"):find("  services:",1,true))
 assert(render("tests","os_linux","en","all"):find("fixtures.py MongoDB mongodb",1,true))
+for _,suite in ipairs({"1c_linux","os_linux"}) do
+    local group=render("tests",suite,"en","services")
+    assert(group:find('OPI_SERVICE_SUITES: "Core,MongoDB"',1,true))
+    assert(group:find("fixtures.py MongoDB mongodb",1,true) and not group:find("OPI_LIBRARY=Tar",1,true))
+    assert(not pcall(render,"tests",suite,"ru","services",{catalog='{"Missing":{}}'}))
+end
+assert(not pcall(render,"tests","1c","ru","services"))
 local shared=render("tests","os_linux","ru","all",{catalog=[[
 {"SSH":{"service":{"name":"files","alias":"files"}},
  "SFTP":{"service":{"name":"files","alias":"files"}},

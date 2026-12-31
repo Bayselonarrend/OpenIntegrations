@@ -145,9 +145,12 @@ elseif mode=="tests" then
         assert(O.run({"git","checkout","origin/"..branch,"--","service/yaxunit_conf"})==0,"Cannot read test catalog from "..branch)
     end
     local tests=dofile("ci/lua/test-catalog.lua")
-    local libs=tests.select(O.env("TEST_LANGUAGE"),O.env("TEST_LIBRARY"))
+    local requested=O.env("TEST_LIBRARY")
+    local grouped=requested=="services"
+    local libs=tests.select(O.env("TEST_LANGUAGE"),grouped and "all" or requested)
     local suite=O.env("TEST_SUITE")
     assert(suite:match("^[%w_]+$"))
+    assert(not grouped or suite=="1c_linux" or suite=="os_linux","services requires a Linux suite")
     if suite:match("^cli") then assert(tonumber(O.env("RELEASE_JOB"))>0,"Specify release_job") end
     if suite=="1c" and (O.env("CANDIDATE_COMPONENTS")~="" or pinnedLibrary()) then
         -- Update the shared IB while holding the same stand lease as the tests.
@@ -166,6 +169,22 @@ elseif mode=="tests" then
     GIT_CONFIG_GLOBAL: /tmp/opi.gitconfig
     GIT_STRATEGY: clone
 ]]
+        local json=dofile("ci/lib/json.lua")
+        local catalog=json.decode(assert(O.read("/opt/opi/services.json"),"Missing OpiLinux service catalog"))
+        if grouped then
+            local selected={"Core"}
+            local remaining={}
+            for lib in pairs(catalog) do remaining[lib]=true end
+            for _,lib in ipairs(libs) do
+                if catalog[lib] and lib~="Core" then
+                    selected[#selected+1]=lib
+                    remaining[lib]=nil
+                end
+            end
+            assert(#selected>1 and not next(remaining),"Service catalog differs from test catalog")
+            libs=selected
+            runtime=runtime..'    OPI_SERVICE_SUITES: "'..table.concat(selected,",")..'"\n'
+        end
         local builder=onec and "BuildOneC" or "BuildOInt"
         add(builder,"package","job",runtime..[[  environment: null
   script:
@@ -174,8 +193,6 @@ elseif mode=="tests" then
     expire_in: 1 day
     paths: [linux-package/]
 ]])
-        local json=dofile("ci/lib/json.lua")
-        local catalog=json.decode(assert(O.read("/opt/opi/services.json"),"Missing OpiLinux service catalog"))
         local services,aliases={},{}
         local function register(svc)
             assert(svc.alias:match("^[a-z][a-z0-9%-]*$") and svc.name:match("^[%w./_:%-]+$"))
