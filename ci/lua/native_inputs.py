@@ -122,6 +122,14 @@ def client_file(path):
         return dict(file=member, sha256=hashlib.sha256(bundle.read(member)).hexdigest())
 
 
+def checkout(source):
+    if (os.environ.get("OPI_MODE") != "branch_check" or source != os.environ["CANDIDATE_REVISION"]
+            or not re.fullmatch("[0-9a-f]{40}", source) or git("rev-parse", "HEAD") != os.environ["CI_COMMIT_SHA"]):
+        raise ValueError("Expected a pinned branch checkout")
+    # New crate files must enter the disposable index or git diff sees them as missing.
+    git("restore", "--staged", "--worktree", "--source=" + source, "--", "src/addins")
+
+
 def select(source, binaries, lang, requested):
     if os.environ.get("OPI_MODE") == "branch_check":
         if (source != os.environ["CANDIDATE_REVISION"] or
@@ -169,4 +177,4 @@ def verify(package):
 
 
 if __name__ == "__main__":
-    {"select": select, "verify": verify}[sys.argv[1]](*sys.argv[2:])
+    {"checkout": checkout, "select": select, "verify": verify}[sys.argv[1]](*sys.argv[2:])
