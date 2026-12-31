@@ -270,6 +270,9 @@ elseif job=="OpiBaseUpdate" then
 elseif job=="CheckEDT" then
     oscript("internal/Classes/IBUpdater")
 elseif job=="OpiRelease" then
+    if mode=="package" or upload then
+        run("python","ci/lua/release_inputs.py","install")
+    end
     -- ReleaseFactory uses an absolute OPM path even on older feature branches.
     -- This checkout is disposable and is never staged by Commit.
     local runtime=env("OPI_OS_ROOT")

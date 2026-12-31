@@ -153,6 +153,11 @@ def seal(version, expected):
     receipt = dict(schema=1, version=version, **identity(), project=os.environ["CI_PROJECT_ID"],
                    job=os.environ["CI_JOB_ID"], addins=git("rev-parse", "origin/"+os.environ["ADDINS_BRANCH"]),
                    bundles=native, files=inventory(Path(version), expected))
+    if os.environ.get("OPI_MODE") == "package" or os.environ.get("UPLOAD_ARTIFACTS") == "true":
+        from release_inputs import verify
+        receipt["native_inputs"] = verify()
+        if receipt["native_inputs"]["files"] != native:
+            raise ValueError("Packaging changed native inputs")
     OUT.mkdir(exist_ok=True)
     (OUT / MANIFEST).write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
 
@@ -273,6 +278,11 @@ def main(command, *args):
         fetch(job, MANIFEST, manifest)
     receipt = json.loads(manifest.read_text())
     validate(receipt, version, expected, identity(), job, os.environ["CI_PROJECT_ID"])
+    if command in ("collect", "mirrors", "verify"):
+        proof = receipt.get("native_inputs", {})
+        if (proof.get("files") != receipt["bundles"] or not proof.get("jobs")
+                or proof.get("tree") != git("rev-parse", "HEAD:src/addins")):
+            raise ValueError("Expected matching OpiLinux release inputs")
     if command == "collect":
         folder.mkdir(parents=True, exist_ok=True)
         for name, item in receipt["files"].items():

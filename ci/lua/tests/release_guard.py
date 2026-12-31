@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import release_guard as guard
+import release_inputs as inputs
 
 
 class Guard(unittest.TestCase):
@@ -54,6 +55,30 @@ class Guard(unittest.TestCase):
         for value in (b"", b"too long"):
             with self.assertRaises(ValueError):
                 guard.digest(io.BytesIO(value), 2)
+
+    def test_release_inputs(self):
+        src = Path("src/ru/BSL/OpenIntegrations/src/CommonTemplates")
+        names = [p.stem + ".zip" for p in src.glob("*/*.mdo") if b"<templateType>AddIn</templateType>" in p.read_bytes()]
+        self.assertTrue(names)
+        root = self.folder / "inputs"
+        root.mkdir()
+        base = dict(source="a"*40, tree="b"*40, pipeline="8", version=self.version)
+        for i in range(4):
+            files = {}
+            for name in names[i::4]:
+                (root / name).write_bytes(name.encode())
+                files[name] = guard.local(root / name)["sha256"]
+            (root / f"{i}.json").write_text(json.dumps(dict(**base, files=files, job=str(i))))
+        with patch.object(inputs, "ROOT", root), patch.object(inputs, "identity", return_value=base):
+            self.assertEqual(len(inputs.verify()["files"]), len(names))
+            with patch.dict(base, tree="x"), self.assertRaises(ValueError):
+                inputs.verify()
+            (root / names[0]).write_bytes(b"modified")
+            with self.assertRaisesRegex(ValueError, "Modified"):
+                inputs.verify()
+            (root / "0.json").unlink()
+            with self.assertRaisesRegex(ValueError, "Incomplete"):
+                inputs.verify()
 
     def test_package_inputs(self):
         inner = io.BytesIO()
