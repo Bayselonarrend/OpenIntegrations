@@ -1,7 +1,11 @@
 local O = dofile("ci/lib/os.lua")
 local env = O.env
 local lang, branch, addons = env("TEST_LANGUAGE"), env("BRANCH"), env("ADDINS_BRANCH")
-assert(not O.windows and env("TEST_SUITE") == "os_linux")
+local onec = env("TEST_SUITE") == "1c_linux"
+assert(not O.windows and (onec or env("TEST_SUITE") == "os_linux"))
+if onec then
+    assert(branch=="main" and addons=="addins" and lang=="ru" and env("TEST_LIBRARY")=="Core")
+end
 assert(lang == "ru" or lang == "en")
 assert(branch:match("^[%w_][%w_./%-]*$") and not branch:find("..",1,true))
 assert(addons == "addins" or addons:match("^addins%-alpaca%-%d+$"))
@@ -29,7 +33,7 @@ end
 restore(sha, "service/last_build_hash.txt", "ci/config.json")
 local version = dofile("ci/lib/json.lua").decode(O.read("ci/config.json")).primary.value.version.value
 assert(version:match("^%d+%.%d+%.%d+$"))
-local package = "oint-" .. version .. ".ospx"
+local package = onec and "onec.1CD.gz" or "oint-" .. version .. ".ospx"
 local receipt = env("CI_PIPELINE_ID") .. " " .. sha .. " " .. lang
 -- Only protected main may execute checked-in Rust build scripts in this path.
 local native = branch=="main" and addons=="addins"
@@ -43,18 +47,23 @@ if arg[1] == "build" then
     if native then
         run("python3","ci/lua/native_inputs.py","select",sha,binaries,lang,env("TEST_LIBRARY"))
     end
-    os.remove(dir.."/"..package)
-    assert(O.exec("cd "..dir.." && opm build") == 0)
-    assert(os.rename(dir.."/"..package, out.."/"..package))
+    if onec then
+        run("probe-onec","build")
+    else
+        os.remove(dir.."/"..package)
+        assert(O.exec("cd "..dir.." && opm build") == 0)
+        assert(os.rename(dir.."/"..package, out.."/"..package))
+    end
     O.write(out.."/source", receipt)
     O.write(out.."/addins", binaries)
-    if native then run("python3","ci/lua/native_inputs.py","verify",out.."/"..package) end
+    if native and not onec then run("python3","ci/lua/native_inputs.py","verify",out.."/"..package) end
     assert(O.exec("cd "..out.." && sha256sum "..checksumFiles.." > SHA256SUMS") == 0)
 else
     assert(arg[1] == "prepare")
     assert(O.read(out.."/source") == receipt, "Package and test revisions differ")
     assert(O.exec("cd "..out.." && sha256sum -c SHA256SUMS") == 0)
-    if native then run("python3","ci/lua/native_inputs.py","verify",out.."/"..package) end
+    if native and not onec then run("python3","ci/lua/native_inputs.py","verify",out.."/"..package) end
     restore(sha, dir.."/tests", "service/yaxunit_conf")
     run("lua","ci/lua/test-data.lua","prepare")
+    if onec then run("probe-onec","test") end
 end
