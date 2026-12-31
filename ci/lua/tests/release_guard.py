@@ -56,6 +56,15 @@ class Guard(unittest.TestCase):
             with self.assertRaises(ValueError):
                 guard.digest(io.BytesIO(value), 2)
 
+    def test_release_xml(self):
+        path = self.folder / "xml.zip"
+        with zipfile.ZipFile(path, "w") as z:
+            z.writestr("Configuration.xml", "<root/>")
+            z.writestr("CommonTemplates/OPI_Test/Ext/Template.bin", b"zip")
+        inputs.check_xml(path, {"OPI_Test.zip": guard.hashlib.sha256(b"zip").hexdigest()})
+        with self.assertRaisesRegex(ValueError, "Wrong XML component"):
+            inputs.check_xml(path, {"OPI_Test.zip": "0"*64})
+
     def test_release_inputs(self):
         src = Path("src/ru/BSL/OpenIntegrations/src/CommonTemplates")
         names = [p.stem + ".zip" for p in src.glob("*/*.mdo") if b"<templateType>AddIn</templateType>" in p.read_bytes()]

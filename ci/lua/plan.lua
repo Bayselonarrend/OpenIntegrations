@@ -32,7 +32,7 @@ end
 local yaml = {[[workflow:
   auto_cancel:
     on_new_commit: none
-stages: [prepare, release_build, release_test, process, commit, verify, package, docs, test_setup, core, tests, save]
+stages: [prepare, release_build, release_test, process, commit, verify, release_export, package, docs, test_setup, core, tests, save]
 default:
   tags: [opi-build]
   timeout: 3h
@@ -326,8 +326,40 @@ elseif mode=="build" or mode=="generate" or mode=="package" or mode=="docs" then
     paths: [release-inputs/]
     expire_in: 1 day
 ]])
+            for _,lang in ipairs({"ru","en"}) do
+                add("ReleasePlatform_"..lang,"release_export","job",[[  tags: [opi-linux]
+  image: opi-runtime:local
+  environment: null
+  before_script: []
+  variables:
+    GIT_CONFIG_GLOBAL: /tmp/opi.gitconfig
+    GIT_STRATEGY: clone
+  script:
+    - python3 -B ci/lua/release_inputs.py onec ]]..lang.."\n"..[[
+  artifacts:
+    paths: [release-onec/]
+    expire_in: 1 day
+]])
+            end
         end
-        if mode~="docs" then add("OpiRelease","package","job",[[  artifacts:
+        if mode~="docs" then
+            local options=""
+            if mode=="package" and O.env("UPLOAD_ARTIFACTS")~="true" then
+                assert(O.env("BRANCH")=="main" and O.env("ADDINS_BRANCH")=="addins")
+                options=[[  tags: [opi-linux]
+  image: opi-runtime:local
+  environment: null
+  before_script: []
+  variables:
+    GIT_CONFIG_GLOBAL: /tmp/opi.gitconfig
+    GIT_STRATEGY: clone
+  script:
+    - git fetch --depth=1 --no-tags origin +refs/heads/addins:refs/remotes/origin/addins
+    - python3 -B ci/lua/release_inputs.py collect
+    - python3 -B ci/lua/release_guard.py packed
+]]
+            end
+            add("OpiRelease","package","job",options..[[  artifacts:
     expire_in: 7 days
     paths: [big-floppa-out/]
 ]]) end

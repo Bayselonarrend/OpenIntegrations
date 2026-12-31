@@ -154,10 +154,15 @@ def seal(version, expected):
                    job=os.environ["CI_JOB_ID"], addins=git("rev-parse", "origin/"+os.environ["ADDINS_BRANCH"]),
                    bundles=native, files=inventory(Path(version), expected))
     if os.environ.get("OPI_MODE") == "package" or os.environ.get("UPLOAD_ARTIFACTS") == "true":
-        from release_inputs import verify
+        from release_inputs import verify, check_onec, ASSETS
+        check_onec()
         receipt["native_inputs"] = verify()
         if receipt["native_inputs"]["files"] != native:
             raise ValueError("Packaging changed native inputs")
+        for name, item in receipt["files"].items():
+            source = ASSETS.get(item["kind"])
+            if source:
+                check(Path("release-onec", item["language"], source), item)
     OUT.mkdir(exist_ok=True)
     (OUT / MANIFEST).write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
 

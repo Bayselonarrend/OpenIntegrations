@@ -1,13 +1,16 @@
 """Build from protected main. Only matching Rust trees may consume the result."""
 import json
+import hashlib
+import zipfile
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 
-from release_guard import git, inspect_bundle, local
+from release_guard import git, inspect_bundle, inspect_package, local
 
 ROOT = Path("release-inputs")
 
@@ -71,10 +74,107 @@ def install():
     for name in verify()["files"]:
         for lang in ("ru", "en"):
             root = Path("src", lang)
+            (root / "OInt/addins").mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, root / "OInt/addins" / name)
             shutil.copyfile(ROOT / name, root / "BSL/OpenIntegrations/src/CommonTemplates" /
                             Path(name).stem / "Template.addin")
 
 
+def platform_build(lang):
+    if lang not in ("ru", "en"):
+        raise ValueError("Invalid language")
+    revision = os.environ["CI_COMMIT_SHA"]
+    branch = os.environ["BRANCH"]
+    if os.environ["OPI_MODE"] == "build":
+        revision = os.environ["OPI_REVISION"]
+    elif branch != "main":
+        if branch != "release/" + identity()["version"]:
+            raise ValueError("Unexpected release branch")
+        subprocess.run(["git", "fetch", "--depth=1", "--no-tags", "origin", "refs/heads/" + branch], check=True)
+        revision = git("rev-parse", "FETCH_HEAD")
+    if not re.fullmatch("[0-9a-f]{40}", revision):
+        raise ValueError("Invalid source revision")
+    if revision != os.environ["CI_COMMIT_SHA"]:
+        subprocess.run(["git", "fetch", "--depth=1", "--no-tags", "origin", revision], check=True)
+        subprocess.run(["git", "restore", "--source=" + revision, "--worktree", "--", "src/" + lang, "ci/installer_set", "service/templates", "src/ru/cli/start.bat", "service/iss", "service/oscript.cfg", "service/oscript-lic.txt", "media", "LICENSE", "README.md"], check=True)
+    install()
+    subprocess.run(["probe-onec", "package"], check=True, env=dict(os.environ, TEST_LANGUAGE=lang))
+    folder = Path("release-onec", lang)
+    version = identity()["version"]
+    for project, package in (("OInt", "oint"), ("cli", "oint-cli")):
+        subprocess.run(["opm", "build", "-o", str(folder.resolve())], cwd=Path("src", lang, project), check=True)
+        (folder / f"{package}-{version}.ospx").rename(folder / (package + ".ospx"))
+    native = verify()
+    inspect_package(folder / "oint.ospx", native["files"])
+    shutil.make_archive(str(folder / "edt"), "zip", Path("src", lang, "BSL/OpenIntegrations"))
+    # Supply Inno with the same unpacked payload used by the Linux packages.
+    from linux_installers import unpack
+    staging = Path("installer-source")
+    staging.mkdir()
+    for item in ("ci", "service", "media", "LICENSE", "README.md"):
+        if Path(item).is_dir():
+            shutil.copytree(item, staging / item)
+        else:
+            shutil.copyfile(item, staging / item)
+    for project, package in (("OInt", "oint"), ("cli", "oint-cli")):
+        unpack(folder / (package + ".ospx"), staging / "src" / lang / project)
+    start = staging / "src/ru/cli/start.bat"
+    start.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile("src/ru/cli/start.bat", start)
+    subprocess.run(["probe-inno"], check=True, env=dict(os.environ, OPI_INSTALLER_ROOT=str(staging.resolve()),
+                   OPI_INSTALLER_LANG=lang, OPI_INSTALLER_OUTPUT=str(folder.resolve()),
+                   OPI_INSTALLER_ENGINE="/opt/opi/engine"))
+    (folder / f"oint_{version}_installer_{lang}.exe").rename(folder / "installer.exe")
+    from linux_installers import build as build_installers
+    build_installers(folder, lang)
+    proof = dict(source=revision, native=native, assets=assets(folder))
+    (folder / "receipt.json").write_text(json.dumps(proof))
+
+
+def check_xml(path, bundles):
+    with zipfile.ZipFile(path) as archive:
+        members = archive.namelist()
+        if members.count("Configuration.xml") != 1:
+            raise ValueError("Expected XML configuration at archive root")
+        for name, expected in bundles.items():
+            member = "CommonTemplates/" + Path(name).stem + "/Ext/Template.bin"
+            if members.count(member) != 1 or hashlib.sha256(archive.read(member)).hexdigest() != expected:
+                raise ValueError("Wrong XML component " + name)
+
+
+ASSETS = {"cfe": "library.cfe", "cf": "library.cf", "xml": "xml.zip", "edt": "edt.zip",
+          "oint-ospx": "oint.ospx", "oint-cli-ospx": "oint-cli.ospx", "installer": "installer.exe",
+          "deb": "library.deb", "rpm": "library.rpm", "appimage": "library.AppImage"}
+
+
+def assets(folder):
+    return {kind: local(folder / path) for kind, path in ASSETS.items()}
+
+
+def check_onec():
+    inputs = verify()
+    for lang in ("ru", "en"):
+        folder = Path("release-onec", lang)
+        check_xml(folder / "xml.zip", inputs["files"])
+        row = json.loads((folder / "receipt.json").read_text())
+        if row != dict(source=git("rev-parse", "HEAD"), native=inputs, assets=assets(folder)):
+            raise ValueError("Release database inputs changed")
+
+
+def collect():
+    from release_guard import catalog, seal, OUT
+    if os.environ["UPLOAD_ARTIFACTS"] != "false" or os.environ["BRANCH"] != "main":
+        raise ValueError("Local packaging only")
+    check_onec()
+    install()
+    version, expected = catalog(json.loads(Path("ci/config.json").read_text(encoding="utf-8-sig")))
+    dest = Path(version)
+    dest.mkdir()
+    for name, spec in expected.items():
+        shutil.copyfile(Path("release-onec", spec["language"], ASSETS[spec["kind"]]), dest / name)
+    seal(version, expected)
+    dest.rename(OUT / version)
+
+
 if __name__ == "__main__":
-    {"build": build, "install": install, "smoke": lambda: build(True)}[sys.argv[1]]()
+    {"collect": collect, "onec": lambda: platform_build(sys.argv[2]), "check-onec": check_onec, "build": build, "install": install, "smoke": lambda: build(True)}[sys.argv[1]]()
