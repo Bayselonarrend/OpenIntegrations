@@ -141,6 +141,18 @@ elseif mode=="publish" or mode=="verify_release" then
 ]])
     end
     for _,lang in ipairs({"ru","en"}) do
+        add("ReleaseInno_"..lang,"release_test","job",[[  tags: [opi-linux]
+  image: opi-runtime:local
+  environment: null
+  before_script: []
+  dependencies: []
+  variables:
+    GIT_CONFIG_GLOBAL: /tmp/opi.gitconfig
+    GIT_STRATEGY: clone
+  script:
+    - python3 ci/lua/release_guard.py inno ]]..lang..[[
+
+    - env -i HOME="$HOME" PATH="$PATH" WINEPREFIX="$WINEPREFIX" WINEARCH=win32 WINEDEBUG=-all python3 /opt/opi/check-inno.py big-floppa-out ]]..lang.."\n")
         for _,suite in ipairs({"os_linux","1c_linux"}) do
             local suffix=suite.."_"..lang
             local image=[[  tags: [opi-linux]

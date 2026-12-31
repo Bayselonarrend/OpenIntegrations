@@ -308,16 +308,28 @@ def main(command, *args):
             validate(receipt, version, expected, identity(), job, os.environ["CI_PROJECT_ID"])
             path = Path(args[0])
             return check(path, receipt["files"][path.name])
-    if command in ("collect", "stage"):
+    if command in ("collect", "stage", "inno"):
         manifest.parent.mkdir(parents=True, exist_ok=True)
         fetch(job, MANIFEST, manifest)
     receipt = json.loads(manifest.read_text())
     validate(receipt, version, expected, identity(), job, os.environ["CI_PROJECT_ID"])
-    if command in ("collect", "mirrors", "verify", "stage"):
+    if command in ("collect", "mirrors", "verify", "stage", "inno"):
         proof = receipt.get("native_inputs", {})
         if (proof.get("files") != receipt["bundles"] or not proof.get("jobs")
                 or proof.get("tree") != git("rev-parse", "HEAD:src/addins")):
             raise ValueError("Expected matching OpiLinux release inputs")
+    if command == "inno":
+        lang, = args
+        kinds = {"installer", "oint-ospx", "oint-cli-ospx"}
+        files = {name: item for name, item in receipt["files"].items()
+                 if item["language"] == lang and item["kind"] in kinds}
+        if len(files) != 3 or {entry["kind"] for entry in files.values()} != kinds:
+            raise ValueError("Incomplete Inno inputs")
+        folder.mkdir(parents=True, exist_ok=True)
+        for name, item in files.items():
+            fetch(job, version + "/" + name, folder / name)
+            check(folder / name, item)
+        return
     if command == "stage":
         return stage(receipt, args[0], args[1] == "1c_linux", args[2])
     if command == "collect":
