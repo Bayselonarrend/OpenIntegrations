@@ -78,12 +78,19 @@ assert(functional:find("os_ru_Core:") and functional:find("os_ru_MongoDB:") and 
 scoped.CANDIDATE_PARALLEL="false"
 local server=render("build","1c","ru","Core",scoped)
 for _,graph in ipairs({functional,server}) do
+    assert(not graph:find("DraftMethods:",1,true))
+    assert(graph:find("opi-main-i42",1,true))
+    assert(not graph:find('opi-main"',1,true))
     assert(graph:find("Commit:") and graph:find("OpiCliCheck:") and graph:find("DictionariesMethods:"))
     assert(not graph:find("OpiBaseUpdate:") and not graph:find("OpiRelease:") and not graph:find("Docs_"))
 end
 for _,case in ipairs({{"build","os","Core"},{"build","1cf","Core"},{"build","1c","all"},{"package","1c","Core"},{"tests","1c","Core"}}) do
     assert(not pcall(render,case[1],case[2],"ru",case[3],scoped))
 end
+assert(functional:find("CI_BUILDS_DIR/opi-tests-i42",1,true))
+assert(functional:find("tags: [opi-tests]",1,true))
+assert(functional:find("CI_BUILDS_DIR 'opi-tests-i42'",1,true))
+assert(render("build","os","ru","Core"):find("DraftMethods:",1,true))
 scoped.BRANCH="main"
 assert(not pcall(render,"build","1c","ru","Core",scoped))
 scoped.BRANCH=pinned.BRANCH
