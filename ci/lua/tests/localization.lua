@@ -4,7 +4,7 @@ local script = O.temp("localization-" .. os.time()) .. ".os"
 local license = "BSL/OpenIntegrations/src/CommonTemplates/OPI_Text_LicenseRU/Template.txt"
 local resource = "\239\187\191С  СОГЛАСИЕ\r\n\000\255"
 local files = {
-    ["en.json"] = [[{"Имя, Данные":"Name, Data","Имя":"Name","ДанныеJanx":"JanxData","Пример":"Example","OPI_Клиент":"OPI_Client","OPI_Test":"OPI_Renamed","С":"Since","с":"with","на":"on","Элемент.Значение":"Element.Value","ТекущийЭлемент":"CurrentElement","Значение":"Value","Панель":"Panel","Сумма(руб.)":"USD $&"}]],
+    ["en.json"] = [[{"Сервер":"Host","Если":"If","Тогда":"Then","Имя, Данные":"Name, Data","Имя":"Name","ДанныеJanx":"JanxData","Пример":"Example","OPI_Клиент":"OPI_Client","OPI_Test":"OPI_Renamed","С":"Since","с":"with","на":"on","Элемент.Значение":"Element.Value","ТекущийЭлемент":"CurrentElement","Значение":"Value","Панель":"Panel","Сумма(руб.)":"USD $&"}]],
     ["tool.bsl"] = "Function ValueOfTool() Export Return 42; EndFunction",
     ["client.bsl"] = "Function Probe() Export Return 7; EndFunction",
     ["consumer.bsl"] = '#Use "./tools/main"\nMessage(OPI_Пример.ValueOfTool());',
@@ -14,6 +14,7 @@ local files = {
     ["ru/CommonTemplates/OPI_Text_PanelShell/Template.txt"] = "Панель",
     ["ru/OInt/sample.os"] = "С с ТекущийЭлемент.Значение",
     ["ru/fixtures/test.bsl"] = "С СОГЛАСИЕ ЁС Сё на цена AС С1 ЭлементXЗначение Сумма(руб.) (Имя, ДанныеJanx)",
+    ["ru/fixtures/context.bsl"] = "#Если (Сервер) Тогда // Сервер",
     ["ru/fixtures/test.mdo"] = "<name>Панель</name>",
 }
 O.write(script, [=[
@@ -128,5 +129,6 @@ end
 translated("CommonTemplates/OPI_Text_PanelShell/Template.txt", "Panel")
 translated("OInt/sample.os", "Since with CurrentElement.Value")
 translated("fixtures/test.bsl", "Since СОГЛАСИЕ ЁС Сё on цена AС С1 ЭлементXValue USD $& (Name, JanxData)")
+translated("fixtures/context.bsl", "#If (Server) Then // Host")
 translated("fixtures/test.mdo", "<name>Panel</name>")
 print("Localization boundaries OK")

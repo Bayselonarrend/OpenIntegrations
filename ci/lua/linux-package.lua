@@ -69,5 +69,6 @@ else
     assert(O.exec("cd "..out.." && sha256sum -c SHA256SUMS") == 0)
     if native and not onec then run("python3","ci/lua/native_inputs.py","verify",out.."/"..package) end
     restore(sha, dir.."/tests", "service/yaxunit_conf")
+    if onec then run("probe-onec","install") end
     run("lua","ci/lua/test-data.lua","prepare")
 end

@@ -365,7 +365,7 @@ EndFunction
 
 #Region InstallationCfe
 
-#If Host Then // !OPI
+#If Server Then // !OPI
 
 Function InstallExtensionFromArchive(ReleasesArchive, Val VersionNumber, Val MirrorID, Val Lang = "") Export
 
@@ -484,7 +484,7 @@ EndFunction
 
 #EndIf
 
-#If Host Then
+#If Server Then
 
 Function GetAddInUpdateJob(Val ClientID) Export
 
@@ -700,7 +700,7 @@ Function GetBinaryDataByURL(Val URL)
 
 EndFunction
 
-#If Host Then // !OPI
+#If Server Then // !OPI
 
 Function ApplyBinaryExtensionData(Val Binary)
 
@@ -752,7 +752,7 @@ Procedure CheckExtensionApplication(Val Data, Val Extension)
 
         Description = Problem["Description"];
 
-        If Problem.Importance = ImportanceOfExtensionConfigurationApplicationProblem.Critical Then
+        If Problem.Severity = ConfigurationExtensionApplicationIssueSeverity.Critical Then
             Raise Description;
         EndIf;
 
