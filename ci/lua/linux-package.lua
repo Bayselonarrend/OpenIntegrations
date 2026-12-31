@@ -3,7 +3,11 @@ local env = O.env
 local lang, branch, addons = env("TEST_LANGUAGE"), env("BRANCH"), env("ADDINS_BRANCH")
 local onec = env("TEST_SUITE") == "1c_linux"
 assert(not O.windows and (onec or env("TEST_SUITE") == "os_linux"))
-if onec then
+local isolated=env("OPI_MODE")=="branch_check"
+if isolated then
+    assert(branch:match("^alpaca/%d+$") and addons=="addins" and lang=="ru")
+    assert(env("CANDIDATE_REVISION")~="" and env("RELEASE_JOB")=="0")
+elseif onec then
     assert(branch=="main" and addons=="addins")
 end
 assert(lang == "ru" or lang == "en")
@@ -36,7 +40,7 @@ assert(version:match("^%d+%.%d+%.%d+$"))
 local package = onec and "onec.1CD.gz" or "oint-" .. version .. ".ospx"
 local receipt = env("CI_PIPELINE_ID") .. " " .. sha .. " " .. lang
 -- Only protected main may execute checked-in Rust build scripts in this path.
-local native = branch=="main" and addons=="addins"
+local native = isolated or (branch=="main" and addons=="addins")
 local release = (tonumber(env("RELEASE_JOB")) or 0)>0
 assert(not release or native, "Release tests require main and addins")
 if release then receipt=receipt.." release-"..env("RELEASE_JOB") end
@@ -44,6 +48,14 @@ local checksumFiles = package.." source addins"..(native and " native.json" or "
 if arg[1] == "build" then
     local binaries
     if not release then binaries = fetch(addons, native and 16 or 1) end
+    if isolated then
+        restore(sha, "src/addins")
+        if onec then
+            restore(sha, "src/ru/BSL")
+            -- Legacy topics predate the silent installer. Use the protected Core harness.
+            restore(env("CI_COMMIT_SHA"), "src/ru/BSL/Tests/src/CommonModules/OPIt_Core")
+        end
+    end
     restore(sha, dir)
     if not release then restore(binaries, dir .. "/addins") end
     assert(O.trim(assert(O.read(dir.."/.versionhash"))) == O.trim(assert(O.read("service/last_build_hash.txt"))))
@@ -82,5 +94,10 @@ else
     if native and not onec then run("python3","ci/lua/native_inputs.py","verify",out.."/"..package) end
     restore(sha, dir.."/tests", "service/yaxunit_conf")
     if onec then run("probe-onec","install") end
-    run("lua","ci/lua/test-data.lua","prepare")
+    if isolated then
+        run("python3","ci/lua/branch_data.py")
+        O.write(".git/opi-tests-ready",env("CI_PIPELINE_ID"))
+    else
+        run("lua","ci/lua/test-data.lua","prepare")
+    end
 end

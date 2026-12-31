@@ -123,7 +123,12 @@ def client_file(path):
 
 
 def select(source, binaries, lang, requested):
-    if git("rev-parse", "HEAD") != source:
+    if os.environ.get("OPI_MODE") == "branch_check":
+        if (source != os.environ["CANDIDATE_REVISION"] or
+                git("rev-parse", "HEAD") != os.environ["CI_COMMIT_SHA"] or
+                subprocess.call(["git", "diff", "--quiet", source, "--", "src/addins"])):
+            raise ValueError("Branch native sources differ from the pinned revision")
+    elif git("rev-parse", "HEAD") != source:
         raise ValueError("Native build needs the pipeline checkout")
     entries = {}
     folder = Path("src", lang, "OInt", "addins")
