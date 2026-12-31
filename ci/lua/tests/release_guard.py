@@ -1,4 +1,5 @@
 import io
+import zipfile
 import json
 from pathlib import Path
 import tempfile
@@ -53,6 +54,33 @@ class Guard(unittest.TestCase):
         for value in (b"", b"too long"):
             with self.assertRaises(ValueError):
                 guard.digest(io.BytesIO(value), 2)
+
+    def test_package_inputs(self):
+        inner = io.BytesIO()
+        with zipfile.ZipFile(inner, "w") as archive:
+            archive.writestr("addins/OPI_Test.zip", b"input")
+        path = self.folder / "demo.ospx"
+        with zipfile.ZipFile(path, "w") as outer:
+            outer.writestr("content.zip", inner.getvalue())
+        guard.inspect_package(path, {"OPI_Test.zip": guard.hashlib.sha256(b"input").hexdigest()})
+        for wrong in ({}, {"OPI_Test.zip": "0"*64}):
+            with self.assertRaises(ValueError):
+                guard.inspect_package(path, wrong)
+
+    def test_missing_architectures(self):
+        path = self.folder / "OPI_Test.zip"
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("MANIFEST.XML", '<bundle name="OPI_Test"/>')
+        with self.assertRaisesRegex(ValueError, "Incomplete"):
+            guard.inspect_bundle(path)
+
+    def test_wrong_architecture(self):
+        path = self.folder / "OPI_Test.zip"
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("MANIFEST.XML", '<bundle name="OPI_Test"><component os="Linux" arch="x86_64" path="lib.so"/></bundle>')
+            archive.writestr("lib.so", b"\x7fELF\x01\x01" + bytes(10) + b"\x03\x00\x03\x00")
+        with self.assertRaisesRegex(ValueError, "architecture"):
+            guard.inspect_bundle(path)
 
     def test_downloads(self):
         seen = []
