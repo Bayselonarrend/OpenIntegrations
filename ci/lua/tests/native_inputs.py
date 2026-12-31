@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
 
@@ -66,6 +67,22 @@ class NativeInputs(unittest.TestCase):
         n.git("add", "-f", ".")
         n.git("commit", "-qm", title)
         return n.git("rev-parse", "HEAD")
+
+    def test_new_branch_crate(self):
+        path = Path("src/addins/image/Cargo.toml")
+        path.parent.mkdir()
+        path.write_text("[package]")
+        source = self.commit("new crate")
+        n.git("checkout", "-q", self.base)
+        with patch.dict(os.environ, OPI_MODE="branch_check", CANDIDATE_REVISION=source, CI_COMMIT_SHA=self.base):
+            with self.assertRaises(ValueError):
+                n.checkout(self.base)
+            n.checkout(source)
+            self.assertEqual(n.git("rev-parse", "HEAD"), self.base)
+            self.assertEqual(n.git("diff", "--name-only", source, "--", "src/addins"), "")
+            path.write_text("changed")
+            with self.assertRaises(ValueError):
+                n.select(source, source, "ru", "Core")
 
     def test_partial_publication_and_transitive_dependency(self):
         Path("a.zip").write_text("one")

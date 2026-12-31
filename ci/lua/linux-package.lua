@@ -49,7 +49,7 @@ if arg[1] == "build" then
     local binaries
     if not release then binaries = fetch(addons, native and 16 or 1) end
     if isolated then
-        restore(sha, "src/addins")
+        run("python3","ci/lua/native_inputs.py","checkout",sha)
         if onec then
             restore(sha, "src/ru/BSL")
             -- Legacy topics predate the silent installer. Use the protected Core harness.
