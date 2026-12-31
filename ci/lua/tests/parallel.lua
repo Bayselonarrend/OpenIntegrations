@@ -196,6 +196,8 @@ for _,mode in ipairs({"check","build","package","tests","sonar","publish","stabl
     assert(not yaml:find("opi-agents",1,true) and not yaml:find("ci/alpaca/",1,true),mode)
 end
 assert(not root:find("main/alpaca",1,true) and not root:find("opi-agents",1,true))
+local planning=assert(root:match("\nPlan:\n(.-)\n%.run:"))
+assert(planning:find("tags: [opi-linux]",1,true) and planning:find("image: opi-runtime:local",1,true))
 assert(root:find("ConfirmRelease:.-when: manual.-allow_failure: false"))
 
 -- Plan runs on protected main: a library that exists only on BRANCH must be read from that catalog.
