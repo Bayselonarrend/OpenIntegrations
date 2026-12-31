@@ -270,6 +270,23 @@ elseif mode=="build" or mode=="generate" or mode=="package" or mode=="docs" then
         if not functional and O.env("SKIP_DB_UPDATE")~="true" then add("OpiBaseUpdate","verify","job") end
     end
     if not functional and (mode=="package" or mode=="docs" or not (O.env("ALPACA_LIGHT")=="true" and O.env("BRANCH"):match("^alpaca/%d+$"))) then
+        if mode=="package" or (mode=="build" and O.env("UPLOAD_ARTIFACTS")=="true") then
+            add("ReleaseInputs","verify","job",[[  tags: [opi-linux]
+  image: opi-runtime:local
+  environment: null
+  before_script: []
+  parallel: 4
+  dependencies: []
+  timeout: 4h
+  variables:
+    GIT_CONFIG_GLOBAL: /dev/null
+    GIT_STRATEGY: clone
+  script: [python3 -B ci/lua/release_inputs.py build]
+  artifacts:
+    paths: [release-inputs/]
+    expire_in: 1 day
+]])
+        end
         if mode~="docs" then add("OpiRelease","package","job",[[  artifacts:
     expire_in: 7 days
     paths: [big-floppa-out/]
