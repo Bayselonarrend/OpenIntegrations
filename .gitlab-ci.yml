@@ -38,6 +38,10 @@ spec:
     skip_db_update:
       type: boolean
       default: false
+    candidate_linux:
+      type: boolean
+      default: false
+      description: "Run a second, isolated Linux check on the generated issue revision."
     candidate_functional:
       type: boolean
       default: false
@@ -78,6 +82,7 @@ variables:
   ADDINS_BRANCH: "$[[ inputs.addins_branch ]]"
   UPLOAD_ARTIFACTS: "$[[ inputs.upload_artifacts ]]"
   SKIP_DB_UPDATE: "$[[ inputs.skip_db_update ]]"
+  CANDIDATE_LINUX: "$[[ inputs.candidate_linux ]]"
   CANDIDATE_FUNCTIONAL: "$[[ inputs.candidate_functional ]]"
   CANDIDATE_PARALLEL: "$[[ inputs.candidate_parallel ]]"
   ALPACA_LIGHT: "$[[ inputs.alpaca_light ]]"
@@ -117,10 +122,14 @@ Plan:
   rules:
     - if: '($OPI_MODE == "verify_release" || (($OPI_MODE == "tests" || $OPI_MODE == "branch_check") && ($TEST_SUITE == "os_linux" || $TEST_SUITE == "1c_linux")))'
       when: never
+    - if: '$OPI_MODE == "build" && $CANDIDATE_LINUX == "true"'
+      variables: { OPI_PLAN_TAG: opi-linux, GIT_CONFIG_GLOBAL: /tmp/opi.gitconfig }
     - if: '$OPI_MODE != "runtime"'
+      variables: { OPI_PLAN_TAG: opi-build }
   stage: plan
   environment: { name: ci-plan, action: verify }
-  tags: [opi-build]
+  tags: ["$OPI_PLAN_TAG"]
+  image: opi-runtime:local
   script:
     - lua ci/lua/plan.lua
   artifacts:

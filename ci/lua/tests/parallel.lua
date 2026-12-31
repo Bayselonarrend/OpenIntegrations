@@ -51,6 +51,16 @@ local function graph(suite,language)
     return count
 end
 local pinned={CANDIDATE_PARALLEL="true",CANDIDATE_REVISION=string.rep("a",40),BRANCH="alpaca/42",CANDIDATE_COMPONENTS="mongodb"}
+for _,suite in ipairs({"os","1c"}) do
+    local details={CANDIDATE_REVISION=pinned.CANDIDATE_REVISION,BRANCH=pinned.BRANCH,
+        CANDIDATE_PARALLEL=tostring(suite=="os"),CANDIDATE_FUNCTIONAL="true",RELEASE_JOB="0",CANDIDATE_LINUX="true"}
+    local graph=render("build",suite,"ru","MongoDB",details)
+    assert(graph:find("CheckLinux:",1,true) and graph:find("OpiCliCheck:",1,true))
+    assert(graph:find("TEST_SUITE="..suite.."_linux",1,true))
+    assert(graph:find("artifacts: true }, { job: Commit, artifacts: true }]",1,true))
+    assert(graph:find("OPI_REVISION:?",1,true))
+    assert(not pcall(render,"build",suite,"ru","Telegram",details))
+end
 local early=render("build","os","ru","MongoDB",pinned)
 assert(early:find("needs: [{ job: Commit, artifacts: true }]",1,true))
 assert(early:find("needs: [{ job: PrepareTests, artifacts: false }]",1,true))
