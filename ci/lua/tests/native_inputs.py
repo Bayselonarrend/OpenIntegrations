@@ -3,6 +3,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import re
 from pathlib import Path
 import tempfile
 import unittest
@@ -18,12 +19,18 @@ class Catalog(unittest.TestCase):
     def test_repository_bundles(self):
         self.addCleanup(os.chdir, os.getcwd())
         os.chdir(Path(__file__).resolve().parents[3])
-        for name, crate, suites in n.COMPONENTS:
+        expected = set()
+        for release in Path("src/addins").glob("*/release.bat"):
+            names = re.findall(r'(?im)^\s*set\s+"?LIB_NAME=OPI_(\w+)', release.read_text(encoding="utf-8"))
+            self.assertTrue(names, release)
+            expected.update((name, release.parent.name) for name in names)
+        actual = {(name, n.VARIANT_SOURCES.get(variant, variant)) for name, variant in n.required("all")}
+        self.assertEqual(actual, expected)
+        for name, variant, suites in n.COMPONENTS:
+            crate = n.VARIANT_SOURCES.get(variant, variant)
             with self.subTest(crate=crate):
                 self.assertTrue(suites)
-                self.assertIn("src/addins/" + crate, n.inputs(crate))
-                release = Path("src/addins", crate, "release.bat").read_text(encoding="utf-8")
-                self.assertIn("set LIB_NAME=OPI_" + name, release.splitlines())
+                self.assertIn("src/addins/" + crate, n.inputs(variant))
 
 
 class NativeInputs(unittest.TestCase):
@@ -79,9 +86,15 @@ class NativeInputs(unittest.TestCase):
 
     def test_suite_selection(self):
         core = [("SQLite", "sqlite")]
-        for suite, name, crate in (("7z", "7z", "sevenz"), ("TCP", "TCPServer", "tcp_server"),
-                                   ("WebSocket", "WSServer", "ws_server"), ("FTP", "FTP", "ftp")):
-            self.assertEqual(list(n.required(suite)), core + [(name, crate)])
+        for suite, bundles in {
+            "7z": [("7z", "sevenz")],
+            "TCP": [("TCPServer", "tcp_server"), ("TCPClient", "tcp_client")],
+            "WebSocket": [("WSServer", "ws_server"), ("WSClient", "ws_client")],
+            "FTP": [("FTP", "ftp")],
+            "SFTP": [("SSH", "ssh")],
+            "Lua": [("Lua54", "lua54"), ("LuaJIT", "luajit")],
+        }.items():
+            self.assertEqual(list(n.required(suite)), core + bundles)
         self.assertEqual(list(n.required("GoogleDrive")), core + [("Cryptography", "crypto")])
         self.assertEqual(list(n.required("SQLite")), core)
         self.assertEqual(list(n.required("unrelated")), core)
