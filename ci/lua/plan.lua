@@ -105,6 +105,89 @@ local function testJobs(libs,prefix)
     - lua ci/lua/test-data.lua save
 ]])
 end
+local function linuxJobs(suite,requested,libs,grouped,isolated,embedded)
+    local onec=suite=="1c_linux"
+    if onec and not isolated then
+        assert(O.env("BRANCH")=="main" and O.env("ADDINS_BRANCH")=="addins",
+            "1c_linux requires main and addins")
+    end
+    assert(O.env("CANDIDATE_COMPONENTS")=="","Linux probe is not native acceptance")
+    local runtime=[[  tags: [opi-linux]
+  image: opi-runtime:local
+  variables:
+    GIT_CONFIG_GLOBAL: /tmp/opi.gitconfig
+    GIT_STRATEGY: clone
+]]
+    local json=dofile("ci/lib/json.lua")
+    local catalog=json.decode(assert(O.read("/opt/opi/services.json"),"Missing OpiLinux service catalog"))
+    if isolated then
+        assert(requested=="Core" or catalog[requested],"Branch check requires a local fixture")
+        runtime=runtime.."  environment: null\n"
+    end
+    if grouped then
+        local selected={"Core"}
+        local remaining={}
+        for lib in pairs(catalog) do remaining[lib]=true end
+        for _,lib in ipairs(libs) do
+            if catalog[lib] and lib~="Core" then
+                selected[#selected+1]=lib
+                remaining[lib]=nil
+            end
+        end
+        assert(#selected>1 and not next(remaining),"Service catalog differs from test catalog")
+        libs=selected
+        runtime=runtime..'    OPI_SERVICE_SUITES: "'..table.concat(selected,",")..'"\n'
+    end
+    local setup=""
+    if embedded then
+        runtime=runtime.."  before_script: []\n"
+        setup='    - export CANDIDATE_REVISION="${OPI_REVISION:?missing generated revision}" OPI_MODE=branch_check TEST_SUITE='..suite..' CANDIDATE_PARALLEL=false CANDIDATE_FUNCTIONAL=false\n'
+    end
+    local builder=onec and "BuildOneC" or "BuildOInt"
+    add(builder,"package","job",runtime..(embedded and "  needs: [{ job: Commit, artifacts: true }]\n" or "")..(isolated and "" or "  environment: null\n")..[[  script:
+]]..setup..[[    - lua ci/lua/linux-package.lua build
+  artifacts:
+    expire_in: 1 day
+    paths: [linux-package/]
+]])
+    local services,aliases={},{}
+    local function register(svc)
+        assert(svc.alias:match("^[a-z][a-z0-9%-]*$") and svc.name:match("^[%w./_:%-]+$"))
+        local spec=json.encode(svc)
+        assert(not aliases[svc.alias] or aliases[svc.alias]==spec,"Conflicting service alias")
+        if not aliases[svc.alias] then services[#services+1]=svc end
+        aliases[svc.alias]=spec
+    end
+    for _,lib in ipairs(libs) do
+        local entry=catalog[lib]
+        if entry then
+            register(entry.service)
+            for _,svc in ipairs(entry.extra or {}) do register(svc) end
+        end
+    end
+    if #services>0 then runtime=runtime.."  services: "..json.encode(services).."\n" end
+    local steps={runtime.."  needs: [{ job: "..builder..", artifacts: true }"..(embedded and ", { job: Commit, artifacts: true }" or "").."]\n  script:\n"..setup.."    - lua ci/lua/linux-package.lua prepare"}
+    for _,lib in ipairs(libs) do
+        assert(lib:match("^[a-zA-Z0-9_]+$"))
+        local prefix=""
+        if catalog[lib] then
+            local host=catalog[lib].service.alias
+            steps[#steps+1]="    - python3 /opt/opi/fixtures.py "..lib.." "..host
+            prefix="OINT_TESTS_LOCALHOST="..host.." "
+        end
+        local command=onec and "probe-onec test" or "lua ci/lua/run-tests.lua"
+        if isolated and onec then command="probe-onec test --stdin < data.sqlite" end
+        steps[#steps+1]="    - "..prefix.."OPI_LIBRARY="..lib.." "..command
+        if catalog[lib] then steps[#steps+1]="    - python3 /opt/opi/fixtures.py --restore" end
+        if not onec then steps[#steps+1]="    - mv test-results.xml junit-"..lib..".xml" end
+    end
+    steps[#steps+1]=[[  after_script:
+    - rm -f .git/opi-baseline.sqlite data.sqlite data.sqlite-shm data.sqlite-journal data.sqlite-wal
+  artifacts:
+    when: always
+    reports: { junit: "junit-*.xml" }]]
+    add(embedded and "CheckLinux" or "PrepareTests","test_setup","job",table.concat(steps,"\n"))
+end
 if mode=="check" then
     add("Check","prepare","job")
     local suite=O.env("TEST_SUITE")
@@ -219,84 +302,7 @@ elseif mode=="tests" or mode=="branch_check" then
         add("OpiBaseUpdate","verify","job")
     end
     if suite=="os_linux" or suite=="1c_linux" then
-        local onec=suite=="1c_linux"
-        if onec and not isolated then
-            assert(O.env("BRANCH")=="main" and O.env("ADDINS_BRANCH")=="addins",
-                "1c_linux requires main and addins")
-        end
-        assert(O.env("CANDIDATE_COMPONENTS")=="","Linux probe is not native acceptance")
-        local runtime=[[  tags: [opi-linux]
-  image: opi-runtime:local
-  variables:
-    GIT_CONFIG_GLOBAL: /tmp/opi.gitconfig
-    GIT_STRATEGY: clone
-]]
-        local json=dofile("ci/lib/json.lua")
-        local catalog=json.decode(assert(O.read("/opt/opi/services.json"),"Missing OpiLinux service catalog"))
-        if isolated then
-            assert(requested=="Core" or catalog[requested],"Branch check requires a local fixture")
-            runtime=runtime.."  environment: null\n"
-        end
-        if grouped then
-            local selected={"Core"}
-            local remaining={}
-            for lib in pairs(catalog) do remaining[lib]=true end
-            for _,lib in ipairs(libs) do
-                if catalog[lib] and lib~="Core" then
-                    selected[#selected+1]=lib
-                    remaining[lib]=nil
-                end
-            end
-            assert(#selected>1 and not next(remaining),"Service catalog differs from test catalog")
-            libs=selected
-            runtime=runtime..'    OPI_SERVICE_SUITES: "'..table.concat(selected,",")..'"\n'
-        end
-        local builder=onec and "BuildOneC" or "BuildOInt"
-        add(builder,"package","job",runtime..(isolated and "" or "  environment: null\n")..[[  script:
-    - lua ci/lua/linux-package.lua build
-  artifacts:
-    expire_in: 1 day
-    paths: [linux-package/]
-]])
-        local services,aliases={},{}
-        local function register(svc)
-            assert(svc.alias:match("^[a-z][a-z0-9%-]*$") and svc.name:match("^[%w./_:%-]+$"))
-            local spec=json.encode(svc)
-            assert(not aliases[svc.alias] or aliases[svc.alias]==spec,"Conflicting service alias")
-            if not aliases[svc.alias] then services[#services+1]=svc end
-            aliases[svc.alias]=spec
-        end
-        for _,lib in ipairs(libs) do
-            local entry=catalog[lib]
-            if entry then
-                register(entry.service)
-                for _,svc in ipairs(entry.extra or {}) do register(svc) end
-            end
-        end
-        if #services>0 then runtime=runtime.."  services: "..json.encode(services).."\n" end
-        local steps={runtime.."  needs: [{ job: "..builder..[[, artifacts: true }]
-  script:
-    - lua ci/lua/linux-package.lua prepare]]}
-        for _,lib in ipairs(libs) do
-            assert(lib:match("^[a-zA-Z0-9_]+$"))
-            local prefix=""
-            if catalog[lib] then
-                local host=catalog[lib].service.alias
-                steps[#steps+1]="    - python3 /opt/opi/fixtures.py "..lib.." "..host
-                prefix="OINT_TESTS_LOCALHOST="..host.." "
-            end
-            local command=onec and "probe-onec test" or "lua ci/lua/run-tests.lua"
-            if isolated and onec then command="probe-onec test --stdin < data.sqlite" end
-            steps[#steps+1]="    - "..prefix.."OPI_LIBRARY="..lib.." "..command
-            if catalog[lib] then steps[#steps+1]="    - python3 /opt/opi/fixtures.py --restore" end
-            if not onec then steps[#steps+1]="    - mv test-results.xml junit-"..lib..".xml" end
-        end
-        steps[#steps+1]=[[  after_script:
-    - rm -f .git/opi-baseline.sqlite data.sqlite data.sqlite-shm data.sqlite-journal data.sqlite-wal
-  artifacts:
-    when: always
-    reports: { junit: "junit-*.xml" }]]
-        add("PrepareTests","test_setup","job",table.concat(steps,"\n"))
+        linuxJobs(suite,requested,libs,grouped,isolated,false)
     else
         testJobs(libs,suite.."_"..O.env("TEST_LANGUAGE").."_")
     end
@@ -324,6 +330,11 @@ elseif mode=="build" or mode=="generate" or mode=="package" or mode=="docs" then
     reports: { dotenv: generated.env }
     expire_in: 1 day]])
         if mode=="generate" then O.write("pipeline.yml",table.concat(yaml,"\n").."\n");return end
+        if O.env("CANDIDATE_LINUX")=="true" then
+            local suite,lib=O.env("TEST_SUITE"),O.env("TEST_LIBRARY")
+            assert(functional and pinnedLibrary() and O.env("ADDINS_BRANCH")=="addins" and O.env("RELEASE_JOB")=="0")
+            linuxJobs(suite.."_linux",lib,lib=="Core" and {"Core"} or {"Core",lib},false,true,true)
+        end
         if parallel then
             local lib=O.env("TEST_LIBRARY")
             testJobs(lib=="Core" and {"Core"} or {"Core",lib},"os_ru_")
