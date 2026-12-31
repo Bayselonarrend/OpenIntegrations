@@ -8,7 +8,7 @@ local function render(mode,suite,language,library,extra)
     local mock=setmetatable({
         read=function(path)
             if path=="/opt/opi/services.json" then
-                return [[{"MongoDB":{"service":{"alias":"mongodb","name":"mongo:6.0","variables":{"HEALTHCHECK_TCP_PORT":"27017"}}}}]]
+                return vars.catalog or [[{"MongoDB":{"service":{"alias":"mongodb","name":"mongo:6.0","variables":{"HEALTHCHECK_TCP_PORT":"27017"}}}}]]
             end
             return O.read(path)
         end,
@@ -93,6 +93,18 @@ assert(linux:find("fixtures.py MongoDB mongodb",1,true))
 assert(linux:find("OINT_TESTS_LOCALHOST=mongodb OPI_LIBRARY=MongoDB",1,true))
 assert(not render("tests","os_linux","ru","Core"):find("  services:",1,true))
 assert(render("tests","os_linux","en","all"):find("fixtures.py MongoDB mongodb",1,true))
+local shared=render("tests","os_linux","ru","all",{catalog=[[
+{"SSH":{"service":{"name":"files","alias":"files"}},
+ "SFTP":{"service":{"name":"files","alias":"files"}},
+ "MySQL":{"service":{"name":"mysql","alias":"mysql"},"extra":[{"name":"proxy","alias":"sql"}]}}
+]]})
+local _,files=shared:gsub('"alias":"files"','')
+local _,resets=shared:gsub('fixtures.py %-%-restore','')
+assert(files==1 and resets==3 and shared:find('"alias":"sql"',1,true))
+assert(not pcall(render,"tests","os_linux","ru","all",{catalog=[[
+{"SSH":{"service":{"name":"ssh","alias":"files"}},
+ "SFTP":{"service":{"name":"sftp","alias":"files"}}}
+]]}))
 assert(linux:find("job: BuildOInt, artifacts: true",1,true))
 assert(linux:find("linux-package.lua build",1,true)<linux:find("linux-package.lua prepare",1,true))
 assert(linux:find("OPI_LIBRARY=Core",1,true)<linux:find("OPI_LIBRARY=MongoDB",1,true))

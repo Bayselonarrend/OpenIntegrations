@@ -171,15 +171,18 @@ elseif mode=="tests" then
         local json=dofile("ci/lib/json.lua")
         local catalog=json.decode(assert(O.read("/opt/opi/services.json"),"Missing OpiLinux service catalog"))
         local services,aliases={},{}
+        local function register(svc)
+            assert(svc.alias:match("^[a-z][a-z0-9%-]*$") and svc.name:match("^[%w./_:%-]+$"))
+            local spec=json.encode(svc)
+            assert(not aliases[svc.alias] or aliases[svc.alias]==spec,"Conflicting service alias")
+            if not aliases[svc.alias] then services[#services+1]=svc end
+            aliases[svc.alias]=spec
+        end
         for _,lib in ipairs(libs) do
             local entry=catalog[lib]
             if entry then
-                local svc=entry.service
-                assert(svc.alias:match("^[a-z][a-z0-9%-]*$") and svc.name:match("^[%w./_:%-]+$"))
-                local spec=json.encode(svc)
-                assert(not aliases[svc.alias] or aliases[svc.alias]==spec,"Conflicting service alias")
-                if not aliases[svc.alias] then services[#services+1]=svc end
-                aliases[svc.alias]=spec
+                register(entry.service)
+                for _,svc in ipairs(entry.extra or {}) do register(svc) end
             end
         end
         if #services>0 then runtime=runtime.."  services: "..json.encode(services).."\n" end
@@ -195,10 +198,11 @@ elseif mode=="tests" then
                 prefix="OINT_TESTS_LOCALHOST="..host.." "
             end
             steps[#steps+1]="    - "..prefix.."OPI_LIBRARY="..lib.." lua ci/lua/run-tests.lua"
+            if catalog[lib] then steps[#steps+1]="    - python3 /opt/opi/fixtures.py --restore" end
             steps[#steps+1]="    - mv test-results.xml junit-"..lib..".xml"
         end
         steps[#steps+1]=[[  after_script:
-    - rm -f data.sqlite data.sqlite-shm data.sqlite-journal data.sqlite-wal
+    - rm -f .git/opi-baseline.sqlite data.sqlite data.sqlite-shm data.sqlite-journal data.sqlite-wal
   artifacts:
     when: always
     reports: { junit: "junit-*.xml" }]]
