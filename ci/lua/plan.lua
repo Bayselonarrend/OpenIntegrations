@@ -32,7 +32,7 @@ end
 local yaml = {[[workflow:
   auto_cancel:
     on_new_commit: none
-stages: [prepare, process, commit, verify, package, docs, test_setup, core, tests, save]
+stages: [prepare, release_build, release_test, process, commit, verify, package, docs, test_setup, core, tests, save]
 default:
   tags: [opi-build]
   timeout: 3h
@@ -122,13 +122,53 @@ elseif mode=="sonar" then
     add("Sonar","verify","job")
 elseif mode=="stable" then
     assert(O.env("BRANCH")=="main")
-elseif mode=="publish" then
+elseif mode=="publish" or mode=="verify_release" then
     assert(O.env("BRANCH")=="main" and tonumber(O.env("RELEASE_JOB"))>0,"Specify release_job on main")
+    if mode=="verify_release" then
+        add("ValidateRelease","prepare","job",[[  tags: [opi-linux]
+  image: opi-runtime:local
+  environment: null
+  variables:
+    GIT_CONFIG_GLOBAL: /tmp/opi.gitconfig
+    GIT_STRATEGY: clone
+  script: [python3 ci/lua/release_guard.py collect]
+]])
+    else
     add("CheckOPM","prepare","job","  environment: { name: opi-opm, action: verify }\n  script: [lua ci/lua/publish.lua]")
     add("ValidateRelease","prepare","job",[[  artifacts:
     paths: [big-floppa-out/]
     expire_in: 1 day
 ]])
+    end
+    for _,lang in ipairs({"ru","en"}) do
+        for _,suite in ipairs({"os_linux","1c_linux"}) do
+            local suffix=suite.."_"..lang
+            local image=[[  tags: [opi-linux]
+  image: opi-runtime:local
+  before_script: []
+  variables:
+    GIT_CONFIG_GLOBAL: /tmp/opi.gitconfig
+    GIT_STRATEGY: clone
+]]
+            local setup="    - export TEST_SUITE="..suite.." TEST_LANGUAGE="..lang.." TEST_LIBRARY=Core OPI_LIBRARY=Core ADDINS_BRANCH=addins\n"
+            add("ReleaseBuild_"..suffix,"release_build","job",image..[[  environment: null
+  dependencies: []
+  script:
+]]..setup..[[    - lua ci/lua/linux-package.lua build
+  artifacts:
+    paths: [linux-package/]
+    expire_in: 1 day
+]])
+            local command=suite=="1c_linux" and "probe-onec test" or "lua ci/lua/run-tests.lua"
+            local report=suite=="1c_linux" and "junit-Core.xml" or "test-results.xml"
+            add("ReleaseCore_"..suffix,"release_test","job",image.."  dependencies: [ReleaseBuild_"..suffix.."]\n  script:\n"..setup..
+                "    - lua ci/lua/linux-package.lua prepare\n    - "..command.."\n  artifacts:\n    reports: { junit: "..report.." }")
+        end
+    end
+    if mode=="verify_release" then
+        O.write("pipeline.yml",table.concat(yaml,"\n").."\n")
+        return
+    end
     add("PublishDocs_ru","process","job","  dependencies: []")
     add("PublishDocs_en","process","job","  dependencies: []\n  needs: [{ job: PublishDocs_ru, artifacts: false }]")
     add("PublishGit","commit","job","  dependencies: []")

@@ -37,11 +37,15 @@ local package = onec and "onec.1CD.gz" or "oint-" .. version .. ".ospx"
 local receipt = env("CI_PIPELINE_ID") .. " " .. sha .. " " .. lang
 -- Only protected main may execute checked-in Rust build scripts in this path.
 local native = branch=="main" and addons=="addins"
+local release = (tonumber(env("RELEASE_JOB")) or 0)>0
+assert(not release or native, "Release tests require main and addins")
+if release then receipt=receipt.." release-"..env("RELEASE_JOB") end
 local checksumFiles = package.." source addins"..(native and " native.json" or "")
 if arg[1] == "build" then
-    local binaries = fetch(addons, native and 16 or 1)
+    local binaries
+    if not release then binaries = fetch(addons, native and 16 or 1) end
     restore(sha, dir)
-    restore(binaries, dir .. "/addins")
+    if not release then restore(binaries, dir .. "/addins") end
     assert(O.trim(assert(O.read(dir.."/.versionhash"))) == O.trim(assert(O.read("service/last_build_hash.txt"))))
     O.mkdirs(out)
     if native then
@@ -50,11 +54,19 @@ if arg[1] == "build" then
             suites=env("OPI_SERVICE_SUITES")
             assert(suites:match("^Core,[%w_,]+$"))
         end
-        run("python3","ci/lua/native_inputs.py","select",sha,binaries,lang,suites)
+        if release then
+            run("python3","ci/lua/release_guard.py","stage",lang,env("TEST_SUITE"),suites)
+            binaries=assert(O.read(out.."/addins"))
+        else
+            run("python3","ci/lua/native_inputs.py","select",sha,binaries,lang,suites)
+        end
     end
     if onec then
-        run("probe-onec","build")
-    else
+        if release then
+            run("probe-onec","build","--release")
+            assert(os.remove(out.."/release.cfe"))
+        else run("probe-onec","build") end
+    elseif not release then
         os.remove(dir.."/"..package)
         assert(O.exec("cd "..dir.." && opm build") == 0)
         assert(os.rename(dir.."/"..package, out.."/"..package))

@@ -89,7 +89,16 @@ assert(not light:find("OpiRelease:",1,true) and light:find("OpiCliCheck:",1,true
 assert(render("package","os","ru","Core"):find("ReleaseInputs:",1,true))
 assert(render("build","os","ru","Core",{UPLOAD_ARTIFACTS="true"}):find("ReleaseInputs:",1,true))
 assert(not render("build","os","ru","Core"):find("ReleaseInputs:",1,true))
+local dry=render("verify_release","os","ru","Core")
+assert(dry:find("ReleaseCore_1c_linux_en:",1,true) and dry:find("release_guard.py collect",1,true))
+for _,forbidden in ipairs({"PublishGit:", "PublishDocs_", "PublishOPM:", "SourceForge:", "UpdateStable:"}) do
+    assert(not dry:find(forbidden,1,true))
+end
 local publication=render("publish","os","ru","Core")
+for _,suffix in ipairs({"os_linux_ru","os_linux_en","1c_linux_ru","1c_linux_en"}) do
+    assert(publication:find("ReleaseCore_"..suffix..":",1,true))
+    assert(publication:find("dependencies: [ReleaseBuild_"..suffix.."]",1,true))
+end
 assert(publication:find("PublishOPM:\n  stage: verify\n  extends: .job\n  dependencies: [ValidateRelease]",1,true))
 assert(publication:find("VerifyDownloads:",1,true) and publication:find("UpdateStable:\n  stage: save",1,true))
 assert(not O.read("ci/lua/publish.lua"):find("opm build",1,true))

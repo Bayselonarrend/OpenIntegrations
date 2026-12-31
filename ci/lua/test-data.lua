@@ -88,7 +88,9 @@ local function save()
     remove(tmp)
 end
 if arg[1]=="prepare" then
-    assert(env("CI_JOB_NAME")=="PrepareTests")
+    local release = (env("OPI_MODE")=="publish" or env("OPI_MODE")=="verify_release") and env("TEST_LIBRARY")=="Core"
+        and env("CI_JOB_NAME")=="ReleaseCore_"..env("TEST_SUITE").."_"..env("TEST_LANGUAGE")
+    assert(env("CI_JOB_NAME")=="PrepareTests" or release)
     cleanup()
     local ok,err=pcall(prepare)
     if not ok then cleanup();error(err) end

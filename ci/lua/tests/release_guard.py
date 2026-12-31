@@ -80,6 +80,38 @@ class Guard(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Incomplete"):
                 inputs.verify()
 
+    def test_stage_release(self):
+        inner = io.BytesIO()
+        with zipfile.ZipFile(inner, "w") as archive:
+            archive.writestr("addins/OPI_SQLite.zip", b"input")
+        package = io.BytesIO()
+        with zipfile.ZipFile(package, "w") as archive:
+            archive.writestr("content.zip", inner.getvalue())
+        self.receipt["bundles"] = {"OPI_SQLite.zip": guard.hashlib.sha256(b"input").hexdigest()}
+        files = {}
+        for name, row in self.receipt["files"].items():
+            if row["language"] == "ru" and row["kind"] in ("oint-ospx", "cfe"):
+                data = package.getvalue() if row["kind"] == "oint-ospx" else b"cfe"
+                files[self.version + "/" + name] = data
+                row.update(guard.digest(io.BytesIO(data)))
+        def download(job, name, dest):
+            self.assertEqual(job, "42")
+            dest.write_bytes(files[name])
+        out = self.folder / "linux-package"
+        out.mkdir()
+        with patch.object(guard, "fetch", download), patch.object(guard, "Path", side_effect=lambda v: out if v == "linux-package" else Path(v)), patch("builtins.print"):
+            guard.stage(self.receipt, "ru", False, "Core")
+            self.assertEqual(next(out.glob("*.ospx")).read_bytes(), package.getvalue())
+            with patch("native_inputs.client_file", return_value={"file":"test.so"}):
+                guard.stage(self.receipt, "ru", True, "Core")
+            self.assertEqual((out / "release.cfe").read_bytes(), b"cfe")
+            self.assertFalse(list(out.glob("*.ospx")))
+            for name in files:
+                if name.endswith(".cfe"):
+                    files[name] = b"bad"
+            with self.assertRaisesRegex(ValueError, "Digest mismatch"):
+                guard.stage(self.receipt, "ru", True, "Core")
+
     def test_package_inputs(self):
         inner = io.BytesIO()
         with zipfile.ZipFile(inner, "w") as archive:
