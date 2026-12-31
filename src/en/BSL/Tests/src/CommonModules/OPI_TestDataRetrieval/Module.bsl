@@ -604,6 +604,8 @@ Function GetLocalhost() Export
     Else
         // !OInt Address = GetEnvironmentVariable("OINT_TESTS_LOCALHOST");
         // !OInt If ValueIsFilled(Address) Then Return Address; EndIf;
+        Address = GetParameter("OINT_TESTS_LOCALHOST"); // !OPI
+        If ValueIsFilled(Address) Then Return Address; EndIf; // !OPI
         Result = "host.docker.internal";
     EndIf;
 

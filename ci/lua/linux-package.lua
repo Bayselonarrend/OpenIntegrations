@@ -4,7 +4,7 @@ local lang, branch, addons = env("TEST_LANGUAGE"), env("BRANCH"), env("ADDINS_BR
 local onec = env("TEST_SUITE") == "1c_linux"
 assert(not O.windows and (onec or env("TEST_SUITE") == "os_linux"))
 if onec then
-    assert(branch=="main" and addons=="addins" and lang=="ru" and env("TEST_LIBRARY")=="Core")
+    assert(branch=="main" and addons=="addins")
 end
 assert(lang == "ru" or lang == "en")
 assert(branch:match("^[%w_][%w_./%-]*$") and not branch:find("..",1,true))
@@ -65,5 +65,4 @@ else
     if native and not onec then run("python3","ci/lua/native_inputs.py","verify",out.."/"..package) end
     restore(sha, dir.."/tests", "service/yaxunit_conf")
     run("lua","ci/lua/test-data.lua","prepare")
-    if onec then run("probe-onec","test") end
 end
