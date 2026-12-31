@@ -102,6 +102,13 @@ for _,forbidden in ipairs({"PublishGit:", "PublishDocs_", "PublishOPM:", "Source
     assert(not dry:find(forbidden,1,true))
 end
 local publication=render("publish","os","ru","Core")
+for _,graph in ipairs({dry,publication}) do
+    for _,language in ipairs({"ru","en"}) do
+        assert(graph:find("ReleaseInno_"..language..":\n  stage: release_test",1,true))
+        assert(graph:find("release_guard.py inno "..language,1,true))
+        assert(graph:find("check-inno.py big-floppa-out "..language,1,true))
+    end
+end
 for _,suffix in ipairs({"os_linux_ru","os_linux_en","1c_linux_ru","1c_linux_en"}) do
     assert(publication:find("ReleaseCore_"..suffix..":",1,true))
     assert(publication:find("dependencies: [ReleaseBuild_"..suffix.."]",1,true))

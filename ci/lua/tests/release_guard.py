@@ -29,6 +29,29 @@ class Guard(unittest.TestCase):
     def validate(self):
         guard.validate(self.receipt, self.version, self.expected, self.identity, "42", "1")
 
+    def test_installer_inputs(self):
+        self.receipt["native_inputs"] = dict(files=self.receipt["bundles"], jobs=["1"], tree="tree")
+        out = self.folder / "out"
+        def download(job, name, dest):
+            self.assertEqual(job, "42")
+            if name == guard.MANIFEST:
+                dest.write_text(json.dumps(self.receipt))
+            else:
+                dest.write_bytes(Path(name).name.encode())
+        with patch.object(guard, "fetch", download), patch.object(guard, "OUT", out), \
+                patch.object(guard, "identity", return_value=self.identity), \
+                patch.object(guard, "git", return_value="tree"), \
+                patch.dict(guard.os.environ, RELEASE_JOB="42", CI_PROJECT_ID="1"):
+            guard.main("inno", "en")
+            files = list((out / self.version).iterdir())
+            self.assertEqual(len(files), 3)
+            self.assertTrue(all("_en." in f.name for f in files))
+            with self.assertRaises(ValueError):
+                guard.main("inno", "unknown")
+            self.receipt["files"][files[0].name]["sha256"] = "0"*64
+            with self.assertRaises(ValueError):
+                guard.main("inno", "en")
+
     def test_catalog(self):
         self.assertEqual(len(self.expected), 20)
         self.validate()
