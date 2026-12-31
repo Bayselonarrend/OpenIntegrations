@@ -132,8 +132,12 @@ elseif mode=="publish" then
     add("PublishDocs_ru","process","job","  dependencies: []")
     add("PublishDocs_en","process","job","  dependencies: []\n  needs: [{ job: PublishDocs_ru, artifacts: false }]")
     add("PublishGit","commit","job","  dependencies: []")
-    add("PublishOPM","verify","job","  dependencies: []\n  environment: { name: opi-opm, action: verify }")
+    add("PublishOPM","verify","job","  dependencies: [ValidateRelease]\n  environment: { name: opi-opm, action: verify }")
     add("SourceForge","package","job","  dependencies: [ValidateRelease]")
+    add("VerifyDownloads","docs","job",[[  dependencies: [ValidateRelease]
+  environment: null
+  script: [python ci/lua/release_guard.py mirrors]
+]])
 elseif mode=="tests" then
     -- Plan runs on protected main. A new library exists only on BRANCH until merge.
     local branch=O.env("BRANCH")
@@ -276,7 +280,7 @@ elseif mode=="build" or mode=="generate" or mode=="package" or mode=="docs" then
     end
 else error("Unknown mode") end
 if mode=="publish" or mode=="stable" then
-    add("UpdateStable","verify","job",[[  dependencies: []
+    add("UpdateStable",mode=="publish" and "save" or "verify","job",[[  dependencies: []
   variables: { GIT_CLONE_PATH: "$CI_BUILDS_DIR/opi-stable", GIT_STRATEGY: fetch, GIT_DEPTH: "0" }
   script: [lua ci/lua/stable.lua]
 ]])

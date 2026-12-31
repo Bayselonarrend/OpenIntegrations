@@ -32,6 +32,7 @@ local function installPackage()
     local code=O.run({"curl.exe","--fail","--silent","--show-error","-H","@"..header,"-o",download,url})
     assert(os.remove(header))
     assert(code==0,"Release artifact not available")
+    run("python","ci/lua/release_guard.py","test",download)
     if dist then
         run("docker","cp",download,container..":/tmp/"..file)
         if dist=="deb" then run("docker","exec",container,"dpkg","-i","/tmp/"..file)

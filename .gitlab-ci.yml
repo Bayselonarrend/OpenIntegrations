@@ -102,6 +102,7 @@ RuntimeProbe:
         HEALTHCHECK_TCP_PORT: "21"
         USERS: "probe|fixture|/ftp/probe|1000"
   script:
+    - python3 -B ci/lua/tests/release_guard.py
     - lua ci/lua/runtime-probe.lua
 
 LinuxPlan:
