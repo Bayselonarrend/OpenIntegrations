@@ -5,7 +5,7 @@ spec:
       default: check
       description: "check — проверка без публикации. build — сборка с записью сгенерированных файлов в Git. package — упаковка артефактов. tests — прогон тестов. sonar — проверка SonarQube. publish — публикация релиза. stable — сверить stable с последним опубликованным релизом и обновить вперёд. generate — генерация до Commit. docs — проверка документации. edt — экспорт EDT."
     suite:
-      options: [os, os_linux, cli, 1c, 1cf, os_deb, os_rpm, cli_deb, cli_rpm]
+      options: [os, os_linux, 1c_linux, cli, 1c, 1cf, os_deb, os_rpm, cli_deb, cli_rpm]
       default: os
     language:
       options: [ru, en]
@@ -109,11 +109,11 @@ LinuxPlan:
   tags: [opi-linux]
   image: opi-runtime:local
   rules:
-    - if: '$OPI_MODE == "tests" && $TEST_SUITE == "os_linux"'
+    - if: '$OPI_MODE == "tests" && ($TEST_SUITE == "os_linux" || $TEST_SUITE == "1c_linux")'
 
 Plan:
   rules:
-    - if: '$OPI_MODE == "tests" && $TEST_SUITE == "os_linux"'
+    - if: '$OPI_MODE == "tests" && ($TEST_SUITE == "os_linux" || $TEST_SUITE == "1c_linux")'
       when: never
     - if: '$OPI_MODE != "runtime"'
   stage: plan
@@ -152,12 +152,12 @@ LinuxTests:
     strategy: mirror
   stage: run
   rules:
-    - if: '$OPI_MODE == "tests" && $TEST_SUITE == "os_linux"'
+    - if: '$OPI_MODE == "tests" && ($TEST_SUITE == "os_linux" || $TEST_SUITE == "1c_linux")'
 
 "$[[ inputs.mode ]]":
   extends: .stand
   rules:
-    - if: '$OPI_MODE == "build" || $OPI_MODE == "runtime" || ($OPI_MODE == "tests" && $TEST_SUITE == "os_linux")'
+    - if: '$OPI_MODE == "build" || $OPI_MODE == "runtime" || ($OPI_MODE == "tests" && ($TEST_SUITE == "os_linux" || $TEST_SUITE == "1c_linux"))'
       when: never
     - if: '$OPI_MODE == "check"'
       variables: { STAND: opi-read-check }

@@ -153,7 +153,13 @@ elseif mode=="tests" then
         -- Update the shared IB while holding the same stand lease as the tests.
         add("OpiBaseUpdate","verify","job")
     end
-    if suite=="os_linux" then
+    if suite=="os_linux" or suite=="1c_linux" then
+        local onec=suite=="1c_linux"
+        if onec then
+            assert(O.env("BRANCH")=="main" and O.env("ADDINS_BRANCH")=="addins"
+                and O.env("TEST_LANGUAGE")=="ru" and O.env("TEST_LIBRARY")=="Core",
+                "1c_linux supports ru/Core from main and addins")
+        end
         assert(O.env("CANDIDATE_COMPONENTS")=="","Linux probe is not native acceptance")
         local runtime=[[  tags: [opi-linux]
   image: opi-runtime:local
@@ -161,13 +167,25 @@ elseif mode=="tests" then
     GIT_CONFIG_GLOBAL: /tmp/opi.gitconfig
     GIT_STRATEGY: clone
 ]]
-        add("BuildOInt","package","job",runtime..[[  environment: null
+        local builder=onec and "BuildOneC" or "BuildOInt"
+        add(builder,"package","job",runtime..[[  environment: null
   script:
     - lua ci/lua/linux-package.lua build
   artifacts:
     expire_in: 1 day
     paths: [linux-package/]
 ]])
+        if onec then
+            add("PrepareTests","test_setup","job",runtime..[[  needs: [{ job: BuildOneC, artifacts: true }]
+  script:
+    - lua ci/lua/linux-package.lua prepare
+  artifacts:
+    when: always
+    reports: { junit: junit-Core.xml }
+]])
+            O.write("pipeline.yml",table.concat(yaml,"\n").."\n")
+            return
+        end
         local json=dofile("ci/lib/json.lua")
         local catalog=json.decode(assert(O.read("/opt/opi/services.json"),"Missing OpiLinux service catalog"))
         local services,aliases={},{}
