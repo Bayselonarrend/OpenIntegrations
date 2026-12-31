@@ -1,0 +1,116 @@
+"""Select and verify Native API bundles for protected main os_linux jobs."""
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import posixpath
+import re
+import subprocess
+import sys
+import tempfile
+import tomllib
+import zipfile
+
+COMPONENTS = ("SQLite", "MongoDB", "Tar", "RAR")
+REPORT = Path("linux-package/native.json")
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], text=True).strip()
+
+
+def inputs(crate):
+    # Follow local dependencies including patches, build deps and target tables.
+    def paths(item):
+        if isinstance(item, dict):
+            for key, child in item.items():
+                if key == "path" and isinstance(child, str):
+                    yield child
+                else:
+                    yield from paths(child)
+    pending = ["src/addins/" + crate]
+    seen = set()
+    while pending:
+        directory = pending.pop()
+        if directory in seen:
+            continue
+        if not directory.startswith("src/addins/"):
+            raise ValueError("Path dependency outside src/addins")
+        seen.add(directory)
+        manifest = tomllib.loads(Path(directory, "Cargo.toml").read_text(encoding="utf-8"))
+        for key, table in manifest.items():
+            if key.endswith("dependencies") or key in ("patch", "target", "replace", "workspace"):
+                for relative in paths(table):
+                    pending.append(posixpath.normpath(posixpath.join(directory, relative)))
+    return sorted(seen)
+
+
+def publication(revision, path):
+    # Partial addins publications only advance the bundles they actually changed.
+    line = git("log", "-1", "--format=%H %s", revision, "--", str(path))
+    if not line:
+        return None
+    commit, subject = line.split(" ", 1)
+    shallow = Path(git("rev-parse", "--git-path", "shallow"))
+    if shallow.exists() and commit in shallow.read_text().splitlines():
+        return None
+    match = re.fullmatch(r"addins: publish (?:[A-Za-z0-9_]+ from )?([a-f0-9]{40})", subject)
+    return match[1] if match else None
+
+
+def changed(previous, current, dirs):
+    if not previous:
+        return True
+    if subprocess.call(["git", "cat-file", "-e", previous + "^{commit}"], stderr=subprocess.DEVNULL):
+        if subprocess.call(["git", "fetch", "--no-tags", "--depth=1", "origin", previous]):
+            return True
+    status = subprocess.call(["git", "diff", "--quiet", previous, current, "--", *dirs])
+    if status not in (0, 1):
+        raise RuntimeError("Cannot compare native inputs")
+    return bool(status)
+
+
+def select(source, binaries, lang, requested):
+    if git("rev-parse", "HEAD") != source:
+        raise ValueError("Native build needs the pipeline checkout")
+    entries = {}
+    folder = Path("src", lang, "OInt", "addins")
+    with tempfile.TemporaryDirectory() as out:
+        env = dict(os.environ, OPI_NATIVE_SOURCE=str(Path("src/addins").resolve()),
+                   OPI_NATIVE_OUTPUT=out, OPI_NATIVE_BATCH="1", OPI_CANDIDATE_ID=source[:8])
+        for name in COMPONENTS:
+            if name != "SQLite" and requested.lower() not in ("all", name.lower()):
+                continue
+            path = folder / ("OPI_" + name + ".zip")
+            previous = publication(binaries, path)
+            dirs = inputs(name.lower())
+            rebuild = not path.is_file() or changed(previous, source, dirs)
+            print(name, "rebuild" if rebuild else "reuse", previous, flush=True)
+            if rebuild:
+                subprocess.run(["probe-native", name.lower()], check=True, env=env)
+                path.write_bytes(Path(out, path.name).read_bytes())
+            entries[path.name] = dict(sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                                      published_from=previous, rebuilt=rebuild, inputs=dirs)
+    REPORT.write_text(json.dumps(dict(source=source, addins=binaries, bundles=entries), indent=2))
+
+
+def verify(package):
+    report = json.loads(REPORT.read_text())
+    if report["source"] != REPORT.with_name("source").read_text().split()[1] or (
+            report["addins"] != REPORT.with_name("addins").read_text()):
+        raise ValueError("Bundle report revisions differ")
+    with zipfile.ZipFile(package) as outer:
+        if outer.namelist().count("content.zip") != 1:
+            raise ValueError("Invalid OPM package")
+        with zipfile.ZipFile(io.BytesIO(outer.read("content.zip"))) as inner:
+            for name, info in report["bundles"].items():
+                member = "addins/" + name
+                if inner.namelist().count(member) != 1 or (
+                        hashlib.sha256(inner.read(member)).hexdigest() != info["sha256"]):
+                    raise ValueError("Wrong native bundle in OPM package: " + name)
+                print("Verified", name)
+
+
+if __name__ == "__main__":
+    {"select": select, "verify": verify}[sys.argv[1]](*sys.argv[2:])

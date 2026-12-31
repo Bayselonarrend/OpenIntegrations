@@ -8,9 +8,9 @@ assert(addons == "addins" or addons:match("^addins%-alpaca%-%d+$"))
 local function run(...)
     assert(O.run({...}) == 0, select(1,...) .. " failed")
 end
-local function fetch(name)
+local function fetch(name, depth)
     local ref = "refs/remotes/origin/" .. name
-    run("git","fetch","--depth=1","--no-tags","origin","+refs/heads/"..name..":"..ref)
+    run("git","fetch","--depth="..(depth or 1),"--no-tags","origin","+refs/heads/"..name..":"..ref)
     local sha, code = O.capture({"git","rev-parse","--verify",ref})
     assert(code == 0)
     return O.trim(sha)
@@ -31,22 +31,30 @@ local version = dofile("ci/lib/json.lua").decode(O.read("ci/config.json")).prima
 assert(version:match("^%d+%.%d+%.%d+$"))
 local package = "oint-" .. version .. ".ospx"
 local receipt = env("CI_PIPELINE_ID") .. " " .. sha .. " " .. lang
+-- Only protected main may execute checked-in Rust build scripts in this path.
+local native = branch=="main" and addons=="addins"
+local checksumFiles = package.." source addins"..(native and " native.json" or "")
 if arg[1] == "build" then
-    local binaries = fetch(addons)
+    local binaries = fetch(addons, native and 16 or 1)
     restore(sha, dir)
     restore(binaries, dir .. "/addins")
     assert(O.trim(assert(O.read(dir.."/.versionhash"))) == O.trim(assert(O.read("service/last_build_hash.txt"))))
     O.mkdirs(out)
+    if native then
+        run("python3","ci/lua/native_inputs.py","select",sha,binaries,lang,env("TEST_LIBRARY"))
+    end
     os.remove(dir.."/"..package)
     assert(O.exec("cd "..dir.." && opm build") == 0)
     assert(os.rename(dir.."/"..package, out.."/"..package))
     O.write(out.."/source", receipt)
     O.write(out.."/addins", binaries)
-    assert(O.exec("cd "..out.." && sha256sum "..package.." source addins > SHA256SUMS") == 0)
+    if native then run("python3","ci/lua/native_inputs.py","verify",out.."/"..package) end
+    assert(O.exec("cd "..out.." && sha256sum "..checksumFiles.." > SHA256SUMS") == 0)
 else
     assert(arg[1] == "prepare")
     assert(O.read(out.."/source") == receipt, "Package and test revisions differ")
     assert(O.exec("cd "..out.." && sha256sum -c SHA256SUMS") == 0)
+    if native then run("python3","ci/lua/native_inputs.py","verify",out.."/"..package) end
     restore(sha, dir.."/tests", "service/yaxunit_conf")
     run("lua","ci/lua/test-data.lua","prepare")
 end
