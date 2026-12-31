@@ -12,7 +12,7 @@ spec:
       default: ru
     library:
       default: Core
-      description: "Имя библиотеки или all. Core всегда запускается первым."
+      description: "Имя библиотеки, all или services (наборы с сервисами для os_linux и 1c_linux). Core всегда запускается первым."
       regex: '^[a-zA-Z0-9_]+$'
     candidate_components:
       default: ""

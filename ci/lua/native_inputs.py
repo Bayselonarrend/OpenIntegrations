@@ -46,8 +46,9 @@ def git(*args):
 
 
 def required(requested):
+    selected = set(requested.lower().split(",")) | {"core"}
     for name, variant, suites in COMPONENTS:
-        if "core" in suites or requested.lower() == "all" or requested.lower() in suites:
+        if "all" in selected or selected.intersection(suites):
             yield name, variant
 
 

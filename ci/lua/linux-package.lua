@@ -45,7 +45,12 @@ if arg[1] == "build" then
     assert(O.trim(assert(O.read(dir.."/.versionhash"))) == O.trim(assert(O.read("service/last_build_hash.txt"))))
     O.mkdirs(out)
     if native then
-        run("python3","ci/lua/native_inputs.py","select",sha,binaries,lang,env("TEST_LIBRARY"))
+        local suites=env("TEST_LIBRARY")
+        if suites=="services" then
+            suites=env("OPI_SERVICE_SUITES")
+            assert(suites:match("^Core,[%w_,]+$"))
+        end
+        run("python3","ci/lua/native_inputs.py","select",sha,binaries,lang,suites)
     end
     if onec then
         run("probe-onec","build")
