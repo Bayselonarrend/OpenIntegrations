@@ -16,6 +16,19 @@ spec.loader.exec_module(n)
 
 
 class Catalog(unittest.TestCase):
+    def test_client_manifest(self):
+        with tempfile.TemporaryDirectory() as folder:
+            p = Path(folder) / "OPI_Demo.zip"
+            for member in ["Demo.so", "../Demo.so"]:
+                with zipfile.ZipFile(p, "w") as z:
+                    z.writestr("MANIFEST.XML", f'<bundle name="OPI_Demo"><component os="Linux" arch="x86_64" path="{member}"/></bundle>')
+                    z.writestr(member, b"tested")
+                if member == "Demo.so":
+                    self.assertEqual(n.client_file(p)["sha256"], hashlib.sha256(b"tested").hexdigest())
+                else:
+                    with self.assertRaises(ValueError):
+                        n.client_file(p)
+
     def test_repository_bundles(self):
         self.addCleanup(os.chdir, os.getcwd())
         os.chdir(Path(__file__).resolve().parents[3])

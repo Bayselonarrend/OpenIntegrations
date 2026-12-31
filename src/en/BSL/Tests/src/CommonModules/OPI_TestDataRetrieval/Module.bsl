@@ -452,6 +452,11 @@ Function FormYAXTests(Val TestModule) Export
     TestTable = GetTestTable(TestModule, True);
 
     Set = Module.ДобавитьТестовыйНабор(TestModule);
+    SetupFile = New File("./native.txt");
+    If TestModule = "Core" And SetupFile.Exists() Then
+        Set.ДобавитьКлиентскийТест("PrepareNative", "PrepareNative");
+    EndIf;
+
 
     For Each Test In TestTable Do
         Set.ДобавитьКлиентскийТест(Test.Method, Test.Synonym);

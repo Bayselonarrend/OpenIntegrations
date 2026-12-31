@@ -77,6 +77,21 @@ Procedure ИсполняемыеСценарии() Export
 
 EndProcedure
 
+// Only for isolated client preparation before functional tests.
+Procedure PrepareNative() Export
+    #If Client Then
+        Reader = New TextReader("./native.txt", TextEncoding.UTF8);
+        While True Do
+            Name = Reader.ReadLine();
+            If Name = Undefined Then
+                Break;
+            EndIf;
+            OPI_ExtensionManagement.InstallAddInWithoutPrompts(Name);
+        EndDo;
+        Reader.Close();
+    #EndIf
+EndProcedure
+
 // For Asserts
 
 Function ПолучитьСписокТестов(UnitTesting) Export

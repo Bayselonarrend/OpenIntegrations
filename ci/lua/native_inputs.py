@@ -11,6 +11,7 @@ import sys
 import tempfile
 import tomllib
 import zipfile
+from xml.etree import ElementTree as ET
 
 # ZIP stem, build variant, consuming test suites. Core runs with every suite.
 COMPONENTS = (
@@ -109,6 +110,18 @@ def changed(previous, current, dirs):
     return bool(status)
 
 
+def client_file(path):
+    with zipfile.ZipFile(path) as bundle:
+        manifest, = [n for n in bundle.namelist() if n.lower() == "manifest.xml"]
+        root = ET.fromstring(bundle.read(manifest))
+        item, = [c for c in root if c.get("os") == "Linux" and c.get("arch") == "x86_64"]
+        member = item.attrib["path"]
+        if (not re.fullmatch(r"[A-Za-z0-9_-]+\.so", member)
+                or bundle.namelist().count(member) != 1 or root.get("name") != path.stem):
+            raise ValueError("Invalid client bundle " + path.name)
+        return dict(file=member, sha256=hashlib.sha256(bundle.read(member)).hexdigest())
+
+
 def select(source, binaries, lang, requested):
     if git("rev-parse", "HEAD") != source:
         raise ValueError("Native build needs the pipeline checkout")
@@ -128,6 +141,8 @@ def select(source, binaries, lang, requested):
                 path.write_bytes(Path(out, path.name).read_bytes())
             entries[path.name] = dict(sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                                       published_from=previous, rebuilt=rebuild, inputs=dirs)
+            if os.environ.get("TEST_SUITE") == "1c_linux":
+                entries[path.name]["client"] = client_file(path)
     REPORT.write_text(json.dumps(dict(source=source, addins=binaries, bundles=entries), indent=2))
 
 
