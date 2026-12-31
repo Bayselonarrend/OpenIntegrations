@@ -186,7 +186,7 @@ def fetch(job, relative, dest):
     if not re.fullmatch("[1-9][0-9]*", job):
         raise ValueError("Missing release_job")
     env = os.environ
-    base = env["CI_API_V4_URL"] + "/projects/" + env["CI_PROJECT_ID"] + "/jobs/" + job + "/artifacts/"
+    base = env.get("OPI_ARTIFACT_API", env["CI_API_V4_URL"]).rstrip("/") + "/projects/" + env["CI_PROJECT_ID"] + "/jobs/" + job + "/artifacts/"
     request = urllib.request.Request(base + OUT.name + "/" + relative, headers={"JOB-TOKEN": env["CI_JOB_TOKEN"]})
     with urllib.request.build_opener(Direct).open(request, timeout=120) as response, dest.open("wb") as out:
         shutil.copyfileobj(response, out)
@@ -257,6 +257,36 @@ def verify_public(config, receipt):
         raise ValueError("Public verification failed: " + str(failures))
 
 
+def stage(receipt, lang, onec, suites):
+    from native_inputs import client_file, required
+    out = Path("linux-package")
+    version = receipt["version"]
+    def download(kind, dest):
+        name, = [name for name, row in receipt["files"].items()
+                 if row["kind"] == kind and row["language"] == lang]
+        fetch(receipt["job"], version + "/" + name, dest)
+        check(dest, receipt["files"][name])
+    package = out / ("oint-" + version + ".ospx")
+    download("oint-ospx", package)
+    inspect_package(package, receipt["bundles"])
+    bundles = {name: dict(sha256=sha) for name, sha in receipt["bundles"].items()}
+    if onec:
+        download("cfe", out / "release.cfe")
+        selected = {}
+        with zipfile.ZipFile(package) as outer, tempfile.TemporaryDirectory() as tmp:
+            with zipfile.ZipFile(io.BytesIO(outer.read("content.zip"))) as content:
+                for name, _ in required(suites):
+                    file = "OPI_" + name + ".zip"
+                    path = Path(tmp) / file
+                    path.write_bytes(content.read("addins/" + file))
+                    selected[file] = dict(**bundles[file], client=client_file(path))
+        bundles = selected
+        package.unlink()
+    (out / "native.json").write_text(json.dumps(dict(source=receipt["source"], addins=receipt["addins"],
+                                                     bundles=bundles, release_job=receipt["job"])))
+    (out / "addins").write_text(receipt["addins"])
+
+
 def main(command, *args):
     config = json.loads(Path("ci/config.json").read_text(encoding="utf-8-sig"))
     version, expected = catalog(config)
@@ -273,16 +303,18 @@ def main(command, *args):
             validate(receipt, version, expected, identity(), job, os.environ["CI_PROJECT_ID"])
             path = Path(args[0])
             return check(path, receipt["files"][path.name])
-    if command == "collect":
+    if command in ("collect", "stage"):
         manifest.parent.mkdir(parents=True, exist_ok=True)
         fetch(job, MANIFEST, manifest)
     receipt = json.loads(manifest.read_text())
     validate(receipt, version, expected, identity(), job, os.environ["CI_PROJECT_ID"])
-    if command in ("collect", "mirrors", "verify"):
+    if command in ("collect", "mirrors", "verify", "stage"):
         proof = receipt.get("native_inputs", {})
         if (proof.get("files") != receipt["bundles"] or not proof.get("jobs")
                 or proof.get("tree") != git("rev-parse", "HEAD:src/addins")):
             raise ValueError("Expected matching OpiLinux release inputs")
+    if command == "stage":
+        return stage(receipt, args[0], args[1] == "1c_linux", args[2])
     if command == "collect":
         folder.mkdir(parents=True, exist_ok=True)
         for name, item in receipt["files"].items():
