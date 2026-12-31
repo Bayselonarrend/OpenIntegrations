@@ -1,5 +1,9 @@
 """Bind the release catalog and public downloads to a single GitLab build."""
 import hashlib
+import io
+import struct
+import xml.etree.ElementTree as ET
+import zipfile
 import json
 import os
 from pathlib import Path
@@ -77,6 +81,52 @@ def identity():
         encoding="utf-8-sig").strip())
 
 
+def inspect_bundle(path):
+    expected = {(os_name, arch) for os_name in ("Linux", "Windows") for arch in ("i386", "x86_64")}
+    with zipfile.ZipFile(path) as archive:
+        names = archive.namelist()
+        manifests = [name for name in names if name.lower() == "manifest.xml"]
+        if len(manifests) != 1 or len(set(names)) != len(names):
+            raise ValueError("Ambiguous bundle " + path.name)
+        root = ET.fromstring(archive.read(manifests[0]))
+        if root.get("name") != path.stem:
+            raise ValueError("Wrong component " + path.name)
+        used = set()
+        for item in root:
+            key = item.get("os"), item.get("arch")
+            member = item.attrib["path"]
+            if key not in expected or member in used or member not in names:
+                raise ValueError("Invalid platform or member " + member)
+            used.add(member)
+            expected.remove(key)
+            data = archive.read(member)
+            small = key[1] == "i386"
+            if key[0] == "Linux":
+                valid = (data[:6] == b"\x7fELF" + bytes([1 if small else 2, 1]) and
+                         data[16:20] == struct.pack("<HH", 3, 3 if small else 62))
+            else:
+                offset = int.from_bytes(data[60:64], "little")
+                valid = (data[:2] == b"MZ" and offset >= 64 and
+                         data[offset:offset+6] == b"PE\0\0" + struct.pack("<H", 332 if small else 34404))
+            if not valid:
+                raise ValueError("Wrong binary architecture " + member)
+        if expected:
+            raise ValueError("Incomplete platform matrix " + path.name)
+
+
+def inspect_package(path, expected):
+    with zipfile.ZipFile(path) as package:
+        if package.namelist().count("content.zip") != 1:
+            raise ValueError("Missing or duplicate OSPX content")
+        with zipfile.ZipFile(io.BytesIO(package.read("content.zip"))) as content:
+            names = [name for name in content.namelist() if name.startswith("addins/") and name.endswith(".zip")]
+            if sorted(names) != sorted("addins/" + name for name in expected):
+                raise ValueError("Wrong OSPX bundle list")
+            for name, sha in expected.items():
+                if hashlib.sha256(content.read("addins/" + name)).hexdigest() != sha:
+                    raise ValueError("Wrong OSPX component " + name)
+
+
 def seal(version, expected):
     if os.environ["CI_JOB_NAME"] != "OpiRelease":
         raise ValueError("Expected packaging job")
@@ -85,6 +135,8 @@ def seal(version, expected):
         base = Path("src") / lang
         entries = {}
         for path in (base / "OInt/addins").glob("OPI_*.zip"):
+            if lang == "ru":
+                inspect_bundle(path)
             entries[path.name] = local(path)["sha256"]
             template = base / "BSL/OpenIntegrations/src/CommonTemplates" / path.stem / "Template.addin"
             if local(template)["sha256"] != entries[path.name]:
@@ -95,6 +147,9 @@ def seal(version, expected):
         if not required or set(entries) != required or (native and native != entries):
             raise ValueError("Different language bundles")
         native = entries
+    for name, spec in expected.items():
+        if spec["kind"] == "oint-ospx":
+            inspect_package(Path(version) / name, native)
     receipt = dict(schema=1, version=version, **identity(), project=os.environ["CI_PROJECT_ID"],
                    job=os.environ["CI_JOB_ID"], addins=git("rev-parse", "origin/"+os.environ["ADDINS_BRANCH"]),
                    bundles=native, files=inventory(Path(version), expected))
