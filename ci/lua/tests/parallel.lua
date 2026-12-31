@@ -96,6 +96,8 @@ assert(render("build","os","ru","Core",{UPLOAD_ARTIFACTS="true"}):find("ReleaseI
 assert(not render("build","os","ru","Core"):find("ReleaseInputs:",1,true))
 local dry=render("verify_release","os","ru","Core")
 assert(dry:find("ReleaseCore_1c_linux_en:",1,true) and dry:find("release_guard.py collect",1,true))
+local _, locks=dry:gsub("resource_group: opi%-release%-onec", "")
+assert(locks==2)
 for _,forbidden in ipairs({"PublishGit:", "PublishDocs_", "PublishOPM:", "SourceForge:", "UpdateStable:"}) do
     assert(not dry:find(forbidden,1,true))
 end

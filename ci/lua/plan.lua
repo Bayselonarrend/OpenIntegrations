@@ -161,7 +161,8 @@ elseif mode=="publish" or mode=="verify_release" then
 ]])
             local command=suite=="1c_linux" and "probe-onec test" or "lua ci/lua/run-tests.lua"
             local report=suite=="1c_linux" and "junit-Core.xml" or "test-results.xml"
-            add("ReleaseCore_"..suffix,"release_test","job",image.."  dependencies: [ReleaseBuild_"..suffix.."]\n  script:\n"..setup..
+            local lock=suite=="1c_linux" and "  resource_group: opi-release-onec\n" or ""
+            add("ReleaseCore_"..suffix,"release_test","job",image..lock.."  dependencies: [ReleaseBuild_"..suffix.."]\n  script:\n"..setup..
                 "    - lua ci/lua/linux-package.lua prepare\n    - "..command.."\n  artifacts:\n    reports: { junit: "..report.." }")
         end
     end
