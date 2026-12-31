@@ -191,7 +191,12 @@ elseif mode=="publish" or mode=="verify_release" then
   environment: null
   script: [python ci/lua/release_guard.py mirrors]
 ]])
-elseif mode=="tests" then
+elseif mode=="tests" or mode=="branch_check" then
+    local isolated=mode=="branch_check"
+    if isolated then
+        assert(pinnedLibrary() and O.env("ADDINS_BRANCH")=="addins" and O.env("RELEASE_JOB")=="0")
+        assert(O.env("TEST_SUITE")=="1c_linux" or O.env("TEST_SUITE")=="os_linux")
+    end
     -- Plan runs on protected main. A new library exists only on BRANCH until merge.
     local branch=O.env("BRANCH")
     if branch~="" and branch~="main" and O.env("GITLAB_CI")=="true" then
@@ -215,7 +220,7 @@ elseif mode=="tests" then
     end
     if suite=="os_linux" or suite=="1c_linux" then
         local onec=suite=="1c_linux"
-        if onec then
+        if onec and not isolated then
             assert(O.env("BRANCH")=="main" and O.env("ADDINS_BRANCH")=="addins",
                 "1c_linux requires main and addins")
         end
@@ -228,6 +233,10 @@ elseif mode=="tests" then
 ]]
         local json=dofile("ci/lib/json.lua")
         local catalog=json.decode(assert(O.read("/opt/opi/services.json"),"Missing OpiLinux service catalog"))
+        if isolated then
+            assert(requested=="Core" or catalog[requested],"Branch check requires a local fixture")
+            runtime=runtime.."  environment: null\n"
+        end
         if grouped then
             local selected={"Core"}
             local remaining={}
@@ -243,8 +252,7 @@ elseif mode=="tests" then
             runtime=runtime..'    OPI_SERVICE_SUITES: "'..table.concat(selected,",")..'"\n'
         end
         local builder=onec and "BuildOneC" or "BuildOInt"
-        add(builder,"package","job",runtime..[[  environment: null
-  script:
+        add(builder,"package","job",runtime..(isolated and "" or "  environment: null\n")..[[  script:
     - lua ci/lua/linux-package.lua build
   artifacts:
     expire_in: 1 day
@@ -278,6 +286,7 @@ elseif mode=="tests" then
                 prefix="OINT_TESTS_LOCALHOST="..host.." "
             end
             local command=onec and "probe-onec test" or "lua ci/lua/run-tests.lua"
+            if isolated and onec then command="probe-onec test --stdin < data.sqlite" end
             steps[#steps+1]="    - "..prefix.."OPI_LIBRARY="..lib.." "..command
             if catalog[lib] then steps[#steps+1]="    - python3 /opt/opi/fixtures.py --restore" end
             if not onec then steps[#steps+1]="    - mv test-results.xml junit-"..lib..".xml" end

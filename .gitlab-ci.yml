@@ -1,7 +1,7 @@
 spec:
   inputs:
     mode:
-      options: [check, build, package, tests, sonar, verify_release, publish, stable, generate, docs, edt, runtime]
+      options: [check, build, package, branch_check, tests, sonar, verify_release, publish, stable, generate, docs, edt, runtime]
       default: check
       description: "check — проверка без публикации. build — сборка с записью сгенерированных файлов в Git. package — упаковка артефактов. tests — прогон тестов. sonar — проверка SonarQube. verify_release — проверка release_job без публикации. publish — публикация релиза. stable — сверить stable с последним опубликованным релизом и обновить вперёд. generate — генерация до Commit. docs — проверка документации. edt — экспорт EDT."
     suite:
@@ -111,11 +111,11 @@ LinuxPlan:
   tags: [opi-linux]
   image: opi-runtime:local
   rules:
-    - if: '($OPI_MODE == "verify_release" || ($OPI_MODE == "tests" && ($TEST_SUITE == "os_linux" || $TEST_SUITE == "1c_linux")))'
+    - if: '($OPI_MODE == "verify_release" || (($OPI_MODE == "tests" || $OPI_MODE == "branch_check") && ($TEST_SUITE == "os_linux" || $TEST_SUITE == "1c_linux")))'
 
 Plan:
   rules:
-    - if: '($OPI_MODE == "verify_release" || ($OPI_MODE == "tests" && ($TEST_SUITE == "os_linux" || $TEST_SUITE == "1c_linux")))'
+    - if: '($OPI_MODE == "verify_release" || (($OPI_MODE == "tests" || $OPI_MODE == "branch_check") && ($TEST_SUITE == "os_linux" || $TEST_SUITE == "1c_linux")))'
       when: never
     - if: '$OPI_MODE != "runtime"'
   stage: plan
@@ -154,12 +154,12 @@ LinuxTests:
     strategy: mirror
   stage: run
   rules:
-    - if: '($OPI_MODE == "verify_release" || ($OPI_MODE == "tests" && ($TEST_SUITE == "os_linux" || $TEST_SUITE == "1c_linux")))'
+    - if: '($OPI_MODE == "verify_release" || (($OPI_MODE == "tests" || $OPI_MODE == "branch_check") && ($TEST_SUITE == "os_linux" || $TEST_SUITE == "1c_linux")))'
 
 "$[[ inputs.mode ]]":
   extends: .stand
   rules:
-    - if: '$OPI_MODE == "build" || $OPI_MODE == "runtime" || (($OPI_MODE == "verify_release" || ($OPI_MODE == "tests" && ($TEST_SUITE == "os_linux" || $TEST_SUITE == "1c_linux"))))'
+    - if: '$OPI_MODE == "build" || $OPI_MODE == "runtime" || (($OPI_MODE == "verify_release" || (($OPI_MODE == "tests" || $OPI_MODE == "branch_check") && ($TEST_SUITE == "os_linux" || $TEST_SUITE == "1c_linux"))))'
       when: never
     - if: '$OPI_MODE == "check"'
       variables: { STAND: opi-read-check }

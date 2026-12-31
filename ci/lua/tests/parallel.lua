@@ -126,6 +126,15 @@ assert(ibmongo:find("OPI_LIBRARY=MongoDB probe-onec test",1,true)<ibmongo:find("
 assert(not ibmongo:find("run-tests.lua",1,true))
 assert(render("tests","1c_linux","ru","all"):find("OPI_LIBRARY=Tar probe-onec test",1,true))
 assert(not pcall(render,"tests","1c_linux","ru","Core",{BRANCH="alpaca/1"}))
+for _,suite in ipairs({"os_linux","1c_linux"}) do
+    local pin={BRANCH="alpaca/138",CANDIDATE_REVISION=string.rep("a",40),RELEASE_JOB="0"}
+    local isolated=render("branch_check",suite,"ru","MongoDB",pin)
+    assert(isolated:find("fixtures.py MongoDB mongodb",1,true))
+    local _,count=isolated:gsub("environment: null","")
+    assert(count==2)
+    assert(not pcall(render,"branch_check",suite,"ru","Telegram",pin))
+    assert(not pcall(render,"branch_check",suite,"ru","Core",{BRANCH="alpaca/138",RELEASE_JOB="0"}))
+end
 local linux=render("tests","os_linux","ru","MongoDB")
 assert(linux:find("tags: [opi-linux]",1,true))
 assert(linux:find("PrepareTests:",1,true)<linux:find("  services:",1,true))
