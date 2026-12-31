@@ -153,6 +153,9 @@ Plan:
 BigFloppa:
   extends: .stand
   rules:
+    # Shared service tests and the shared Windows IB retain the stand lock.
+    - if: '$OPI_MODE == "build" && $CANDIDATE_FUNCTIONAL == "true" && $CANDIDATE_COMPONENTS == "" && ($TEST_SUITE == "1c" || ($TEST_SUITE == "os" && $TEST_LIBRARY == "Core"))'
+      variables: { STAND: "opi-build-$BRANCH" }
     - if: '$OPI_MODE == "build"'
 
 LinuxTests:

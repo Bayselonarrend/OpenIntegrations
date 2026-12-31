@@ -321,8 +321,11 @@ elseif mode=="build" or mode=="generate" or mode=="package" or mode=="docs" then
         for name in O.read("ci/os/MainProcessingScript.os"):gmatch('Или Шаг = "([%w_]+)"') do
             assert(not seen[name], name)
             seen[name] = true
-            add(name,"process","shared","  needs: ["..previous.."]\n  variables: { OPI_PROCESS_STEP: "..name.." }")
-            previous = name
+            -- Issue builds must not update the shared GitHub or SourceCraft draft.
+            if name~="DraftMethods" or not O.env("BRANCH"):match("^alpaca/%d+$") then
+                add(name,"process","shared","  needs: ["..previous.."]\n  variables: { OPI_PROCESS_STEP: "..name.." }")
+                previous = name
+            end
         end
         assert(seen.Dependencies and seen.TestCatalog and seen.SbslGenerator)
         add("Commit","commit","shared",[[  artifacts:
@@ -407,4 +410,12 @@ if mode=="publish" or mode=="stable" then
   script: [lua ci/lua/stable.lua]
 ]])
 end
-O.write("pipeline.yml",table.concat(yaml,"\n").."\n")
+local graph=table.concat(yaml,"\n").."\n"
+if functional then
+    -- Use the same issue-specific paths in Runner, PowerShell and the runtime owner checks.
+    local suffix="-i"..assert(O.env("BRANCH"):match("^alpaca/(%d+)$"))
+    graph=graph:gsub("opi%-main","opi-main"..suffix)
+        :gsub("CI_BUILDS_DIR/opi%-tests","CI_BUILDS_DIR/opi-tests"..suffix)
+        :gsub("'opi%-tests'","'opi-tests"..suffix.."'")
+end
+O.write("pipeline.yml",graph)
