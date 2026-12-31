@@ -86,7 +86,12 @@ assert(not render("tests","1c","ru","Core",scoped):find("OpiBaseUpdate:"))
 pinned.ALPACA_LIGHT="true"
 local light=render("build","os","ru","MongoDB",pinned)
 assert(not light:find("OpiRelease:",1,true) and light:find("OpiCliCheck:",1,true))
-assert(render("package","os","ru","Core"):find("ReleaseInputs:",1,true))
+local packaging=render("package","os","ru","Core")
+assert(packaging:find("ReleaseInputs:",1,true))
+for _,language in ipairs({"ru","en"}) do
+    assert(packaging:find("ReleasePlatform_"..language..":",1,true))
+    assert(packaging:find("release_inputs.py onec "..language,1,true))
+end
 assert(render("build","os","ru","Core",{UPLOAD_ARTIFACTS="true"}):find("ReleaseInputs:",1,true))
 assert(not render("build","os","ru","Core"):find("ReleaseInputs:",1,true))
 local dry=render("verify_release","os","ru","Core")

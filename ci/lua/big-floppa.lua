@@ -271,6 +271,7 @@ elseif job=="CheckEDT" then
     oscript("internal/Classes/IBUpdater")
 elseif job=="OpiRelease" then
     if mode=="package" or upload then
+        run("python","ci/lua/release_inputs.py","check-onec")
         run("python","ci/lua/release_inputs.py","install")
     end
     -- ReleaseFactory uses an absolute OPM path even on older feature branches.
@@ -283,7 +284,7 @@ elseif job=="OpiRelease" then
     O.write("ci/config_global.json",codec.encode(settings))
     step("OpiRelease",function()
         run("lua","ci/lua/docker-warmup.lua")
-        oscript("ReleaseFactory",upload and "1" or "0","manifest")
+        oscript("ReleaseFactory",upload and "1" or "0","manifest",(mode=="package" or upload) and "isolated" or "shared")
     end)
     local config=codec.decode(O.read("ci/config.json"))
     local version=config.primary.value.version.value
