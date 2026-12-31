@@ -52,8 +52,7 @@ if arg[1] == "build" then
         run("python3","ci/lua/native_inputs.py","checkout",sha)
         if onec then
             restore(sha, "src/ru/BSL")
-            -- Legacy topics predate the silent installer. Use the protected Core harness.
-            restore(env("CI_COMMIT_SHA"), "src/ru/BSL/Tests/src/CommonModules/OPIt_Core")
+            run("python3","ci/lua/branch_harness.py",env("CI_COMMIT_SHA"))
         end
     end
     restore(sha, dir)
@@ -93,6 +92,7 @@ else
     assert(O.exec("cd "..out.." && sha256sum -c SHA256SUMS") == 0)
     if native and not onec then run("python3","ci/lua/native_inputs.py","verify",out.."/"..package) end
     restore(sha, dir.."/tests", "service/yaxunit_conf")
+    if isolated and not onec then run("python3","ci/lua/branch_harness.py",env("CI_COMMIT_SHA")) end
     if onec then run("probe-onec","install") end
     if isolated then
         run("python3","ci/lua/branch_data.py")
