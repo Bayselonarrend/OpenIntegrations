@@ -280,12 +280,13 @@ elseif job=="OpiRelease" then
     O.write("ci/config_global.json",codec.encode(settings))
     step("OpiRelease",function()
         run("lua","ci/lua/docker-warmup.lua")
-        oscript("ReleaseFactory",upload and "1" or "0")
+        oscript("ReleaseFactory",upload and "1" or "0","manifest")
     end)
     local config=codec.decode(O.read("ci/config.json"))
     local version=config.primary.value.version.value
     assert(version:match("^%d+%.%d+%.%d+$"),"Invalid release version")
     assert(os.rename(version,output.."/"..version),"Cannot collect release files")
+    if O.isfile("ci/lua/release_guard.py") then run("python","ci/lua/release_guard.py","packed") end
 elseif job=="Docs_ru" or job=="Docs_en" then
     oscript("DocsDeployScript","test",job:sub(-2))
 else error("Unknown job") end

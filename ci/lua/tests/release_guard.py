@@ -1,0 +1,78 @@
+import io
+import json
+from pathlib import Path
+import tempfile
+import sys
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import release_guard as guard
+
+
+class Guard(unittest.TestCase):
+    def setUp(self):
+        self.config = json.loads(Path("ci/config.json").read_text(encoding="utf-8-sig"))
+        self.version, self.expected = guard.catalog(self.config)
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.folder = Path(tmp.name)
+        for name in self.expected:
+            (self.folder / name).write_bytes(name.encode())
+        self.identity = dict(source="a"*40, build_hash="local")
+        self.receipt = dict(schema=1, version=self.version, job="42", project="1", **self.identity,
+                            files=guard.inventory(self.folder, self.expected),
+                            bundles={"OPI_Test.zip": "b"*64}, addins="f"*40)
+
+    def validate(self):
+        guard.validate(self.receipt, self.version, self.expected, self.identity, "42", "1")
+
+    def test_catalog(self):
+        self.assertEqual(len(self.expected), 20)
+        self.validate()
+        name = next(iter(self.expected))
+        (self.folder / name).rename(self.folder / "wrong-version")
+        with self.assertRaises(ValueError):
+            guard.inventory(self.folder, self.expected)
+
+    def test_wrong_origin(self):
+        for key in ("source", "project", "job", "version", "build_hash", "addins"):
+            with self.subTest(key=key), patch.dict(self.receipt, {key: "wrong"}):
+                with self.assertRaises(ValueError):
+                    self.validate()
+        self.receipt["files"].popitem()
+        with self.assertRaises(ValueError):
+            self.validate()
+
+    def test_modified(self):
+        name = next(iter(self.expected))
+        path = self.folder / name
+        path.write_bytes(b"x" * path.stat().st_size)
+        with self.assertRaises(ValueError):
+            guard.check(path, self.receipt["files"][name])
+        for value in (b"", b"too long"):
+            with self.assertRaises(ValueError):
+                guard.digest(io.BytesIO(value), 2)
+
+    def test_downloads(self):
+        seen = []
+        def fetch(url, **options):
+            seen.append(url)
+            data = io.BytesIO(url.split("/")[-1].encode())
+            data.status = 200
+            data.geturl = lambda: url
+            return data
+
+        def metadata(url):
+            return {"href":"https://download/" + guard.urllib.parse.unquote(url).split("/")[-1]}
+
+        with patch("urllib.request.urlopen", fetch), patch.object(guard, "public", metadata), patch("builtins.print"):
+            guard.verify_public(self.config, self.receipt)
+            self.assertEqual(len(seen), 3 * len(self.expected) + 7)
+            next(iter(self.receipt["files"].values()))["sha256"] = "0"*64
+            with patch("time.sleep"), self.assertRaises(ValueError):
+                guard.verify_public(self.config, self.receipt)
+
+
+if __name__ == "__main__":
+    unittest.main()
