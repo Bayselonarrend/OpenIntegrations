@@ -11,8 +11,6 @@ if job=="CheckOPM" then
     assert(env("OPM_TOKEN")~="","Missing OPM_TOKEN")
 elseif job=="ValidateRelease" then
     run("python","ci/lua/release_guard.py","collect")
-elseif job=="PublishDocs_ru" or job=="PublishDocs_en" then
-    run("oscript","ci/os/DocsDeployScript.os","release",job:sub(-2))
 elseif job=="PublishGit" then
     run("oscript","ci/os/ReleaseTagger.os",env("CI_COMMIT_SHA"))
     run("oscript","ci/os/ReleasePublisher.os")

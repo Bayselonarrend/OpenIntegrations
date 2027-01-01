@@ -535,7 +535,7 @@ li > a.menu__link {
 }
 
 .Other > div > a::before{
-  content: url(../../static/img/Categories/other.png);
+  content: url(../../static/img/Categories/Other.png);
 }
 
 .AI > div > a::before{

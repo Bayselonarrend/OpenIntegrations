@@ -141,6 +141,14 @@ for _,forbidden in ipairs({"PublishGit:", "PublishDocs_", "PublishOPM:", "Source
     assert(not dry:find(forbidden,1,true))
 end
 local publication=render("publish","os","ru","Core")
+for _,graph in ipairs({packaging,publication,render("docs","os","ru","Core"),render("build","os","ru","Core")}) do
+    for _,lang in ipairs({"ru","en"}) do
+        assert(graph:find("BuildDocs_"..lang..":",1,true))
+        assert(graph:find("docs_site.py build "..lang,1,true))
+        assert(graph:find("docs_site.py install "..lang,1,true))
+    end
+end
+assert(not dry:find("docs_site.py",1,true))
 for _,graph in ipairs({dry,publication}) do
     for _,language in ipairs({"ru","en"}) do
         assert(graph:find("ReleaseInno_"..language..":\n  stage: release_test",1,true))

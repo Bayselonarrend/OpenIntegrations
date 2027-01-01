@@ -106,6 +106,10 @@ If switching the mode does not help, describe the issue in [Issues](https://gith
 The `NotIsolated` mode is set by default for all 1C versions on Linux and for all OS starting from version 8.5
 :::
 
+## Repository storage
+
+The [addins](https://github.com/Bayselonarrend/OpenIntegrations/tree/addins) branch contains OneScript ZIP files and 1C `Template.addin` files for both languages. After cloning `main`, run `src/addins/sync-addins.bat` on Windows or `src/addins/sync-addins.sh` on Linux and macOS. For a specific release, use the components shipped with it or build them from the corresponding tag.
+
 ## FAQ
 
 Miscellaneous questions about how external components work or are built — not specific to day-to-day OPI usage.

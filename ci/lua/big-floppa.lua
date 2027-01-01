@@ -310,6 +310,4 @@ elseif job=="OpiRelease" then
     assert(version:match("^%d+%.%d+%.%d+$"),"Invalid release version")
     assert(os.rename(version,output.."/"..version),"Cannot collect release files")
     if O.isfile("ci/lua/release_guard.py") then run("python","ci/lua/release_guard.py","packed") end
-elseif job=="Docs_ru" or job=="Docs_en" then
-    oscript("DocsDeployScript","test",job:sub(-2))
 else error("Unknown job") end
