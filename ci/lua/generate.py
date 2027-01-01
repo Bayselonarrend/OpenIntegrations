@@ -157,8 +157,9 @@ def source_hash():
     return digest.hexdigest().upper()
 
 
-def verify_source_hash():
+def verify_source_hash(before=None):
     expected = source_hash()
+    require(before is None or before == expected, "BuildHash inputs changed during generation")
     markers = [Path("service/last_build_hash.txt"), Path("ci/installer_set/share/oint/.versionhash")]
     markers.extend(Path("src", lang, folder, ".versionhash")
                    for lang in ("ru", "en") for folder in ("OInt", "cli"))
@@ -205,16 +206,17 @@ def generate():
     runtime = {k: env[k] for k in ("HOME", "LANG", "BRANCH", "OPI_MODE", "GITLAB_CI") if k in env}
     runtime.update(PATH=modules + "/.bin:" + env["PATH"], NODE_PATH=modules, OPI_CSPELL_READY="true",
                    OPI_PUBLIC_EXAMPLES="true")
+    require(steps and steps[-1] == "HashSumGenerator", "BuildHash must be the final generator")
     for step in steps:
         if step == "HashSumGenerator":
             preserve_spelling()
             canonical_sources()
             install_candidates(out / "native")
+            before = source_hash()
         print("=== " + step + " ===", flush=True)
         subprocess.run(["oscript", "ci/os/MainProcessingScript.os"], check=True,
                        env=dict(runtime, OPI_PROCESS_STEP=step))
-    require(steps[-1] == "HashSumGenerator", "BuildHash must be the final generator")
-    verify_source_hash()
+    verify_source_hash(before)
     git("restore", "--source=HEAD", "--worktree", "--", *CONTROLS)
     # Git treats media as binary. Preserve the catalog's Windows line endings.
     catalog = Path("media/catalogs/names.json")

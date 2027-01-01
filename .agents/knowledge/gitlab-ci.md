@@ -138,3 +138,5 @@ verify_release на main с release_job выполняет ValidateRelease и Co
 
 В package и build с выгрузкой после ReleaseInputs два задания ReleasePlatform_ru и ReleasePlatform_en собирают по десять файлов. EDT и ibcmd используют временные базы. CFE и CF создаются из одного экспорта, ZIP макетов сверяются с нативными входами. EXE через Inno Setup, DEB, RPM и AppImage получают содержимое готовых OSPX. Для Linux дополнительно проверяются распакованные файлы. Проверка версии через Version() выполняется для Linux x64. Она не заменяет проверку работы Windows.
 При package на main без выгрузки OpiRelease собирает и проверяет комплект в OpiLinux без доступа к секретам публикации. Для внешней выгрузки остаётся ReleaseFactory на Windows. Публикация требует отдельного подтверждения. Номер задания OpiRelease укажите в verify_release.
+
+Для функциональной сборки Python независимо вычисляет BuildHash перед запуском HashSumGenerator и после него. Менять допустимо только выходные метки и модули OPI_BuildHash.os и OPI_BuildHash/Module.bsl. Файл описания OPI_BuildHash.mdo входит в исходники. Его нельзя перезаписывать при обновлении меток даже без изменения текста.
