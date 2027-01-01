@@ -1,0 +1,14 @@
+DictionariesMethods
+SpellCheckMethods
+Versioning
+HttpToClientConverter
+MdoProcessor
+IntermediateResultProcessingCheck
+ConversionMethods
+ACIndexGenerator
+LocalizationMethods
+CodeFormattingMethods
+CLIMethods
+AlternativeNamesMethods
+CLITestsMethods
+TestCatalog
