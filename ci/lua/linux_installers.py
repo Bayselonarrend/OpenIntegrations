@@ -19,6 +19,22 @@ def unpack(package, dest):
                 inner.extract(name, dest)
 
 
+def verify_payload(app, installed, kind):
+    for relative in ("usr/bin/oint", "usr/lib/oint/bin/oscript"):
+        target = installed / relative
+        if not target.is_file() or not os.access(target, os.X_OK):
+            raise ValueError(f"{kind} missing executable: {relative}")
+    # Desktop metadata is specific to AppImage. Compare the shared runtime,
+    # launcher and OSPX payloads in all three distributions.
+    for directory in ("usr/bin", "usr/lib/oint/bin", "usr/share/oint"):
+        for file in (app / directory).rglob("*"):
+            if file.is_file():
+                relative = file.relative_to(app)
+                dest = installed / relative
+                if not dest.is_file() or dest.read_bytes() != file.read_bytes():
+                    raise ValueError(f"{kind} payload differs: {relative}")
+
+
 def build(folder, lang):
     cfg = json.loads(Path("ci/config.json").read_text(encoding="utf-8-sig"))
     settings = json.loads(Path("ci/config_global.json").read_text(encoding="utf-8-sig"))
@@ -47,8 +63,9 @@ def build(folder, lang):
             (work / file).write_text((templates / file).read_text(encoding="utf-8-sig"))
         shutil.copyfile(locale["packageDescriptionSrc"]["value"], work / f"description_{lang}.txt")
         for kind in ("deb", "rpm"):
+            # fpm copies the directory itself unless the source ends in a slash.
             script = (templates / f"build{kind}.sh").read_text(encoding="utf-8-sig")
-            for i, val in enumerate((version, lang, locale["docsUrl"]["value"], maintainer, str(engine)), 1):
+            for i, val in enumerate((version, lang, locale["docsUrl"]["value"], maintainer, str(engine) + "/"), 1):
                 script = script.replace("%" + str(i), val)
             subprocess.run(["bash", "-ec", script], cwd=work, check=True)
             package, = work.glob("*." + kind)
@@ -82,9 +99,9 @@ def build(folder, lang):
                 else:
                     subprocess.run([src, "--appimage-extract"], cwd=installed, stdout=subprocess.DEVNULL, check=True)
                     installed = installed / "squashfs-root"
-                for file in (app / "usr/share/oint/lib").rglob("*"):
-                    if file.is_file():
-                        dest = installed / file.relative_to(app)
-                        if not dest.is_file() or dest.read_bytes() != file.read_bytes():
-                            raise ValueError(f"{kind} payload differs: {file.name}")
-                print("Verified installer payload", kind)
+                verify_payload(app, installed, kind)
+                # Run the engine and CLI extracted from this specific package.
+                subprocess.run(["usr/lib/oint/bin/oscript", "usr/share/oint/lib/oint-cli/core/Classes/app.os"],
+                               cwd=installed, check=True, timeout=60, stdout=subprocess.DEVNULL,
+                               env={k: os.environ[k] for k in ("HOME", "LANG", "PATH")})
+                print("Verified installer payload and CLI startup", kind)

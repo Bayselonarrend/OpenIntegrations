@@ -9,10 +9,32 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import release_guard as guard
+from linux_installers import verify_payload
 import release_inputs as inputs
 
 
 class Guard(unittest.TestCase):
+    def test_installer_engine_layout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            app, dest = Path(tmp, "source"), Path(tmp, "installed")
+            for root in (app, dest):
+                for name in ("usr/bin/oint", "usr/lib/oint/bin/oscript", "usr/lib/oint/bin/oscript.cfg"):
+                    path = root / name
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(b"original")
+                    path.chmod(0o755)
+            verify_payload(app, dest, "deb")
+            engine = dest / "usr/lib/oint/bin/oscript"
+            (engine.parent / "engine").mkdir()
+            misplaced = engine.parent / "engine/oscript"
+            engine.rename(misplaced)
+            with self.assertRaisesRegex(ValueError, "missing executable"):
+                verify_payload(app, dest, "deb")
+            misplaced.rename(engine)
+            path.write_bytes(b"wrong")
+            with self.assertRaisesRegex(ValueError, "oscript.cfg"):
+                verify_payload(app, dest, "rpm")
+
     def test_release_partition(self):
         from native_inputs import required
         items = list(required("all")) + [("New", "new")]
