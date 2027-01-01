@@ -45,15 +45,64 @@ def preserve_spelling():
             path.rename(original)
 
 
+def build_candidates(out, controls):
+    """Send one four-platform ZIP per component. Only Prepare writes ci-artifacts refs."""
+    requested = os.environ["CANDIDATE_COMPONENTS"]
+    parts = requested.split(",")
+    require(parts == sorted(set(parts)) and all(re.fullmatch("[a-z0-9_]+", p) for p in parts),
+            "Invalid native components")
+    tree = git("rev-parse", "HEAD:src/addins")
+    ref = "refs/heads/ci-artifacts/" + "-".join([tree, controls, *parts])
+    cached = git("ls-remote", "origin", ref)
+    out.mkdir()
+    receipt = [os.environ["CI_PIPELINE_ID"], tree, controls, requested]
+    if cached:
+        git("fetch", "--depth=1", "--no-tags", "origin", ref)
+        require(git("rev-parse", "FETCH_HEAD") == cached.split()[0], "Candidate cache moved")
+    else:
+        # Always build and test a private copy, including Cargo's local patches.
+        shutil.copytree("src/addins", "/work/addins")
+        runtime = {k: os.environ[k] for k in ("HOME", "PATH", "CARGO_HOME", "RUSTUP_HOME", "LANG")
+                   if k in os.environ}
+        runtime.update(CARGO_NET_OFFLINE="true", CARGO_TARGET_DIR="/work/target",
+                       OPI_NATIVE_BATCH="1", OPI_NATIVE_OUTPUT="/work/out", OPI_CANDIDATE_ID=tree)
+        Path("/work/out").mkdir()
+
+        def test(crate):
+            subprocess.run(["cargo", "test", "--locked", "--manifest-path",
+                            f"/work/addins/{crate}/Cargo.toml", "--lib"], env=runtime, check=True)
+
+        test("commons/common-utils")
+    for part in parts:
+        variants = ("lua54", "luajit") if part == "lua" else (part,)
+        names = [subprocess.check_output(["sh", "/usr/local/bin/native-catalog", "lookup", variant],
+                                         text=True).strip() for variant in variants]
+        release = Path("src/addins", part, "release.bat").read_text(encoding="utf-8-sig")
+        require(re.findall(r"LIB_NAME=(OPI_[A-Za-z0-9_]+)", release) == names, "Wrong component names")
+        for variant, name in zip(variants, names):
+            archive = out / (name + ".zip")
+            if cached:
+                with archive.open("xb") as target:
+                    subprocess.run(["git", "show", "FETCH_HEAD:src/ru/OInt/addins/" + archive.name],
+                                   stdout=target, check=True)
+            else:
+                subprocess.run(["probe-native", variant], env=runtime, check=True)
+                shutil.copyfile(Path("/work/out", archive.name), archive)
+            receipt.append(git("hash-object", "--no-filters", str(archive)))
+        if not cached:
+            test(part)
+    (out / "receipt").write_text(" ".join(receipt), encoding="ascii")
+
+
 def generate():
     env = os.environ
     branch, sha = env["BRANCH"], env["CANDIDATE_REVISION"]
     require(all(env.get(k) == v for k, v in {
         "CI_COMMIT_BRANCH": "main", "CI_COMMIT_REF_PROTECTED": "true",
         "CI_PIPELINE_SOURCE": "parent_pipeline", "OPI_MODE": "build",
-        "CANDIDATE_FUNCTIONAL": "true", "CANDIDATE_LINUX": "true",
+        "CANDIDATE_FUNCTIONAL": "true",
         "UPLOAD_ARTIFACTS": "false", "ADDINS_BRANCH": "addins",
-    }.items()) and not env.get("CANDIDATE_COMPONENTS") and re.fullmatch(r"alpaca/[0-9]+", branch)
+    }.items()) and re.fullmatch(r"alpaca/[0-9]+", branch)
         and re.fullmatch("[a-f0-9]{40}", sha) and env["CI_PIPELINE_ID"].isdigit(),
         "Expected a protected, pinned functional build")
     controls = git("rev-parse", "HEAD")
@@ -65,6 +114,10 @@ def generate():
     git("fetch", "--depth=1", "--no-tags", "origin", "+refs/heads/addins:refs/remotes/origin/addins")
     subprocess.run(["bash", "src/addins/sync-addins.sh", "addins"], check=True)
     addins = git("rev-parse", "origin/addins")
+    out = Path("big-floppa-out")
+    out.mkdir()
+    if env.get("CANDIDATE_COMPONENTS"):
+        build_candidates(out / "native", controls)
     base = snapshot()
     git("restore", "--source=" + controls, "--worktree", "--", *CONTROLS)
     shutil.copytree("src/ru/OInt", "/opt/onescript/lib/oint")
@@ -83,11 +136,6 @@ def generate():
     for name in filter(None, changed):
         require(name.startswith(("src/", "service/")) or name == "README.md",
                 "Unexpected generator output: " + name)
-    out = Path("big-floppa-out")
-    require(not out.is_symlink(), "Unexpected output symlink")
-    out.mkdir(exist_ok=True)
-    for filename in ("generated.patch", "generated.id"):
-        require(not (out / filename).is_symlink(), "Unexpected generation artifact symlink")
     patch = out / "generated.patch"
     git("diff", "--binary", "--full-index", "--no-renames", "--output=" + str(patch), base, result)
     (out / "generated.id").write_text(" ".join((env["CI_PIPELINE_ID"], sha, addins, base, result)),

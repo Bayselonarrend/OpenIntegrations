@@ -251,7 +251,7 @@ end
 
 if job=="Prepare" then
     step("Sync add-ins",sync)
-    if env("CANDIDATE_LINUX")=="true" and env("CANDIDATE_FUNCTIONAL")=="true" then
+    if env("CANDIDATE_FUNCTIONAL")=="true" then
         step("Check Linux generation",applyGenerated)
     end
     if candidate then candidate.install(true) end
