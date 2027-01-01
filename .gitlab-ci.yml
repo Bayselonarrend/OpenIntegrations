@@ -108,6 +108,7 @@ RuntimeProbe:
         USERS: "probe|fixture|/ftp/probe|1000"
   script:
     - python3 -B ci/lua/tests/release_guard.py
+    - python3 -B ci/lua/tests/docs_site.py
     - lua ci/lua/runtime-probe.lua
     - if [ "$TEST_LIBRARY" = Tar ] && [ "$CI_NODE_INDEX" = 1 ]; then python3 -B ci/lua/release_inputs.py smoke; fi
 

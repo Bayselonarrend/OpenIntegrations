@@ -32,7 +32,7 @@ end
 local yaml = {[[workflow:
   auto_cancel:
     on_new_commit: none
-stages: [prepare, release_build, release_test, process, commit, verify, release_export, package, docs, test_setup, core, tests, save]
+stages: [prepare, release_build, release_test, site_ru, process, commit, verify, release_export, package, site_build, docs, test_setup, core, tests, save]
 default:
   tags: [opi-build]
   timeout: 3h
@@ -188,6 +188,26 @@ local function linuxJobs(suite,requested,libs,grouped,isolated,embedded)
     reports: { junit: "junit-*.xml" }]]
     add(embedded and "CheckLinux" or "PrepareTests","test_setup","job",table.concat(steps,"\n"))
 end
+local function siteJobs(publish)
+    for _,lang in ipairs({"ru","en"}) do
+        local builder="BuildDocs_"..lang
+        local inputs=mode=="build" and "[Commit]" or "[]"
+        add(builder,publish and "release_test" or "site_build","job",[[  tags: [opi-linux]
+  image: opi-runtime:local
+  environment: null
+  before_script: []
+  after_script: []
+  variables:
+    GIT_CONFIG_GLOBAL: /tmp/opi.gitconfig
+    GIT_STRATEGY: clone
+  dependencies: ]]..inputs.."\n  script: [python3 -B ci/lua/docs_site.py build "..lang.."]\n"..[[  artifacts:
+    paths: [site-output/]
+    expire_in: 1 day]])
+        local deps=mode=="build" and "Commit, "..builder or builder
+        local options="  resource_group: opi-docs\n  dependencies: ["..deps.."]\n  script: [python -B ci/lua/docs_site.py install "..lang.."]"
+        add((publish and "PublishDocs_" or "Docs_")..lang,publish and (lang=="ru" and "site_ru" or "process") or "docs","job",options)
+    end
+end
 if mode=="check" then
     add("Check","prepare","job")
     local suite=O.env("TEST_SUITE")
@@ -265,8 +285,7 @@ elseif mode=="publish" or mode=="verify_release" then
         O.write("pipeline.yml",table.concat(yaml,"\n").."\n")
         return
     end
-    add("PublishDocs_ru","process","job","  dependencies: []")
-    add("PublishDocs_en","process","job","  dependencies: []\n  needs: [{ job: PublishDocs_ru, artifacts: false }]")
+    siteJobs(true)
     add("PublishGit","commit","job","  dependencies: []")
     add("PublishOPM","verify","job","  dependencies: [ValidateRelease]\n  environment: { name: opi-opm, action: verify }")
     add("SourceForge","package","job","  dependencies: [ValidateRelease]")
@@ -441,9 +460,7 @@ elseif mode=="build" or mode=="generate" or mode=="package" or mode=="docs" then
     expire_in: 7 days
     paths: [big-floppa-out/]
 ]]) end
-        for _,lang in ipairs({"ru","en"}) do
-            add("Docs_"..lang,"docs","job", "  resource_group: opi-docs\n  dependencies: "..(mode=="build" and "[Commit]" or "[]"))
-        end
+        siteJobs(false)
     end
 else error("Unknown mode") end
 if mode=="publish" or mode=="stable" then

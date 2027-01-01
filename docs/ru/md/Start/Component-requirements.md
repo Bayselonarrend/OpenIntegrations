@@ -102,13 +102,17 @@ sidebar_position: 6
 
 Если переключение режима не помогло, опишите проблему в [Issues](https://github.com/Bayselonarrend/OpenIntegrations/issues) или обратитесь за помощью в [Telegram-чат проекта](https://t.me/openintegrations)
 
+## Хранение в репозитории {#repository-storage}
+
+Ветка [addins](https://github.com/Bayselonarrend/OpenIntegrations/tree/addins) содержит ZIP для OneScript и макеты `Template.addin` для 1С на обоих языках. После клонирования `main` запустите `src/addins/sync-addins.bat` в Windows или `src/addins/sync-addins.sh` в Linux и macOS. Для конкретного релиза используйте компоненты из его комплекта или соберите их из исходников соответствующего тега.
+
 ## FAQ
 
 Некоторые вопросы о работе и реализации внешних компонент, несвязанные напрямую с работой ОПИ
 
 **1. Можно ли пересобрать внешние компоненты?**
 
-Можно. Исходный код на Rust лежит в репозитории по пути [src/addins](https://github.com/Bayselonarrend/OpenIntegrations/tree/main/src/addins). Собранные компоненты должны быть помещены в zip-архив с [файлом манифеста](https://github.com/Bayselonarrend/OpenIntegrations/blob/main/src/addins/MANIFEST.XML). Скрипт [build.bat](https://github.com/Bayselonarrend/OpenIntegrations/blob/main/src/addins/build.bat) кладёт архивы в четыре рабочих каталога и описывает процесс релизной сборки. Чтобы опубликовать результат в ветку `addins`, используйте `src/addins/publish-addins.lua`; для получения уже опубликованных бинарников после клонирования `main` — `sync-addins.bat` / `sync-addins.sh` (см. [Хранение в репозитории](#хранение-в-репозитории)). Для поставки конечному пользователю можно также заменить архив из релиза. Специальные сборки для Windows 7 и Linux со статическим OpenSSL — см. разделы [Windows](#windows) и [OpenSSL](#openssl)
+Можно. Исходный код на Rust лежит в репозитории по пути [src/addins](https://github.com/Bayselonarrend/OpenIntegrations/tree/main/src/addins). Собранные компоненты должны быть помещены в zip-архив с [файлом манифеста](https://github.com/Bayselonarrend/OpenIntegrations/blob/main/src/addins/MANIFEST.XML). Скрипт [build.bat](https://github.com/Bayselonarrend/OpenIntegrations/blob/main/src/addins/build.bat) кладёт архивы в четыре рабочих каталога и описывает процесс релизной сборки. Чтобы опубликовать результат в ветку `addins`, используйте `src/addins/publish-addins.lua`; для получения уже опубликованных бинарников после клонирования `main` — `sync-addins.bat` / `sync-addins.sh` (см. [Хранение в репозитории](#repository-storage)). Для поставки конечному пользователю можно также заменить архив из релиза. Специальные сборки для Windows 7 и Linux со статическим OpenSSL — см. разделы [Windows](#windows) и [OpenSSL](#openssl)
 
 **2. Можно ли пересобрать внешние компоненты, зависимые от OpenSSL, под OpenSSL 1.1/1.1.1k?**
 

@@ -13,6 +13,19 @@ import release_inputs as inputs
 
 
 class Guard(unittest.TestCase):
+    def test_release_partition(self):
+        from native_inputs import required
+        items = list(required("all")) + [("New", "new")]
+        for count in (1, 2, 4, 6):
+            groups = inputs.partitions(items, count)
+            self.assertEqual(groups, inputs.partitions(reversed(items), count))
+            self.assertCountEqual([item for group in groups for item in group], items)
+        def cost(group):
+            return sum(inputs.COST.get(key, 150) for _, key in group)
+        actual = items[:-1]
+        self.assertLess(max(map(cost, inputs.partitions(actual, 4))),
+                        max(cost(actual[i::4]) for i in range(4)))
+
     def setUp(self):
         self.config = json.loads(Path("ci/config.json").read_text(encoding="utf-8-sig"))
         self.version, self.expected = guard.catalog(self.config)

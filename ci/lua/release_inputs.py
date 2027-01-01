@@ -22,6 +22,25 @@ def identity():
                 version=config["primary"]["value"]["version"]["value"])
 
 
+# Approximate seconds between native probes in package pipeline 3355.
+# Includes shared Cargo warm-up for the first component in each old group.
+COST = dict(sqlite=130, mongodb=315, tar=70, rar=245, rcon=71, sevenz=168,
+            ftp=201, tcp_server=114, ws_server=89, http_server=93, zeromq=143,
+            crypto=35, tcp_client=66, ws_client=192, ldap=96, grpc=167, ssh=247,
+            mssql=248, mysql=113, postgres=127, lua54=89, luajit=147)
+
+
+def partitions(items, total):
+    # Longest-processing-time first. Keep each job's Cargo cache across its variants.
+    groups = [[] for _ in range(total)]
+    loads = [0] * total
+    for item in sorted(items, key=lambda pair: (-COST.get(pair[1], 150), pair[1])):
+        slot = loads.index(min(loads))
+        groups[slot].append(item)
+        loads[slot] += COST.get(item[1], 150)
+    return groups
+
+
 def build(smoke=False):
     from native_inputs import required
     base = identity()
@@ -35,7 +54,7 @@ def build(smoke=False):
     with tempfile.TemporaryDirectory() as tmp:
         env = dict(os.environ, OPI_NATIVE_SOURCE=str(Path("src/addins").resolve()),
                    OPI_NATIVE_OUTPUT=tmp, OPI_NATIVE_BATCH="1", OPI_RELEASE_VERSION=base["version"])
-        selection = list(required("all"))[index-1::total]
+        selection = partitions(required("all"), total)[index-1]
         if smoke:
             if os.environ["OPI_MODE"] != "runtime":
                 raise ValueError("Unexpected smoke build")
