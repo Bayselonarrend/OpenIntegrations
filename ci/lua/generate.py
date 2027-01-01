@@ -4,12 +4,14 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import tempfile
 
 # Branches can predate the split or the portable generator dependencies.
 CONTROLS = [
     "ci/os/MainProcessingScript.os",
     *("ci/os/internal/Classes/" + name + ".os" for name in (
         "TestCatalog", "SpellCheckMethods", "CLIMethods", "ACIndexGenerator",
+        "CodeExamplesMethods", "DocsGenerator", "SbslGenerator", "HashSumGenerator",
         "internal/Modules/CommonTools", "internal/Classes/internal/Classes/ProjectData",
     )),
 ]
@@ -94,6 +96,34 @@ def build_candidates(out, controls):
     (out / "receipt").write_text(" ".join(receipt), encoding="ascii")
 
 
+def canonical_sources():
+    # Hash the bytes a clean checkout will see. Some generators write CRLF
+    # even though Git normalizes those files to LF in the candidate tree.
+    roots = ["src/ru", "src/en"]
+    git("add", "-A", "--", *roots)
+    paths = subprocess.check_output(["git", "ls-files", "-z", "--", *roots])
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run(["git", "checkout-index", "-z", "--stdin", "--prefix=" + tmp + "/"],
+                       input=paths, check=True)
+        for root in roots:
+            shutil.copytree(Path(tmp, root), root, dirs_exist_ok=True, symlinks=True)
+
+
+def install_candidates(folder):
+    # Match the copies Prepare will install. The generated patch never carries binaries.
+    for archive in folder.glob("OPI_*.zip"):
+        for lang in ("ru", "en"):
+            root = Path("src", lang)
+            for dst in (root / "OInt/addins" / archive.name,
+                        root / "BSL/OpenIntegrations/src/CommonTemplates" / archive.stem / "Template.addin"):
+                require(not dst.is_symlink() and dst.resolve().is_relative_to(root.resolve()),
+                        "Invalid native destination")
+                require(subprocess.run(["git", "check-ignore", "-q", str(dst)]).returncode == 0,
+                        "Candidate binaries must be ignored")
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(archive, dst)
+
+
 def generate():
     env = os.environ
     branch, sha = env["BRANCH"], env["CANDIDATE_REVISION"]
@@ -124,17 +154,26 @@ def generate():
     modules = "/work/spell/node_modules"
     # Do not pass Runner credentials or the encrypted test database key to OneScript.
     runtime = {k: env[k] for k in ("HOME", "LANG", "BRANCH", "OPI_MODE", "GITLAB_CI") if k in env}
-    runtime.update(PATH=modules + "/.bin:" + env["PATH"], NODE_PATH=modules, OPI_CSPELL_READY="true")
+    runtime.update(PATH=modules + "/.bin:" + env["PATH"], NODE_PATH=modules, OPI_CSPELL_READY="true",
+                   OPI_PUBLIC_EXAMPLES="true")
     for step in steps:
+        if step == "HashSumGenerator":
+            preserve_spelling()
+            canonical_sources()
+            install_candidates(out / "native")
         print("=== " + step + " ===", flush=True)
         subprocess.run(["oscript", "ci/os/MainProcessingScript.os"], check=True,
                        env=dict(runtime, OPI_PROCESS_STEP=step))
     git("restore", "--source=HEAD", "--worktree", "--", *CONTROLS)
-    preserve_spelling()
+    # Git treats media as binary. Preserve the catalog's Windows line endings.
+    catalog = Path("media/catalogs/names.json")
+    catalog.write_bytes(catalog.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
     result = snapshot()
     changed = git("diff", "--name-only", "--no-renames", "-z", base, result).split("\0")
     for name in filter(None, changed):
-        require(name.startswith(("src/", "service/")) or name == "README.md",
+        require(name.startswith(("src/", "service/", "docs/")) or name in (
+            "README.md", "media/catalogs/names.json", "media/catalogs/Catalog.md",
+            "ci/installer_set/share/oint/.versionhash"),
                 "Unexpected generator output: " + name)
     patch = out / "generated.patch"
     git("diff", "--binary", "--full-index", "--no-renames", "--output=" + str(patch), base, result)

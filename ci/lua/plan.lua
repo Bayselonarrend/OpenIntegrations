@@ -316,11 +316,15 @@ elseif mode=="build" or mode=="generate" or mode=="package" or mode=="docs" then
 ]])
         end
         local steps={}
+        local host={Dependencies=true,SonarQubeMethods=true,ReleasesArchiveGenerator=true,
+            AILocalizationMethods=true,LocalUpdater=true,DraftMethods=true,McpTesting=true,CliServerTesting=true}
         if functional then
             assert(O.env("ADDINS_BRANCH")=="addins")
             local native=O.env("CANDIDATE_COMPONENTS")~="" and "      - big-floppa-out/native/\n" or ""
             for name in O.read("ci/lua/generation.txt"):gmatch("%S+") do steps[#steps+1]=name end
-            assert(steps[1]=="DictionariesMethods" and steps[#steps]=="TestCatalog")
+            -- Hash the complete generated sources, including the SBSL adapters.
+            assert(steps[1]=="DictionariesMethods" and steps[#steps]=="HashSumGenerator")
+            table.remove(steps)
             add("GenerateLinux",".pre","job",[[  image: opi-runtime:local
   tags: [opi-linux]
   environment: null
@@ -343,17 +347,18 @@ elseif mode=="build" or mode=="generate" or mode=="package" or mode=="docs" then
         for name in O.read("ci/os/MainProcessingScript.os"):gmatch('Или Шаг = "([%w_]+)"') do
             assert(not seen[name], name)
             seen[name] = true
-            -- Only CodeExamplesMethods needs private test values within this span.
-            if functional and #steps>0 and name~="Dependencies" and name~="CodeExamplesMethods" then
-                assert(name==steps[1],"Unclassified generator step: "..name)
-                table.remove(steps,1)
+            if functional and not host[name] then
+                if name~="HashSumGenerator" then
+                    assert(name==steps[1],"Unclassified generator step: "..name)
+                    table.remove(steps,1)
+                end
             elseif name~="DraftMethods" or not O.env("BRANCH"):match("^alpaca/%d+$") then
                 add(name,"process","shared","  needs: ["..previous.."]\n  variables: { OPI_PROCESS_STEP: "..name.." }")
                 previous = name
             end
         end
         assert(#steps==0,"Generator steps do not match MainProcessingScript")
-        assert(seen.Dependencies and seen.TestCatalog and seen.SbslGenerator)
+        assert(seen.Dependencies and seen.TestCatalog and seen.SbslGenerator and seen.HashSumGenerator)
         add("Commit","commit","shared",[[  dependencies: []
   artifacts:
     paths: [generated.env]

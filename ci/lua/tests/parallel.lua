@@ -61,7 +61,7 @@ for _,suite in ipairs({"os","1c"}) do
     for name in O.read("ci/lua/generation.txt"):gmatch("%S+") do
         assert(not graph:find("\n"..name..":",1,true),name)
     end
-    for _,name in ipairs({"CodeExamplesMethods","APICatalogGenerator","HashSumGenerator","LocalUpdater","Commit"}) do
+    for _,name in ipairs({"SonarQubeMethods","ReleasesArchiveGenerator","LocalUpdater","Commit"}) do
         assert(graph:find("\n"..name..":",1,true),name)
     end
     assert(not graph:find("DraftMethods:",1,true))
@@ -70,7 +70,12 @@ for _,suite in ipairs({"os","1c"}) do
     assert(graph:find("OPI_REVISION:?",1,true))
     assert(not pcall(render,"build",suite,"ru","Telegram",details))
 end
+local steps=O.read("ci/lua/generation.txt")
+assert(steps:match("SbslGenerator%s+HashSumGenerator%s*$"))
 local early=render("build","os","ru","MongoDB",pinned)
+for name in steps:gmatch("%S+") do
+    assert(early:find("\n"..name..":",1,true),"Missing legacy step "..name)
+end
 assert(not early:find("GenerateLinux:",1,true) and early:find("DictionariesMethods:",1,true))
 assert(early:find("needs: [{ job: Commit, artifacts: true }]",1,true))
 assert(early:find("needs: [{ job: PrepareTests, artifacts: false }]",1,true))
