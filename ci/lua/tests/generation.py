@@ -13,12 +13,29 @@ spec.loader.exec_module(gen)
 
 
 class Generation(unittest.TestCase):
+    def test_services_reject_foreign_receipt_and_non_binary_tree(self):
+        with tempfile.TemporaryDirectory() as root, chdir(root), \
+                patch.dict(gen.os.environ, CI_PIPELINE_ID="7", CANDIDATE_REVISION="a"*40), \
+                patch.object(gen, "git") as git, patch("subprocess.run") as run:
+            out = Path("big-floppa-out")
+            out.mkdir()
+            for pipeline, source in (("8", "a"), ("7", "b"), ("7", "a")):
+                (out / "generated.id").write_text(f"{pipeline} {source*40} {'c'*40} base result")
+                if pipeline != "7" or source != "a":
+                    with self.assertRaisesRegex(RuntimeError, "receipt"):
+                        gen.check_services("d"*40, {})
+                    git.assert_not_called()
+            git.return_value = "src/ru/OInt/module.os"
+            with self.assertRaisesRegex(RuntimeError, "addins"):
+                gen.check_services("d"*40, {})
+            run.assert_not_called()
+
     def test_cli_requires_commit_and_matching_languages(self):
         rev = "b" * 40
         with tempfile.TemporaryDirectory() as root, chdir(root), \
                 patch.dict(gen.os.environ, OPI_REVISION=rev, PRIVATE_TOKEN="hidden", HOME=root, LANG="C"), \
                 patch.object(gen, "functional_checkout", return_value=("alpaca/1", "a"*40, "c"*40)), \
-                patch.object(gen, "git") as git, patch("shutil.copytree"), patch("subprocess.run") as run:
+                patch.object(gen, "git") as git, patch.object(gen, "check_services"), patch("subprocess.run") as run:
             receipt = Path("generated.env")
             receipt.write_text("OPI_REVISION=" + "d"*40)
             with self.assertRaisesRegex(RuntimeError, "receipt"):

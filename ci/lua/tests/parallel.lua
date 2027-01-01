@@ -61,7 +61,10 @@ for _,suite in ipairs({"os","1c"}) do
     for name in O.read("ci/lua/generation.txt"):gmatch("%S+") do
         assert(not graph:find("\n"..name..":",1,true),name)
     end
-    for _,name in ipairs({"SonarQubeMethods","LocalUpdater","Commit"}) do
+    for _,name in ipairs({"LocalUpdater","McpTesting","CliServerTesting"}) do
+        assert(not graph:find("\n"..name..":",1,true))
+    end
+    for _,name in ipairs({"SonarQubeMethods","Commit"}) do
         assert(graph:find("\n"..name..":",1,true),name)
     end
     assert(not graph:find("DraftMethods:",1,true))

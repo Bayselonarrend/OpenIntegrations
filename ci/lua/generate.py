@@ -190,6 +190,33 @@ def functional_checkout():
     return branch, sha, controls
 
 
+def check_services(revision, runtime):
+    # Reconstruct the exact source view, including any unpublished candidate ZIPs.
+    out = Path("big-floppa-out")
+    pipeline, source, binaries, _, _ = (out / "generated.id").read_text().split()
+    require(pipeline == os.environ["CI_PIPELINE_ID"] and source == os.environ["CANDIDATE_REVISION"]
+            and re.fullmatch("[a-f0-9]{40}", binaries), "Wrong generation receipt")
+    git("restore", "--source=" + revision, "--worktree", "--", "src/ru", "src/en",
+        "ci/installer_set/share/oint/.versionhash")
+    git("fetch", "--depth=1", "--no-tags", "origin", binaries)
+    paths = git("ls-tree", "-r", "--name-only", binaries, "src/ru", "src/en").splitlines()
+    require(paths and all(p.endswith((".zip", "/Template.addin")) for p in paths), "Unexpected addins tree")
+    git("restore", "--source=" + binaries, "--worktree", "--", *paths)
+    install_candidates(out / "native")
+    verify_source_hash()
+    for project, stem in (("OInt", "oint"), ("cli", "oint-cli")):
+        folder = Path("src/ru", project)
+        subprocess.run(["opm", "build"], cwd=folder, check=True, env=runtime, timeout=180)
+        package, = folder.glob(stem + "-*.ospx")
+        subprocess.run(["opm", "install", "--skip-create-app", "-s", "-f", str(package)],
+                       check=True, env=runtime, timeout=180)
+    app = "/opt/onescript/lib/oint-cli/core/Classes/app.os"
+    require(Path(app).is_file(), "Missing installed CLI")
+    for step in ("McpTesting", "CliServerTesting"):
+        subprocess.run(["oscript", "ci/os/MainProcessingScript.os"], check=True, timeout=180,
+                       env=dict(runtime, OPI_CLI_APP=app, OPI_PROCESS_STEP=step))
+
+
 def check_cli():
     branch, _, controls = functional_checkout()
     revision = os.environ["OPI_REVISION"]
@@ -205,10 +232,11 @@ def check_cli():
     require(re.fullmatch(b"[0-9A-F]{64}", marker) and
             all(Path("src", lang, "cli/.versionhash").read_bytes() == marker for lang in ("ru", "en")),
             "Generated CLI BuildHash mismatch")
-    shutil.copytree("src/ru/OInt", "/opt/onescript/lib/oint")
+    runtime = {k: os.environ[k] for k in ("HOME", "LANG", "PATH")}
+    check_services(revision, runtime)
     print(f"CLI {revision}, inspector {controls}", flush=True)
     subprocess.run(["oscript", "ci/os/internal/Classes/CLIOutputInspector.os", "--parallel", "8"],
-                   check=True, env={k: os.environ[k] for k in ("HOME", "LANG", "PATH")})
+                   check=True, env=runtime)
 
 
 def generate():

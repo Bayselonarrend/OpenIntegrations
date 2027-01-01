@@ -336,7 +336,8 @@ elseif mode=="build" or mode=="generate" or mode=="package" or mode=="docs" then
         end
         local steps={}
         local host={Dependencies=true,SonarQubeMethods=true,
-            AILocalizationMethods=true,LocalUpdater=true,DraftMethods=true,McpTesting=true,CliServerTesting=true}
+            AILocalizationMethods=true,DraftMethods=true}
+        local services={LocalUpdater=true,McpTesting=true,CliServerTesting=true}
         if functional then
             assert(O.env("ADDINS_BRANCH")=="addins")
             local native=O.env("CANDIDATE_COMPONENTS")~="" and "      - big-floppa-out/native/\n" or ""
@@ -366,7 +367,9 @@ elseif mode=="build" or mode=="generate" or mode=="package" or mode=="docs" then
         for name in O.read("ci/os/MainProcessingScript.os"):gmatch('Или Шаг = "([%w_]+)"') do
             assert(not seen[name], name)
             seen[name] = true
-            if functional and not host[name] then
+            if functional and services[name] then
+                services[name]=nil -- Built and tested together in OpiCliCheck after Commit.
+            elseif functional and not host[name] then
                 if name~="HashSumGenerator" then
                     assert(name==steps[1],"Unclassified generator step: "..name)
                     table.remove(steps,1)
@@ -376,6 +379,7 @@ elseif mode=="build" or mode=="generate" or mode=="package" or mode=="docs" then
                 previous = name
             end
         end
+        assert(not functional or not next(services),"Missing CLI service step")
         assert(#steps==0,"Generator steps do not match MainProcessingScript")
         assert(seen.Dependencies and seen.TestCatalog and seen.SbslGenerator and seen.HashSumGenerator)
         add("Commit","commit","shared",[[  dependencies: []
@@ -398,7 +402,7 @@ elseif mode=="build" or mode=="generate" or mode=="package" or mode=="docs" then
   environment: null
   before_script: []
   after_script: []
-  needs: [{ job: Commit, artifacts: true }]
+  needs: [{ job: GenerateLinux, artifacts: true }, { job: Commit, artifacts: true }]
   variables:
     GIT_STRATEGY: clone
     GIT_CONFIG_GLOBAL: /tmp/opi.gitconfig
