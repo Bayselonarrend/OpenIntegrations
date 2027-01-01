@@ -280,16 +280,31 @@ assert(#localCalls==0)
 assert(not pcall(render,"tests","os","ru","Core",{BRANCH="../main",GITLAB_CI="true",calls={}}))
 
 -- Exercise job commands without touching packages, Docker or real data.
-local function installs(suite,lib)
-    local vars={TEST_SUITE=suite,TEST_LANGUAGE="ru",OPI_LIBRARY=lib,RELEASE_JOB="1",
+local function installs(suite,lib,job,language,reject)
+    local vars={TEST_SUITE=suite,TEST_LANGUAGE=language or "ru",OPI_LIBRARY=lib,RELEASE_JOB=job or "1",
         OPI_OS_ROOT="sandbox",CI_JOB_ID="123",CI_PIPELINE_ID="45",CI_PROJECT_DIR="slot"}
-    local writes=0
+    local writes,verified,builds=0,0,0
     local function command(line)
+        if line:find("opm build",1,true) then
+            assert(job=="0","Release test rebuilt the library")
+            builds=builds+1
+        end
+        if line:find("release_guard.py test",1,true) then
+            assert(writes==verified)
+            if verified==0 then
+                assert(line:match("/oint%-%d+%.%d+%.%d+_"..vars.TEST_LANGUAGE.."%.ospx$"),line)
+            end
+            if reject then return 1 end
+            verified=verified+1
+        end
         if suite=="os_linux" then
             assert(not line:find("opm build",1,true))
             if line:find("opm install",1,true) then assert(line:find("linux-package/oint-",1,true)) end
         end
-        if line:find("opm install",1,true) then writes=writes+1 end
+        if line:find("opm install",1,true) then
+            writes=writes+1
+            if suite~="os_linux" then assert(verified+builds==writes) end
+        end
         return 0
     end
     local mock=setmetatable({
@@ -311,4 +326,9 @@ assert(installs("os_linux","Core")==1 and installs("os_linux","Tar")==0)
 assert(installs("os","Core")==1 and installs("cli","Core")==2)
 assert(installs("os","Tar")==0 and installs("cli","Tar")==0)
 assert(installs("os_deb","Tar")==1 and installs("cli_rpm","Tar")==1)
+assert(installs("os","Core","0")==1 and installs("os_deb","Tar","0")==1)
+assert(installs("os_rpm","Core","1","en")==1 and installs("cli","Core","1","en")==2)
+for _,suite in ipairs({"os","os_deb","os_rpm","cli","cli_deb","cli_rpm"}) do
+    assert(not pcall(installs,suite,"Core","1","ru",true))
+end
 print("Parallel test graphs and installation checks passed: "..count.." libraries")
