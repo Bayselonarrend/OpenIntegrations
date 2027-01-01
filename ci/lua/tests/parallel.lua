@@ -107,9 +107,40 @@ end
 for _,case in ipairs({{"build","os","Core"},{"build","1cf","Core"},{"build","1c","all"},{"package","1c","Core"},{"tests","1c","Core"}}) do
     assert(not pcall(render,case[1],case[2],"ru",case[3],scoped))
 end
-assert(functional:find("CI_BUILDS_DIR/opi-tests-i42",1,true))
+-- Keep the planner and parent resource selector in sync. All consumers,
+-- including SaveTestData and the OneScript owner checks, must follow the writer.
+local parent=assert(O.read(".gitlab-ci.yml"))
+assert(parent:find([[$CANDIDATE_FUNCTIONAL == "true" && $CANDIDATE_COMPONENTS == "" && ($TEST_SUITE == "1c" || ($TEST_SUITE == "os" && $TEST_LIBRARY == "Core"))]],1,true))
+local function workspace(suite,library,components,issue,expected)
+    local graph=render("build",suite,"ru",library,{CANDIDATE_FUNCTIONAL="true",
+        CANDIDATE_PARALLEL=tostring(suite=="os"),CANDIDATE_REVISION=pinned.CANDIDATE_REVISION,
+        BRANCH="alpaca/"..issue,CANDIDATE_COMPONENTS=components})
+    for _,dir in ipairs({"opi-main","opi-tests"}) do
+        local path=dir..expected
+        assert(graph:find("CI_BUILDS_DIR '"..path.."'",1,true))
+        if dir=="opi-main" or suite=="os" then
+            assert(graph:find('CI_BUILDS_DIR/'..path..'"',1,true))
+        end
+    end
+    for path in graph:gmatch("CI_BUILDS_DIR[/ ']+(opi%-[%w%-]+)") do
+        if path:match("^opi%-main") or path:match("^opi%-tests") then
+            assert(path=="opi-main"..expected or path=="opi-tests"..expected,path)
+        end
+    end
+    if suite=="os" then
+        assert(graph:find("opi-tests"..expected.."/.git/opi-tests-ready",1,true))
+        assert(graph:find("tags: [opi-tests]",1,true))
+    end
+end
+workspace("os","Core","","42","-i42")
+workspace("os","Core","sqlite","42","-i42-s")
+workspace("os","MongoDB","","42","-i42-s")
+workspace("1c","MongoDB","","42","-i42")
+workspace("1c","Core","sqlite","42","-i42-s")
+workspace("os","Core","","43","-i43")
+assert(functional:find("CI_BUILDS_DIR/opi-tests-i42-s",1,true))
 assert(functional:find("tags: [opi-tests]",1,true))
-assert(functional:find("CI_BUILDS_DIR 'opi-tests-i42'",1,true))
+assert(functional:find("CI_BUILDS_DIR 'opi-tests-i42-s'",1,true))
 assert(render("build","os","ru","Core"):find("DraftMethods:",1,true))
 scoped.CANDIDATE_COMPONENTS="mongodb"
 local native=render("build","1c","ru","MongoDB",scoped)
