@@ -13,6 +13,35 @@ spec.loader.exec_module(gen)
 
 
 class Generation(unittest.TestCase):
+    def test_cli_requires_commit_and_matching_languages(self):
+        rev = "b" * 40
+        with tempfile.TemporaryDirectory() as root, chdir(root), \
+                patch.dict(gen.os.environ, OPI_REVISION=rev, PRIVATE_TOKEN="hidden", HOME=root, LANG="C"), \
+                patch.object(gen, "functional_checkout", return_value=("alpaca/1", "a"*40, "c"*40)), \
+                patch.object(gen, "git") as git, patch("shutil.copytree"), patch("subprocess.run") as run:
+            receipt = Path("generated.env")
+            receipt.write_text("OPI_REVISION=" + "d"*40)
+            with self.assertRaisesRegex(RuntimeError, "receipt"):
+                gen.check_cli()
+            git.assert_not_called()
+            receipt.write_text("OPI_REVISION=" + rev)
+            git.return_value = "e"*40
+            with self.assertRaisesRegex(RuntimeError, "advanced"):
+                gen.check_cli()
+            git.return_value = rev
+            for name in ("service/last_build_hash.txt", "src/ru/cli/.versionhash", "src/en/cli/.versionhash"):
+                path = Path(name)
+                path.parent.mkdir(parents=True)
+                path.write_bytes(b"A"*64)
+            path.write_bytes(b"B"*64)
+            with self.assertRaisesRegex(RuntimeError, "BuildHash"):
+                gen.check_cli()
+            run.assert_not_called()
+            path.write_bytes(b"A"*64)
+            gen.check_cli()
+            self.assertEqual(run.call_args.args[0][-2:], ["--parallel", "8"])
+            self.assertNotIn("PRIVATE_TOKEN", run.call_args.kwargs["env"])
+
     def test_hash_order_and_markers(self):
         with tempfile.TemporaryDirectory() as tmp, chdir(tmp):
             payload = bytearray()

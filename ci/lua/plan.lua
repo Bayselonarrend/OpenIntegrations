@@ -316,7 +316,7 @@ elseif mode=="build" or mode=="generate" or mode=="package" or mode=="docs" then
 ]])
         end
         local steps={}
-        local host={Dependencies=true,SonarQubeMethods=true,ReleasesArchiveGenerator=true,
+        local host={Dependencies=true,SonarQubeMethods=true,
             AILocalizationMethods=true,LocalUpdater=true,DraftMethods=true,McpTesting=true,CliServerTesting=true}
         if functional then
             assert(O.env("ADDINS_BRANCH")=="addins")
@@ -374,7 +374,17 @@ elseif mode=="build" or mode=="generate" or mode=="package" or mode=="docs" then
             local lib=O.env("TEST_LIBRARY")
             testJobs(lib=="Core" and {"Core"} or {"Core",lib},"os_ru_")
         end
-        add("OpiCliCheck","verify","job","  dependencies: [Commit]")
+        add("OpiCliCheck","verify","job",functional and [[  image: opi-runtime:local
+  tags: [opi-linux]
+  environment: null
+  before_script: []
+  after_script: []
+  needs: [{ job: Commit, artifacts: true }]
+  variables:
+    GIT_STRATEGY: clone
+    GIT_CONFIG_GLOBAL: /tmp/opi.gitconfig
+  script: [python3 -B ci/lua/generate.py check-cli]
+]] or "  dependencies: [Commit]")
         if not functional and O.env("SKIP_DB_UPDATE")~="true" then add("OpiBaseUpdate","verify","job") end
     end
     if not functional and (mode=="package" or mode=="docs" or not (O.env("ALPACA_LIGHT")=="true" and O.env("BRANCH"):match("^alpaca/%d+$"))) then
