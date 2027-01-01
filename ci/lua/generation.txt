@@ -8,7 +8,12 @@ ConversionMethods
 ACIndexGenerator
 LocalizationMethods
 CodeFormattingMethods
+CodeExamplesMethods
 CLIMethods
 AlternativeNamesMethods
 CLITestsMethods
 TestCatalog
+APICatalogGenerator
+DocsGenerator
+SbslGenerator
+HashSumGenerator
