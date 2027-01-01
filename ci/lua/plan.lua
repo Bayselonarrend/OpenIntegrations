@@ -315,10 +315,10 @@ elseif mode=="build" or mode=="generate" or mode=="package" or mode=="docs" then
     OPI_ADDIN_CACHE: 'C:\Temp\opi-addins'
 ]])
         end
-        local generate=O.env("CANDIDATE_LINUX")=="true" and functional
         local steps={}
-        if generate then
-            assert(O.env("CANDIDATE_COMPONENTS")=="" and O.env("ADDINS_BRANCH")=="addins")
+        if functional then
+            assert(O.env("ADDINS_BRANCH")=="addins")
+            local native=O.env("CANDIDATE_COMPONENTS")~="" and "      - big-floppa-out/native/\n" or ""
             for name in O.read("ci/lua/generation.txt"):gmatch("%S+") do steps[#steps+1]=name end
             assert(steps[1]=="DictionariesMethods" and steps[#steps]=="TestCatalog")
             add("GenerateLinux",".pre","job",[[  image: opi-runtime:local
@@ -330,10 +330,13 @@ elseif mode=="build" or mode=="generate" or mode=="package" or mode=="docs" then
     GIT_CONFIG_GLOBAL: /tmp/opi.gitconfig
   script: [python3 -B ci/lua/generate.py]
   artifacts:
-    paths: [big-floppa-out/generated.id, big-floppa-out/generated.patch]
+    paths:
+      - big-floppa-out/generated.id
+      - big-floppa-out/generated.patch
+]]..native..[[
     expire_in: 1 day]])
         end
-        local handoff=generate and "  needs: [{ job: GenerateLinux, artifacts: true }]\n" or ""
+        local handoff=functional and "  needs: [{ job: GenerateLinux, artifacts: true }]\n" or ""
         add("Prepare","prepare","shared",handoff..'  variables: { GIT_CHECKOUT: "true" }')
         local previous = "Prepare"
         local seen = {}
@@ -341,7 +344,7 @@ elseif mode=="build" or mode=="generate" or mode=="package" or mode=="docs" then
             assert(not seen[name], name)
             seen[name] = true
             -- Only CodeExamplesMethods needs private test values within this span.
-            if generate and #steps>0 and name~="Dependencies" and name~="CodeExamplesMethods" then
+            if functional and #steps>0 and name~="Dependencies" and name~="CodeExamplesMethods" then
                 assert(name==steps[1],"Unclassified generator step: "..name)
                 table.remove(steps,1)
             elseif name~="DraftMethods" or not O.env("BRANCH"):match("^alpaca/%d+$") then

@@ -91,7 +91,7 @@ for _,graph in ipairs({functional,server}) do
     assert(not graph:find("DraftMethods:",1,true))
     assert(graph:find("opi-main-i42",1,true))
     assert(not graph:find('opi-main"',1,true))
-    assert(graph:find("Commit:") and graph:find("OpiCliCheck:") and graph:find("DictionariesMethods:"))
+    assert(graph:find("Commit:") and graph:find("OpiCliCheck:") and graph:find("GenerateLinux:") and not graph:find("DictionariesMethods:"))
     assert(not graph:find("OpiBaseUpdate:") and not graph:find("OpiRelease:") and not graph:find("Docs_"))
 end
 for _,case in ipairs({{"build","os","Core"},{"build","1cf","Core"},{"build","1c","all"},{"package","1c","Core"},{"tests","1c","Core"}}) do
@@ -101,6 +101,11 @@ assert(functional:find("CI_BUILDS_DIR/opi-tests-i42",1,true))
 assert(functional:find("tags: [opi-tests]",1,true))
 assert(functional:find("CI_BUILDS_DIR 'opi-tests-i42'",1,true))
 assert(render("build","os","ru","Core"):find("DraftMethods:",1,true))
+scoped.CANDIDATE_COMPONENTS="mongodb"
+local native=render("build","1c","ru","MongoDB",scoped)
+assert(native:find("generated.patch\n      - big-floppa-out/native/\n    expire_in",1,true))
+assert(not native:find("CheckLinux:",1,true))
+scoped.CANDIDATE_COMPONENTS=nil
 scoped.BRANCH="main"
 assert(not pcall(render,"build","1c","ru","Core",scoped))
 scoped.BRANCH=pinned.BRANCH

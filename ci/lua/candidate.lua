@@ -28,6 +28,20 @@ function M.guard(source,methods,names,id)
     return source
 end
 
+-- The existing candidate ref and per-test Version() check are independent
+-- of the compiler host. Check the Linux producer before creating or reusing a ref.
+local function linuxBundles(O,names,tree,ci,input)
+    local dir="big-floppa-out/native/"
+    local fields={O.env("CI_PIPELINE_ID"),tree,ci,input}
+    local archives={}
+    for i,name in ipairs(names) do
+        archives[i]=dir..name..".zip"
+        fields[#fields+1]=sha(output(O,"git","hash-object","--no-filters",archives[i]))
+    end
+    assert(O.read(dir.."receipt")==table.concat(fields," "),"Wrong native build receipt")
+    return archives,fields
+end
+
 function M.open(O)
     local input=O.env("CANDIDATE_COMPONENTS")
     if input=="" then return end
@@ -53,37 +67,53 @@ function M.open(O)
         local ref="refs/heads/ci-artifacts/"..key
         local names,files={},{}
         for _,part in ipairs(parts) do
-            local name=assert(O.read("src/addins/"..part.."/release.bat"):match("LIB_NAME=(OPI_[%w_]+)"))
-            names[#names+1]=name
-            for _,lang in ipairs({"ru","en"}) do
-                files[#files+1]="src/"..lang.."/OInt/addins/"..name..".zip"
-                files[#files+1]="src/"..lang.."/BSL/OpenIntegrations/src/CommonTemplates/"..name.."/Template.addin"
+            local release=assert(O.read("src/addins/"..part.."/release.bat"))
+            local first=#names
+            for name in release:gmatch("LIB_NAME=(OPI_[%w_]+)") do
+                names[#names+1]=name
+                for _,lang in ipairs({"ru","en"}) do
+                    files[#files+1]="src/"..lang.."/OInt/addins/"..name..".zip"
+                    files[#files+1]="src/"..lang.."/BSL/OpenIntegrations/src/CommonTemplates/"..name.."/Template.addin"
+                end
             end
+            assert(#names>first,"Missing component name")
         end
         local function git(...)
             assert(O.run({"git",...})==0,"Candidate Git operation failed")
         end
         -- A network error must not look like a missing ref.
+        local archives,fields
+        if build and O.env("CANDIDATE_FUNCTIONAL")=="true" then
+            archives,fields=linuxBundles(O,names,tree,ci,input)
+        end
         local remote=output(O,"git","ls-remote","origin",ref)
         if remote=="" then
             assert(build and O.windows,"Missing candidate bundle")
             for _,file in ipairs(files) do
                 if O.isfile(file) then assert(os.remove(file)) end
             end
-            assert(O.exec("set OPI_CANDIDATE_ID="..tree.."&& cargo test --locked --manifest-path src/addins/commons/common-utils/Cargo.toml --lib")==0,"Candidate metadata test failed")
-            for _,part in ipairs(parts) do
-                local dir="src/addins/"..part
-                assert(O.run({"cargo","test","--locked","--manifest-path",dir.."/Cargo.toml","--lib"})==0,"Native tests failed")
-                assert(O.exec("cd /d "..dir.." && set OPI_CANDIDATE_ID="..tree.."&& set CARGO_EXTRA=--locked&& call release.bat")==0,"Native build failed")
+            if archives then
+                for i,archive in ipairs(archives) do
+                    local data=assert(O.read(archive))
+                    for j=4*i-3,4*i do O.write(files[j],data) end
+                end
+            else
+                assert(O.exec("set OPI_CANDIDATE_ID="..tree.."&& cargo test --locked --manifest-path src/addins/commons/common-utils/Cargo.toml --lib")==0,"Candidate metadata test failed")
+                for _,part in ipairs(parts) do
+                    local dir="src/addins/"..part
+                    assert(O.run({"cargo","test","--locked","--manifest-path",dir.."/Cargo.toml","--lib"})==0,"Native tests failed")
+                    assert(O.exec("cd /d "..dir.." && set OPI_CANDIDATE_ID="..tree.."&& set CARGO_EXTRA=--locked&& call release.bat")==0,"Native build failed")
+                end
             end
             for i=1,#files,4 do
                 local hash=sha(output(O,"git","hash-object","--no-filters",files[i]))
+                if archives then assert(hash==fields[4+math.ceil(i/4)],"Native archive changed") end
                 for j=i+1,i+3 do
                     assert(output(O,"git","hash-object","--no-filters",files[j])==hash,"Inconsistent bundle copies")
                 end
             end
             -- Build output and Cargo metadata must never enter the generated commit.
-            git("restore","--worktree","--","src/addins")
+            if not archives then git("restore","--worktree","--","src/addins") end
             -- The CI checkout is disposable. Never move HEAD or overwrite an existing ref.
             git("read-tree","--empty")
             git("add","-f","--",unpack(files))
@@ -95,6 +125,12 @@ function M.open(O)
         git("fetch","--depth=1","origin",ref)
         local bundle=sha(output(O,"git","log","-1","--format=%T","FETCH_HEAD"))
         git("restore","--source=FETCH_HEAD","--worktree","--",unpack(files))
+        if archives then
+            for i,file in ipairs(files) do
+                local hash=sha(output(O,"git","hash-object","--no-filters",file))
+                assert(hash==fields[4+math.ceil(i/4)],"Native candidate does not match Linux build")
+            end
+        end
         self.id,self.bundle,self.names=tree,bundle,names
         self.receipt=table.concat({tree,bundle,ci,input}," ")
     end
