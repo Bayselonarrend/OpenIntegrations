@@ -17,13 +17,11 @@ local container="opi-tests-"..env("CI_JOB_ID")
 local function run(...)
     assert(O.run({...})==0,select(1,...).." failed")
 end
-local function installPackage()
-    local id=env("RELEASE_JOB")
+local release=env("RELEASE_JOB")
+local packaged=release~="" and release~="0"
+local function downloadPackage(file)
+    local id=release
     assert(id:match("^%d+$") and tonumber(id)>0)
-    local names={deb="oint_"..version.."_all_"..lang..".deb",
-        rpm="oint-"..version.."-1.noarch_"..lang..".rpm",
-        win="oint-cli-"..version.."_"..lang..".ospx"}
-    local file=names[dist or "win"]
     local download=slot..file
     local url=env("CI_API_V4_URL").."/projects/"..env("CI_PROJECT_ID").."/jobs/"..id..
         "/artifacts/big-floppa-out/"..version.."/"..file
@@ -33,17 +31,29 @@ local function installPackage()
     assert(os.remove(header))
     assert(code==0,"Release artifact not available")
     run("python","ci/lua/release_guard.py","test",download)
+    return download
+end
+local function installOspx(stem)
+    local download=downloadPackage(stem.."-"..version.."_"..lang..".ospx")
+    local package=stem.."-"..version..".ospx"
     if dist then
-        run("docker","cp",download,container..":/tmp/"..file)
-        if dist=="deb" then run("docker","exec",container,"dpkg","-i","/tmp/"..file)
-        else run("docker","exec",container,"rpm","-ivh","--replacepkgs","/tmp/"..file) end
+        run("docker","cp",download,container..":/tmp/"..package)
+        run("docker","exec","-w","/tmp",container,"opm","install","-f",package)
     else
-        -- The machine-wide Inno installer needs interactive UAC. The Windows
-        -- Runner uses the CLI package built by the same release job.
-        local package="oint-cli-"..version..".ospx"
-        assert(os.rename(download,package))
-        assert(O.exec("call opm install -f "..package)==0,"CLI package installation failed")
+        assert(os.rename(download,slot..package))
+        assert(O.exec('cd /d "'..slot..'" && call opm install -f '..package)==0,"OPM installation failed")
     end
+end
+local function installPackage()
+    -- Windows tests use the CLI OSPX. ReleaseInno covers the EXE separately.
+    if not dist then return installOspx("oint-cli") end
+    local names={deb="oint_"..version.."_all_"..lang..".deb",
+        rpm="oint-"..version.."-1.noarch_"..lang..".rpm"}
+    local file=assert(names[dist])
+    local download=downloadPackage(file)
+    run("docker","cp",download,container..":/tmp/"..file)
+    if dist=="deb" then run("docker","exec",container,"dpkg","-i","/tmp/"..file)
+    else run("docker","exec",container,"rpm","-ivh","--replacepkgs","/tmp/"..file) end
 end
 local function setup()
     local dir="src/"..lang.."/OInt"
@@ -66,16 +76,21 @@ local function setup()
             "--mount","type=bind,source="..root.."/service,target=/work/service,readonly",
             "opi-tests-"..dist,"infinity")
         run("docker","exec",container,"ln","-s","/shared/data.sqlite","/work/data.sqlite")
-        run("docker","exec",container,"cp","-r","/work/"..dir,"/build")
-        run("docker","exec","-w","/build",container,"opm","build")
-        run("docker","exec","-w","/build",container,"opm","install","-f",package)
+        if packaged then
+            installOspx("oint")
+        else
+            run("docker","exec",container,"cp","-r","/work/"..dir,"/build")
+            run("docker","exec","-w","/build",container,"opm","build")
+            run("docker","exec","-w","/build",container,"opm","install","-f",package)
+        end
     else
         -- Core is the only writer to this pipeline’s test runtime.
         assert(env("OPI_OS_ROOT")~="","Missing Windows test runtime")
         -- The parent holds the stand until all library jobs finish.
         if lib=="Core" then
             run("lua","ci/lua/ensure-stand.lua")
-            assert(O.exec("cd /d "..dir.." && call opm build && call opm install -f "..package)==0,"opm failed")
+            if packaged then installOspx("oint")
+            else assert(O.exec("cd /d "..dir.." && call opm build && call opm install -f "..package)==0,"opm failed") end
         end
     end
     if cli and (dist or lib=="Core") then installPackage() end
