@@ -30,6 +30,7 @@ local function simulate(options, failure, scenario)
             return string.rep(refs[args[4]] or "a",40),0
         end,
         read=function(path)
+            if path=="big-floppa-out/generated.id" then return vars.receipt end
             if path==".git/opi-pipeline" or (scenario=="retry" and path==".git/opi-pending-push") then return "42" end
             return '{"primary":{"value":{"version":{"value":"2.4.0"}}}}' end,
         run=function(args) return command(table.concat(args," ")) end}
@@ -67,6 +68,20 @@ local function expect(job, cmd, opts, scenario)
     return has
 end
 expect("Prepare","sync-addins.bat")
+local id={"42",string.rep("b",40),string.rep("a",40),string.rep("a",40),string.rep("a",40)}
+local linux={CANDIDATE_LINUX="true",CANDIDATE_FUNCTIONAL="true",BRANCH="alpaca/71",
+    CANDIDATE_REVISION=string.rep("a",40),receipt=table.concat(id," ")}
+expect("Prepare","git apply --index",linux)
+assert(not simulate(linux,"git apply"))
+for i,original in ipairs(id) do
+    id[i]=string.rep("9",40)
+    linux.receipt=table.concat(id," ")
+    local ok,has=simulate(linux)
+    assert(not ok and not has("git push") and (i==5 or not has("git apply")))
+    id[i]=original
+end
+linux.receipt=nil
+assert(not simulate(linux))
 local early={CANDIDATE_PARALLEL="true",BRANCH="alpaca/71",CANDIDATE_REVISION=string.rep("b",40),TEST_SUITE="os",TEST_LANGUAGE="ru",TEST_LIBRARY="MongoDB"}
 expect("PrepareTests","test-data.lua prepare",early)
 early.OPI_REVISION=string.rep("c",40)

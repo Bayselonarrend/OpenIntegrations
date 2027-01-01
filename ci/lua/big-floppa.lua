@@ -233,8 +233,27 @@ if job=="RebuildAddins" then
     end)
     return
 end
+local function applyGenerated()
+    local id=assert(O.read(output.."/generated.id"),"Missing Linux generation receipt")
+    local pipeline,commit,native,base,result=id:match("^(%d+) (%x+) (%x+) (%x+) (%x+)$")
+    assert(pipeline==env("CI_PIPELINE_ID") and commit==revision("HEAD") and
+        native==revision("origin/addins"),"Wrong generation pipeline, branch or add-ins")
+    local function tree()
+        run("git","add","-A","--",".",":(exclude)big-floppa-out")
+        local hash,code=O.capture({"git","write-tree"})
+        assert(code==0,"Cannot snapshot generation tree")
+        return O.trim(hash)
+    end
+    assert(tree()==base,"Generation input tree changed")
+    run("git","apply","--index","--allow-empty","--whitespace=nowarn",output.."/generated.patch")
+    assert(tree()==result,"Generation result tree mismatch")
+end
+
 if job=="Prepare" then
     step("Sync add-ins",sync)
+    if env("CANDIDATE_LINUX")=="true" and env("CANDIDATE_FUNCTIONAL")=="true" then
+        step("Check Linux generation",applyGenerated)
+    end
     if candidate then candidate.install(true) end
     overlay(env("CI_COMMIT_SHA"))
     O.write(marker,env("CI_PIPELINE_ID"))

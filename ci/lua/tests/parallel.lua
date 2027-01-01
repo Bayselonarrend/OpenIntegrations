@@ -56,12 +56,22 @@ for _,suite in ipairs({"os","1c"}) do
         CANDIDATE_PARALLEL=tostring(suite=="os"),CANDIDATE_FUNCTIONAL="true",RELEASE_JOB="0",CANDIDATE_LINUX="true"}
     local graph=render("build",suite,"ru","MongoDB",details)
     assert(graph:find("CheckLinux:",1,true) and graph:find("OpiCliCheck:",1,true))
+    assert(graph:find("GenerateLinux:\n  stage: .pre\n  extends: .job\n  image: opi-runtime:local\n  tags: [opi-linux]\n  environment: null",1,true))
+    assert(graph:find("needs: [{ job: GenerateLinux, artifacts: true }]",1,true))
+    for name in O.read("ci/lua/generation.txt"):gmatch("%S+") do
+        assert(not graph:find("\n"..name..":",1,true),name)
+    end
+    for _,name in ipairs({"CodeExamplesMethods","APICatalogGenerator","HashSumGenerator","LocalUpdater","Commit"}) do
+        assert(graph:find("\n"..name..":",1,true),name)
+    end
+    assert(not graph:find("DraftMethods:",1,true))
     assert(graph:find("TEST_SUITE="..suite.."_linux",1,true))
     assert(graph:find("artifacts: true }, { job: Commit, artifacts: true }]",1,true))
     assert(graph:find("OPI_REVISION:?",1,true))
     assert(not pcall(render,"build",suite,"ru","Telegram",details))
 end
 local early=render("build","os","ru","MongoDB",pinned)
+assert(not early:find("GenerateLinux:",1,true) and early:find("DictionariesMethods:",1,true))
 assert(early:find("needs: [{ job: Commit, artifacts: true }]",1,true))
 assert(early:find("needs: [{ job: PrepareTests, artifacts: false }]",1,true))
 assert(early:find("needs: [{ job: os_ru_Core, artifacts: false }]",1,true))

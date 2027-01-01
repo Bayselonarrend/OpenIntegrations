@@ -315,20 +315,44 @@ elseif mode=="build" or mode=="generate" or mode=="package" or mode=="docs" then
     OPI_ADDIN_CACHE: 'C:\Temp\opi-addins'
 ]])
         end
-        add("Prepare","prepare","shared",'  variables: { GIT_CHECKOUT: "true" }')
+        local generate=O.env("CANDIDATE_LINUX")=="true" and functional
+        local steps={}
+        if generate then
+            assert(O.env("CANDIDATE_COMPONENTS")=="" and O.env("ADDINS_BRANCH")=="addins")
+            for name in O.read("ci/lua/generation.txt"):gmatch("%S+") do steps[#steps+1]=name end
+            assert(steps[1]=="DictionariesMethods" and steps[#steps]=="TestCatalog")
+            add("GenerateLinux",".pre","job",[[  image: opi-runtime:local
+  tags: [opi-linux]
+  environment: null
+  before_script: []
+  variables:
+    GIT_STRATEGY: clone
+    GIT_CONFIG_GLOBAL: /tmp/opi.gitconfig
+  script: [python3 -B ci/lua/generate.py]
+  artifacts:
+    paths: [big-floppa-out/generated.id, big-floppa-out/generated.patch]
+    expire_in: 1 day]])
+        end
+        local handoff=generate and "  needs: [{ job: GenerateLinux, artifacts: true }]\n" or ""
+        add("Prepare","prepare","shared",handoff..'  variables: { GIT_CHECKOUT: "true" }')
         local previous = "Prepare"
         local seen = {}
         for name in O.read("ci/os/MainProcessingScript.os"):gmatch('Или Шаг = "([%w_]+)"') do
             assert(not seen[name], name)
             seen[name] = true
-            -- Issue builds must not update the shared GitHub or SourceCraft draft.
-            if name~="DraftMethods" or not O.env("BRANCH"):match("^alpaca/%d+$") then
+            -- Only CodeExamplesMethods needs private test values within this span.
+            if generate and #steps>0 and name~="Dependencies" and name~="CodeExamplesMethods" then
+                assert(name==steps[1],"Unclassified generator step: "..name)
+                table.remove(steps,1)
+            elseif name~="DraftMethods" or not O.env("BRANCH"):match("^alpaca/%d+$") then
                 add(name,"process","shared","  needs: ["..previous.."]\n  variables: { OPI_PROCESS_STEP: "..name.." }")
                 previous = name
             end
         end
+        assert(#steps==0,"Generator steps do not match MainProcessingScript")
         assert(seen.Dependencies and seen.TestCatalog and seen.SbslGenerator)
-        add("Commit","commit","shared",[[  artifacts:
+        add("Commit","commit","shared",[[  dependencies: []
+  artifacts:
     paths: [generated.env]
     reports: { dotenv: generated.env }
     expire_in: 1 day]])
@@ -342,7 +366,7 @@ elseif mode=="build" or mode=="generate" or mode=="package" or mode=="docs" then
             local lib=O.env("TEST_LIBRARY")
             testJobs(lib=="Core" and {"Core"} or {"Core",lib},"os_ru_")
         end
-        add("OpiCliCheck","verify","job")
+        add("OpiCliCheck","verify","job","  dependencies: [Commit]")
         if not functional and O.env("SKIP_DB_UPDATE")~="true" then add("OpiBaseUpdate","verify","job") end
     end
     if not functional and (mode=="package" or mode=="docs" or not (O.env("ALPACA_LIGHT")=="true" and O.env("BRANCH"):match("^alpaca/%d+$"))) then
