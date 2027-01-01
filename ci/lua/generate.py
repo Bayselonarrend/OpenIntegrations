@@ -1,4 +1,5 @@
 """Generate the source-only part of an Alpaca candidate in a disposable checkout."""
+import filecmp
 import os
 from pathlib import Path
 import re
@@ -105,8 +106,18 @@ def canonical_sources():
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(["git", "checkout-index", "-z", "--stdin", "--prefix=" + tmp + "/"],
                        input=paths, check=True)
-        for root in roots:
-            shutil.copytree(Path(tmp, root), root, dirs_exist_ok=True, symlinks=True)
+        # Runner's helper owns the checkout. Never copy directory metadata
+        # or touch unchanged files. In particular, do not chmod helper-owned paths.
+        for raw in paths.split(b"\0"):
+            if not raw:
+                continue
+            dst = Path(os.fsdecode(raw))
+            src = Path(tmp, dst)
+            if src.is_symlink() and dst.is_symlink():
+                continue
+            require(not src.is_symlink() and not dst.is_symlink(), "Unexpected source symlink")
+            if not filecmp.cmp(src, dst, shallow=False):
+                shutil.copyfile(src, dst)
 
 
 def install_candidates(folder):
