@@ -4,6 +4,7 @@ import importlib.util
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location("generator", "ci/lua/generate.py")
 gen = importlib.util.module_from_spec(spec)
@@ -25,7 +26,10 @@ class Generation(unittest.TestCase):
                 folder.mkdir(parents=True)
                 (folder / "sample.mdo").write_bytes(b"text\r\n")
             gen.install_candidates(native)
-            gen.canonical_sources()
+            with patch("shutil.copystat", side_effect=PermissionError("Runner helper owns checkout")):
+                gen.canonical_sources()
+                with patch("shutil.copyfile", side_effect=AssertionError("rewrote unchanged file")):
+                    gen.canonical_sources()
             for lang in ("ru", "en"):
                 folder = Path("src", lang)
                 self.assertEqual((folder / "sample.mdo").read_bytes(), b"text\n")
