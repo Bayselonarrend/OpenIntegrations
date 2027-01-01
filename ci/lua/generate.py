@@ -1,5 +1,6 @@
 """Generate the source-only part of an Alpaca candidate in a disposable checkout."""
 import filecmp
+import hashlib
 import os
 from pathlib import Path
 import re
@@ -135,6 +136,43 @@ def install_candidates(folder):
                 shutil.copyfile(archive, dst)
 
 
+def source_hash():
+    """Recompute the OneScript BuildHash independently from the checkout."""
+    digest = hashlib.sha256()
+    for lang in ("ru", "en"):
+        root = Path("src", lang)
+        require(root.is_dir() and not root.is_symlink(), "Invalid source root")
+        for path in sorted(root.rglob("*"), key=lambda p: p.as_posix().encode("utf-8")):
+            require(not path.is_symlink(), "Unexpected symlink: " + str(path))
+            if path.is_dir():
+                continue
+            name = path.relative_to("src").as_posix()
+            if path.name in (".versionhash", "OPI_BuildHash.os") or name.endswith("/OPI_BuildHash/Module.bsl"):
+                continue
+            require(path.is_file(), "Invalid source: " + name)
+            digest.update(f"{name}\r{path.stat().st_size}\n".encode("utf-8"))
+            with path.open("rb") as source:
+                for block in iter(lambda: source.read(1024 * 1024), b""):
+                    digest.update(block)
+    return digest.hexdigest().upper()
+
+
+def verify_source_hash():
+    expected = source_hash()
+    markers = [Path("service/last_build_hash.txt"), Path("ci/installer_set/share/oint/.versionhash")]
+    markers.extend(Path("src", lang, folder, ".versionhash")
+                   for lang in ("ru", "en") for folder in ("OInt", "cli"))
+    for path in markers:
+        require(path.read_bytes() == expected.encode("ascii"), "BuildHash mismatch in " + str(path))
+    for lang in ("ru", "en"):
+        for folder, pattern in (("OInt", "OPI_BuildHash.os"), ("BSL", "OPI_BuildHash/Module.bsl")):
+            modules = list(Path("src", lang, folder).rglob(pattern))
+            require(len(modules) == 1, f"Missing or ambiguous BuildHash module in {lang}/{folder}")
+            values = re.findall(r'(?m)^\s*LastBuildHash\s*=\s*"([^"]*)"', modules[0].read_text("utf-8-sig"))
+            require(values == [expected], "BuildHash mismatch in " + str(modules[0]))
+    print("Verified source BuildHash " + expected, flush=True)
+
+
 def generate():
     env = os.environ
     branch, sha = env["BRANCH"], env["CANDIDATE_REVISION"]
@@ -175,6 +213,8 @@ def generate():
         print("=== " + step + " ===", flush=True)
         subprocess.run(["oscript", "ci/os/MainProcessingScript.os"], check=True,
                        env=dict(runtime, OPI_PROCESS_STEP=step))
+    require(steps[-1] == "HashSumGenerator", "BuildHash must be the final generator")
+    verify_source_hash()
     git("restore", "--source=HEAD", "--worktree", "--", *CONTROLS)
     # Git treats media as binary. Preserve the catalog's Windows line endings.
     catalog = Path("media/catalogs/names.json")

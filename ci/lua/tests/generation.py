@@ -1,5 +1,6 @@
 """Exercise the source view used for BuildHash in a disposable repository."""
 from contextlib import chdir
+import hashlib
 import importlib.util
 from pathlib import Path
 import tempfile
@@ -12,6 +13,41 @@ spec.loader.exec_module(gen)
 
 
 class Generation(unittest.TestCase):
+    def test_hash_order_and_markers(self):
+        with tempfile.TemporaryDirectory() as tmp, chdir(tmp):
+            payload = bytearray()
+            for lang in ("ru", "en"):
+                root = Path("src", lang)
+                root.mkdir(parents=True)
+                for filename in ("Я.os", "z.os", "A.os"):
+                    (root / filename).write_bytes(b"xyz")
+                for filename in ("A.os", "z.os", "Я.os"):
+                    payload.extend(f"{lang}/{filename}\r3\nxyz".encode())
+            expected = hashlib.sha256(payload).hexdigest().upper()
+            for marker in ("service/last_build_hash.txt", "ci/installer_set/share/oint/.versionhash"):
+                path = Path(marker)
+                path.parent.mkdir(parents=True)
+                path.write_bytes(expected.encode())
+            for lang in ("ru", "en"):
+                for folder in ("OInt", "cli"):
+                    path = Path("src", lang, folder, ".versionhash")
+                    path.parent.mkdir()
+                    path.write_bytes(expected.encode())
+                for name in ("OInt/OPI_BuildHash.os", "BSL/OPI_BuildHash/Module.bsl"):
+                    module = Path("src", lang, name)
+                    module.parent.mkdir(parents=True, exist_ok=True)
+                    module.write_text(f'    LastBuildHash = "{expected}";')
+            gen.verify_source_hash()
+            module.write_text('LastBuildHash = "stale";')
+            with self.assertRaisesRegex(RuntimeError, "BuildHash mismatch"):
+                gen.verify_source_hash()
+            path.write_bytes(b"stale")
+            self.assertEqual(gen.source_hash(), expected)
+            with self.assertRaisesRegex(RuntimeError, "versionhash"):
+                gen.verify_source_hash()
+            (root / "A.os").rename(root / "B.os")
+            self.assertNotEqual(gen.source_hash(), expected)
+
     def test_normalize_git_text_and_install_all_native_copies(self):
         with tempfile.TemporaryDirectory() as tmp, chdir(tmp):
             gen.git("init", "-q")
@@ -36,6 +72,9 @@ class Generation(unittest.TestCase):
                 for relative in ("OInt/addins/OPI_Demo.zip",
                                  "BSL/OpenIntegrations/src/CommonTemplates/OPI_Demo/Template.addin"):
                     self.assertEqual((folder / relative).read_bytes(), binary)
+            before = gen.source_hash()
+            (folder / "OInt/addins/OPI_Demo.zip").write_bytes(binary + b"!")
+            self.assertNotEqual(gen.source_hash(), before)
             self.assertEqual(len(gen.git("ls-files", "src").splitlines()), 2)
             Path(".gitignore").write_text("")
             with self.assertRaisesRegex(RuntimeError, "binaries must be ignored"):
