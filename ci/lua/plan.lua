@@ -477,6 +477,11 @@ local graph=table.concat(yaml,"\n").."\n"
 if functional then
     -- Use the same issue-specific paths in Runner, PowerShell and the runtime owner checks.
     local suffix="-i"..assert(O.env("BRANCH"):match("^alpaca/(%d+)$"))
+    -- Match BigFloppa.rules. The branch and stand leases may overlap even
+    -- for one issue. Reuse a workspace only within a single resource group.
+    local branchLease=O.env("CANDIDATE_COMPONENTS")=="" and
+        (O.env("TEST_SUITE")=="1c" or (O.env("TEST_SUITE")=="os" and O.env("TEST_LIBRARY")=="Core"))
+    if not branchLease then suffix=suffix.."-s" end
     graph=graph:gsub("opi%-main","opi-main"..suffix)
         :gsub("CI_BUILDS_DIR/opi%-tests","CI_BUILDS_DIR/opi-tests"..suffix)
         :gsub("'opi%-tests'","'opi-tests"..suffix.."'")
