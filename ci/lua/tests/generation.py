@@ -37,7 +37,14 @@ class Generation(unittest.TestCase):
                     module = Path("src", lang, name)
                     module.parent.mkdir(parents=True, exist_ok=True)
                     module.write_text(f'    LastBuildHash = "{expected}";')
-            gen.verify_source_hash()
+            gen.verify_source_hash(expected)
+            metadata = Path("src/ru/BSL/OPI_BuildHash/OPI_BuildHash.mdo")
+            metadata.write_bytes(b"\xef\xbb\xbf<module/>\r\n")
+            before = gen.source_hash()
+            metadata.write_bytes(b"<module/>\n")
+            with self.assertRaisesRegex(RuntimeError, "inputs changed"):
+                gen.verify_source_hash(before)
+            metadata.unlink()
             module.write_text('LastBuildHash = "stale";')
             with self.assertRaisesRegex(RuntimeError, "BuildHash mismatch"):
                 gen.verify_source_hash()
