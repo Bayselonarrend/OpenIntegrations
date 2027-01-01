@@ -13,7 +13,7 @@ CONTROLS = [
     "ci/os/MainProcessingScript.os",
     *("ci/os/internal/Classes/" + name + ".os" for name in (
         "TestCatalog", "SpellCheckMethods", "CLIMethods", "ACIndexGenerator",
-        "CodeExamplesMethods", "DocsGenerator", "SbslGenerator", "HashSumGenerator",
+        "CodeExamplesMethods", "DocsGenerator", "SbslGenerator", "HashSumGenerator", "ReleasesArchiveGenerator",
         "internal/Modules/CommonTools", "internal/Classes/internal/Classes/ProjectData",
     )),
 ]
@@ -174,7 +174,7 @@ def verify_source_hash(before=None):
     print("Verified source BuildHash " + expected, flush=True)
 
 
-def generate():
+def functional_checkout():
     env = os.environ
     branch, sha = env["BRANCH"], env["CANDIDATE_REVISION"]
     require(all(env.get(k) == v for k, v in {
@@ -187,6 +187,33 @@ def generate():
         "Expected a protected, pinned functional build")
     controls = git("rev-parse", "HEAD")
     require(controls == env["CI_COMMIT_SHA"], "Wrong generator checkout")
+    return branch, sha, controls
+
+
+def check_cli():
+    branch, _, controls = functional_checkout()
+    revision = os.environ["OPI_REVISION"]
+    require(re.fullmatch("[a-f0-9]{40}", revision) and
+            Path("generated.env").read_text().strip() == "OPI_REVISION=" + revision,
+            "Missing or inconsistent Commit receipt")
+    git("fetch", "--depth=1", "--no-tags", "origin", "refs/heads/" + branch)
+    require(git("rev-parse", "FETCH_HEAD") == revision, "Generated branch advanced")
+    # Keep the inspector and its helpers on protected main. Only inspect committed CLI inputs.
+    git("restore", "--worktree", "--source=" + revision, "--", "ci/config.json",
+        "src/ru/cli", "src/en/cli", "src/ru/OInt", "service/last_build_hash.txt")
+    marker = Path("service/last_build_hash.txt").read_bytes()
+    require(re.fullmatch(b"[0-9A-F]{64}", marker) and
+            all(Path("src", lang, "cli/.versionhash").read_bytes() == marker for lang in ("ru", "en")),
+            "Generated CLI BuildHash mismatch")
+    shutil.copytree("src/ru/OInt", "/opt/onescript/lib/oint")
+    print(f"CLI {revision}, inspector {controls}", flush=True)
+    subprocess.run(["oscript", "ci/os/internal/Classes/CLIOutputInspector.os", "--parallel", "8"],
+                   check=True, env={k: os.environ[k] for k in ("HOME", "LANG", "PATH")})
+
+
+def generate():
+    env = os.environ
+    branch, sha, controls = functional_checkout()
     steps = Path("ci/lua/generation.txt").read_text(encoding="ascii").split()
     git("fetch", "--depth=1", "--no-tags", "origin", "refs/heads/" + branch)
     require(git("rev-parse", "FETCH_HEAD") == sha, "Candidate advanced")
@@ -205,7 +232,7 @@ def generate():
     # Do not pass Runner credentials or the encrypted test database key to OneScript.
     runtime = {k: env[k] for k in ("HOME", "LANG", "BRANCH", "OPI_MODE", "GITLAB_CI") if k in env}
     runtime.update(PATH=modules + "/.bin:" + env["PATH"], NODE_PATH=modules, OPI_CSPELL_READY="true",
-                   OPI_PUBLIC_EXAMPLES="true")
+                   OPI_PUBLIC_EXAMPLES="true", OPI_STRICT_MEDIA="true")
     require(steps and steps[-1] == "HashSumGenerator", "BuildHash must be the final generator")
     for step in steps:
         if step == "HashSumGenerator":
@@ -236,4 +263,9 @@ def generate():
 
 
 if __name__ == "__main__":
-    generate()
+    import sys
+    if sys.argv[1:] == ["check-cli"]:
+        check_cli()
+    else:
+        require(len(sys.argv) == 1, "Unexpected arguments")
+        generate()

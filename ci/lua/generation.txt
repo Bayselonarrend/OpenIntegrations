@@ -15,5 +15,6 @@ CLITestsMethods
 TestCatalog
 APICatalogGenerator
 DocsGenerator
+ReleasesArchiveGenerator
 SbslGenerator
 HashSumGenerator

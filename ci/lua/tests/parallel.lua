@@ -61,10 +61,12 @@ for _,suite in ipairs({"os","1c"}) do
     for name in O.read("ci/lua/generation.txt"):gmatch("%S+") do
         assert(not graph:find("\n"..name..":",1,true),name)
     end
-    for _,name in ipairs({"SonarQubeMethods","ReleasesArchiveGenerator","LocalUpdater","Commit"}) do
+    for _,name in ipairs({"SonarQubeMethods","LocalUpdater","Commit"}) do
         assert(graph:find("\n"..name..":",1,true),name)
     end
     assert(not graph:find("DraftMethods:",1,true))
+    assert(graph:find("OpiCliCheck:\n  stage: verify\n  extends: .job\n  image: opi-runtime:local\n  tags: [opi-linux]",1,true))
+    assert(graph:find("ci/lua/generate.py check-cli",1,true))
     assert(graph:find("TEST_SUITE="..suite.."_linux",1,true))
     assert(graph:find("artifacts: true }, { job: Commit, artifacts: true }]",1,true))
     assert(graph:find("OPI_REVISION:?",1,true))
