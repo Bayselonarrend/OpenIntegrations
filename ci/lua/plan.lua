@@ -226,7 +226,7 @@ elseif mode=="sonar" then
 elseif mode=="stable" then
     assert(O.env("BRANCH")=="main")
 elseif mode=="publish" or mode=="verify_release" then
-    assert(O.env("BRANCH")=="main" and tonumber(O.env("RELEASE_JOB"))>0,"Specify release_job on main")
+    assert(O.env("BRANCH")=="main" and O.env("RELEASE_JOB"):match("^[1-9]%d*$"),"Specify release_job on main")
     if mode=="verify_release" then
         add("ValidateRelease","prepare","job",[[  tags: [opi-linux]
   image: opi-runtime:local
@@ -279,6 +279,33 @@ elseif mode=="publish" or mode=="verify_release" then
             local lock=suite=="1c_linux" and "  resource_group: opi-release-onec\n" or ""
             add("ReleaseCore_"..suffix,"release_test","job",image..lock.."  dependencies: [ReleaseBuild_"..suffix.."]\n  script:\n"..setup..
                 "    - lua ci/lua/linux-package.lua prepare\n    - "..command.."\n  artifacts:\n    reports: { junit: "..report.." }")
+        end
+    end
+    -- Each Windows runner job installs the same sealed OSPX into its own
+    -- checkout. Distribution tests create a disposable container per job.
+    -- Keep these in release_test: a failed install must block every public write.
+    for _,suite in ipairs({"os","cli","os_deb","os_rpm","cli_deb","cli_rpm"}) do
+        local windows=suite=="os" or suite=="cli"
+        local setup=windows and dofile("ci/lua/onescript.lua")("tests",suite) or "  before_script: []\n"
+        for _,lang in ipairs({"ru","en"}) do
+            add("ReleaseCore_"..suite.."_"..lang,"release_test","job",[[  tags: [opi-tests]
+  dependencies: []
+  variables:
+    GIT_STRATEGY: clone
+    GIT_CLONE_PATH: "$CI_BUILDS_DIR/opi-rc-$CI_CONCURRENT_ID"
+]]..setup..[[  script:
+    - $env:TEST_SUITE = ']]..suite..[['
+    - $env:TEST_LANGUAGE = ']]..lang..[['
+    - $env:TEST_LIBRARY = 'Core'
+    - $env:OPI_LIBRARY = 'Core'
+    - lua ci/lua/test-data.lua prepare
+    - lua ci/lua/run-tests.lua
+  after_script:
+    - lua ci/lua/test-data.lua cleanup
+  artifacts:
+    when: always
+    reports: { junit: test-results.xml }
+]])
         end
     end
     if mode=="verify_release" then

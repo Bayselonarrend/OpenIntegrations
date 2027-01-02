@@ -9,7 +9,7 @@ return function(mode,suite)
       $job = $env:CI_JOB_NAME
       $workspace = $null
       $seed = $false
-      if ($job -in 'PublishOPM','OpiRelease') {
+      if ($job -in 'PublishOPM','OpiRelease' -or $job -match '^ReleaseCore_(os|cli)_(ru|en)$') {
         $workspace = $env:CI_PROJECT_DIR
         $seed = $true
       } elseif ($job -eq 'PrepareTests' -or $env:CI_JOB_STAGE -in 'core','tests') {
