@@ -211,6 +211,12 @@ if testing then
     if branch~="main" then
         run("git","checkout",env("CI_COMMIT_SHA"),"--","ci/lua/test-catalog.lua","ci/lua/run-tests.lua","ci/lua/onec-report.lua","ci/lua/ensure-stand.lua","ci/lua/test-data.lua","ci/lua/place-build-hash.lua")
     end
+    local suite=env("TEST_SUITE")
+    if mode=="tests" and (suite=="1c" or suite=="1cf") and (tonumber(env("RELEASE_JOB")) or 0)>0 then
+        assert(branch=="main" and addins=="addins" and not candidate and env("CANDIDATE_REVISION")=="",
+            "Release 1C tests require unmodified main")
+        run("python","ci/lua/prepare_release_onec.py")
+    end
     run("lua","ci/lua/test-data.lua","prepare")
     return
 end

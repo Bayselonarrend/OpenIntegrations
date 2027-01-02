@@ -44,7 +44,7 @@ end
 local release=env("OPI_MODE")=="publish" or env("OPI_MODE")=="verify_release"
 local function prepare()
     -- Queued runs pin the code, but must consume updates saved by earlier runs.
-    local source=release and env("CI_COMMIT_SHA") or "refs/remotes/origin/"..branch
+    local source=(release or (tonumber(env("RELEASE_JOB")) or 0)>0) and env("CI_COMMIT_SHA") or "refs/remotes/origin/"..branch
     if release then
         assert(branch=="main" and capture("git","rev-parse","HEAD")==source,"Unexpected release checkout")
     end
@@ -112,7 +112,7 @@ else
     assert(arg[1]=="save" and env("CI_JOB_NAME")=="SaveTestData")
     assert(O.read(marker)==id,"Test workspace belongs to another pipeline")
     -- Pinned suites compare the same commit. Keep cleanup but never move the topic ref.
-    if env("CANDIDATE_REVISION")~="" then cleanup();return end
+    if env("CANDIDATE_REVISION")~="" or (tonumber(env("RELEASE_JOB")) or 0)>0 then cleanup();return end
     local ok,err=pcall(save)
     cleanup()
     assert(ok,err)

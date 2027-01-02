@@ -109,6 +109,11 @@ local function onec()
     local ib=cfg.localization.value.langsVars.value[lang].value.ib_name.value
     local connection=suite=="1c" and "/S"..localCfg.serverName.value.."/"..ib
         or "/F"..cfg.tests.value.testIbPath.value.."OpenIntegrationsIB_"..lang
+    if packaged then
+        assert(O.read(".git/opi-release-ib")==table.concat({env("CI_PIPELINE_ID"),release,suite,lang}," "),
+            "Release database does not match this test")
+        if suite=="1cf" then connection="/F"..O.cwd().."/release-ib" end
+    end
     local config=O.cwd().."/service/yaxunit_conf/"..lang.."/"..lib..".json"
     O.mkdirs("test_results")
     local result="test_results/"..lib..".code"

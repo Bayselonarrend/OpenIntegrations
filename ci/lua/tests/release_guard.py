@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import release_guard as guard
+import release_matrix
 from linux_installers import verify_payload
 import release_inputs as inputs
 
@@ -63,6 +64,37 @@ class Guard(unittest.TestCase):
 
     def validate(self):
         guard.validate(self.receipt, self.version, self.expected, self.identity, "42", "1")
+
+    def test_publish_requires_all_platforms(self):
+        env = dict(RELEASE_JOB="42", BRANCH="main", CI_COMMIT_BRANCH="main",
+                   CI_COMMIT_REF_PROTECTED="true", OPI_MODE="publish", TEST_LIBRARY="Core")
+        with patch.dict(guard.os.environ, env), patch.object(release_matrix.subprocess, "run") as run:
+            with self.assertRaises(ValueError):
+                release_matrix.generate("Core")
+            with patch.object(release_matrix.json, "loads", return_value={"steps": [{"kind": "tests", "jobs": []}]}):
+                with self.assertRaisesRegex(ValueError, "matrix"):
+                    release_matrix.generate("all")
+            run.assert_not_called()
+
+    def test_windows_onec_inputs(self):
+        self.receipt["native_inputs"] = dict(files=self.receipt["bundles"], jobs=["1"], tree="tree")
+        def fetch(job, name, dest):
+            self.assertEqual(job, "42")
+            dest.write_text(json.dumps(self.receipt) if name == guard.MANIFEST else Path(name).name)
+        with patch.object(guard, "fetch", fetch), patch.object(guard, "OUT", self.folder / "stage"), \
+                patch.object(guard, "identity", return_value=self.identity), \
+                patch.object(guard, "git", return_value="tree"), \
+                patch.dict(guard.os.environ, RELEASE_JOB="42", CI_PROJECT_ID="1"):
+            for suite, kind in (("1c", "cfe"), ("1cf", "cf")):
+                for lang in ("ru", "en"):
+                    path = guard.main("windows-onec", lang, suite)
+                    self.assertEqual(self.expected[path.read_text()], {"language": lang, "kind": kind})
+            with self.assertRaises(ValueError):
+                guard.main("windows-onec", "ru", "os")
+            for row in self.receipt["files"].values():
+                row["sha256"] = "0"*64
+            with self.assertRaisesRegex(ValueError, "Digest mismatch"):
+                guard.main("windows-onec", "ru", "1cf")
 
     def test_installer_inputs(self):
         self.receipt["native_inputs"] = dict(files=self.receipt["bundles"], jobs=["1"], tree="tree")

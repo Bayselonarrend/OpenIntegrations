@@ -315,6 +315,45 @@ elseif mode=="publish" or mode=="verify_release" then
 ]])
         end
     end
+    -- Keep the Windows lease in the parent through all suites. A grandchild
+    -- has its own jobs and variables, and never tries to acquire that lease.
+    local full=mode=="publish" or O.env("TEST_LIBRARY")=="all"
+    assert(full or O.env("TEST_LIBRARY")=="Core","Choose Core or all for release verification")
+    local scope=full and "all" or "Core"
+    local suites=full and {"1c","1cf","cli","cli_deb","cli_rpm","os","os_deb","os_rpm"} or {"1c","1cf"}
+    local stages={}
+    add("PlanAcceptance","release_build","job",[[  tags: [opi-linux]
+  image: opi-runtime:local
+  environment: null
+  before_script: []
+  dependencies: []
+  variables:
+    GIT_CONFIG_GLOBAL: /tmp/opi.gitconfig
+    GIT_STRATEGY: clone
+  script: [python3 -B ci/lua/release_matrix.py ]]..scope..[[]
+  artifacts:
+    paths: [release-matrix/]
+    expire_in: 7 days
+]])
+    for _,suite in ipairs(suites) do
+        for _,lang in ipairs({"ru","en"}) do
+            local key=suite.."_"..lang
+            local stage="accept_"..key
+            stages[#stages+1]=stage
+            yaml[#yaml+1]="Accept_"..key..":\n  stage: "..stage.."\n"..[[  inherit:
+    variables: false
+  trigger:
+    include:
+      - artifact: release-matrix/]]..key..[[.yml
+        job: PlanAcceptance
+    forward:
+      yaml_variables: false
+      pipeline_variables: false
+    strategy: mirror
+]]
+        end
+    end
+    yaml[1]=yaml[1]:gsub("release_test, site_ru","release_test, "..table.concat(stages,", ")..", site_ru",1)
     if mode=="verify_release" then
         O.write("pipeline.yml",table.concat(yaml,"\n").."\n")
         return
@@ -350,7 +389,10 @@ elseif mode=="tests" or mode=="branch_check" then
     assert(suite:match("^[%w_]+$"))
     assert(not grouped or suite=="1c_linux" or suite=="os_linux","services requires a Linux suite")
     if suite:match("^cli") then assert(tonumber(O.env("RELEASE_JOB"))>0,"Specify release_job") end
-    if suite=="1c" and (O.env("CANDIDATE_COMPONENTS")~="" or pinnedLibrary()) then
+    if (suite=="1c" or suite=="1cf") and (tonumber(O.env("RELEASE_JOB")) or 0)>0 then
+        assert(branch=="main" and O.env("ADDINS_BRANCH")=="addins" and O.env("CANDIDATE_COMPONENTS")==""
+            and O.env("CANDIDATE_REVISION")=="","Release 1C tests require unmodified main")
+    elseif suite=="1c" and (O.env("CANDIDATE_COMPONENTS")~="" or pinnedLibrary()) then
         -- Update the shared IB while holding the same stand lease as the tests.
         add("OpiBaseUpdate","verify","job")
     end
