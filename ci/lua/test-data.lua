@@ -41,14 +41,22 @@ local function digest()
     assert(sum:match("^%x+$"),"Cannot fingerprint test data")
     return sum
 end
+local release=env("OPI_MODE")=="publish" or env("OPI_MODE")=="verify_release"
 local function prepare()
     -- Queued runs pin the code, but must consume updates saved by earlier runs.
-    local source="refs/remotes/origin/"..branch
+    local source=release and env("CI_COMMIT_SHA") or "refs/remotes/origin/"..branch
+    if release then
+        assert(branch=="main" and capture("git","rev-parse","HEAD")==source,"Unexpected release checkout")
+    end
     run("git","restore","--source="..source,"--worktree","--",encrypted)
     O.write(".git/opi-tests-base",capture("git","rev-parse",source..":"..encrypted))
     if linux then O.mkdirs(dir) end
     gpg("--output",db,"--decrypt",encrypted)
-    if not linux then run("lua","ci/lua/place-build-hash.lua") end
+    if release and not linux then
+        O.copy("service/last_build_hash.txt","last_build_hash.txt")
+    elseif not linux then
+        run("lua","ci/lua/place-build-hash.lua")
+    end
     O.write(".git/opi-tests-before",digest())
     O.write(marker,id)
 end
@@ -87,10 +95,16 @@ local function save()
     remote("push",url,commit..":"..ref)
     remove(tmp)
 end
-if arg[1]=="prepare" then
-    local release = (env("OPI_MODE")=="publish" or env("OPI_MODE")=="verify_release") and env("TEST_LIBRARY")=="Core"
-        and env("CI_JOB_NAME")=="ReleaseCore_"..env("TEST_SUITE").."_"..env("TEST_LANGUAGE")
-    assert(env("CI_JOB_NAME")=="PrepareTests" or release)
+if arg[1]=="cleanup" then
+    assert(release and env("CI_JOB_NAME"):match("^ReleaseCore_"))
+    cleanup()
+elseif arg[1]=="prepare" then
+    if release then
+        assert(env("TEST_LIBRARY")=="Core" and tonumber(env("RELEASE_JOB"))>0
+            and env("CI_JOB_NAME")=="ReleaseCore_"..env("TEST_SUITE").."_"..env("TEST_LANGUAGE"))
+    else
+        assert(env("CI_JOB_NAME")=="PrepareTests")
+    end
     cleanup()
     local ok,err=pcall(prepare)
     if not ok then cleanup();error(err) end

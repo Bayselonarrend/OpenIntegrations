@@ -167,6 +167,11 @@ for _,language in ipairs({"ru","en"}) do
 end
 assert(render("build","os","ru","Core",{UPLOAD_ARTIFACTS="true"}):find("ReleaseInputs:",1,true))
 assert(not render("build","os","ru","Core"):find("ReleaseInputs:",1,true))
+for _,mode in ipairs({"verify_release","publish"}) do
+    for _,id in ipairs({"0","","1e3","-2"}) do
+        assert(not pcall(render,mode,"os","ru","Core",{RELEASE_JOB=id}))
+    end
+end
 local dry=render("verify_release","os","ru","Core")
 assert(dry:find("ReleaseCore_1c_linux_en:",1,true) and dry:find("release_guard.py collect",1,true))
 local _, locks=dry:gsub("resource_group: opi%-release%-onec", "")
@@ -184,7 +189,20 @@ for _,graph in ipairs({packaging,publication,render("docs","os","ru","Core"),ren
 end
 assert(not dry:find("docs_site.py",1,true))
 for _,graph in ipairs({dry,publication}) do
+    local _,total=graph:gsub("\nReleaseCore_[%w_]+:","")
+    assert(total==16)
+    assert(graph:find("release_build, release_test, site_ru, process, commit",1,true))
     for _,language in ipairs({"ru","en"}) do
+        for _,suite in ipairs({"os","cli","os_deb","os_rpm","cli_deb","cli_rpm"}) do
+            local name="ReleaseCore_"..suite.."_"..language
+            local job=assert(graph:match("\n"..name..":(.-)junit: test%-results%.xml"),name)
+            assert(job:find("stage: release_test",1,true) and job:find("tags: [opi-tests]",1,true))
+            assert(job:find("GIT_STRATEGY: clone",1,true) and job:find("opi-rc-$CI_CONCURRENT_ID",1,true))
+            assert(job:find("TEST_SUITE = '"..suite.."'",1,true) and job:find("TEST_LANGUAGE = '"..language.."'",1,true))
+            assert(job:find("test-data.lua prepare",1,true)<job:find("run-tests.lua",1,true))
+            assert(job:find("test-data.lua cleanup",1,true) and not job:find("allow_failure",1,true))
+            assert((job:find("OPI_OS_ROOT",1,true)~=nil)==(suite=="os" or suite=="cli"))
+        end
         assert(graph:find("ReleaseInno_"..language..":\n  stage: release_test",1,true))
         assert(graph:find("release_guard.py inno "..language,1,true))
         assert(graph:find("check-inno.py big-floppa-out "..language,1,true))
