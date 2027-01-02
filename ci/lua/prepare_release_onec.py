@@ -70,6 +70,13 @@ def prepare():
         if hashlib.sha256(yax.read_bytes()).hexdigest() != "2405b4d66c242edefef8a0d253c1a689ae420b45947b5ac4afe3ae0c409160ff":
             raise ValueError("Unexpected YAxUnit build")
         install(yax, "YAXUNIT")
+        # New file databases enable safe mode by default. Only the test
+        # extensions in this disposable database need access to local files.
+        ibcmd = Path(platform).with_name("ibcmd.exe")
+        with tempfile.TemporaryDirectory() as data:
+            for name in ("Tests", "YAXUNIT"):
+                run(ibcmd, "extension", "update", f"--db-path={root}", f"--data={data}",
+                    f"--name={name}", "--safe-mode=no")
     marker.write_text(" ".join([env["CI_PIPELINE_ID"], env["RELEASE_JOB"], suite, lang]), encoding="ascii")
 
 
