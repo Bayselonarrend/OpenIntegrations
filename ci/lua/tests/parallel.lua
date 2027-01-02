@@ -92,7 +92,7 @@ assert(not pcall(render,"build","1c","ru","MongoDB",pinned))
 assert(not pcall(render,"build","os","ru","all",pinned))
 assert(not pcall(render,"tests","os","ru","MongoDB",pinned))
 assert(not render("build","os","ru","MongoDB"):find("PrepareTests:",1,true))
-local scoped={CANDIDATE_FUNCTIONAL="true",CANDIDATE_PARALLEL="true",CANDIDATE_REVISION=pinned.CANDIDATE_REVISION,BRANCH=pinned.BRANCH}
+local scoped={RELEASE_JOB="0",CANDIDATE_FUNCTIONAL="true",CANDIDATE_PARALLEL="true",CANDIDATE_REVISION=pinned.CANDIDATE_REVISION,BRANCH=pinned.BRANCH}
 local functional=render("build","os","ru","MongoDB",scoped)
 assert(functional:find("os_ru_Core:") and functional:find("os_ru_MongoDB:") and functional:find("SaveTestData:"))
 scoped.CANDIDATE_PARALLEL="false"
@@ -180,6 +180,26 @@ for _,forbidden in ipairs({"PublishGit:", "PublishDocs_", "PublishOPM:", "Source
     assert(not dry:find(forbidden,1,true))
 end
 local publication=render("publish","os","ru","Core")
+local full=render("verify_release","os","ru","all")
+assert(not pcall(render,"verify_release","os","ru","FTP"))
+assert(not full:find("PublishGit:",1,true))
+for _,g in ipairs({dry,full,publication}) do
+    local expected=g==dry and 4 or 16
+    local _,count=g:gsub("strategy: mirror","")
+    assert(count==expected)
+    local last=g:find("release_test,",1,true)
+    for _,suite in ipairs({"1c","1cf","cli","cli_deb","cli_rpm","os","os_deb","os_rpm"}) do
+        for _,lang in ipairs({"ru","en"}) do
+            local key=suite.."_"..lang
+            if expected==16 or suite:sub(1,2)=="1c" then
+                local pos=assert(g:find("accept_"..key..",",1,true))
+                assert(pos>last and pos<g:find("site_ru,",1,true))
+                last=pos
+                assert(g:find("artifact: release-matrix/"..key..".yml",1,true))
+            end
+        end
+    end
+end
 for _,graph in ipairs({packaging,publication,render("docs","os","ru","Core"),render("build","os","ru","Core")}) do
     for _,lang in ipairs({"ru","en"}) do
         assert(graph:find("BuildDocs_"..lang..":",1,true))
@@ -191,7 +211,8 @@ assert(not dry:find("docs_site.py",1,true))
 for _,graph in ipairs({dry,publication}) do
     local _,total=graph:gsub("\nReleaseCore_[%w_]+:","")
     assert(total==16)
-    assert(graph:find("release_build, release_test, site_ru, process, commit",1,true))
+    assert(graph:find("release_build, release_test, accept_1c_ru",1,true))
+    assert(graph:find("site_ru, process, commit",1,true))
     for _,language in ipairs({"ru","en"}) do
         for _,suite in ipairs({"os","cli","os_deb","os_rpm","cli_deb","cli_rpm"}) do
             local name="ReleaseCore_"..suite.."_"..language
@@ -266,7 +287,7 @@ assert(linux:find("linux-package.lua build",1,true)<linux:find("linux-package.lu
 assert(linux:find("OPI_LIBRARY=Core",1,true)<linux:find("OPI_LIBRARY=MongoDB",1,true))
 assert(not linux:find("Set-Location",1,true) and not linux:find("SaveTestData",1,true))
 assert(not pcall(render,"tests","os_linux","ru","MongoDB",{CANDIDATE_COMPONENTS="mongodb"}))
-local candidate=render("tests","1c","ru","MongoDB",{CANDIDATE_COMPONENTS="mongodb"})
+local candidate=render("tests","1c","ru","MongoDB",{CANDIDATE_COMPONENTS="mongodb",RELEASE_JOB="0"})
 assert(candidate:find("OpiBaseUpdate:",1,true))
 local count=graph("os","ru")
 assert(graph("1c","en")>2)

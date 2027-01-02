@@ -84,6 +84,10 @@ linux.receipt=nil
 assert(not simulate(linux))
 local early={CANDIDATE_PARALLEL="true",BRANCH="alpaca/71",CANDIDATE_REVISION=string.rep("b",40),TEST_SUITE="os",TEST_LANGUAGE="ru",TEST_LIBRARY="MongoDB"}
 expect("PrepareTests","test-data.lua prepare",early)
+for _,suite in ipairs({"1c","1cf"}) do
+    local has=expect("PrepareTests","prepare_release_onec.py",{OPI_MODE="tests",TEST_SUITE=suite,RELEASE_JOB="42"})
+    assert(has("prepare_release_onec.py")<has("test-data.lua prepare"))
+end
 early.OPI_REVISION=string.rep("c",40)
 assert(not simulate(early))
 early.OPI_REVISION=string.rep("a",40)

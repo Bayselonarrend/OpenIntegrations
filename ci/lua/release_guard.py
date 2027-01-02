@@ -292,6 +292,20 @@ def stage(receipt, lang, onec, suites):
     (out / "addins").write_text(receipt["addins"])
 
 
+def windows_onec(receipt, version, lang, suite):
+    """Fetch exactly the sealed configuration for the selected Windows test."""
+    if lang not in ("ru", "en") or suite not in ("1c", "1cf"):
+        raise ValueError("Invalid Windows 1C target")
+    kind = "cfe" if suite == "1c" else "cf"
+    name, = [name for name, item in receipt["files"].items()
+             if item["kind"] == kind and item["language"] == lang]
+    OUT.mkdir(exist_ok=True)
+    dest = OUT / ("release." + kind)
+    fetch(receipt["job"], version + "/" + name, dest)
+    check(dest, receipt["files"][name])
+    return dest
+
+
 def main(command, *args):
     config = json.loads(Path("ci/config.json").read_text(encoding="utf-8-sig"))
     version, expected = catalog(config)
@@ -308,16 +322,18 @@ def main(command, *args):
             validate(receipt, version, expected, identity(), job, os.environ["CI_PROJECT_ID"])
             path = Path(args[0])
             return check(path, receipt["files"][path.name])
-    if command in ("collect", "stage", "inno"):
+    if command in ("collect", "stage", "inno", "windows-onec"):
         manifest.parent.mkdir(parents=True, exist_ok=True)
         fetch(job, MANIFEST, manifest)
     receipt = json.loads(manifest.read_text())
     validate(receipt, version, expected, identity(), job, os.environ["CI_PROJECT_ID"])
-    if command in ("collect", "mirrors", "verify", "stage", "inno"):
+    if command in ("collect", "mirrors", "verify", "stage", "inno", "windows-onec"):
         proof = receipt.get("native_inputs", {})
         if (proof.get("files") != receipt["bundles"] or not proof.get("jobs")
                 or proof.get("tree") != git("rev-parse", "HEAD:src/addins")):
             raise ValueError("Expected matching OpiLinux release inputs")
+    if command == "windows-onec":
+        return windows_onec(receipt, version, *args)
     if command == "inno":
         lang, = args
         kinds = {"installer", "oint-ospx", "oint-cli-ospx"}

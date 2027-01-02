@@ -22,7 +22,7 @@ spec:
       regex: '^([0-9a-f]{40})?$'
     release_job:
       default: "0"
-      description: "ID OpiRelease для CLI или тестов готовых OSPX и CFE на Linux."
+      description: "ID OpiRelease для текущего SHA main. verify_release с Core проверяет пакеты, all запускает полную матрицу с внешними сервисами. publish всегда требует all."
       regex: '^[0-9]+$'
     branch:
       default: main
@@ -117,11 +117,11 @@ LinuxPlan:
   tags: [opi-linux]
   image: opi-runtime:local
   rules:
-    - if: '($OPI_MODE == "verify_release" || (($OPI_MODE == "tests" || $OPI_MODE == "branch_check") && ($TEST_SUITE == "os_linux" || $TEST_SUITE == "1c_linux")))'
+    - if: '(($OPI_MODE == "tests" || $OPI_MODE == "branch_check") && ($TEST_SUITE == "os_linux" || $TEST_SUITE == "1c_linux"))'
 
 Plan:
   rules:
-    - if: '($OPI_MODE == "verify_release" || (($OPI_MODE == "tests" || $OPI_MODE == "branch_check") && ($TEST_SUITE == "os_linux" || $TEST_SUITE == "1c_linux")))'
+    - if: '(($OPI_MODE == "tests" || $OPI_MODE == "branch_check") && ($TEST_SUITE == "os_linux" || $TEST_SUITE == "1c_linux"))'
       when: never
     - if: '$OPI_MODE != "runtime"'
   stage: plan
@@ -167,12 +167,12 @@ LinuxTests:
     strategy: mirror
   stage: run
   rules:
-    - if: '($OPI_MODE == "verify_release" || (($OPI_MODE == "tests" || $OPI_MODE == "branch_check") && ($TEST_SUITE == "os_linux" || $TEST_SUITE == "1c_linux")))'
+    - if: '(($OPI_MODE == "tests" || $OPI_MODE == "branch_check") && ($TEST_SUITE == "os_linux" || $TEST_SUITE == "1c_linux"))'
 
 "$[[ inputs.mode ]]":
   extends: .stand
   rules:
-    - if: '$OPI_MODE == "build" || $OPI_MODE == "runtime" || (($OPI_MODE == "verify_release" || (($OPI_MODE == "tests" || $OPI_MODE == "branch_check") && ($TEST_SUITE == "os_linux" || $TEST_SUITE == "1c_linux"))))'
+    - if: '$OPI_MODE == "build" || $OPI_MODE == "runtime" || ((($OPI_MODE == "tests" || $OPI_MODE == "branch_check") && ($TEST_SUITE == "os_linux" || $TEST_SUITE == "1c_linux")))'
       when: never
     - if: '$OPI_MODE == "check"'
       variables: { STAND: opi-read-check }
