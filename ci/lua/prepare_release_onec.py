@@ -1,6 +1,9 @@
 """Install the selected GitLab artifact before Windows YAxUnit (stand lease held)."""
 import hashlib
+import io
 import json
+import zipfile
+from native_inputs import client_file
 import os
 from pathlib import Path
 import subprocess
@@ -11,6 +14,57 @@ import release_guard as guard
 
 def run(*args):
     subprocess.run(args, check=True, timeout=1200)
+
+
+def windows_clients(lang, folder):
+    receipt = json.loads((guard.OUT / guard.MANIFEST).read_text())
+    name, = [key for key, row in receipt["files"].items()
+             if row["kind"] == "oint-ospx" and row["language"] == lang]
+    package = folder / "reference.ospx"
+    guard.fetch(receipt["job"], receipt["version"] + "/" + name, package)
+    guard.check(package, receipt["files"][name])
+    guard.inspect_package(package, receipt["bundles"])
+    clients = {}
+    with zipfile.ZipFile(package) as outer, zipfile.ZipFile(io.BytesIO(outer.read("content.zip"))) as content:
+        for bundle in receipt["bundles"]:
+            path = folder / bundle
+            path.write_bytes(content.read("addins/" + bundle))
+            clients[path.stem] = client_file(path, "Windows")
+    return clients
+
+
+def prepare_native(platform, connection, lang):
+    # Separate client session: never replay a functional test to install a DLL.
+    with tempfile.TemporaryDirectory() as temp:
+        folder = Path(temp)
+        clients = windows_clients(lang, folder)
+        config = json.loads(Path("service/yaxunit_conf", lang, "Core.json").read_text("utf-8-sig"))
+        config["filter"]["tests"] = ["OPIt_Core.PrepareNative"]
+        report, code = folder / "native.report", folder / "native.code"
+        config.update(reportPath=str(report), exitCode=str(code))
+        settings = folder / "setup.json"
+        settings.write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
+        listing = Path("native.txt")
+        with listing.open("x", encoding="utf-8") as stream:
+            stream.writelines(name + "\n" for name in clients)
+        try:
+            run(Path(platform).with_name("1cv8c.exe"), "ENTERPRISE", connection,
+                "/CRunUnitTests=" + str(settings), "/DisableStartupDialogs", "/DisableStartupMessages")
+        finally:
+            listing.unlink(missing_ok=True)
+        module, = json.loads(report.read_text("utf-8-sig"))
+        suite, = module["НаборыТестов"]
+        test, = suite["Тесты"]
+        if (code.read_text("utf-8-sig").strip() != "0" or module["Ошибки"] or suite["Ошибки"]
+                or test["Ошибки"] or test["Статус"] != "Успешно" or test["Метод"] != "PrepareNative"
+                or test["Режим"] != "КлиентУправляемоеПриложение"):
+            raise ValueError("Native client setup failed")
+        cache = Path(os.environ["APPDATA"], "1C/1cv8/ExtCompT")
+        for name, client in clients.items():
+            dll = cache / client["file"]
+            if dll.is_symlink() or hashlib.sha256(dll.read_bytes()).hexdigest() != client["sha256"]:
+                raise ValueError("Installed DLL differs from release: " + name)
+        print("Verified Windows client DLLs:", len(clients))
 
 
 def prepare():
@@ -77,6 +131,7 @@ def prepare():
             for name in ("Tests", "YAXUNIT"):
                 run(ibcmd, "extension", "update", f"--db-path={root}", f"--data={data}",
                     f"--name={name}", "--safe-mode=no")
+    prepare_native(platform, connection, lang)
     marker.write_text(" ".join([env["CI_PIPELINE_ID"], env["RELEASE_JOB"], suite, lang]), encoding="ascii")
 
 

@@ -110,13 +110,14 @@ def changed(previous, current, dirs):
     return bool(status)
 
 
-def client_file(path):
+def client_file(path, system="Linux"):
+    suffix = {"Linux": "so", "Windows": "dll"}[system]
     with zipfile.ZipFile(path) as bundle:
         manifest, = [n for n in bundle.namelist() if n.lower() == "manifest.xml"]
         root = ET.fromstring(bundle.read(manifest))
-        item, = [c for c in root if c.get("os") == "Linux" and c.get("arch") == "x86_64"]
+        item, = [c for c in root if c.get("os") == system and c.get("arch") == "x86_64"]
         member = item.attrib["path"]
-        if (not re.fullmatch(r"[A-Za-z0-9_-]+\.so", member)
+        if (not re.fullmatch(r"[A-Za-z0-9_-]+\." + suffix, member)
                 or bundle.namelist().count(member) != 1 or root.get("name") != path.stem):
             raise ValueError("Invalid client bundle " + path.name)
         return dict(file=member, sha256=hashlib.sha256(bundle.read(member)).hexdigest())
