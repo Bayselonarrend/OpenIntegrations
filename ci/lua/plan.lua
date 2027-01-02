@@ -232,6 +232,7 @@ elseif mode=="publish" or mode=="verify_release" then
   image: opi-runtime:local
   environment: null
   variables:
+    GET_SOURCES_ATTEMPTS: "2"
     GIT_CONFIG_GLOBAL: /tmp/opi.gitconfig
     GIT_STRATEGY: clone
   script: [python3 ci/lua/release_guard.py collect]
@@ -250,6 +251,7 @@ elseif mode=="publish" or mode=="verify_release" then
   before_script: []
   dependencies: []
   variables:
+    GET_SOURCES_ATTEMPTS: "2"
     GIT_CONFIG_GLOBAL: /tmp/opi.gitconfig
     GIT_STRATEGY: clone
   script:
@@ -262,6 +264,7 @@ elseif mode=="publish" or mode=="verify_release" then
   image: opi-runtime:local
   before_script: []
   variables:
+    GET_SOURCES_ATTEMPTS: "2"
     GIT_CONFIG_GLOBAL: /tmp/opi.gitconfig
     GIT_STRATEGY: clone
 ]]
@@ -283,14 +286,18 @@ elseif mode=="publish" or mode=="verify_release" then
     end
     -- Each Windows runner job installs the same sealed OSPX into its own
     -- checkout. Distribution tests create a disposable container per job.
+    -- One lease per language limits simultaneous clones across release pipelines.
     -- Keep these in release_test: a failed install must block every public write.
     for _,suite in ipairs({"os","cli","os_deb","os_rpm","cli_deb","cli_rpm"}) do
         local windows=suite=="os" or suite=="cli"
         local setup=windows and dofile("ci/lua/onescript.lua")("tests",suite) or "  before_script: []\n"
         for _,lang in ipairs({"ru","en"}) do
             add("ReleaseCore_"..suite.."_"..lang,"release_test","job",[[  tags: [opi-tests]
+  resource_group: opi-release-core-]]..lang..[[
+
   dependencies: []
   variables:
+    GET_SOURCES_ATTEMPTS: "2"
     GIT_STRATEGY: clone
     GIT_CLONE_PATH: "$CI_BUILDS_DIR/opi-rc-$CI_CONCURRENT_ID"
 ]]..setup..[[  script:
