@@ -30,6 +30,23 @@ class Catalog(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         n.client_file(p)
 
+    def test_windows_client_manifest(self):
+        with tempfile.TemporaryDirectory() as folder:
+            p = Path(folder) / "OPI_Demo.zip"
+            for member in ("Demo.dll", "../Demo.dll", "Demo.so"):
+                with zipfile.ZipFile(p, "w") as z:
+                    z.writestr("manifest.xml", '<bundle name="OPI_Demo">'
+                               '<component os="Windows" arch="i386" path="other.dll"/>'
+                               f'<component os="Windows" arch="x86_64" path="{member}"/></bundle>')
+                    z.writestr("other.dll", b"not x64")
+                    z.writestr(member, b"tested")
+                if member == "Demo.dll":
+                    self.assertEqual(n.client_file(p, "Windows"),
+                                     dict(file=member, sha256=hashlib.sha256(b"tested").hexdigest()))
+                else:
+                    with self.assertRaises(ValueError):
+                        n.client_file(p, "Windows")
+
     def test_repository_bundles(self):
         self.addCleanup(os.chdir, os.getcwd())
         os.chdir(Path(__file__).resolve().parents[3])
