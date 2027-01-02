@@ -27,7 +27,7 @@ local function downloadPackage(file)
         "/artifacts/big-floppa-out/"..version.."/"..file
     local header=env("CI_PROJECT_DIR")..".tmp/job-"..env("CI_JOB_ID")
     O.write(header,"JOB-TOKEN: "..env("CI_JOB_TOKEN").."\n")
-    local code=O.run({"curl.exe","--fail","--silent","--show-error","-H","@"..header,"-o",download,url})
+    local code=O.run({"curl.exe","--fail","--retry","2","--retry-max-time","90","--silent","--show-error","-H","@"..header,"-o",download,url})
     assert(os.remove(header))
     assert(code==0,"Release artifact not available")
     run("python","ci/lua/release_guard.py","test",download)

@@ -197,6 +197,7 @@ for _,graph in ipairs({dry,publication}) do
             local name="ReleaseCore_"..suite.."_"..language
             local job=assert(graph:match("\n"..name..":(.-)junit: test%-results%.xml"),name)
             assert(job:find("stage: release_test",1,true) and job:find("tags: [opi-tests]",1,true))
+            assert(job:find("resource_group: opi-release-core-"..language.."\n",1,true))
             assert(job:find("GIT_STRATEGY: clone",1,true) and job:find("opi-rc-$CI_CONCURRENT_ID",1,true))
             assert(job:find("TEST_SUITE = '"..suite.."'",1,true) and job:find("TEST_LANGUAGE = '"..language.."'",1,true))
             assert(job:find("test-data.lua prepare",1,true)<job:find("run-tests.lua",1,true))
